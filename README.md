@@ -5,9 +5,9 @@ Smaller classroom games and simulations, one folder each, deployed together as o
 | Folder | What it is | Copied from (JavaScript_Projects) |
 | --- | --- | --- |
 | `battleship/` | Battleship on a Cartesian Plane (Maths, Stage 4) | `BattleShip/battleship_V14.html` |
-| `generator-lab/` | Generator Lab 3D (Physics, Stage 5/6) | `Generator-Sim/generator-3d.html` |
+| `generator-lab/` | Generator Lab 3D (Physics, Stage 5/6): build a generator to hit a target voltage on a budget | `Generator-Sim/generator-3d.html` |
 | `disease-spread/` | Disease Spread Simulator (Biology, Stage 5) | `DiseaseSIM/DiseaseSIM1.HTML` |
-| `plant-life/` | Plant Life Simulator (Biology, Stage 4) | `Plant SImulator/PlantSIM3.html` |
+| `plant-life/` | Plant Needs Explorer (Biology, Stage 4): light, water, soil and temperature; fair tests with up to 3 pots | `Plant SImulator/PlantSIM3.html` |
 
 Each game is the `index.html` in its folder, so its address is `https://<site>/<folder>/`.
 
