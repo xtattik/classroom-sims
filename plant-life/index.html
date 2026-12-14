@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Time-Based Plant Life Simulator</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f7f4; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+    .dashboard { display: grid; grid-template-columns: 300px 500px; gap: 20px; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .controls { display: flex; flex-direction: column; gap: 15px; }
+    canvas { background: linear-gradient(#87CEEB, #E0F7FA); border-radius: 10px; border: 2px solid #bbb; }
+    .status-bar { height: 20px; background: #eee; border-radius: 10px; overflow: hidden; margin-top: 5px; }
+    .status-fill { height: 100%; transition: width 0.3s; }
+    .btn { padding: 10px; cursor: pointer; background: #2e7d32; color: white; border: none; border-radius: 5px; font-weight: bold; }
+    .btn:hover { background: #1b5e20; }
+  </style>
+</head>
+<body>
+
+  <h1>⏳ Real-Time Plant Life Cycle</h1>
+
+  <div class="dashboard">
+    <div class="controls">
+      <button class="btn" onclick="resetSim()">Seed New Plant</button>
+      
+      <label>Select Species:</label>
+      <select id="species" onchange="resetSim()">
+        <option value="waratah">Waratah (Clay Specialist)</option>
+        <option value="daisy">Common Daisy (Loam/Balanced)</option>
+        <option value="banksia">Banksia (Sand Specialist)</option>
+        <option value="sunflower">Sunflower (Sun-Loving)</option>
+        <option value="cactus">Saguaro Cactus (Arid, low water)</option>
+        <option value="fern">Forest Fern (Shade & Moisture)</option>
+      </select>
+
+      <label>Soil Environment:</label>
+      <select id="soilType" onchange="resetSim()">
+        <option value="sand">Coastal Sand</option>
+        <option value="clay">Heavy Clay</option>
+        <option value="loam">Garden Loam</option>
+      </select>
+
+      <hr>
+      <label>Current Sunlight: <span id="sunVal">50</span>%</label>
+      <input type="range" id="sunlight" min="0" max="100" value="50">
+
+      <label>Current Water: <span id="waterVal">50</span>%</label>
+      <input type="range" id="water" min="0" max="100" value="50">
+
+      <div>
+        Health: <div class="status-bar"><div id="healthFill" class="status-fill" style="width: 100%; background: #4caf50;"></div></div>
+        Maturity: <div class="status-bar"><div id="growthFill" class="status-fill" style="width: 0%; background: #2196f3;"></div></div>
+        Day Count: <span id="dayCount">0</span>
+        Days to Maturity: <span id="maturityDay">-</span>
+        Days of Death: <span id="deathDay">-</span>
+      </div>
+      <p id="msg" style="font-style: italic; color: #555;"></p>
+    </div>
+
+    <canvas id="plantCanvas" width="500" height="500"></canvas>
+  </div>
+
+<script>
+  const canvas = document.getElementById('plantCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let health = 100;
+  let maturity = 0;
+  let dayCount = 0;
+  let dayTimer = 0; // milliseconds
+  let dayToMaturity = null;
+  let dayOfDeath = null;
+  let isDead = false;
+
+  const speciesData = {
+    waratah: { idealSun: 60, idealWater: 80, favSoil: 'clay', color: '#d32f2f', flowerShape: 'waratah' },
+    daisy: { idealSun: 70, idealWater: 60, favSoil: 'loam', color: '#ffeb3b', flowerShape: 'daisy' },
+    banksia: { idealSun: 90, idealWater: 30, favSoil: 'sand', color: '#fb8c00', flowerShape: 'banksia' },
+    sunflower: { idealSun: 85, idealWater: 70, favSoil: 'loam', color: '#ffeb3b', flowerShape: 'sunflower' },
+    cactus: { idealSun: 95, idealWater: 20, favSoil: 'sand', color: '#2e7d32', flowerShape: 'cactus' },
+    fern: { idealSun: 30, idealWater: 85, favSoil: 'clay', color: '#388e3c', flowerShape: 'fern' }
+  };
+
+  const soilData = {
+    sand: { color: '#edc9af' },
+    clay: { color: '#8d6e63' },
+    loam: { color: '#4a2e11' }
+  };
+
+  function resetSim() {
+    health = 100;
+    maturity = 0;
+    dayCount = 0;
+    dayTimer = 0;
+    dayToMaturity = null;
+    dayOfDeath = null;
+    isDead = false;
+    document.getElementById('msg').textContent = "Planting seed...";
+    document.getElementById('dayCount').textContent = dayCount;
+    document.getElementById('maturityDay').textContent = '-';
+    document.getElementById('deathDay').textContent = '-';
+  }
+
+  function update() {
+    if (isDead) return;
+
+    const sun = parseInt(document.getElementById('sunlight').value);
+    const water = parseInt(document.getElementById('water').value);
+    const species = speciesData[document.getElementById('species').value];
+    const soil = document.getElementById('soilType').value;
+
+    document.getElementById('sunVal').textContent = sun;
+    document.getElementById('waterVal').textContent = water;
+
+    // 1. Ambient environmental variation (small natural fluctuations)
+    const ambientSun = sun + (Math.random() * 4 - 2);
+    const ambientWater = water + (Math.random() * 4 - 2);
+
+    // 2. Calculate Environmental Stress
+    const sunDiff = Math.abs(ambientSun - species.idealSun);
+    const waterDiff = Math.abs(ambientWater - species.idealWater);
+    const soilMatch = (soil === species.favSoil) ? 0 : 15; // Penalty if wrong soil
+
+    // 3. Soil quality influence (loam strong, sand moderate, clay variable)
+    const soilQuality = (soil === 'loam' ? 1.0 : soil === 'sand' ? 0.8 : 0.9);
+
+    const totalStress = sunDiff + waterDiff + soilMatch;
+
+    // 4. Update Health & Maturity depending on dynamic stress and soil quality
+    if (totalStress < 30) {
+      health = Math.min(100, health + 0.5 * soilQuality); // healing responds to soil quality
+      maturity = Math.min(100, maturity + 0.25 * soilQuality * (1 - (dayCount / 200)) ); // slower as plant ages toward max
+      document.getElementById('msg').textContent = "Condition: Thriving";
+    } else if (totalStress > 60) {
+      health -= 0.8 + (totalStress - 60) * 0.01; // stronger dying with higher stress
+      maturity = Math.max(0, maturity - 0.03);
+      document.getElementById('msg').textContent = "Condition: Wilting!";
+    } else {
+      maturity = Math.min(100, maturity + 0.1 * soilQuality);
+      document.getElementById('msg').textContent = "Condition: Stable";
+    }
+
+    if (health <= 0) {
+      health = 0;
+      isDead = true;
+      if (dayOfDeath === null) {
+        dayOfDeath = dayCount;
+      }
+      document.getElementById('msg').textContent = "The plant has died.";
+    }
+
+    if (maturity >= 100 && dayToMaturity === null) {
+      dayToMaturity = dayCount;
+    }
+
+    // 5. Track days (1 day per 1000ms real time)
+    dayTimer += 100;
+    if (dayTimer >= 1000) {
+      dayTimer -= 1000;
+      dayCount += 1;
+
+      if (maturity >= 100 && dayToMaturity === null) {
+        dayToMaturity = dayCount;
+      }
+      if (isDead && dayOfDeath === null) {
+        dayOfDeath = dayCount;
+      }
+    }
+
+    document.getElementById('dayCount').textContent = dayCount;
+    document.getElementById('maturityDay').textContent = dayToMaturity === null ? 'pending' : dayToMaturity;
+    document.getElementById('deathDay').textContent = dayOfDeath === null ? 'pending' : dayOfDeath;
+
+    if (health <= 0) {
+      health = 0;
+      isDead = true;
+      document.getElementById('msg').textContent = "The plant has died.";
+    }
+
+    // Update UI
+    document.getElementById('healthFill').style.width = health + "%";
+    document.getElementById('growthFill').style.width = maturity + "%";
+    document.getElementById('healthFill').style.background = isDead ? "#777" : (health < 30 ? "#f44336" : "#4caf50");
+
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const centerX = canvas.width / 2;
+    const groundY = 420;
+    const mScale = maturity / 100;
+
+    // Ground
+    const soilType = document.getElementById('soilType').value;
+    ctx.fillStyle = soilData[soilType].color;
+    ctx.fillRect(0, groundY, canvas.width, 80);
+
+    // Plant Style
+    ctx.strokeStyle = isDead ? "#6d4c41" : "#2e7d32";
+    ctx.lineWidth = 5 * mScale + 2;
+
+    // Stem/root section
+    ctx.beginPath();
+    ctx.moveTo(centerX, groundY);
+    ctx.lineTo(centerX, groundY - (250 * mScale));
+    ctx.stroke();
+
+    if (speciesData[document.getElementById('species').value].flowerShape === 'fern') {
+      drawFernFronds(centerX, groundY, mScale, isDead);
+    } else if (speciesData[document.getElementById('species').value].flowerShape === 'cactus') {
+      drawCactus(centerX, groundY, mScale, isDead);
+    }
+
+    // Flowers / crown for mature plants
+    if (maturity > 70 && !isDead) {
+      drawSpeciesFlower(centerX, groundY - (250 * mScale), speciesData[document.getElementById('species').value], mScale);
+    }
+  }
+
+  function drawSpeciesFlower(x, y, species, scale) {
+    if (!species.flowerShape || species.flowerShape === 'none') return;
+    switch (species.flowerShape) {
+      case 'daisy':
+        ctx.fillStyle = '#fff';
+        for (let i = 0; i < 10; i++) {
+          const angle = (i * 2 * Math.PI) / 10;
+          ctx.beginPath();
+          ctx.ellipse(x + Math.cos(angle) * 25 * scale, y + Math.sin(angle) * 25 * scale, 8 * scale, 16 * scale, angle, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = species.color;
+        ctx.beginPath();
+        ctx.arc(x, y, 10 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case 'waratah':
+        ctx.fillStyle = species.color;
+        for (let i = 0; i < 16; i++) {
+          const angle = (i * 2 * Math.PI) / 16;
+          const r = 10 * scale + i * 1.3 * scale;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(angle) * r, y + Math.sin(angle) * r, 6 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#b71c1c';
+        ctx.beginPath();
+        ctx.arc(x, y, 14 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case 'banksia':
+        ctx.fillStyle = species.color;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 12 * scale, 36 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffb74d';
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.arc(x, y + i * 12 * scale, 4 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      case 'sunflower':
+        ctx.fillStyle = '#ffeb3b';
+        for (let i = 0; i < 20; i++) {
+          const angle = (i * 2 * Math.PI) / 20;
+          ctx.beginPath();
+          ctx.ellipse(x + Math.cos(angle) * 30 * scale, y + Math.sin(angle) * 30 * scale, 8 * scale, 20 * scale, angle, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#795548';
+        ctx.beginPath();
+        ctx.arc(x, y, 14 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case 'cactus':
+        // Cactus flower top
+        ctx.fillStyle = '#f48fb1';
+        ctx.beginPath();
+        ctx.arc(x, y - 10 * scale, 12 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      default:
+        break;
+    }
+  }
+
+  function drawFernFronds(centerX, groundY, scale, isDead) {
+    const stemHeight = 250 * scale;
+    ctx.strokeStyle = isDead ? '#7a7a7a' : '#1b5e20';
+    ctx.lineWidth = 4 * scale;
+    for (let i = 0; i < 12; i++) {
+      const y = groundY - (stemHeight * (i / 12));
+      const side = i % 2 === 0 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(centerX, y);
+      ctx.quadraticCurveTo(centerX + side * 30 * scale, y - 20 * scale, centerX + side * 60 * scale, y - 40 * scale);
+      ctx.stroke();
+    }
+  }
+
+  function drawCactus(centerX, groundY, scale, isDead) {
+    const baseHeight = 220 * scale;
+    const bodyWidth = 50 * scale;
+    // Main body
+    ctx.fillStyle = isDead ? '#607d8b' : '#388e3c';
+    ctx.beginPath();
+    ctx.roundRect(centerX - bodyWidth / 2, groundY - baseHeight, bodyWidth, baseHeight, 20 * scale);
+    ctx.fill();
+
+    // Arms
+    ctx.beginPath();
+    ctx.roundRect(centerX - bodyWidth * 1.2, groundY - baseHeight * 0.6, 25 * scale, 90 * scale, 15 * scale);
+    ctx.roundRect(centerX + bodyWidth * 0.95, groundY - baseHeight * 0.65, 25 * scale, 85 * scale, 15 * scale);
+    ctx.fill();
+  }
+
+  // Run the loop at ~30fps
+  setInterval(update, 100);
+</script>
+</body>
+</html>

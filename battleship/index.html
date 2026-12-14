@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Battleship on a Cartesian Plane</title>
+    <style>
+        :root{--bg:#0f172a;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--hit:#ef4444;--miss:#94a3b8;--ship:#10b981}
+        html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#e6eef6;background:linear-gradient(180deg,#021028 0%, #071026 100%);}
+        .wrap{max-width:1100px;margin:18px auto;padding:18px}
+        header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+        h1{font-size:1.25rem;margin:0}
+        .controls{display:flex;gap:8px;flex-wrap:wrap}
+        button,select,input{background:var(--card);color:inherit;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:0.95rem}
+        button.primary{background:var(--accent);color:#042024;border:none;font-weight:600}
+        button.randomise{background:var(--muted);color:#042024;border:none;font-weight:600}
+        button:hover{opacity:0.9}
+        .boards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .board-card{background:rgba(255,255,255,0.03);padding:12px;border-radius:12px}
+        .board-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.95rem}
+        .grid{display:grid;touch-action:none}
+        .cell{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.03);user-select:none;font-size:0.9rem;cursor:grab;transition:background 0.2s}
+        .cell:active{cursor:grabbing}
+        .cell.dragging{opacity:0.5}
+        .cell.drag-over{background:rgba(6,182,212,0.2)!important}
+        .axis{font-size:0.7rem;color:var(--muted);cursor:default!important}
+        .cell.hit{background:linear-gradient(180deg,rgba(239,68,68,0.15),rgba(239,68,68,0.08));color:var(--hit)}
+        .cell.miss{background:linear-gradient(180deg,rgba(45, 126, 150, 0.235),rgba(20, 89, 109, 0.518));color:var(--miss);opacity:0.9}
+        .cell.ship{background:linear-gradient(180deg,rgba(16,185,129,0.12),rgba(16,185,129,0.06));color:var(--ship)}
+        .legend{display:flex;gap:8px;align-items:center;font-size:0.85rem}
+        .legend .pill{padding:6px;border-radius:6px}
+        .footer{margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+        .message{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;color:var(--muted)}
+        .turn-indicator{background:var(--accent);color:#042024;padding:12px 20px;border-radius:8px;font-weight:700;font-size:1.1rem;text-align:center;margin:12px 0;box-shadow:0 4px 12px rgba(6,182,212,0.3)}
+        @media(max-width:820px){.boards{grid-template-columns:1fr;}.cell{width:30px;height:30px}}
+        
+        /* Modal styles */
+        .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:1000}
+        .modal-content{background:var(--card);padding:32px;border-radius:16px;max-width:500px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+        .modal-content h2{margin:0 0 20px 0;font-size:1.5rem;color:var(--accent)}
+        .modal-content p{margin:0 0 24px 0;color:var(--muted);line-height:1.6}
+        .modal-buttons{display:flex;gap:12px;justify-content:center}
+        .modal-buttons button{padding:12px 24px;font-size:1rem}
+        .hidden{display:none!important}
+        
+        /* Setup instructions */
+        .setup-instructions{background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.3);padding:16px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+        .setup-instructions p{margin:0;color:var(--accent);font-weight:500}
+        .setup-instructions button{background:transparent;border:none;padding:4px 8px;font-size:1.2rem;opacity:0.7}
+        .setup-instructions button:hover{opacity:1}
+        
+        /* Target input modal */
+        .target-modal .modal-content{max-width:400px}
+        .target-modal input{width:100%;font-size:1.2rem;text-align:center;padding:12px}
+        .target-modal .hint{color:var(--muted);font-size:0.9rem;margin:8px 0 0 0}
+        
+        /* Result modal */
+        .result-modal .modal-content{max-width:350px;text-align:center}
+        .result-modal h2{font-size:2rem;margin-bottom:16px}
+        .result-modal .hit{color:var(--hit)}
+        .result-modal .miss{color:var(--muted)}
+        
+        /* Winner modal */
+        .winner-modal .modal-content{max-width:500px;text-align:center;padding:40px}
+        .winner-modal h2{font-size:2.5rem;margin-bottom:20px}
+        .winner-modal .victory{color:var(--ship)}
+        .winner-modal .defeat{color:var(--hit)}
+        .winner-modal p{font-size:1.2rem;margin-bottom:30px}
+
+        /* Board fade effect */
+        .board-card.faded{opacity:0.4;transition:opacity 0.3s}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <h1>Cartesian Plane Battleship!!</h1>
+            <div class="controls">
+                <button id="newGameBtn" class="primary">New Game</button>
+            </div>
+        </header>
+
+        <div id="setupInstructions" class="setup-instructions hidden">
+            <p id="setupInstructionText">Drag ships to reposition or click "Randomise Fleet" then "Confirm Fleet"</p>
+            <button id="closeInstructions" title="Close">✕</button>
+        </div>
+
+        <div id="turnIndicatorBox" class="turn-indicator hidden">
+            Current Turn: <span id="turnIndicator">Player 1</span>
+        </div>
+
+        <div class="boards">
+            <div class="board-card">
+                <div class="board-title"><div>Player 1</div><div id="p1Stats" class="axis">Hits: 0 | Shots: 0 | Accuracy: 0%</div></div>
+                <div id="p1Board" class="grid" aria-label="Player 1 board" role="grid"></div>
+            </div>
+
+            <div class="board-card">
+                <div class="board-title"><div id="opponentTitle">Player 2</div><div id="p2Stats" class="axis">Hits: 0 | Shots: 0 | Accuracy: 0%</div></div>
+                <div id="p2Board" class="grid" aria-label="Opponent board" role="grid"></div>
+            </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap">
+            <div id="coordinate-input" style="display:flex;gap:8px;align-items:center">
+                <button id="choose-target-btn" class="primary" style="font-size:1.1rem;padding:12px 24px">Choose Target</button>
+            </div>
+
+            <div id="setup-phase" class="hidden" style="text-align:center">
+                <div style="display:flex;gap:8px;justify-content:center">
+                    <button id="randomise-p" class="randomise" title="Randomise fleet for currently setting-up player">Randomise Fleet</button>
+                    <button id="confirm-p" class="primary">Confirm Fleet</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="legend">
+                <div class="pill" style="display:inline-flex;gap:6px;align-items:center"><span style="width:14px;height:14px;border-radius:3px;background:var(--ship);display:inline-block"></span> Ship</div>
+                <div><span style="color:var(--hit); font-weight: bold;">X </span> Hit</div>
+                <div><span style="color:var(--miss); font-weight: bold;">• </span> Miss</div>
+                <div>💀 Destroyed Ship</div>
+            </div>
+            <div class="message" id="message">Choose game mode to begin.</div>
+        </div>
+    </div>
+
+    <!-- Mode Selection Modal -->
+    <div id="modeModal" class="modal">
+        <div class="modal-content">
+            <h2>Choose Game Mode</h2>
+            <p>Select how you'd like to play Battleship on the Cartesian plane.</p>
+            <div class="modal-buttons">
+                <button id="mode1Btn" class="primary">1 Player (vs Computer)</button>
+                <button id="mode2Btn" class="primary">2 Player (Hotseat)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Target Selection Modal -->
+    <div id="targetModal" class="modal hidden target-modal">
+        <div class="modal-content">
+            <h2>Enter Target Coordinates</h2>
+            <p>Enter coordinates in format: <strong>x,y</strong></p>
+            <p class="hint">Examples: 3,4 or -2,5 or 0,-3</p>
+            <input type="text" id="coord-input" placeholder="e.g., 2,-3" />
+            <div class="modal-buttons" style="margin-top:20px">
+                <button id="fire-coord-btn" class="primary">Fire!</button>
+                <button id="cancel-target-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="modal hidden result-modal">
+        <div class="modal-content">
+            <h2 id="result-title">Hit!</h2>
+            <p id="result-message">You hit the enemy ship at (3,4)!</p>
+            <div class="modal-buttons" style="margin-top:20px">
+                <button id="result-ok-btn" class="primary">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Winner Modal -->
+    <div id="winnerModal" class="modal hidden winner-modal">
+        <div class="modal-content">
+            <h2 id="winner-title">Victory!</h2>
+            <p id="winner-message">Congratulations Cap'n - the enemy fleet is destroyed!</p>
+            <div class="modal-buttons">
+                <button id="playAgain1Btn" class="primary">Play Again (vs Computer)</button>
+                <button id="playAgain2Btn" class="primary">Play Again (2 Player)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const GRID_MIN = -5, GRID_MAX = 5;
+        const SIZE = GRID_MAX - GRID_MIN + 1;
+        const SHIPS = [5,4,3,3,2];
+
+        // State
+        let mode = 1;
+        let currentPlayer = 1;
+        let gameOver = false;
+        let setupPhase = true;
+        let setupPlayer = 1;
+        let p1Confirmed = false, p2Confirmed = false;
+
+        // Drag and drop state
+        let draggedShip = null;
+        let dragStartCoords = null;
+
+        function makeEmptyBoard(){
+            const board = {};
+            for(let x=GRID_MIN;x<=GRID_MAX;x++) for(let y=GRID_MIN;y<=GRID_MAX;y++) board[coordKey(x,y)] = {ship:null,hit:false};
+            return board;
+        }
+        function coordKey(x,y){return x+":"+y}
+
+        const players = {
+            1:{board:makeEmptyBoard(),ships:[],shots:0,hits:0},
+            2:{board:makeEmptyBoard(),ships:[],shots:0,hits:0}
+        };
+
+        // DOM refs
+        const p1BoardEl = document.getElementById('p1Board');
+        const p2BoardEl = document.getElementById('p2Board');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const messageEl = document.getElementById('message');
+        const p1StatsEl = document.getElementById('p1Stats');
+        const p2StatsEl = document.getElementById('p2Stats');
+        const opponentTitle = document.getElementById('opponentTitle');
+        const randomiseP = document.getElementById('randomise-p');
+        const confirmP = document.getElementById('confirm-p');
+        const turnIndicator = document.getElementById('turnIndicator');
+        const turnIndicatorBox = document.getElementById('turnIndicatorBox');
+        const setupPhaseEl = document.getElementById('setup-phase');
+        const setupInstructions = document.getElementById('setupInstructions');
+        const setupInstructionText = document.getElementById('setupInstructionText');
+        const closeInstructions = document.getElementById('closeInstructions');
+        const modeModal = document.getElementById('modeModal');
+        const mode1Btn = document.getElementById('mode1Btn');
+        const mode2Btn = document.getElementById('mode2Btn');
+        const chooseTargetBtn = document.getElementById('choose-target-btn');
+        const targetModal = document.getElementById('targetModal');
+        const coordInput = document.getElementById('coord-input');
+        const fireCoordBtn = document.getElementById('fire-coord-btn');
+        const cancelTargetBtn = document.getElementById('cancel-target-btn');
+        const resultModal = document.getElementById('resultModal');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const resultOkBtn = document.getElementById('result-ok-btn');
+        const p1BoardCard = p1BoardEl.parentElement;
+        const p2BoardCard = p2BoardEl.parentElement;
+        const winnerModal = document.getElementById('winnerModal');
+        const winnerTitle = document.getElementById('winner-title');
+        const winnerMessage = document.getElementById('winner-message');
+        const playAgain1Btn = document.getElementById('playAgain1Btn');
+        const playAgain2Btn = document.getElementById('playAgain2Btn');
+
+        // Modal handlers
+        mode1Btn.addEventListener('click', ()=>{ mode = 1; modeModal.classList.add('hidden'); resetGame(); });
+        mode2Btn.addEventListener('click', ()=>{ mode = 2; modeModal.classList.add('hidden'); resetGame(); });
+        newGameBtn.addEventListener('click', ()=>{ modeModal.classList.remove('hidden'); });
+        closeInstructions.addEventListener('click', ()=>{ setupInstructions.classList.add('hidden'); });    
+
+        // Target selection handlers
+        chooseTargetBtn.addEventListener('click', ()=>{
+            if(setupPhase){ 
+                alert('Finish fleet setup first.'); 
+                return; 
+            }
+            if(gameOver) return;
+            targetModal.classList.remove('hidden');
+            coordInput.value = '';
+            coordInput.focus();
+        });
+
+        cancelTargetBtn.addEventListener('click', ()=>{
+            targetModal.classList.add('hidden');
+        });
+
+        coordInput.addEventListener('keypress', (e)=>{
+            if(e.key === 'Enter'){
+                fireCoordBtn.click();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if(!resultModal.classList.contains('hidden') && e.key === 'Enter'){
+                resultOkBtn.click();
+            }
+        });
+
+        fireCoordBtn.addEventListener('click', ()=>{
+            const input = coordInput.value.trim();
+            const coords = parseCoordinates(input);
+            
+            if(coords === null){
+                alert('Invalid format! Please enter coordinates as x,y (e.g., 3,4 or -2,5)');
+                return;
+            }
+            
+            const [x, y] = coords;
+            if(x < GRID_MIN || x > GRID_MAX || y < GRID_MIN || y > GRID_MAX){
+                alert(`Coordinates must be between ${GRID_MIN} and ${GRID_MAX}`);
+                return;
+            }
+            
+            targetModal.classList.add('hidden');
+            handleFiring(x, y);
+        });
+
+        resultOkBtn.addEventListener('click', ()=>{
+            resultModal.classList.add('hidden');
+        });
+
+        // Parse coordinate input with various formats
+        function parseCoordinates(input){
+            // Remove spaces and match pattern: optional minus, digits, comma, optional minus, digits
+            const cleaned = input.replace(/\s/g, '');
+            const match = cleaned.match(/^(-?\d+),(-?\d+)$/);
+            
+            if(!match) return null;
+            
+            const x = parseInt(match[1], 10);
+            const y = parseInt(match[2], 10);
+            
+            if(isNaN(x) || isNaN(y)) return null;
+            
+            return [x, y];
+        }
+
+        function buildGrid(el, owner){
+            el.innerHTML = '';
+            const container = document.createElement('div');
+            container.style.display='grid';
+            container.style.gridTemplateColumns = '40px repeat('+SIZE+',36px)';
+            container.style.gap = '0';
+
+            const empty = document.createElement('div'); 
+            empty.className='cell axis'; 
+            empty.style.height='24px'; 
+            container.appendChild(empty);
+            
+            for(let x=GRID_MIN;x<=GRID_MAX;x++){ 
+                const lab=document.createElement('div'); 
+                lab.className='cell axis'; 
+                lab.textContent=x; 
+                container.appendChild(lab);
+            }    
+
+            for(let y=GRID_MAX;y>=GRID_MIN;y--){
+                const ylab = document.createElement('div'); 
+                ylab.className='cell axis'; 
+                ylab.textContent = y; 
+                container.appendChild(ylab);
+                
+                for(let x=GRID_MIN;x<=GRID_MAX;x++){
+                    const c=document.createElement('div'); 
+                    c.className='cell'; 
+                    c.dataset.x=x; 
+                    c.dataset.y=y; 
+                    c.dataset.owner=owner; 
+                    c.draggable = true;
+                    
+                    // Drag and drop handlers
+                    c.addEventListener('dragstart', handleDragStart);
+                    c.addEventListener('dragover', handleDragOver);
+                    c.addEventListener('drop', handleDrop);
+                    c.addEventListener('dragend', handleDragEnd);
+                    c.addEventListener('dragleave', handleDragLeave);
+                    
+                    container.appendChild(c);
+                }
+            }
+            el.appendChild(container);
+        }
+
+        function handleDragStart(e){
+            if(!setupPhase) return;
+            const owner = Number(e.target.dataset.owner);
+            if(owner !== setupPlayer) return;
+            
+            const x = Number(e.target.dataset.x);
+            const y = Number(e.target.dataset.y);
+            const cell = players[owner].board[coordKey(x,y)];
+            
+            if(cell.ship){
+                draggedShip = cell.ship;
+                dragStartCoords = {x, y};
+                e.target.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            } else {
+                e.preventDefault();
+            }
+        }
+
+        function handleDragOver(e){
+            if(!draggedShip) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.target.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e){
+            e.target.classList.remove('drag-over');
+        }
+
+        function handleDrop(e){
+            if(!draggedShip) return;
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            const targetX = Number(e.target.dataset.x);
+            const targetY = Number(e.target.dataset.y);
+            if(isNaN(targetX) || isNaN(targetY)) return;
+            
+            const owner = setupPlayer;
+            
+            // Calculate direction and new coordinates
+            const isHorizontal = draggedShip.coords.length > 1 && 
+                                draggedShip.coords[0].split(':')[1] === draggedShip.coords[1].split(':')[1];
+            
+            const newCoords = [];
+            for(let i = 0; i < draggedShip.length; i++){
+                if(isHorizontal){
+                    newCoords.push([targetX + i, targetY]);
+                } else {
+                    newCoords.push([targetX, targetY + i]);
+                }
+            }
+            
+            // Check if valid placement
+            if(canPlaceShip(players[owner].board, newCoords, draggedShip)){
+                // Remove ship from old position
+                draggedShip.coords.forEach(coordStr => {
+                    players[owner].board[coordStr].ship = null;
+                });
+                
+                // Place ship in new position
+                draggedShip.coords = [];
+                newCoords.forEach(coord => {
+                    const key = coordKey(coord[0], coord[1]);
+                    players[owner].board[key].ship = draggedShip;
+                    draggedShip.coords.push(key);
+                });
+                
+                updateBoards();
+            }
+        }
+
+        function handleDragEnd(e){
+            e.target.classList.remove('dragging');
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+            draggedShip = null;
+            dragStartCoords = null;
+        }
+
+        function canPlaceShip(board, coords, excludeShip){
+            for(const c of coords){
+                const key = coordKey(c[0], c[1]);
+                if(!(key in board)) return false;
+                if(board[key].ship && board[key].ship !== excludeShip) return false;
+            }
+            return true;
+        }
+
+        function setMessage(txt){ messageEl.textContent = txt; }
+
+        function updateBoards(){
+            [p1BoardEl, p2BoardEl].forEach((el,idx)=>{
+                const owner = idx+1;
+                const cells = el.querySelectorAll('.cell');
+                cells.forEach(c=>{
+                    const x = Number(c.dataset.x); 
+                    const y = Number(c.dataset.y);
+                    if(isNaN(x)) return;
+                    
+                    const info = players[owner].board[coordKey(x,y)];
+                    c.classList.remove('hit','miss','ship');
+                    c.textContent='';
+                    
+                    if(info.hit){
+                        if(info.ship!=null){ 
+                            c.classList.add('hit'); 
+                            // Check if the entire ship is sunk
+                            if(info.ship.sunk){
+                                c.textContent='💀';
+                            } else {
+                                c.textContent='✖'; 
+                            }
+                        } else { 
+                            c.classList.add('miss'); 
+                            c.textContent='•'; 
+                        }
+                    } else {
+                        // Ship visibility logic
+                        let showShip = false;
+                        
+                        if(setupPhase){
+                            // During setup, show ships for the player who is placing
+                            showShip = (owner === setupPlayer);
+                        } else {
+                            // During gameplay
+                            if(mode === 1){
+                                // 1 player mode: show player 1's own ships
+                                showShip = (owner === 1);
+                            } else {
+                                // 2 player mode: never show unhit ships
+                                showShip = false;
+                            }
+                        }
+                        
+                        if(showShip && info.ship){ 
+                            c.classList.add('ship'); 
+                            c.textContent='■'; 
+                        }
+                    }
+                });
+            });
+            
+            // Update board fade effect during gameplay
+            if(!setupPhase && !gameOver){
+                if(mode === 1){
+                    // In 1-player mode, never fade (player always sees their board)
+                    p1BoardCard.classList.remove('faded');
+                    p2BoardCard.classList.remove('faded');
+                } else {
+                    // In 2-player mode, fade the current player's own board
+                    if(currentPlayer === 1){
+                        p1BoardCard.classList.add('faded');
+                        p2BoardCard.classList.remove('faded');
+                    } else {
+                        p1BoardCard.classList.remove('faded');
+                        p2BoardCard.classList.add('faded');
+                    }
+                }
+            } else {
+                // During setup or game over, no fading
+                p1BoardCard.classList.remove('faded');
+                p2BoardCard.classList.remove('faded');
+            }
+        }
+
+        function updateStats(){
+            p1StatsEl.textContent = `Hits: ${players[1].hits} | Shots: ${players[1].shots} | Accuracy: ${accuracy(players[1])}`;
+            p2StatsEl.textContent = `Hits: ${players[2].hits} | Shots: ${players[2].shots} | Accuracy: ${accuracy(players[2])}`;
+            opponentTitle.textContent = (mode===1? 'Computer':'Player 2');
+            if(gameOver){
+                turnIndicator.textContent = 'Game Over';
+            } else if(mode === 1){
+                turnIndicator.textContent = 'Plan Your Next Strike';
+            } else {
+                turnIndicator.textContent = `Player ${currentPlayer}`;
+            }
+        }
+        
+        function accuracy(player){ 
+            if(player.shots===0) return '0%'; 
+            return Math.round((player.hits/player.shots)*100)+'%'; 
+        }
+
+        function placeAllRandomForPlayer(p){
+            players[p].board = makeEmptyBoard();
+            players[p].ships = [];
+            
+            for(let i=0;i<SHIPS.length;i++){
+                const len = SHIPS[i];
+                const shipNames = ['Carrier', 'Battleship', 'Cruiser', 'Submarine', 'Destroyer'];
+                const ship = {name: shipNames[i], length:len, hits:0, sunk:false, coords:[]};
+                let placed=false,attempts=0;
+                
+                while(!placed && attempts<5000){
+                    attempts++;
+                    const dir = Math.random()<0.5? 'H':'V';
+                    
+                    if(dir==='H'){
+                        const y = randInt(GRID_MIN,GRID_MAX);
+                        const maxStartX = GRID_MAX - (len-1);
+                        if(maxStartX < GRID_MIN) continue;
+                        const x0 = randInt(GRID_MIN, maxStartX);
+                        const coords = [];
+                        for(let k=0;k<len;k++) coords.push([x0+k,y]);
+                        
+                        if(canPlace(players[p].board,coords)){
+                            coords.forEach(c=>{ 
+                                players[p].board[coordKey(c[0],c[1])].ship = ship; 
+                                ship.coords.push(coordKey(c[0],c[1])); 
+                            });
+                            placed=true;
+                        }
+                    } else {
+                        const x = randInt(GRID_MIN,GRID_MAX);
+                        const maxStartY = GRID_MAX - (len-1);
+                        if(maxStartY < GRID_MIN) continue;
+                        const y0 = randInt(GRID_MIN, maxStartY);
+                        const coords=[];
+                        for(let k=0;k<len;k++) coords.push([x,y0+k]);
+                        
+                        if(canPlace(players[p].board,coords)){
+                            coords.forEach(c=>{ 
+                                players[p].board[coordKey(c[0],c[1])].ship = ship; 
+                                ship.coords.push(coordKey(c[0],c[1])); 
+                            });
+                            placed=true;
+                        }       
+                    }   
+                }
+                
+                if(!placed) console.warn('Could not place ship',ship.length);
+                players[p].ships.push(ship);
+            }
+            
+            players[p].shots = 0; 
+            players[p].hits = 0;
+            updateBoards(); 
+            updateStats();
+        }
+
+        function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+        
+        function canPlace(board,coords){
+            for(const c of coords){
+                const key = coordKey(c[0],c[1]);
+                if(!(key in board)) return false;
+                if(board[key].ship) return false;
+            }
+            return true;
+        }
+
+        function handleFiring(x,y){
+            if(setupPhase){ alert('Finish fleet setup first.'); return; }
+            if(gameOver) return;
+            
+            const attacker = currentPlayer;
+            const defender = (attacker===1?2:1);
+            const cell = players[defender].board[coordKey(x,y)];
+            
+            if(cell.hit){ 
+                alert('You already fired at ('+x+','+y+').');
+                return; 
+            }
+            
+            cell.hit = true;
+            players[attacker].shots++;
+            
+            let isHit = false;
+            let isSunk = false;
+            let shipName = '';
+            
+            if(cell.ship!=null){
+                isHit = true;
+                players[attacker].hits++;
+                cell.ship.hits++;
+                shipName = cell.ship.name;
+                
+                if(cell.ship.hits >= cell.ship.length){
+                    cell.ship.sunk = true;
+                    isSunk = true;
+                }
+            }
+            
+            updateBoards(); 
+            updateStats();
+            
+            // Show result modal
+            if(isHit){
+                resultTitle.textContent = '🎯 HIT!';
+                resultTitle.className = 'hit';
+                if(isSunk){
+                    resultMessage.textContent = `You sunk the ${shipName} at (${x}, ${y})!`;
+                } else {
+                    resultMessage.textContent = `You hit an enemy ship at (${x}, ${y})!`;
+                }
+            } else {
+                resultTitle.textContent = '💨 MISS';
+                resultTitle.className = 'miss';
+                resultMessage.textContent = `No ship at coordinates (${x}, ${y}).`;
+            }
+            
+            resultModal.classList.remove('hidden');
+            
+            checkVictory();
+
+            if(!gameOver){
+                if(mode===1 && attacker===1){
+                    // Queue AI turn after player closes result modal
+                    resultOkBtn.onclick = ()=>{
+                        resultModal.classList.add('hidden');
+                        currentPlayer = 2;
+                        setTimeout(()=>{ aiTakeTurn(); }, 600);
+                    };
+                } else {
+                    // Two player mode - just switch turns
+                    resultOkBtn.onclick = ()=>{
+                        resultModal.classList.add('hidden');
+                        currentPlayer = (currentPlayer===1?2:1);
+                        setMessage(`Now it's Player ${currentPlayer}'s turn.`);
+                        updateStats();
+                        updateBoards();
+                    };
+                }
+            } else {
+                resultOkBtn.onclick = ()=>{
+                    resultModal.classList.add('hidden');
+                };
+            }
+        }
+
+        function aiTakeTurn(){
+            if(gameOver) return;
+            const defender = 1, attacker = 2;
+            const avail = [];
+            
+            for(let x=GRID_MIN;x<=GRID_MAX;x++) {
+                for(let y=GRID_MIN;y<=GRID_MAX;y++) {
+                    if(!players[defender].board[coordKey(x,y)].hit) avail.push([x,y]);
+                }
+            }
+            
+            if(avail.length===0) return;
+            const choice = avail[Math.floor(Math.random()*avail.length)];
+            const x = choice[0], y = choice[1];
+            const cell = players[defender].board[coordKey(x,y)];
+            
+            cell.hit = true;
+            players[attacker].shots++;
+            
+            let isHit = false;
+            let isSunk = false;
+            let shipName = '';
+            
+            if(cell.ship!=null){ 
+                isHit = true;
+                players[attacker].hits++; 
+                cell.ship.hits++;
+                shipName = cell.ship.name;
+                
+                if(cell.ship.hits>=cell.ship.length){ 
+                    cell.ship.sunk=true;
+                    isSunk = true;
+                }
+            }
+            
+            updateBoards(); 
+            updateStats(); 
+            
+            // Show computer's result
+            if(isHit){
+                resultTitle.textContent = '💥 COMPUTER HIT!';
+                resultTitle.className = 'hit';
+                if(isSunk){
+                    resultMessage.textContent = `The computer sunk your ${shipName} at (${x}, ${y})!`;
+                } else {
+                    resultMessage.textContent = `The computer hit your ship at (${x}, ${y})!`;
+                }
+            } else {
+                resultTitle.textContent = '💨 COMPUTER MISSED';
+                resultTitle.className = 'miss';
+                resultMessage.textContent = `The computer missed at (${x}, ${y}).`;
+            }
+            
+            resultModal.classList.remove('hidden');
+            resultOkBtn.onclick = ()=>{
+                resultModal.classList.add('hidden');
+                currentPlayer = 1;
+                updateBoards();
+            };
+            
+            checkVictory();
+        }   
+
+        function checkVictory(){
+            for(const p of [1,2]){
+                const allSunk = players[p].ships.length>0 && players[p].ships.every(s => s.sunk);
+                if(allSunk){
+                    gameOver = true;
+                    turnIndicator.textContent = 'Game Over';
+                    
+                    // Show winner modal
+                    if(mode === 1){
+                        // 1 player mode
+                        if(p === 1){
+                            // Player lost
+                            winnerTitle.textContent = '💀 Defeat!';
+                            winnerTitle.className = 'defeat';
+                            winnerMessage.textContent = "Bad news Cap'n - our fleet is wiped out!";
+                        } else {
+                            // Player won
+                            winnerTitle.textContent = '🎉 Victory!';
+                            winnerTitle.className = 'victory';
+                            winnerMessage.textContent = "Congratulations Cap'n - the enemy fleet is destroyed!";
+                        }
+                    } else {
+                        // 2 player mode
+                        const winner = p === 1 ? 2 : 1;
+                        winnerTitle.textContent = '🎉 Victory!';
+                        winnerTitle.className = 'victory';
+                        winnerMessage.textContent = `Congratulations Player ${winner} - you've destroyed the enemy fleet!`;
+                    }
+                    
+                    winnerModal.classList.remove('hidden');
+                    return;
+                }
+            }
+        }
+
+        function enterSetup(){
+            setupPhase = true; 
+            setupPlayer = 1; 
+            p1Confirmed=false; 
+            p2Confirmed=false; 
+            currentPlayer = 1; 
+            gameOver=false;
+            
+            setupPhaseEl.classList.remove('hidden');
+            turnIndicatorBox.classList.add('hidden');
+            setupInstructions.classList.remove('hidden');
+            
+            if(mode === 1){
+                setupInstructionText.textContent = 'Drag ships to reposition or click "Randomise Fleet" then "Confirm Fleet"';
+            } else {
+                setupInstructionText.textContent = `Player ${setupPlayer}: Drag ships or randomise, then confirm. (Other player look away)`;
+            }
+            
+            setMessage(`Setup: Player ${setupPlayer} - arrange your fleet.`);
+            updateBoards(); 
+            updateStats();
+        }
+
+        randomiseP.addEventListener('click', ()=>{
+            placeAllRandomForPlayer(setupPlayer);
+            setMessage(`Player ${setupPlayer} fleet randomised. Confirm when ready.`);
+        });
+
+        playAgain1Btn.addEventListener('click', ()=>{ 
+            winnerModal.classList.add('hidden'); 
+            mode = 1; 
+            resetGame(); 
+        });
+
+        playAgain2Btn.addEventListener('click', ()=>{ 
+            winnerModal.classList.add('hidden'); 
+            mode = 2; 
+            resetGame(); 
+        });
+
+        confirmP.addEventListener('click', ()=>{
+            if(players[setupPlayer].ships.length === 0){
+                alert(`Player ${setupPlayer}: Please randomise your fleet first!`);
+                return;
+            }
+            
+            if(mode === 1){
+                // Single player: setup P1, then auto-setup computer
+                if(setupPlayer === 1){
+                    p1Confirmed = true;
+                    placeAllRandomForPlayer(2); // Auto-place computer ships
+                    p2Confirmed = true;
+                    setupPhase = false;
+                    setupPhaseEl.classList.add('hidden');
+                    setupInstructions.classList.add('hidden');
+                    turnIndicatorBox.classList.remove('hidden');
+                    setMessage('Game start. Your turn!');
+                    currentPlayer = 1;
+                    updateBoards();
+                    updateStats();
+                }
+            } else {
+                // Two player mode
+                if(setupPlayer===1){ 
+                    p1Confirmed=true; 
+                    setupPlayer=2; 
+                    setupInstructionText.textContent = `Player ${setupPlayer}: Drag ships or randomise, then confirm. (Other player look away)`;
+                    setMessage(`Player 2, arrange your fleet.`); 
+                    updateBoards(); 
+                } else { 
+                    p2Confirmed=true; 
+                    setupPhase=false; 
+                    setupPhaseEl.classList.add('hidden');
+                    setupInstructions.classList.add('hidden');
+                    turnIndicatorBox.classList.remove('hidden');
+                    setMessage('Game start. Player 1 begins.'); 
+                    updateBoards(); 
+                    currentPlayer=1; 
+                    updateStats(); 
+                }
+            }
+        });
+        
+        function resetGame(){
+            players[1].board = makeEmptyBoard(); 
+            players[1].ships=[]; 
+            players[2].board = makeEmptyBoard(); 
+            players[2].ships=[];
+            players[1].shots=0; 
+            players[1].hits=0; 
+            players[2].shots=0; 
+            players[2].hits=0;
+            gameOver=false; 
+            currentPlayer=1; 
+            enterSetup();
+        }
+
+        buildGrid(p1BoardEl,1); 
+        buildGrid(p2BoardEl,2);
+        
+        // Show mode selection on load
+        modeModal.classList.remove('hidden');
+
+        window._bs = {players,resetGame,placeAllRandomForPlayer};
+    </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Disease Spread Visual Simulator</title>
+    <!-- Import Chart.js for visualization -->
+    <script src="chart.umd.min.js"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 1100px; margin: 20px auto; background: #f4f4f9; display: flex; gap: 20px; flex-wrap: wrap;}
+        .panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .left-panel { flex: 1; min-width: 300px;}
+        .right-panel { flex: 2; display: flex; flex-direction: column; gap: 20px; min-width: 600px;}
+        .controls { background: #eef; padding: 15px; border-radius: 5px; margin-bottom: 20px;}
+        .presets { display: flex; gap: 5px; margin-bottom: 20px; flex-wrap: wrap;}
+        
+        canvas#simCanvas { background: #fff; border: 1px solid #ddd; border-radius: 5px; width: 100%; height: 350px; }
+        .chart-wrapper { position: relative; height: 250px; }
+        
+        .legend { display: flex; justify-content: space-around; font-size: 0.9em; margin-top: 5px; }
+        .dot { height: 10px; width: 10px; display: inline-block; border-radius: 50%; margin-right: 5px; }
+        
+        button { padding: 8px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        
+        .presets button.active { background: #ffc107; color: #000; font-weight: bold; border: 1px solid #d39e00; }
+        
+        .policy-btn { background: #28a745; margin-bottom: 8px; display: block; width: 100%; text-align: left; padding-left: 15px;}
+        .policy-btn.active { background: #dc3545; }
+        .vaccine-btn { background: #17a2b8; margin-bottom: 8px; display: block; width: 100%; text-align: left; padding-left: 15px;}
+        
+        label { display: flex; justify-content: space-between; align-items: center; font-size: 0.9em; margin-bottom: 10px;}
+        input[type="range"] { width: 50%; }
+    </style>
+</head>
+<body>
+
+<div class="left-panel panel">
+    <h1 style="margin-top: 0; font-size: 1.5em; color: #333;">Disease Lab ABM</h1>
+    
+    <h3 style="margin-bottom: 10px; font-size: 1.1em;">1. Scenarios</h3>
+    <div class="presets">
+        <button id="preset-covid" onclick="loadPreset('covid')">COVID-19</button>
+        <button id="preset-measles" onclick="loadPreset('measles')">Measles</button>
+        <button id="preset-ebola" onclick="loadPreset('ebola')">Ebola</button>
+        <button id="preset-cold" onclick="loadPreset('cold')">Cold</button>
+    </div>
+
+    <h3 style="margin-bottom: 10px; font-size: 1.1em;">2. Parameters</h3>
+    <div class="controls">
+        <label>Population (<span id="popVal">500</span>): <input type="range" id="population" min="50" max="1000" value="500"></label>
+        <label>Infection Risk (<span id="infectVal">50</span>%): <input type="range" id="infectRisk" min="1" max="100" value="50"></label>
+        <label>Illness Time (<span id="recovVal">200</span> ticks): <input type="range" id="recovTime" min="50" max="1000" value="200"></label>
+        <label>Lethality (<span id="lethalVal">2</span>%): <input type="range" id="lethality" min="0" max="50" step="0.5" value="2"></label>
+        <label>Immunity Loss (<span id="reinfectVal">0</span>): <input type="range" id="reinfection" min="0" max="2000" step="50" value="0"></label>
+        <label>Hospital Beds (<span id="hospVal">100</span>): <input type="range" id="capacity" min="10" max="500" value="100"></label>
+        
+        <div style="display:flex; gap:10px; margin-top: 15px;">
+            <button onclick="initSim()" style="flex:1;">Restart</button>
+            <button onclick="togglePause()" id="pauseBtn" style="flex:1; background:#6c757d;">Pause</button>
+        </div>
+    </div>
+
+    <h3 style="margin-bottom: 10px; font-size: 1.1em;">3. Public Policies</h3>
+    <div>
+        <button class="policy-btn" id="btnMask" onclick="togglePolicy('mask')">Enable Mask Mandate (-50% Risk)</button>
+        <button class="policy-btn" id="btnDist" onclick="togglePolicy('distancing')">Enable Social Distancing (Freeze 70%)</button>
+        <button class="vaccine-btn" onclick="triggerVaccination()">Vaccination Drive (Immunize 10%)</button>
+    </div>
+</div>
+
+<div class="right-panel panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 style="margin: 0; font-size: 1.2em;">Simulation Visualizer</h3>
+        <div style="font-weight: bold; padding: 5px 15px; background: #eef; border-radius: 5px; display:flex; gap: 15px;">
+            <span>Day: <span id="statDay">0</span></span>
+            <span style="color: #ff0000;">Total Infections: <span id="statInfected">1</span></span>
+            <span style="color: #444444;">Total Dead: <span id="statDead">0</span></span>
+        </div>
+    </div>
+    <canvas id="simCanvas" width="800" height="350"></canvas>
+    
+    <div class="legend" style="margin-bottom: 10px;">
+        <span><span class="dot" style="background:#00ff00"></span>Susceptible</span>
+        <span><span class="dot" style="background:#ff0000"></span>Infected</span>
+        <span><span class="dot" style="background:#0000ff"></span>Recovered</span>
+        <span><span class="dot" style="background:#444444"></span>Dead</span>
+        <span><span style="border-top: 2px dashed #ff0000; width: 15px; display:inline-block; margin-right:5px; vertical-align: middle;"></span>Hospital Limit</span>
+    </div>
+
+    <div class="chart-wrapper">
+        <canvas id="myChart"></canvas>
+    </div>
+</div>
+
+<script>
+    // Canvas & System
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const simWidth = canvas.width;
+    const simHeight = canvas.height;
+    
+    let agents = [];
+    let animationId;
+    let simRunning = false;
+    let tickCount = 0;
+    let totalHistoricalInfected = 1;
+
+    // Chart Configuration
+    let chart;
+    const ctxChart = document.getElementById('myChart').getContext('2d');
+
+    // DOM Inputs Map
+    const UI = {
+        pop: document.getElementById('population'),
+        popV: document.getElementById('popVal'),
+        infectRisk: document.getElementById('infectRisk'),
+        infectV: document.getElementById('infectVal'),
+        recovTime: document.getElementById('recovTime'),
+        recovV: document.getElementById('recovVal'),
+        lethality: document.getElementById('lethality'),
+        lethalV: document.getElementById('lethalVal'),
+        reinfect: document.getElementById('reinfection'),
+        reinfectV: document.getElementById('reinfectVal'),
+        capacity: document.getElementById('capacity'),
+        capacityV: document.getElementById('hospVal'),
+        pauseBtn: document.getElementById('pauseBtn')
+    };
+
+    // Active Policies State
+    let policies = {
+        mask: false,
+        distancing: false
+    };
+
+    // Presets configuration
+    const PRESETS = {
+        covid: { infectRisk: 60, recovTime: 400, lethality: 1.5, reinfection: 1000 },
+        measles: { infectRisk: 95, recovTime: 600, lethality: 0.5, reinfection: 0 },
+        ebola: { infectRisk: 25, recovTime: 300, lethality: 40, reinfection: 0 },
+        cold: { infectRisk: 40, recovTime: 200, lethality: 0, reinfection: 600 }
+    };
+
+    // Update Slider Labels
+    const updateDOM = () => {
+        UI.popV.innerText = UI.pop.value;
+        UI.infectV.innerText = UI.infectRisk.value;
+        UI.recovV.innerText = UI.recovTime.value;
+        UI.lethalV.innerText = UI.lethality.value;
+        let ri = UI.reinfect.value;
+        UI.reinfectV.innerText = ri == 0 ? "0 (Never)" : ri;
+        UI.capacityV.innerText = UI.capacity.value;
+    };
+    Object.values(UI).forEach(el => {
+        if(el.tagName === 'INPUT') el.addEventListener('input', updateDOM);
+    });
+
+    const clearPresets = () => {
+        document.querySelectorAll('.presets button').forEach(btn => btn.classList.remove('active'));
+    };
+
+    function loadPreset(key) {
+        clearPresets();
+        document.getElementById('preset-' + key).classList.add('active');
+        
+        const p = PRESETS[key];
+        UI.infectRisk.value = p.infectRisk;
+        UI.recovTime.value = p.recovTime;
+        UI.lethality.value = p.lethality;
+        UI.reinfection.value = p.reinfection;
+        updateDOM();
+        
+        // Changing presets cleanly resets the simulation to apply population physics
+        initSim(); 
+    }
+
+    function togglePolicy(key) {
+        policies[key] = !policies[key];
+        const btn = document.getElementById(key === 'mask' ? 'btnMask' : 'btnDist');
+        btn.classList.toggle('active');
+        
+        if (key === 'mask') {
+            btn.innerText = (policies.mask ? "Disable " : "Enable ") + "Mask Mandate (-50% Risk)";
+        } else {
+            btn.innerText = (policies.distancing ? "Disable " : "Enable ") + "Social Distancing (Freeze 70%)";
+            
+            // Immediately apply or remove freeze effect on the dots
+            agents.forEach(a => {
+                if(a.state !== 'D') {
+                    if (policies.distancing) {
+                        if (Math.random() < 0.70) {
+                            a.vx = 0;
+                            a.vy = 0;
+                        }
+                    } else {
+                        if (a.vx === 0 && a.vy === 0) {
+                            let angle = Math.random() * Math.PI * 2;
+                            a.vx = Math.cos(angle) * 1.5;
+                            a.vy = Math.sin(angle) * 1.5;
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    function triggerVaccination() {
+        let count = 0;
+        agents.forEach(a => {
+            // Convert 10% of existing susceptible population directly to Recovered/Immune
+            if(a.state === 'S' && Math.random() < 0.10) {
+                a.state = 'R';
+                a.timer = 0; // Fresh immunity
+                count++;
+            }
+        });
+        
+        // Briefly flash the canvas to show effect
+        ctx.fillStyle = "rgba(0, 255, 255, 0.2)";
+        ctx.fillRect(0, 0, simWidth, simHeight);
+    }
+
+    // Dot class
+    class Agent {
+        constructor() {
+            this.x = Math.random() * (simWidth - 10) + 5;
+            this.y = Math.random() * (simHeight - 10) + 5;
+            let angle = Math.random() * Math.PI * 2;
+            this.vx = Math.cos(angle) * 1.5;
+            this.vy = Math.sin(angle) * 1.5;
+            
+            this.state = 'S'; // S, I, R, D
+            this.radius = 3.5;
+            this.timer = 0; // Tracks duration of illness or immunity
+        }
+
+        update() {
+            if(this.state === 'D') return; // Dead don't move
+
+            this.x += this.vx;
+            this.y += this.vy;
+
+            // Wall bounces
+            if (this.x < this.radius || this.x > simWidth - this.radius) this.vx *= -1;
+            if (this.y < this.radius || this.y > simHeight - this.radius) this.vy *= -1;
+
+            if (this.state === 'I' || this.state === 'R') {
+                this.timer++;
+            }
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            switch(this.state) {
+                case 'S': ctx.fillStyle = '#00ff00'; break;
+                case 'I': ctx.fillStyle = '#ff0000'; break;
+                case 'R': ctx.fillStyle = '#0000ff'; break;
+                case 'D': ctx.fillStyle = '#444444'; break;
+            }
+            ctx.fill();
+            
+            // Draw a subtle halo for masked susceptible people visually to aid understanding
+            if (policies.mask && this.state === 'S') {
+                ctx.strokeStyle = "rgba(255,255,255,0.4)";
+                ctx.strokeRect(this.x-4, this.y-4, 8, 8); 
+            }
+        }
+    }
+
+    function initChart() {
+        if(chart) chart.destroy();
+        chart = new Chart(ctxChart, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Susceptible', borderColor: '#00ff00', data: [], pointRadius: 0, borderWidth: 2, fill: true, backgroundColor: 'rgba(0, 255, 0, 0.1)'},
+                    { label: 'Infected', borderColor: '#ff0000', data: [], pointRadius: 0, borderWidth: 2, fill: true, backgroundColor: 'rgba(255, 0, 0, 0.1)'},
+                    { label: 'Recovered', borderColor: '#0000ff', data: [], pointRadius: 0, borderWidth: 2, fill: true, backgroundColor: 'rgba(0, 0, 255, 0.1)'},
+                    { label: 'Dead', borderColor: '#444444', data: [], pointRadius: 0, borderWidth: 2, fill: true, backgroundColor: 'rgba(68, 68, 68, 0.1)'},
+                    { label: 'Hospital Limit', borderColor: '#ff0000', borderDash: [5, 5], data: [], pointRadius: 0, borderWidth: 2 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                scales: { 
+                    x: { display: false }, 
+                    y: { min: 0 } 
+                },
+                plugins: { legend: { display: false } }, // Custom legend used in DOM instead
+                interaction: { mode: 'index', intersect: false }
+            }
+        });
+    }
+
+    function initSim() {
+        if(animationId) cancelAnimationFrame(animationId);
+        
+        // Reset states
+        agents = [];
+        tickCount = 0;
+        totalHistoricalInfected = 1;
+        
+        // Reset Stats UI
+        document.getElementById('statDay').innerText = '0';
+        document.getElementById('statInfected').innerText = '1';
+        document.getElementById('statDead').innerText = '0';
+        
+        // Initialize population
+        let pop = parseInt(UI.pop.value);
+        for(let i=0; i<pop; i++) {
+            let a = new Agent();
+            if(i === 0) a.state = 'I'; // 1 Patient Zero to start chain
+            agents.push(a);
+        }
+
+        // Apply distancing instantly if the policy button is already marked active
+        if(policies.distancing) {
+            agents.forEach(a => {
+                if(Math.random() < 0.70) { a.vx = 0; a.vy = 0; }
+            });
+        }
+
+        initChart();
+        updateDOM();
+        
+        simRunning = true;
+        UI.pauseBtn.innerText = "Pause";
+        UI.pauseBtn.disabled = false;
+        
+        tickLoop();
+    }
+
+    function togglePause() {
+        simRunning = !simRunning;
+        UI.pauseBtn.innerText = simRunning ? "Pause" : "Resume";
+        if(simRunning) {
+            tickLoop();
+        }
+    }
+
+    function tickLoop() {
+        if(!simRunning) return;
+
+        // Visual clears
+        ctx.clearRect(0, 0, simWidth, simHeight);
+
+        // Trackers
+        let S=0, I=0, R=0, D=0;
+
+        // Fetch user-defined math configs
+        const capacity = parseInt(UI.capacity.value);
+        let baseLethality = parseFloat(UI.lethality.value) / 100;
+        const recovTime = parseInt(UI.recovTime.value);
+        const reinfectTime = parseInt(UI.reinfect.value);
+        const infectRisk = parseFloat(UI.infectRisk.value) / 100;
+
+        // Gather count
+        agents.forEach(a => {
+            if(a.state === 'S') S++;
+            else if(a.state === 'I') I++;
+            else if(a.state === 'R') R++;
+            else D++;
+        });
+
+        // The Collapse Metric - Double death outcomes if hospitals lack capacity
+        if(I > capacity) { 
+            baseLethality *= 2; 
+        }
+
+        // Apply Mask Policy Math dynamically
+        let curRisk = policies.mask ? infectRisk * 0.5 : infectRisk;
+        
+        // Fast square distance threshold calculation (radius 3.5 * 2)^2 = ~49
+        const infectionDistSq = 49; 
+
+        // Update loop
+        for(let i=0; i < agents.length; i++) {
+            let a = agents[i];
+            
+            // Only update active agents (optimization)
+            if (a.state !== 'D') {
+                 // Check if they resolve the illness
+                if (a.state === 'I') {
+                    if (a.timer > recovTime) {
+                        if (Math.random() < baseLethality) {
+                            a.state = 'D';
+                            a.vx = 0; a.vy = 0;
+                            // Need to readjust D count for chart if it happens mid-loop, 
+                            // but doing count at start of loop is usually fine for large N
+                        } else {
+                            a.state = 'R';
+                            a.timer = 0;
+                        }
+                    } else {
+                        // While infected, check interactions with susceptible agents
+                        for (let j=i+1; j < agents.length; j++) {
+                            let b = agents[j];
+                            
+                            // Only calculate if one is S and one is I
+                            if (b.state === 'S') {
+                                let dx = a.x - b.x;
+                                let dy = a.y - b.y;
+                                if (dx*dx + dy*dy < infectionDistSq) { 
+                                    if (Math.random() < curRisk) {
+                                        b.state = 'I';
+                                        b.timer = 0;
+                                        totalHistoricalInfected++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } 
+                else if (a.state === 'S') {
+                     // S colliding with I (since above loop checks j=i+1, we must also check previous IDs)
+                     for (let j=0; j < i; j++) {
+                        let b = agents[j];
+                        if (b.state === 'I') {
+                             let dx = a.x - b.x;
+                             let dy = a.y - b.y;
+                             if (dx*dx + dy*dy < infectionDistSq) {
+                                 if (Math.random() < curRisk) {
+                                     a.state = 'I';
+                                     a.timer = 0;
+                                     totalHistoricalInfected++;
+                                     break;
+                                 }
+                             }
+                        }
+                     }
+                }
+                else if (a.state === 'R') {
+                    // Waning Immunity logic
+                    if (reinfectTime > 0 && a.timer > reinfectTime) {
+                        a.state = 'S';
+                        a.timer = 0; // Fresh susceptible state
+                    }
+                }
+            }
+
+            a.update();
+            a.draw();
+        }
+
+        // Update Chart visually roughly 4 times per second (every 15 frames) for performance
+        if(tickCount % 15 === 0) {
+            chart.data.labels.push(tickCount);
+            chart.data.datasets[0].data.push(S);
+            chart.data.datasets[1].data.push(I);
+            chart.data.datasets[2].data.push(R);
+            chart.data.datasets[3].data.push(D);
+            // Re-fill the constant capacity array
+            chart.data.datasets[4].data = new Array(chart.data.labels.length).fill(capacity);
+            
+            // Auto lock the Y-axis scale to the total population cap
+            chart.options.scales.y.max = agents.length + 10;
+            chart.update();
+            
+            // Update Dashboard metrics (60 ticks ~ 1 simulated day)
+            document.getElementById('statDay').innerText = Math.floor(tickCount / 60);
+            document.getElementById('statInfected').innerText = totalHistoricalInfected;
+            document.getElementById('statDead').innerText = D;
+        }
+
+        tickCount++;
+        
+        // Final sanity break if disease is utterly and completely extinct (0 infected)
+        if(I === 0) {
+            simRunning = false;
+            UI.pauseBtn.innerText = "Simulation Ended";
+            UI.pauseBtn.disabled = true;
+        }
+
+        if(simRunning) {
+            animationId = requestAnimationFrame(tickLoop);
+        }
+    }
+
+    // Clear preset highlighting if core disease properties are manually tweaked
+    [UI.infectRisk, UI.recovTime, UI.lethality, UI.reinfect].forEach(el => {
+        el.addEventListener('input', clearPresets);
+    });
+
+    // Bind slider events
+    UI.pop.addEventListener('input', initSim);
+
+    // Boot
+    initSim();
+</script>
+
+</body>
+</html>
