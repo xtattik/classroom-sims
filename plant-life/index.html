@@ -1,321 +1,1136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Time-Based Plant Life Simulator</title>
-  <style>
-    body { font-family: sans-serif; background: #f4f7f4; display: flex; flex-direction: column; align-items: center; padding: 20px; }
-    .dashboard { display: grid; grid-template-columns: 300px 500px; gap: 20px; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-    .controls { display: flex; flex-direction: column; gap: 15px; }
-    canvas { background: linear-gradient(#87CEEB, #E0F7FA); border-radius: 10px; border: 2px solid #bbb; }
-    .status-bar { height: 20px; background: #eee; border-radius: 10px; overflow: hidden; margin-top: 5px; }
-    .status-fill { height: 100%; transition: width 0.3s; }
-    .btn { padding: 10px; cursor: pointer; background: #2e7d32; color: white; border: none; border-radius: 5px; font-weight: bold; }
-    .btn:hover { background: #1b5e20; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Needs Explorer</title>
+<style>
+:root{
+  --leaf:#2e7d4f; --leaf-dark:#1d5a37; --leaf-soft:#e5f2ea; --bg:#f4f7f2; --card:#fff;
+  --ink:#1d2a22; --muted:#5b6b61; --line:#dde6df; --radius:14px;
+  --low:#c77700; --low-soft:#fff3df; --ok:#2e7d4f; --ok-soft:#e3f4e9; --high:#c0392b; --high-soft:#fde8e5;
+  --potA:#0f8b8d; --potB:#e07a1f; --potC:#7b4fb3;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:15px}
+header{background:linear-gradient(120deg,var(--leaf-dark),var(--leaf));color:#fff;padding:16px 20px 14px}
+header .wrap{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;justify-content:space-between}
+header h1{margin:0;font-size:1.55rem;font-weight:600;letter-spacing:.01em}
+header p{margin:2px 0 0;opacity:.9;font-size:.92rem}
+.mode{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mode span{font-size:.85rem;opacity:.85;margin-right:2px}
+.chip{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:5px 13px;font:inherit;font-size:.88rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:#fff;color:var(--leaf-dark);border-color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+
+main{max-width:1500px;margin:0 auto;padding:16px 16px 30px;display:grid;gap:16px;
+  grid-template-columns:300px minmax(0,1fr) 330px;grid-template-areas:"ctrl stage why" "data data data"}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:0 2px 10px rgba(20,60,35,.05)}
+.card h2{margin:0 0 10px;font-size:1.02rem;font-weight:650;color:var(--leaf-dark);display:flex;align-items:center;gap:8px}
+#ctrl{grid-area:ctrl;display:flex;flex-direction:column;gap:14px}
+#stageCard{grid-area:stage;padding:0;overflow:hidden;display:flex;flex-direction:column}
+#why{grid-area:why;display:flex;flex-direction:column;gap:14px}
+#data{grid-area:data;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+
+/* time bar */
+.timebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafcf9}
+.daybox{font-weight:700;font-size:1.05rem;min-width:84px}
+.daybox small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:6px 10px;font:inherit;font-size:.86rem;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--leaf);color:#fff;font-weight:600}
+.btn{border:1px solid var(--leaf);background:var(--leaf);color:#fff;border-radius:9px;padding:7px 13px;font:inherit;font-size:.88rem;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--leaf-dark)}
+.btn.ghost{background:#fff;color:var(--leaf-dark)}
+.btn.ghost:hover{background:var(--leaf-soft)}
+.toggles{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:.86rem}
+.toggles label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#stageWrap{position:relative;flex:1;min-height:300px}
+#stage{display:block;width:100%;height:100%}
+.stagenote{font-size:.8rem;color:var(--muted);padding:8px 14px;border-top:1px solid var(--line)}
+
+/* controls */
+.pottabs{display:flex;gap:6px;margin-bottom:10px}
+.pottabs button{flex:1;border:2px solid var(--line);background:#fff;border-radius:9px;padding:6px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
+.pottabs button[aria-pressed="true"]{color:#fff}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label,.flabel{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.field label span.v,.flabel span.v{font-weight:500;color:var(--muted);font-size:.85rem;text-align:right}
+select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input[type=range]{width:100%;accent-color:var(--leaf)}
+.soilseg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.soilseg button{border:0;border-right:1px solid var(--line);background:#fff;padding:7px 4px;font:inherit;font-size:.86rem;cursor:pointer}
+.soilseg button:last-child{border-right:0}
+.soilseg button[aria-pressed="true"]{background:var(--leaf);color:#fff;font-weight:600}
+.hint{font-size:.78rem;color:var(--muted);margin-top:3px}
+.fair{border-radius:10px;padding:9px 11px;font-size:.86rem;margin-top:10px}
+.fair.good{background:var(--ok-soft);color:var(--leaf-dark)}
+.fair.bad{background:var(--high-soft);color:#8c2a1f}
+.fair.same{background:var(--low-soft);color:#7a4a00}
+.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.86rem}
+.info dt{font-weight:600;color:var(--muted)}
+.info dd{margin:0}
+.info .sci{font-style:italic;color:var(--muted);font-weight:400;font-size:.85rem}
+.info p{font-size:.86rem;margin:8px 0 0;background:var(--leaf-soft);border-radius:8px;padding:8px 10px}
+
+/* why panel */
+.overall{display:flex;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-weight:600}
+.overall .big{font-size:1.5rem;line-height:1}
+.overall.ok{background:var(--ok-soft);color:var(--leaf-dark)}
+.overall.warn{background:var(--low-soft);color:#7a4a00}
+.overall.bad{background:var(--high-soft);color:#8c2a1f}
+.overall.dead{background:#eceae6;color:#5b544a}
+.overall small{display:block;font-weight:500;font-size:.8rem;opacity:.9}
+.factor{border-top:1px solid var(--line);padding:9px 0}
+.factor:first-of-type{border-top:0}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:.9rem}
+.pill{font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.low{background:var(--low-soft);color:var(--low)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.high{background:var(--high-soft);color:var(--high)}
+.rbar{position:relative;height:10px;border-radius:5px;background:#eef1ee;margin:7px 0 5px}
+.rbar .band{position:absolute;top:0;bottom:0;background:#9fd4b1;border-radius:5px}
+.rbar .mark{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.rbar .ends{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted)}
+.factor p{margin:20px 0 0;font-size:.84rem;color:var(--muted)}
+.meters{display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center;font-size:.84rem}
+.meter{height:9px;background:#eef1ee;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px;transition:width .2s}
+.log{max-height:190px;overflow-y:auto;font-size:.84rem;margin:0;padding:0;list-style:none}
+.log li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.log li b{font-weight:650}
+
+/* data */
+.graphhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.graphhead h2{margin:0}
+#graph{width:100%;height:260px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.qs{margin:0;padding-left:20px;font-size:.88rem}
+.qs li{margin-bottom:6px}
+.side{display:flex;flex-direction:column;gap:16px}
+footer{max-width:1500px;margin:0 auto;padding:0 16px 24px;color:var(--muted);font-size:.8rem}
+
+@media (max-width:1250px){
+  main{grid-template-columns:290px minmax(0,1fr);grid-template-areas:"ctrl stage" "why why" "data data"}
+  #why{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+}
+@media (max-width:820px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "ctrl" "why" "data";padding:10px}
+  #why,#data{grid-template-columns:minmax(0,1fr)}
+  #why{display:flex}
+  header h1{font-size:1.3rem}
+  .toggles{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){ .meter i{transition:none} }
+</style>
 </head>
 <body>
-
-  <h1>⏳ Real-Time Plant Life Cycle</h1>
-
-  <div class="dashboard">
-    <div class="controls">
-      <button class="btn" onclick="resetSim()">Seed New Plant</button>
-      
-      <label>Select Species:</label>
-      <select id="species" onchange="resetSim()">
-        <option value="waratah">Waratah (Clay Specialist)</option>
-        <option value="daisy">Common Daisy (Loam/Balanced)</option>
-        <option value="banksia">Banksia (Sand Specialist)</option>
-        <option value="sunflower">Sunflower (Sun-Loving)</option>
-        <option value="cactus">Saguaro Cactus (Arid, low water)</option>
-        <option value="fern">Forest Fern (Shade & Moisture)</option>
-      </select>
-
-      <label>Soil Environment:</label>
-      <select id="soilType" onchange="resetSim()">
-        <option value="sand">Coastal Sand</option>
-        <option value="clay">Heavy Clay</option>
-        <option value="loam">Garden Loam</option>
-      </select>
-
-      <hr>
-      <label>Current Sunlight: <span id="sunVal">50</span>%</label>
-      <input type="range" id="sunlight" min="0" max="100" value="50">
-
-      <label>Current Water: <span id="waterVal">50</span>%</label>
-      <input type="range" id="water" min="0" max="100" value="50">
-
-      <div>
-        Health: <div class="status-bar"><div id="healthFill" class="status-fill" style="width: 100%; background: #4caf50;"></div></div>
-        Maturity: <div class="status-bar"><div id="growthFill" class="status-fill" style="width: 0%; background: #2196f3;"></div></div>
-        Day Count: <span id="dayCount">0</span>
-        Days to Maturity: <span id="maturityDay">-</span>
-        Days of Death: <span id="deathDay">-</span>
-      </div>
-      <p id="msg" style="font-style: italic; color: #555;"></p>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>🌱 Plant Needs Explorer</h1>
+      <p>Change light, water, soil and temperature. Watch how each plant responds, and find out why.</p>
     </div>
-
-    <canvas id="plantCanvas" width="500" height="500"></canvas>
+    <div class="mode" role="group" aria-label="Number of pots">
+      <span>Pots:</span>
+      <button class="chip" data-pots="1" aria-pressed="true">1 · Explore</button>
+      <button class="chip" data-pots="2" aria-pressed="false">2 · Compare</button>
+      <button class="chip" data-pots="3" aria-pressed="false">3 · Fair test</button>
+    </div>
   </div>
+</header>
+
+<main>
+  <section id="ctrl">
+    <div class="card">
+      <h2>🪴 Set up <span id="ctrlPotName">the pot</span></h2>
+      <div class="pottabs" id="potTabs" hidden></div>
+      <div class="field">
+        <label for="species">Plant</label>
+        <select id="species"></select>
+        <div class="hint">Changing the plant replants this pot.</div>
+      </div>
+      <div class="field">
+        <div class="flabel">Soil type <span class="v" id="soilV"></span></div>
+        <div class="soilseg" id="soilSeg" role="group" aria-label="Soil type">
+          <button data-soil="sand">Sandy</button>
+          <button data-soil="loam">Loam</button>
+          <button data-soil="clay">Clay</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="light">☀️ Light <span class="v" id="lightV"></span></label>
+        <input type="range" id="light" min="0" max="100" step="5">
+      </div>
+      <div class="field">
+        <label for="water">💧 Watering <span class="v" id="waterV"></span></label>
+        <input type="range" id="water" min="0" max="100" step="5">
+      </div>
+      <div class="field">
+        <label for="temp">🌡️ Temperature <span class="v" id="tempV"></span></label>
+        <input type="range" id="temp" min="0" max="45" step="1">
+      </div>
+      <div id="fairBox" hidden></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn ghost" id="copyBtn" hidden>Copy to all pots</button>
+      </div>
+    </div>
+    <div class="card info" id="infoCard"></div>
+  </section>
+
+  <section class="card" id="stageCard" aria-label="Plant view">
+    <div class="timebar">
+      <div class="daybox" id="dayBox">Day 0<small>since planting</small></div>
+      <div class="seg" role="group" aria-label="Speed" id="speedSeg">
+        <button data-speed="0" title="Pause">⏸</button>
+        <button data-speed="1">1×</button>
+        <button data-speed="2">2×</button>
+        <button data-speed="5">5×</button>
+        <button data-speed="10">10×</button>
+        <button data-speed="20">20×</button>
+      </div>
+      <button class="btn ghost" id="stepBtn" title="Move forward one day">+1 day</button>
+      <button class="btn" id="replantBtn">🌱 Plant again</button>
+      <div class="toggles">
+        <label><input type="checkbox" id="tTransport"> Show xylem &amp; phloem</label>
+        <label><input type="checkbox" id="tWeather"> Weather varies</label>
+      </div>
+    </div>
+    <div id="stageWrap"><canvas id="stage" role="img" aria-label="Plants growing in pots"></canvas></div>
+    <div class="stagenote" id="stageNote">1× = one day per second. Day and night are shown at 1× and 2× only.</div>
+  </section>
+
+  <section id="why">
+    <div class="card">
+      <h2 style="flex-wrap:wrap">🔍 What's happening? <span id="whyPot" style="font-weight:500;color:var(--muted);font-size:.9rem;white-space:nowrap"></span></h2>
+      <div id="overall" class="overall ok"></div>
+      <div id="factors"></div>
+    </div>
+    <div class="card">
+      <h2>📊 Plant status</h2>
+      <div class="meters" id="meters"></div>
+      <h2 style="margin-top:14px">📝 Diary</h2>
+      <ul class="log" id="log" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="card">
+      <div class="graphhead">
+        <h2>📈 Results graph</h2>
+        <div class="seg" role="group" aria-label="Graph shows" id="metricSeg">
+          <button data-metric="height" aria-pressed="true">Height (cm)</button>
+          <button data-metric="health" aria-pressed="false">Health (%)</button>
+        </div>
+      </div>
+      <canvas id="graph" aria-label="Line graph of results"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <div class="graphhead">
+          <h2>🧾 Results table</h2>
+          <button class="btn ghost" id="csvBtn">⬇ Download data (CSV)</button>
+        </div>
+        <div class="tablewrap"><table id="resTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>❓ Questions to investigate</h2>
+        <ol class="qs">
+          <li>Grow a <b>Waratah</b> in sandy soil, loam and clay (3 pots, same watering). Which soil holds the most water? Which pot does best, and why?</li>
+          <li>Find the light level where a <b>Soft Tree Fern</b> starts to struggle. Try the same light on a <b>Coast Banksia</b>. What do you notice?</li>
+          <li>Raise the temperature to 36 °C without changing the watering. What happens to the soil moisture, and why?</li>
+          <li><b>Old Man Saltbush</b> survives with very little water. Which features of its leaves might help?</li>
+          <li>Turn on <b>Show xylem &amp; phloem</b> at 1×. Which way does water travel? When does sugar stop moving, and why?</li>
+          <li>Plan a fair test of your own. What is your independent variable? What do you measure? What do you keep the same?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>This is a model. The numbers are simplified to show patterns, so they are not exact real-world values. Real ferns grow from spores, not seeds, so the fern starts as a young plant.</footer>
 
 <script>
-  const canvas = document.getElementById('plantCanvas');
-  const ctx = canvas.getContext('2d');
+'use strict';
+// ════════════════════════════════════════════════════════════
+//  PLANT DATA
+//  light / moist: 0–100 scales.  temp: °C.  "just right" ranges.
+// ════════════════════════════════════════════════════════════
+const SPECIES = {
+  waratah: { name:'Waratah', sci:'Telopea speciosissima', light:[45,80], moist:[30,60], temp:[10,28],
+    soil:{sand:'good', loam:'ok', clay:'poor'}, days:50, maxH:150, vis:.78, style:'waratah', leaf:'#2f6b3a',
+    home:'Sandstone ridges and forests around Sydney, NSW', flower:'Large red flower heads in spring',
+    fact:'The Waratah is the floral emblem of NSW. It grows naturally in shallow sandy soil over sandstone, where water drains away quickly.' },
+  banksia: { name:'Coast Banksia', sci:'Banksia integrifolia', light:[60,100], moist:[20,50], temp:[8,32],
+    soil:{sand:'good', loam:'ok', clay:'poor'}, days:55, maxH:180, vis:.88, style:'banksia', leaf:'#3d6b3c',
+    home:'Coastal sand dunes along eastern Australia', flower:'Pale yellow flower spikes, full of nectar',
+    fact:'Coast Banksias cope with salty wind and dry, sandy soil. Honeyeaters, possums and bats feed on the nectar in their flower spikes.' },
+  kpaw: { name:'Kangaroo Paw', sci:'Anigozanthos manglesii', light:[65,100], moist:[20,45], temp:[12,32],
+    soil:{sand:'good', loam:'ok', clay:'poor'}, days:45, maxH:90, vis:.62, style:'kpaw', leaf:'#4c7a3a',
+    home:'Sandy heaths of south-west Western Australia', flower:'Furry red-and-green tube flowers shaped like a paw',
+    fact:'The Red and Green Kangaroo Paw is the floral emblem of WA. Honeyeaters pollinate it: pollen brushes onto the bird’s head while it drinks nectar.' },
+  fern: { name:'Soft Tree Fern', sci:'Dicksonia antarctica', light:[10,40], moist:[60,85], temp:[6,24],
+    soil:{sand:'poor', loam:'good', clay:'ok'}, days:60, maxH:120, vis:.72, style:'fern', leaf:'#3f8a3a',
+    home:'Cool, damp, shady gullies in south-east Australia and Tasmania', flower:'No flowers: makes spores under its fronds',
+    fact:'Ferns don’t make flowers or seeds. When mature, brown spore cases form under the fronds, and the tiny spores blow away to grow new ferns.' },
+  saltbush: { name:'Old Man Saltbush', sci:'Atriplex nummularia', light:[65,100], moist:[5,35], temp:[12,40],
+    soil:{sand:'good', loam:'good', clay:'good'}, days:50, maxH:100, vis:.6, style:'saltbush', leaf:'#8fa78f',
+    home:'Dry inland plains of Australia', flower:'Tiny flowers, then small winged fruits',
+    fact:'Saltbush leaves are covered in tiny pale scales that reflect sunlight and trap moist air, so the plant loses less water.' },
+  sunflower: { name:'Sunflower', sci:'Helianthus annuus', light:[75,100], moist:[45,70], temp:[16,32],
+    soil:{sand:'ok', loam:'good', clay:'ok'}, days:40, maxH:200, vis:.95, style:'sunflower', leaf:'#3b8a2e',
+    home:'Originally from North America; a common garden crop', flower:'Huge yellow flower heads',
+    fact:'Young sunflower heads turn to follow the Sun across the sky. Each “flower” is really hundreds of tiny flowers packed together.' },
+  bean: { name:'Green Bean', sci:'Phaseolus vulgaris', light:[55,90], moist:[40,65], temp:[15,28],
+    soil:{sand:'ok', loam:'good', clay:'ok'}, days:28, maxH:50, vis:.48, style:'bean', leaf:'#4a9a3a',
+    home:'A vegetable garden crop', flower:'Small white flowers, then bean pods',
+    fact:'Beans grow fast, which makes them great for classroom experiments. You can see results in a few weeks.' },
+};
+const SOILS = {
+  sand:{ name:'Sandy', shift:-15, colour:[222,196,150], desc:'drains fast, few nutrients' },
+  loam:{ name:'Loam',  shift:0,   colour:[110,78,48],   desc:'holds some water, rich' },
+  clay:{ name:'Clay',  shift:15,  colour:[160,96,64],   desc:'holds water, drains slowly' },
+};
+const SOIL_WHY = {
+  good: (sp, so) => `${SOILS[so].name} soil suits the ${sp.name}.`,
+  ok:   (sp, so) => `The ${sp.name} can grow in ${SOILS[so].name.toLowerCase()} soil, but a little more slowly.`,
+  poor: (sp, so) => ({
+    clay: `Clay holds water and drains slowly. ${sp.name} roots need well-drained soil and start to rot.`,
+    sand: `Sandy soil dries out fast and holds few nutrients. The ${sp.name} needs rich, damp soil.`,
+    loam: `Loam is not a good match for the ${sp.name}.`,
+  })[so],
+};
+const POT_COLOURS = ['#0f8b8d', '#e07a1f', '#7b4fb3'];
+const POT_NAMES = ['A', 'B', 'C'];
 
-  let health = 100;
-  let maturity = 0;
-  let dayCount = 0;
-  let dayTimer = 0; // milliseconds
-  let dayToMaturity = null;
-  let dayOfDeath = null;
-  let isDead = false;
+// ════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════
+function newPot(settings) {
+  return Object.assign({ species:'waratah', soil:'sand', light:65, water:45, temp:22 }, settings, {
+    age:0, g:0, health:100, dead:false, flowered:null, died:null, condition:null,
+    history:[{ day:0, height:0, health:100 }], last:null, rootRot:0,
+  });
+}
+const S = {
+  pots:[ newPot() ], sel:0, speed:2, clock:0, day:0,
+  transport:false, weather:false, metric:'height', log:[],
+};
 
-  const speciesData = {
-    waratah: { idealSun: 60, idealWater: 80, favSoil: 'clay', color: '#d32f2f', flowerShape: 'waratah' },
-    daisy: { idealSun: 70, idealWater: 60, favSoil: 'loam', color: '#ffeb3b', flowerShape: 'daisy' },
-    banksia: { idealSun: 90, idealWater: 30, favSoil: 'sand', color: '#fb8c00', flowerShape: 'banksia' },
-    sunflower: { idealSun: 85, idealWater: 70, favSoil: 'loam', color: '#ffeb3b', flowerShape: 'sunflower' },
-    cactus: { idealSun: 95, idealWater: 20, favSoil: 'sand', color: '#2e7d32', flowerShape: 'cactus' },
-    fern: { idealSun: 30, idealWater: 85, favSoil: 'clay', color: '#388e3c', flowerShape: 'fern' }
+// ════════════════════════════════════════════════════════════
+//  MODEL
+// ════════════════════════════════════════════════════════════
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function rangeCheck(v, [lo, hi], width) {
+  if (v < lo) return { state:'low', stress:Math.min((lo - v) / width, 1.5) };
+  if (v > hi) return { state:'high', stress:Math.min((v - hi) / width, 1.5) };
+  return { state:'ok', stress:0 };
+}
+
+// Work out how the pot's conditions affect the plant.
+// env lets the daily step pass in weather-varied values.
+function assess(pot, env = pot) {
+  const sp = SPECIES[pot.species];
+  const soil = SOILS[pot.soil];
+  const heatLoss = Math.max(0, env.temp - 28) * 1.5;   // hot days dry the soil faster
+  const moist = clamp(env.water + soil.shift - heatLoss, 0, 100);
+  const L = rangeCheck(env.light, sp.light, 25);
+  const W = rangeCheck(moist, sp.moist, 22);
+  const T = rangeCheck(env.temp, sp.temp, 8);
+  const fit = sp.soil[pot.soil];
+  const soilStress = { good:0, ok:0.15, poor:0.55 }[fit];
+  const factors = [
+    { key:'light', label:'Light', icon:'☀️', value:env.light, range:sp.light, max:100, ...L,
+      why:{ low:'Not enough light for photosynthesis, so the plant can’t make enough sugar (food) to grow.',
+            ok:'Enough light for photosynthesis without scorching the leaves.',
+            high:'Too much direct sun for this plant. Its leaves scorch and dry out.' }[L.state],
+      ends:['Shade','Full sun'] },
+    { key:'water', label:'Water in the soil', icon:'💧', value:moist, range:sp.moist, max:100, ...W,
+      why:{ low:'The soil is too dry. Without water moving up the xylem, cells go floppy and the plant wilts.',
+            ok:'The roots can take up all the water the plant needs.',
+            high:'The soil is waterlogged. Roots can’t get the oxygen they need, so they start to rot.' }[W.state]
+          + soilNote(pot, env, heatLoss),
+      ends:['Dry','Soaked'] },
+    { key:'temp', label:'Temperature', icon:'🌡️', value:env.temp, range:sp.temp, max:45, ...T, unit:'°C',
+      why:{ low:'Too cold. Chemical reactions in the plant’s cells slow down, so it grows slowly.',
+            ok:'A comfortable temperature for this plant.',
+            high:'Too hot. The plant loses water through its leaves faster than its roots can replace it.' }[T.state],
+      ends:['0 °C','45 °C'] },
+  ];
+  const total = L.stress + W.stress + T.stress + soilStress;
+  let growth = 1;
+  [L, W, T].forEach(f => growth *= 1 - 0.6 * Math.min(f.stress, 1));
+  growth *= 1 - soilStress * 0.6;
+  // The plant can't photosynthesise much in deep shade even inside its range
+  growth *= clamp(0.45 + env.light / 100, 0.45, 1.1);
+  return { sp, moist, factors, fit, soilStress, total, growth };
+}
+
+function soilNote(pot, env, heatLoss) {
+  const bits = [];
+  if (pot.soil === 'sand') bits.push(' Sandy soil drains fast, so less water stays for the roots.');
+  if (pot.soil === 'clay') bits.push(' Clay holds on to water, so the soil stays wetter.');
+  if (heatLoss > 0) bits.push(' The heat is drying the soil out faster.');
+  return bits.join('');
+}
+
+function mainCause(a) {
+  let worst = null;
+  a.factors.forEach(f => { if (f.stress > 0 && (!worst || f.stress > worst.stress)) worst = f; });
+  if (a.soilStress >= 0.55 && (!worst || a.soilStress >= worst.stress)) return 'the wrong soil type';
+  if (!worst) return null;
+  const words = { light:{low:'too little light', high:'too much sun'}, water:{low:'soil too dry', high:'waterlogged soil'},
+                  temp:{low:'too cold', high:'too hot'} };
+  return words[worst.key][worst.state];
+}
+
+function stepDay(pot, idx) {
+  if (pot.dead) return;
+  const env = { light:pot.light, water:pot.water, temp:pot.temp };
+  if (S.weather) {
+    env.light = clamp(pot.light + (Math.random() * 30 - 15), 0, 100);
+    env.water = clamp(pot.water + (Math.random() * 24 - 12), 0, 100);
+    env.temp  = clamp(pot.temp + (Math.random() * 8 - 4), 0, 45);
+  }
+  const a = assess(pot, env);
+  pot.age++;
+  // Health
+  if (a.total < 0.25) pot.health = Math.min(100, pot.health + 4);
+  else pot.health -= (a.total - 0.25) * 6;
+  // Growth (slows as the plant approaches full size; stops when very unhealthy)
+  const hf = pot.health < 30 ? 0 : pot.health / 100;
+  pot.g = Math.min(1, pot.g + (1 / a.sp.days) * a.growth * hf * (1.2 - 0.4 * pot.g));
+  // Root rot builds up in waterlogged soil (visual)
+  const wf = a.factors[1];
+  pot.rootRot = clamp(pot.rootRot + (wf.state === 'high' ? 0.06 * wf.stress : -0.03), 0, 1);
+
+  const name = `Pot ${POT_NAMES[idx]}`;
+  if (pot.health <= 0) {
+    pot.health = 0; pot.dead = true; pot.died = pot.age;
+    addLog(idx, `<b>${name}</b> (${a.sp.name}) died on day ${pot.age}. Main cause: ${mainCause(assess(pot)) || 'stress'}.`);
+  } else {
+    const cond = a.total < 0.25 ? 'thriving' : (pot.health < 40 ? 'dying' : 'stressed');
+    if (cond !== pot.condition) {
+      const cause = mainCause(a);
+      const msg = cond === 'thriving' ? `is healthy and growing well.`
+                : cond === 'stressed' ? `is under stress (${cause}).`
+                : `is in serious trouble (${cause}).`;
+      if (pot.condition !== null || cond !== 'thriving') addLog(idx, `Day ${pot.age}: <b>${name}</b> ${msg}`);
+      pot.condition = cond;
+    }
+    if (pot.flowered === null && pot.g >= 0.85 && pot.health >= 50) {
+      pot.flowered = pot.age;
+      const what = a.sp.style === 'fern' ? 'has mature fronds with spores' : 'is flowering';
+      addLog(idx, `Day ${pot.age}: <b>${name}</b> ${what}! 🌸`);
+    }
+  }
+  pot.history.push({ day:pot.age, height:+(pot.g * a.sp.maxH).toFixed(1), health:Math.round(pot.health) });
+}
+
+function addLog(idx, html) {
+  S.log.unshift({ idx, html });
+  if (S.log.length > 60) S.log.pop();
+  renderLog();
+}
+
+function advanceDay() {
+  S.day++;
+  S.pots.forEach(stepDay);
+  renderPanels();
+  drawGraph();
+}
+
+// ════════════════════════════════════════════════════════════
+//  CONTROLS
+// ════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const sel = () => S.pots[S.sel];
+
+function lightWord(v) { return v < 20 ? 'deep shade' : v < 45 ? 'shade' : v < 70 ? 'part sun' : v < 90 ? 'sunny' : 'full sun'; }
+function waterWord(v) { return v < 10 ? 'none' : v < 30 ? 'a little' : v < 55 ? 'moderate' : v < 80 ? 'a lot' : 'flooded'; }
+
+function initControls() {
+  const spSel = $('species');
+  for (const k in SPECIES) spSel.add(new Option(`${SPECIES[k].name}`, k));
+  spSel.addEventListener('change', () => {
+    const p = sel();
+    S.pots[S.sel] = newPot({ species:spSel.value, soil:p.soil, light:p.light, water:p.water, temp:p.temp });
+    addLog(S.sel, `<b>Pot ${POT_NAMES[S.sel]}</b> replanted with a ${SPECIES[spSel.value].name}.`);
+    syncControls(); renderPanels(); drawGraph();
+  });
+  $('soilSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    sel().soil = b.dataset.soil; syncControls(); renderPanels();
+  }));
+  ['light', 'water', 'temp'].forEach(id => $(id).addEventListener('input', e => {
+    sel()[id] = +e.target.value; syncControls(); renderPanels();
+  }));
+  document.querySelectorAll('[data-pots]').forEach(b => b.addEventListener('click', () => setPotCount(+b.dataset.pots)));
+  $('speedSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.speed = +b.dataset.speed; syncTime(); }));
+  $('stepBtn').addEventListener('click', () => { advanceDay(); S.clock = Math.max(S.clock, S.day); });
+  $('replantBtn').addEventListener('click', replantAll);
+  $('copyBtn').addEventListener('click', () => {
+    const p = sel();
+    S.pots = S.pots.map((q, i) => i === S.sel ? q : (q.species !== p.species
+      ? newPot({ species:p.species, soil:p.soil, light:p.light, water:p.water, temp:p.temp })
+      : Object.assign(q, { soil:p.soil, light:p.light, water:p.water, temp:p.temp })));
+    syncControls(); renderPanels(); drawGraph();
+  });
+  $('tTransport').addEventListener('change', e => S.transport = e.target.checked);
+  $('tWeather').addEventListener('change', e => S.weather = e.target.checked);
+  $('metricSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    S.metric = b.dataset.metric;
+    $('metricSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    drawGraph();
+  }));
+  $('csvBtn').addEventListener('click', downloadCSV);
+}
+
+function setPotCount(n) {
+  while (S.pots.length < n) {
+    const a = S.pots[0];
+    S.pots.push(newPot({ species:a.species, soil:a.soil, light:a.light, water:a.water, temp:a.temp }));
+  }
+  S.pots.length = n;
+  replantAll(true);
+  S.sel = Math.min(S.sel, n - 1);
+  document.querySelectorAll('[data-pots]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pots === n));
+  if (n > 1) addLog(0, `Set up ${n} pots. They start the same: change <b>one</b> thing in one pot to make a fair test.`);
+  syncControls(); renderPanels(); drawGraph(); resize();
+}
+
+function replantAll(silent) {
+  S.pots = S.pots.map(p => newPot({ species:p.species, soil:p.soil, light:p.light, water:p.water, temp:p.temp }));
+  S.day = 0; S.clock = 0;
+  if (silent !== true) { S.log = []; addLog(0, 'New seeds planted. Day 0.'); }
+  renderPanels(); drawGraph();
+}
+
+function syncTime() {
+  $('speedSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.speed === S.speed));
+}
+
+function syncControls() {
+  const p = sel(), n = S.pots.length;
+  $('species').value = p.species;
+  $('soilSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.soil === p.soil));
+  $('soilV').textContent = SOILS[p.soil].desc;
+  $('light').value = p.light; $('lightV').textContent = `${p.light}% · ${lightWord(p.light)}`;
+  $('water').value = p.water; $('waterV').textContent = `${p.water}% · ${waterWord(p.water)}`;
+  $('temp').value = p.temp;   $('tempV').textContent = `${p.temp} °C`;
+  $('ctrlPotName').textContent = n > 1 ? `Pot ${POT_NAMES[S.sel]}` : 'the pot';
+  // pot tabs
+  const tabs = $('potTabs');
+  tabs.hidden = n < 2; $('copyBtn').hidden = n < 2;
+  $('copyBtn').textContent = `Copy Pot ${POT_NAMES[S.sel]}’s settings to all pots`;
+  tabs.innerHTML = '';
+  S.pots.forEach((q, i) => {
+    const b = document.createElement('button');
+    b.textContent = `Pot ${POT_NAMES[i]}`;
+    b.setAttribute('aria-pressed', i === S.sel);
+    b.style.borderColor = POT_COLOURS[i];
+    if (i === S.sel) b.style.background = POT_COLOURS[i];
+    b.addEventListener('click', () => { S.sel = i; syncControls(); renderPanels(); });
+    tabs.appendChild(b);
+  });
+  // fair test check
+  const fb = $('fairBox');
+  fb.hidden = n < 2;
+  if (n > 1) {
+    const vars = { species:'Plant', soil:'Soil', light:'Light', water:'Watering', temp:'Temperature' };
+    const diff = Object.keys(vars).filter(k => S.pots.some(q => q[k] !== S.pots[0][k])).map(k => vars[k]);
+    if (diff.length === 0) { fb.className = 'fair same'; fb.innerHTML = '⚖️ All pots are the same. Change <b>one</b> variable in one pot to test it.'; }
+    else if (diff.length === 1) { fb.className = 'fair good'; fb.innerHTML = `✅ <b>Fair test.</b> You are testing: <b>${diff[0]}</b>. Everything else is kept the same.`; }
+    else { fb.className = 'fair bad'; fb.innerHTML = `⚠️ <b>Not a fair test.</b> ${diff.join(', ')} are all different, so you can’t tell which one caused the result.`; }
+  }
+  // info card
+  const sp = SPECIES[p.species];
+  $('infoCard').innerHTML = `<h2>📖 ${sp.name} <span class="sci">${sp.sci}</span></h2>
+    <dl><dt>Natural home</dt><dd>${sp.home}</dd>
+    <dt>Likes</dt><dd>${lightWord(sp.light[0])} to ${lightWord(sp.light[1])}, ${sp.temp[0]}–${sp.temp[1]} °C</dd>
+    <dt>Best soil</dt><dd>${Object.keys(sp.soil).filter(k => sp.soil[k] === 'good').map(k => SOILS[k].name.toLowerCase()).join(', ')}</dd>
+    <dt>Mature plant</dt><dd>${sp.flower}</dd></dl><p>💡 ${sp.fact}</p>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  PANELS
+// ════════════════════════════════════════════════════════════
+function renderPanels() {
+  const p = sel(), a = assess(p);
+  $('dayBox').innerHTML = `Day ${S.day}<small>since planting</small>`;
+  $('whyPot').textContent = S.pots.length > 1 ? `Pot ${POT_NAMES[S.sel]} · ${a.sp.name}` : a.sp.name;
+  const ov = $('overall');
+  if (p.dead) { ov.className = 'overall dead'; ov.innerHTML = `<span class="big">🥀</span><div>The plant has died<small>Fix the conditions, then press Plant again.</small></div>`; }
+  else if (a.total < 0.25) { ov.className = 'overall ok'; ov.innerHTML = `<span class="big">😊</span><div>Thriving: health is going up<small>All its needs are being met.</small></div>`; }
+  else {
+    const rate = ((a.total - 0.25) * 6).toFixed(1);
+    ov.className = p.health < 40 ? 'overall bad' : 'overall warn';
+    ov.innerHTML = `<span class="big">${p.health < 40 ? '😣' : '😟'}</span><div>Stressed: losing about ${rate}% health a day<small>Main problem: ${mainCause(a)}.</small></div>`;
+  }
+  const pillTxt = { low:'Too low', ok:'Just right', high:'Too high' };
+  let html = a.factors.map(f => {
+    const pct = v => (v / f.max * 100).toFixed(1) + '%';
+    const unit = f.unit || '%';
+    const labelVal = f.key === 'water' ? `${Math.round(f.value)}%` : `${f.value}${unit === '°C' ? ' °C' : '%'}`;
+    const st = f.key === 'water' ? { low:'Too dry', ok:'Just right', high:'Too wet' }[f.state]
+             : f.key === 'temp' ? { low:'Too cold', ok:'Just right', high:'Too hot' }[f.state] : pillTxt[f.state];
+    return `<div class="factor"><div class="fhead"><span>${f.icon} ${f.label} <span style="font-weight:500;color:var(--muted)">${labelVal}</span></span><span class="pill ${f.state}">${st}</span></div>
+      <div class="rbar" aria-hidden="true"><div class="band" style="left:${pct(f.range[0])};width:calc(${pct(f.range[1])} - ${pct(f.range[0])})"></div>
+      <div class="mark" style="left:${pct(f.value)}"></div><div class="ends"><span>${f.ends[0]}</span><span>just right band</span><span>${f.ends[1]}</span></div></div>
+      <p>${f.why}</p></div>`;
+  }).join('');
+  const fitPill = { good:['ok','Good match'], ok:['low','OK match'], poor:['high','Poor match'] }[a.fit];
+  html += `<div class="factor"><div class="fhead"><span>🟫 Soil <span style="font-weight:500;color:var(--muted)">${SOILS[p.soil].name}</span></span><span class="pill ${fitPill[0]}">${fitPill[1]}</span></div>
+    <p style="margin-top:6px">${SOIL_WHY[a.fit](a.sp, p.soil)}</p></div>`;
+  $('factors').innerHTML = html;
+
+  // meters
+  const hCol = p.health > 60 ? '#2e9d5b' : p.health > 30 ? '#e0a100' : '#d0453a';
+  const height = (p.g * a.sp.maxH).toFixed(0);
+  const stage = p.dead ? 'Dead' : p.flowered !== null ? (a.sp.style === 'fern' ? 'Mature (spores)' : 'Flowering')
+              : p.g < 0.08 ? (a.sp.style === 'fern' ? 'Young fern' : 'Seedling') : p.g < 0.5 ? 'Young plant' : 'Growing';
+  $('meters').innerHTML = `
+    <span>Health</span><div class="meter"><i style="width:${p.health}%;background:${hCol}"></i></div><b>${Math.round(p.health)}%</b>
+    <span>Growth</span><div class="meter"><i style="width:${p.g * 100}%;background:#2b7fc4"></i></div><b>${height} cm</b>
+    <span>Stage</span><span style="grid-column:span 2">${stage}${p.flowered !== null ? ` (day ${p.flowered})` : ''}</span>`;
+  renderTable();
+}
+
+function renderLog() {
+  $('log').innerHTML = S.log.map(l => `<li style="border-left:3px solid ${POT_COLOURS[l.idx]};padding-left:7px">${l.html}</li>`).join('');
+}
+
+function renderTable() {
+  const rows = S.pots.map((p, i) => {
+    const sp = SPECIES[p.species];
+    return `<tr><td><b style="color:${POT_COLOURS[i]}">${POT_NAMES[i]}</b></td><td>${sp.name}</td><td>${SOILS[p.soil].name}</td>
+      <td>${p.light}%</td><td>${p.water}%</td><td>${p.temp} °C</td><td>${(p.g * sp.maxH).toFixed(0)} cm</td><td>${Math.round(p.health)}%</td>
+      <td>${p.dead ? `Died day ${p.died}` : p.flowered !== null ? `${sp.style === 'fern' ? 'Spores' : 'Flowered'} day ${p.flowered}` : 'Growing'}</td></tr>`;
+  }).join('');
+  $('resTable').innerHTML = `<thead><tr><th>Pot</th><th>Plant</th><th>Soil</th><th>Light</th><th>Water</th><th>Temp</th><th>Height</th><th>Health</th><th>Result</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function downloadCSV() {
+  const lines = ['pot,plant,soil,light_pct,watering_pct,temperature_C,day,height_cm,health_pct'];
+  S.pots.forEach((p, i) => p.history.forEach(h => lines.push(
+    [POT_NAMES[i], SPECIES[p.species].name, SOILS[p.soil].name, p.light, p.water, p.temp, h.day, h.height, h.health].join(','))));
+  const blob = new Blob([lines.join('\n')], { type:'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'plant-results.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ════════════════════════════════════════════════════════════
+//  GRAPH
+// ════════════════════════════════════════════════════════════
+function drawGraph() {
+  const c = $('graph'), dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  if (!w) return;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const m = { l:46, r:12, t:10, b:34 };
+  const pw = w - m.l - m.r, ph = h - m.t - m.b;
+  const maxDay = Math.max(20, ...S.pots.map(p => p.age));
+  const xMax = Math.ceil(maxDay / 10) * 10;
+  const yMax = S.metric === 'health' ? 100 : Math.max(50, Math.ceil(Math.max(...S.pots.map(p => SPECIES[p.species].maxH)) / 50) * 50);
+  g.font = '12px "Segoe UI",Roboto,sans-serif'; g.fillStyle = '#5b6b61'; g.strokeStyle = '#e3e9e4'; g.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = m.t + ph - ph * i / 5;
+    g.beginPath(); g.moveTo(m.l, y); g.lineTo(m.l + pw, y); g.stroke();
+    g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(Math.round(yMax * i / 5), m.l - 6, y);
+  }
+  const xStep = xMax <= 40 ? 5 : xMax <= 100 ? 10 : 20;
+  for (let d = 0; d <= xMax; d += xStep) {
+    const x = m.l + pw * d / xMax;
+    g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(d, x, m.t + ph + 5);
+  }
+  g.fillText('Days since planting', m.l + pw / 2, m.t + ph + 19);
+  g.save(); g.translate(12, m.t + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'middle';
+  g.fillText(S.metric === 'health' ? 'Health (%)' : 'Height (cm)', 0, 0); g.restore();
+  g.strokeStyle = '#9aa89f'; g.beginPath(); g.moveTo(m.l, m.t); g.lineTo(m.l, m.t + ph); g.lineTo(m.l + pw, m.t + ph); g.stroke();
+  S.pots.forEach((p, i) => {
+    g.strokeStyle = POT_COLOURS[i]; g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath();
+    p.history.forEach((pt, j) => {
+      const x = m.l + pw * pt.day / xMax, y = m.t + ph - ph * Math.min(pt[S.metric], yMax) / yMax;
+      j ? g.lineTo(x, y) : g.moveTo(x, y);
+    });
+    g.stroke();
+    if (p.flowered !== null) {
+      const pt = p.history.find(q => q.day === p.flowered);
+      if (pt) { const x = m.l + pw * pt.day / xMax, y = m.t + ph - ph * Math.min(pt[S.metric], yMax) / yMax;
+        g.fillStyle = POT_COLOURS[i]; g.font = '14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('🌸', x, y - 2); }
+    }
+  });
+  $('legend').innerHTML = S.pots.map((p, i) => `<span style="--c:${POT_COLOURS[i]}">Pot ${POT_NAMES[i]}: ${SPECIES[p.species].name}, ${SOILS[p.soil].name.toLowerCase()}, light ${p.light}%, water ${p.water}%, ${p.temp} °C</span>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+//  SCENE DRAWING
+// ════════════════════════════════════════════════════════════
+const cv = $('stage'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  const wrap = $('stageWrap');
+  DPR = window.devicePixelRatio || 1;
+  W = wrap.clientWidth;
+  H = Math.round(clamp(W * (S.pots.length === 1 ? 0.72 : S.pots.length === 2 ? 0.6 : 0.5), 320, 540));
+  wrap.style.height = H + 'px';
+  cv.width = W * DPR; cv.height = H * DPR;
+  drawGraph();
+}
+
+const mix = (c1, c2, t) => c1.map((v, i) => Math.round(v + (c2[i] - v) * t));
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+
+function leafColour(sp, pot) {
+  let c = hex(sp.leaf);
+  if (pot.dead) return [122, 92, 56];
+  c = mix(c, [201, 176, 55], clamp((70 - pot.health) / 50, 0, 1));
+  c = mix(c, [128, 92, 50], clamp((30 - pot.health) / 30, 0, 1));
+  return c;
+}
+
+// Pseudo-random but stable per pot/position, so the drawing doesn't flicker
+function rnd(seed) { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+function drawScene(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = S.pots.length, rw = W / n;
+  // Time of day (only animated at slow speeds so it doesn't flash)
+  const showNight = S.speed > 0 && S.speed <= 2;
+  const frac = S.clock % 1;
+  const daylight = showNight ? clamp(Math.sin(frac * Math.PI * 2 + 0.6) * 1.6 + 0.6, 0, 1) : 1;
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, rgb(mix([24, 34, 72], [120, 190, 235], daylight)));
+  sky.addColorStop(1, rgb(mix([52, 62, 100], [214, 238, 248], daylight)));
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  if (daylight < 0.6) { // stars
+    ctx.fillStyle = `rgba(255,255,255,${(0.6 - daylight) * 1.2})`;
+    for (let i = 0; i < 40; i++) ctx.fillRect(rnd(i) * W, rnd(i + 99) * H * 0.45, 1.5, 1.5);
+  }
+  const groundY = H * 0.86;
+  ctx.fillStyle = rgb(mix([40, 60, 40], [120, 170, 95], daylight)); ctx.fillRect(0, groundY, W, H - groundY);
+  ctx.fillStyle = rgb(mix([30, 45, 30], [96, 140, 76], daylight)); ctx.fillRect(0, groundY, W, 5);
+
+  S.pots.forEach((pot, i) => drawPotRegion(pot, i, i * rw, rw, groundY, daylight, t));
+  // separators
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+  for (let i = 1; i < n; i++) { ctx.beginPath(); ctx.moveTo(i * rw, 8); ctx.lineTo(i * rw, H - 8); ctx.stroke(); }
+  ctx.setLineDash([]);
+  if (daylight < 1) { ctx.fillStyle = `rgba(10,16,40,${(1 - daylight) * 0.35})`; ctx.fillRect(0, 0, W, H); }
+}
+
+function drawPotRegion(pot, idx, x0, rw, groundY, daylight, t) {
+  const sp = SPECIES[pot.species], a = assess(pot);
+  const s = Math.min(rw / 340, H / 470) * 1.0;   // scale
+  const cx = x0 + rw / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, 0, rw, H); ctx.clip();
+
+  // ── Sun (size and glow show the light level) ──
+  const sunR = (10 + pot.light * 0.18) * s;
+  const sx = x0 + 34 * s + sunR, sy = 30 * s + sunR;
+  if (pot.light > 0 && daylight > 0.15) {
+    const glow = ctx.createRadialGradient(sx, sy, sunR * 0.5, sx, sy, sunR * 3);
+    glow.addColorStop(0, `rgba(255,236,150,${0.55 * pot.light / 100 * daylight})`); glow.addColorStop(1, 'rgba(255,236,150,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, sunR * 3, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(255,200,40,${daylight})`; ctx.lineWidth = 2.5 * s;
+    for (let k = 0; k < 10; k++) {
+      const ang = k / 10 * Math.PI * 2 + t * 0.0002;
+      ctx.beginPath(); ctx.moveTo(sx + Math.cos(ang) * sunR * 1.25, sy + Math.sin(ang) * sunR * 1.25);
+      ctx.lineTo(sx + Math.cos(ang) * sunR * 1.6, sy + Math.sin(ang) * sunR * 1.6); ctx.stroke();
+    }
+    ctx.fillStyle = `rgba(255,214,60,${daylight})`; ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, 7); ctx.fill();
+  } else if (daylight <= 0.15) {
+    ctx.fillStyle = '#f2f0d8'; ctx.beginPath(); ctx.arc(sx, sy, 14 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = rgb([24, 34, 72]); ctx.beginPath(); ctx.arc(sx + 6 * s, sy - 4 * s, 12 * s, 0, 7); ctx.fill();
+  }
+  // ── Shade: tree canopy across the top, thicker for less light ──
+  const shade = 1 - pot.light / 100;
+  if (shade > 0.05) {
+    ctx.fillStyle = `rgba(30,70,40,${0.25 + shade * 0.7})`;
+    const leaves = Math.round(shade * 26);
+    for (let k = 0; k < leaves; k++) {
+      const lx = x0 + rnd(k + idx * 50) * rw, ly = rnd(k + 7 + idx * 50) * 40 * s * (0.5 + shade) - 10 * s;
+      ctx.beginPath(); ctx.ellipse(lx, ly, (26 + rnd(k + 3) * 24) * s, (16 + rnd(k + 5) * 12) * s, 0, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(20,40,30,${shade * 0.28})`; ctx.fillRect(x0, 0, rw, H);
+  }
+  // ── Rain / watering ──
+  const cloudX = x0 + rw - 70 * s, cloudY = 44 * s;
+  if (pot.water > 4) {
+    const drops = Math.round(pot.water / 5);
+    ctx.strokeStyle = 'rgba(60,130,220,.75)'; ctx.lineWidth = 2 * s; ctx.lineCap = 'round';
+    for (let k = 0; k < drops; k++) {
+      const speed = 0.12 + rnd(k) * 0.06;
+      const dx = cloudX - 26 * s + rnd(k + 20) * 52 * s;
+      const fall = groundY - 120 * s - cloudY;
+      const dy = cloudY + 12 * s + ((t * speed * 0.001 * 60 * s + rnd(k + 40) * fall) % fall);
+      ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx - 1 * s, dy + 7 * s); ctx.stroke();
+    }
+    ctx.fillStyle = `rgba(${pot.water > 70 ? '150,160,175' : '245,248,252'},.95)`;
+    ctx.beginPath(); ctx.ellipse(cloudX, cloudY + 8 * s, 40 * s, 12 * s, 0, 0, 7); ctx.fill();
+    [[-20, 2, 14], [2, -6, 19], [22, 2, 13]].forEach(([ox, oy, r]) => {
+      ctx.beginPath(); ctx.arc(cloudX + ox * s, cloudY + oy * s, r * s, 0, 7); ctx.fill();
+    });
+  }
+  // ── Thermometer ──
+  drawThermo(x0 + rw - 22 * s, 92 * s, s, pot.temp);
+
+  // ── Pot ──
+  const potW = 150 * s, potH = 112 * s, potTop = groundY - potH + 4 * s;
+  const soilTop = potTop + 14 * s;
+  const sc = SOILS[pot.soil].colour;
+  const wetness = a.moist / 100;
+  const soilCol = mix(sc, sc.map(v => v * 0.45), wetness * 0.8);
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(cx, groundY + 4 * s, potW * 0.6, 8 * s, 0, 0, 7); ctx.fill();
+  // soil (cutaway inside pot shape)
+  const potPath = () => { ctx.beginPath(); ctx.moveTo(cx - potW / 2, potTop); ctx.lineTo(cx + potW / 2, potTop);
+    ctx.lineTo(cx + potW * 0.38, groundY); ctx.lineTo(cx - potW * 0.38, groundY); ctx.closePath(); };
+  potPath(); ctx.fillStyle = '#c4683c'; ctx.fill();
+  ctx.save(); potPath(); ctx.clip();
+  // cutaway window
+  const inset = 9 * s;
+  ctx.beginPath(); ctx.moveTo(cx - potW / 2 + inset, soilTop); ctx.lineTo(cx + potW / 2 - inset, soilTop);
+  ctx.lineTo(cx + potW * 0.38 - inset * 0.8, groundY - inset); ctx.lineTo(cx - potW * 0.38 + inset * 0.8, groundY - inset); ctx.closePath();
+  ctx.fillStyle = rgb(soilCol); ctx.fill();
+  ctx.save(); ctx.clip();
+  // soil texture
+  for (let k = 0; k < 160; k++) {
+    const px = cx - potW / 2 + rnd(k + idx * 300) * potW, py = soilTop + rnd(k + 500 + idx * 300) * potH;
+    if (pot.soil === 'sand') { ctx.fillStyle = rgb(mix(soilCol, [255, 245, 220], 0.35)); ctx.fillRect(px, py, 1.6 * s, 1.6 * s); }
+    else if (pot.soil === 'loam') { ctx.fillStyle = rgb(mix(soilCol, [30, 20, 10], 0.4)); ctx.beginPath(); ctx.arc(px, py, (1 + rnd(k) * 2.2) * s, 0, 7); ctx.fill(); }
+    else if (k < 30) { ctx.strokeStyle = rgb(mix(soilCol, [80, 40, 25], 0.4)); ctx.lineWidth = 1 * s;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 14 * s, py + 2 * s); ctx.stroke(); }
+  }
+  // dry cracks
+  if (a.moist < 15) { ctx.strokeStyle = 'rgba(60,35,20,.6)'; ctx.lineWidth = 1.2 * s;
+    for (let k = 0; k < 5; k++) { const px = cx - potW * 0.35 + k * potW * 0.17; ctx.beginPath(); ctx.moveTo(px, soilTop); ctx.lineTo(px + 4 * s, soilTop + 10 * s); ctx.lineTo(px - 2 * s, soilTop + 18 * s); ctx.stroke(); } }
+  drawRoots(pot, a, cx, soilTop, potH * 0.82, s);
+  if (S.transport && !pot.dead) drawRootWater(pot, cx, soilTop, potH * 0.82 * (0.25 + pot.g * 0.75), s, t);
+  ctx.restore(); ctx.restore();
+  // waterlogged puddle
+  if (a.moist > 85) { ctx.fillStyle = 'rgba(90,150,210,.65)'; ctx.beginPath(); ctx.ellipse(cx, soilTop + 1 * s, potW * 0.42, 4 * s, 0, 0, 7); ctx.fill(); }
+  // rim
+  ctx.fillStyle = '#b25a30'; ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cx - potW / 2 - 6 * s, potTop - 4 * s, potW + 12 * s, 16 * s, 4 * s); else ctx.rect(cx - potW / 2 - 6 * s, potTop - 4 * s, potW + 12 * s, 16 * s);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(cx - potW / 2 - 6 * s, potTop - 4 * s, potW + 12 * s, 4 * s);
+
+  // ── Plant ──
+  const maxPx = (soilTop - 90 * s) * sp.vis;
+  drawPlant(pot, a, sp, cx, soilTop, maxPx, s, t, daylight);
+
+  // ── Label ──
+  const label = `${S.pots.length > 1 ? 'Pot ' + POT_NAMES[idx] + ' · ' : ''}${sp.name}`;
+  ctx.font = `600 ${Math.max(12, 14 * s)}px "Segoe UI",Roboto,sans-serif`;
+  const tw = ctx.measureText(label).width + 20 * s;
+  const ly = groundY + (H - groundY) / 2;
+  ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cx - tw / 2, ly - 12 * s, tw, 24 * s, 12 * s); else ctx.rect(cx - tw / 2, ly - 12 * s, tw, 24 * s);
+  ctx.fill();
+  ctx.strokeStyle = POT_COLOURS[idx]; ctx.lineWidth = idx === S.sel && S.pots.length > 1 ? 3 : 1.5; ctx.stroke();
+  ctx.fillStyle = '#1d2a22'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, cx, ly + 1);
+  // mood badge
+  const mood = pot.dead ? '🥀' : a.total < 0.25 ? '😊' : pot.health < 40 ? '😣' : '😟';
+  ctx.font = `${22 * s}px sans-serif`; ctx.fillText(mood, cx + potW / 2 + 20 * s, potTop + 10 * s);
+  ctx.restore();
+}
+
+function drawThermo(x, y, s, temp) {
+  const h = 70 * s, r = 7 * s, f = temp / 45;
+  const col = temp < 10 ? '#3b82f6' : temp < 28 ? '#22a35a' : temp < 34 ? '#f59e0b' : '#dc2626';
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - 4 * s, y, 8 * s, h, 4 * s); else ctx.rect(x - 4 * s, y, 8 * s, h);
+  ctx.fill(); ctx.beginPath(); ctx.arc(x, y + h + r - 2 * s, r + 2 * s, 0, 7); ctx.fill();
+  ctx.fillStyle = col; ctx.fillRect(x - 2 * s, y + h - h * f, 4 * s, h * f + 2 * s);
+  ctx.beginPath(); ctx.arc(x, y + h + r - 2 * s, r, 0, 7); ctx.fill();
+  ctx.font = `600 ${Math.max(10, 12 * s)}px "Segoe UI",sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; const label = `${temp}°C`; const tw = ctx.measureText(label).width;
+  ctx.fillRect(x - 12 * s - tw - 4, y + h - h * f - 9, tw + 8, 18);
+  ctx.fillStyle = '#1d2a22'; ctx.fillText(label, x - 12 * s, y + h - h * f);
+}
+
+function drawRoots(pot, a, cx, top, depth, s) {
+  const len = depth * (0.15 + pot.g * 0.85);
+  const healthy = [236, 226, 200], rot = [92, 62, 40];
+  ctx.strokeStyle = rgb(mix(healthy, rot, Math.max(pot.rootRot, pot.dead ? 0.7 : 0))); ctx.lineCap = 'round';
+  const branch = (x, y, ang, l, w, d, seed) => {
+    if (d > 3 || l < 4 * s) return;
+    const ex = x + Math.cos(ang) * l, ey = y + Math.sin(ang) * l;
+    ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(ang + 0.3) * l * 0.5, y + Math.sin(ang + 0.3) * l * 0.5, ex, ey); ctx.stroke();
+    const kids = 2 + (seed % 2);
+    for (let k = 0; k < kids; k++) {
+      const f = 0.3 + k * 0.25;
+      branch(x + (ex - x) * f, y + (ey - y) * f, ang + (k % 2 ? 0.8 : -0.8) * (0.7 + rnd(seed + k) * 0.5), l * 0.5, w * 0.6, d + 1, seed * 3 + k);
+    }
   };
+  branch(cx, top + 2 * s, Math.PI / 2, len, 3.2 * s, 0, 7);
+}
 
-  const soilData = {
-    sand: { color: '#edc9af' },
-    clay: { color: '#8d6e63' },
-    loam: { color: '#4a2e11' }
+function drawRootWater(pot, cx, top, len, s, t) {
+  ctx.fillStyle = 'rgba(40,140,255,.95)';
+  for (let k = 0; k < 4; k++) {
+    const f = 1 - ((t * 0.0004 * (0.4 + pot.health / 100) + k / 4) % 1);
+    ctx.beginPath(); ctx.arc(cx + 2 * s, top + len * f, 2.6 * s, 0, 7); ctx.fill();
+  }
+}
+
+// Stem as a gently curved path; wilt bends it over.
+function stemFn(cx, base, h, wilt, side) {
+  return u => ({ x:cx + side * wilt * h * 0.45 * u * u, y:base - h * u * (1 - 0.35 * wilt * u) });
+}
+
+function drawStem(fn, w0, w1, col) {
+  const N = 16;
+  ctx.strokeStyle = col; ctx.lineCap = 'round';
+  for (let i = 0; i < N; i++) {
+    const p1 = fn(i / N), p2 = fn((i + 1) / N);
+    ctx.lineWidth = w0 + (w1 - w0) * i / N;
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  }
+}
+
+function leafShape(x, y, ang, len, wid, col, vein) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(len * 0.45, -wid, len, 0); ctx.quadraticCurveTo(len * 0.45, wid, 0, 0); ctx.fill();
+  if (vein) { ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = Math.max(0.6, wid * 0.08); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.92, 0); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawPlant(pot, a, sp, cx, base, maxPx, s, t, daylight) {
+  const g = Math.max(pot.g, 0.03);
+  const waterLow = a.factors[1].state === 'low' ? a.factors[1].stress : 0;
+  let wilt = clamp(Math.max(waterLow * 0.8, (60 - pot.health) / 70), 0, 1);
+  if (pot.dead) wilt = 1;
+  const lc = rgb(leafColour(sp, pot));
+  const stemCol = pot.dead ? '#7a5c38' : rgb(mix(hex(sp.leaf), [90, 70, 40], 0.25));
+  const sway = Math.sin(t * 0.0012 + cx) * 0.03 * (1 - wilt);
+  const side = cx % 2 > 1 ? 1 : -1;
+  const h = maxPx * (0.06 + 0.94 * g);
+  let stem = stemFn(cx, base, h, wilt, side);
+  const droop = wilt * 1.1;   // leaf angle droop (radians)
+  const showFlower = pot.flowered !== null && pot.health >= 50 && !pot.dead;
+
+  switch (sp.style) {
+    case 'kpaw': {
+      // fan of strap leaves from ground
+      const nL = 4 + Math.round(g * 7);
+      for (let k = 0; k < nL; k++) {
+        const ang = -Math.PI / 2 + (k / (nL - 1) - 0.5) * (1.3 + wilt * 1.2) + sway;
+        leafShape(cx, base, ang, (40 + 60 * g) * s * (0.75 + rnd(k) * 0.35) * (1 - wilt * 0.2), 4.5 * s, lc, true);
+      }
+      if (g > 0.45) {
+        const sh = h * (g - 0.35) / 0.65;
+        const fs = stemFn(cx + 2 * s, base, sh, wilt, side);
+        drawStem(fs, 3 * s, 2 * s, rgb(pot.dead ? [122, 92, 56] : [150, 40, 40]));
+        if (showFlower) {
+          const top = fs(1);
+          for (let k = 0; k < 6; k++) {
+            const ang = -Math.PI / 2 + (k - 2.5) * 0.35;
+            const fx = top.x + Math.cos(ang) * 10 * s, fy = top.y + Math.sin(ang) * 6 * s + k % 2 * 4 * s;
+            ctx.save(); ctx.translate(fx, fy); ctx.rotate(ang + Math.PI / 2 + 0.6);
+            ctx.fillStyle = '#c0262d'; ctx.fillRect(-2.5 * s, -14 * s, 5 * s, 10 * s);
+            ctx.fillStyle = '#5aa13a'; ctx.fillRect(-3 * s, -24 * s, 6 * s, 11 * s);
+            ctx.restore();
+          }
+        }
+      }
+      if (S.transport && !pot.dead) drawTransport(stemFn(cx, base, Math.max(h * 0.6, 30 * s), wilt, side), s, t, pot, a, daylight);
+      return;
+    }
+    case 'fern': {
+      const trunkH = h * 0.45;
+      const trunk = stemFn(cx, base, trunkH, wilt * 0.2, side);
+      drawStem(trunk, 14 * s * (0.4 + g * 0.6), 11 * s * (0.4 + g * 0.6), pot.dead ? '#6b4e30' : '#5d4330');
+      const top = trunk(1);
+      const nF = 5 + Math.round(g * 7);
+      const fl = (50 + 110 * g) * s;
+      for (let k = 0; k < nF; k++) {
+        const spread = (k / (nF - 1) - 0.5) * 2;           // -1..1
+        const ang0 = -Math.PI / 2 + spread * 1.15 + sway;
+        const bend = (0.9 + wilt * 1.2) * Math.sign(spread || 1);
+        drawFrond(top.x, top.y, ang0, bend, fl * (0.8 + rnd(k) * 0.3), s, lc, showFlower);
+      }
+      if (g < 0.5 && !pot.dead) { // fiddleheads (new fronds unrolling)
+        ctx.strokeStyle = lc; ctx.lineWidth = 2.5 * s;
+        for (let k = -1; k <= 1; k += 2) { ctx.beginPath(); ctx.arc(top.x + k * 6 * s, top.y - 16 * s, 5 * s, 0, 5); ctx.stroke(); }
+      }
+      if (S.transport && !pot.dead) drawTransport(trunk, s, t, pot, a, daylight);
+      return;
+    }
+    case 'saltbush': {
+      const nB = 5 + Math.round(g * 4);
+      const tips = [];
+      for (let k = 0; k < nB; k++) {
+        const spread = (k / (nB - 1) - 0.5) * 2;
+        const bh = h * (0.7 + rnd(k) * 0.3);
+        const fn = u => ({ x:cx + spread * bh * 0.55 * u + side * wilt * bh * 0.2 * u * u, y:base - bh * u * (1 - Math.abs(spread) * 0.35 * u) * (1 - 0.3 * wilt * u) });
+        drawStem(fn, 3 * s, 1.5 * s, pot.dead ? '#7a5c38' : '#8a8a76');
+        const nl = 4 + Math.round(g * 8);
+        for (let j = 1; j <= nl; j++) {
+          const p = fn(j / nl);
+          ctx.fillStyle = lc; ctx.beginPath(); ctx.ellipse(p.x + (j % 2 ? 6 : -6) * s, p.y + droop * 4 * s, 6 * s, 4.5 * s, 0.4, 0, 7); ctx.fill();
+        }
+        tips.push(fn(1));
+      }
+      if (showFlower) tips.forEach(p => { ctx.fillStyle = '#c4a46a'; for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.arc(p.x + (j - 1.5) * 4 * s, p.y - 3 * s - j % 2 * 3 * s, 2.6 * s, 0, 7); ctx.fill(); } });
+      if (S.transport && !pot.dead) drawTransport(stemFn(cx, base, h * 0.7, wilt, side), s, t, pot, a, daylight);
+      return;
+    }
+  }
+  // Single-stem leafy plants: bean, sunflower, waratah, banksia
+  const cfg = {
+    bean:      { w0:3.5, w1:2,   nodes:3 + g * 6, len:30, wid:14, vein:true },
+    sunflower: { w0:9,   w1:5,   nodes:4 + g * 8, len:42, wid:20, vein:true },
+    waratah:   { w0:7,   w1:4,   nodes:5 + g * 9, len:38, wid:8,  vein:true },
+    banksia:   { w0:9,   w1:4,   nodes:6 + g * 10, len:34, wid:5, vein:false },
+  }[sp.style];
+  drawStem(stem, cfg.w0 * s * (0.4 + g * 0.6), cfg.w1 * s, stemCol);
+  // banksia & waratah: a couple of side branches
+  const extra = [];
+  if ((sp.style === 'banksia' || sp.style === 'waratah') && g > 0.35) {
+    [0.45, 0.62].forEach((u, k) => {
+      const p = stem(u), dir = k ? 1 : -1, bh = h * 0.38;
+      const fn = v => ({ x:p.x + dir * bh * 0.6 * v + side * wilt * bh * 0.3 * v * v, y:p.y - bh * v * (1 - 0.4 * wilt * v) });
+      drawStem(fn, cfg.w1 * s * 1.2, cfg.w1 * s * 0.8, stemCol);
+      extra.push(fn);
+    });
+  }
+  const nodes = Math.round(cfg.nodes);
+  const leafAt = (fn, u, k, scale) => {
+    const p = fn(u), dir = k % 2 ? 1 : -1;
+    const ang = dir > 0 ? (-0.55 + droop + sway) : (Math.PI + 0.55 - droop + sway);
+    const L = cfg.len * s * scale * (0.55 + 0.45 * g);
+    leafShape(p.x, p.y, ang, L, cfg.wid * s * scale * (0.6 + 0.4 * g) * 0.5, lc, cfg.vein);
   };
+  for (let k = 0; k < nodes; k++) leafAt(stem, 0.18 + 0.78 * k / Math.max(1, nodes), k, 1 - k / nodes * 0.35);
+  extra.forEach(fn => { for (let k = 0; k < 5; k++) leafAt(fn, 0.3 + k * 0.17, k, 0.75); });
 
-  function resetSim() {
-    health = 100;
-    maturity = 0;
-    dayCount = 0;
-    dayTimer = 0;
-    dayToMaturity = null;
-    dayOfDeath = null;
-    isDead = false;
-    document.getElementById('msg').textContent = "Planting seed...";
-    document.getElementById('dayCount').textContent = dayCount;
-    document.getElementById('maturityDay').textContent = '-';
-    document.getElementById('deathDay').textContent = '-';
+  const top = stem(1);
+  if (S.transport && !pot.dead) drawTransport(stem, s, t, pot, a, daylight);
+  if (!showFlower) {
+    if (sp.style === 'sunflower' && g > 0.6 && !pot.dead) { ctx.fillStyle = '#6aa84f'; ctx.beginPath(); ctx.arc(top.x, top.y, 8 * s, 0, 7); ctx.fill(); }
+    return;
   }
-
-  function update() {
-    if (isDead) return;
-
-    const sun = parseInt(document.getElementById('sunlight').value);
-    const water = parseInt(document.getElementById('water').value);
-    const species = speciesData[document.getElementById('species').value];
-    const soil = document.getElementById('soilType').value;
-
-    document.getElementById('sunVal').textContent = sun;
-    document.getElementById('waterVal').textContent = water;
-
-    // 1. Ambient environmental variation (small natural fluctuations)
-    const ambientSun = sun + (Math.random() * 4 - 2);
-    const ambientWater = water + (Math.random() * 4 - 2);
-
-    // 2. Calculate Environmental Stress
-    const sunDiff = Math.abs(ambientSun - species.idealSun);
-    const waterDiff = Math.abs(ambientWater - species.idealWater);
-    const soilMatch = (soil === species.favSoil) ? 0 : 15; // Penalty if wrong soil
-
-    // 3. Soil quality influence (loam strong, sand moderate, clay variable)
-    const soilQuality = (soil === 'loam' ? 1.0 : soil === 'sand' ? 0.8 : 0.9);
-
-    const totalStress = sunDiff + waterDiff + soilMatch;
-
-    // 4. Update Health & Maturity depending on dynamic stress and soil quality
-    if (totalStress < 30) {
-      health = Math.min(100, health + 0.5 * soilQuality); // healing responds to soil quality
-      maturity = Math.min(100, maturity + 0.25 * soilQuality * (1 - (dayCount / 200)) ); // slower as plant ages toward max
-      document.getElementById('msg').textContent = "Condition: Thriving";
-    } else if (totalStress > 60) {
-      health -= 0.8 + (totalStress - 60) * 0.01; // stronger dying with higher stress
-      maturity = Math.max(0, maturity - 0.03);
-      document.getElementById('msg').textContent = "Condition: Wilting!";
-    } else {
-      maturity = Math.min(100, maturity + 0.1 * soilQuality);
-      document.getElementById('msg').textContent = "Condition: Stable";
+  const fs = s * (0.8 + g * 0.4);
+  switch (sp.style) {
+    case 'sunflower': {
+      ctx.save(); ctx.translate(top.x, top.y); ctx.rotate(-0.3 + droop * 0.6);
+      for (let k = 0; k < 22; k++) { const ang = k / 22 * Math.PI * 2; leafShape(0, 0, ang, 30 * fs, 7 * fs, '#f7c51e', false); }
+      ctx.fillStyle = '#5b3a1a'; ctx.beginPath(); ctx.arc(0, 0, 13 * fs, 0, 7); ctx.fill();
+      ctx.fillStyle = '#3e2610'; for (let k = 0; k < 18; k++) { const r = 10 * fs * Math.sqrt(k / 18), ang = k * 2.4; ctx.beginPath(); ctx.arc(Math.cos(ang) * r, Math.sin(ang) * r, 1.4 * fs, 0, 7); ctx.fill(); }
+      ctx.restore(); break;
     }
-
-    if (health <= 0) {
-      health = 0;
-      isDead = true;
-      if (dayOfDeath === null) {
-        dayOfDeath = dayCount;
+    case 'waratah': {
+      [top, ...extra.map(fn => fn(1))].forEach((p, j) => {
+        const k = j ? 0.65 : 1;
+        for (let b = 0; b < 9; b++) { const ang = Math.PI * (0.05 + b / 8 * 0.9); leafShape(p.x, p.y + 4 * fs * k, ang, 18 * fs * k, 6 * fs * k, '#c8102e', false); }
+        ctx.fillStyle = '#d7192f'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 8 * fs * k, 13 * fs * k, 15 * fs * k, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ff5a5f';
+        for (let f = 0; f < 22; f++) { const ang = rnd(f) * Math.PI * 2, r = rnd(f + 9) * 11 * fs * k; ctx.beginPath(); ctx.arc(p.x + Math.cos(ang) * r, p.y - 8 * fs * k + Math.sin(ang) * r * 1.1, 1.8 * fs * k, 0, 7); ctx.fill(); }
+      });
+      break;
+    }
+    case 'banksia': {
+      [top, ...extra.map(fn => fn(1))].forEach((p, j) => {
+        const k = j ? 0.7 : 1;
+        ctx.fillStyle = '#e8d36a'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 16 * fs * k, 8 * fs * k, 20 * fs * k, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#c9a93c'; ctx.lineWidth = 1 * s;
+        for (let r = -3; r <= 3; r++) { ctx.beginPath(); ctx.moveTo(p.x - 8 * fs * k * Math.cos(r / 4), p.y - 16 * fs * k + r * 5 * fs * k); ctx.lineTo(p.x + 8 * fs * k * Math.cos(r / 4), p.y - 16 * fs * k + r * 5 * fs * k); ctx.stroke(); }
+      });
+      break;
+    }
+    case 'bean': {
+      for (let k = 1; k < nodes; k += 2) {
+        const p = stem(0.18 + 0.78 * k / nodes);
+        ctx.fillStyle = '#fbfbf2'; ctx.beginPath(); ctx.arc(p.x + 6 * s, p.y + 4 * s, 3.5 * s, 0, 7); ctx.fill();
+        if (pot.g > 0.95) { ctx.strokeStyle = '#5b9b2f'; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(p.x - 4 * s, p.y + 2 * s); ctx.quadraticCurveTo(p.x - 8 * s, p.y + 14 * s, p.x - 4 * s, p.y + 24 * s); ctx.stroke(); }
       }
-      document.getElementById('msg').textContent = "The plant has died.";
-    }
-
-    if (maturity >= 100 && dayToMaturity === null) {
-      dayToMaturity = dayCount;
-    }
-
-    // 5. Track days (1 day per 1000ms real time)
-    dayTimer += 100;
-    if (dayTimer >= 1000) {
-      dayTimer -= 1000;
-      dayCount += 1;
-
-      if (maturity >= 100 && dayToMaturity === null) {
-        dayToMaturity = dayCount;
-      }
-      if (isDead && dayOfDeath === null) {
-        dayOfDeath = dayCount;
-      }
-    }
-
-    document.getElementById('dayCount').textContent = dayCount;
-    document.getElementById('maturityDay').textContent = dayToMaturity === null ? 'pending' : dayToMaturity;
-    document.getElementById('deathDay').textContent = dayOfDeath === null ? 'pending' : dayOfDeath;
-
-    if (health <= 0) {
-      health = 0;
-      isDead = true;
-      document.getElementById('msg').textContent = "The plant has died.";
-    }
-
-    // Update UI
-    document.getElementById('healthFill').style.width = health + "%";
-    document.getElementById('growthFill').style.width = maturity + "%";
-    document.getElementById('healthFill').style.background = isDead ? "#777" : (health < 30 ? "#f44336" : "#4caf50");
-
-    draw();
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const centerX = canvas.width / 2;
-    const groundY = 420;
-    const mScale = maturity / 100;
-
-    // Ground
-    const soilType = document.getElementById('soilType').value;
-    ctx.fillStyle = soilData[soilType].color;
-    ctx.fillRect(0, groundY, canvas.width, 80);
-
-    // Plant Style
-    ctx.strokeStyle = isDead ? "#6d4c41" : "#2e7d32";
-    ctx.lineWidth = 5 * mScale + 2;
-
-    // Stem/root section
-    ctx.beginPath();
-    ctx.moveTo(centerX, groundY);
-    ctx.lineTo(centerX, groundY - (250 * mScale));
-    ctx.stroke();
-
-    if (speciesData[document.getElementById('species').value].flowerShape === 'fern') {
-      drawFernFronds(centerX, groundY, mScale, isDead);
-    } else if (speciesData[document.getElementById('species').value].flowerShape === 'cactus') {
-      drawCactus(centerX, groundY, mScale, isDead);
-    }
-
-    // Flowers / crown for mature plants
-    if (maturity > 70 && !isDead) {
-      drawSpeciesFlower(centerX, groundY - (250 * mScale), speciesData[document.getElementById('species').value], mScale);
+      break;
     }
   }
+}
 
-  function drawSpeciesFlower(x, y, species, scale) {
-    if (!species.flowerShape || species.flowerShape === 'none') return;
-    switch (species.flowerShape) {
-      case 'daisy':
-        ctx.fillStyle = '#fff';
-        for (let i = 0; i < 10; i++) {
-          const angle = (i * 2 * Math.PI) / 10;
-          ctx.beginPath();
-          ctx.ellipse(x + Math.cos(angle) * 25 * scale, y + Math.sin(angle) * 25 * scale, 8 * scale, 16 * scale, angle, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = species.color;
-        ctx.beginPath();
-        ctx.arc(x, y, 10 * scale, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      case 'waratah':
-        ctx.fillStyle = species.color;
-        for (let i = 0; i < 16; i++) {
-          const angle = (i * 2 * Math.PI) / 16;
-          const r = 10 * scale + i * 1.3 * scale;
-          ctx.beginPath();
-          ctx.arc(x + Math.cos(angle) * r, y + Math.sin(angle) * r, 6 * scale, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#b71c1c';
-        ctx.beginPath();
-        ctx.arc(x, y, 14 * scale, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      case 'banksia':
-        ctx.fillStyle = species.color;
-        ctx.beginPath();
-        ctx.ellipse(x, y, 12 * scale, 36 * scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffb74d';
-        for (let i = -3; i <= 3; i++) {
-          ctx.beginPath();
-          ctx.arc(x, y + i * 12 * scale, 4 * scale, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        break;
-      case 'sunflower':
-        ctx.fillStyle = '#ffeb3b';
-        for (let i = 0; i < 20; i++) {
-          const angle = (i * 2 * Math.PI) / 20;
-          ctx.beginPath();
-          ctx.ellipse(x + Math.cos(angle) * 30 * scale, y + Math.sin(angle) * 30 * scale, 8 * scale, 20 * scale, angle, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#795548';
-        ctx.beginPath();
-        ctx.arc(x, y, 14 * scale, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      case 'cactus':
-        // Cactus flower top
-        ctx.fillStyle = '#f48fb1';
-        ctx.beginPath();
-        ctx.arc(x, y - 10 * scale, 12 * scale, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      default:
-        break;
+function drawFrond(x, y, ang0, bend, len, s, col, spores) {
+  const N = 14;
+  const pt = u => {
+    const ang = ang0 + bend * u * u * 0.9;
+    // integrate approximately
+    return ang;
+  };
+  let px = x, py = y;
+  const pts = [[px, py, ang0]];
+  for (let i = 1; i <= N; i++) {
+    const u = i / N, ang = pt(u);
+    px += Math.cos(ang) * len / N; py += Math.sin(ang) * len / N;
+    pts.push([px, py, ang]);
+  }
+  ctx.strokeStyle = col; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(x, y);
+  pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.stroke();
+  ctx.lineWidth = 1.6 * s;
+  for (let i = 1; i < N; i++) {
+    const [qx, qy, ang] = pts[i];
+    const pl = (1 - i / N) * 16 * s + 4 * s;
+    for (const d of [-1, 1]) {
+      const a2 = ang + d * 1.1;
+      ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(qx + Math.cos(a2) * pl, qy + Math.sin(a2) * pl); ctx.stroke();
+      if (spores && i % 2 === 0) { ctx.fillStyle = '#8a5a2b'; ctx.beginPath(); ctx.arc(qx + Math.cos(a2) * pl * 0.6, qy + Math.sin(a2) * pl * 0.6 + 2 * s, 1.5 * s, 0, 7); ctx.fill(); }
     }
   }
+}
 
-  function drawFernFronds(centerX, groundY, scale, isDead) {
-    const stemHeight = 250 * scale;
-    ctx.strokeStyle = isDead ? '#7a7a7a' : '#1b5e20';
-    ctx.lineWidth = 4 * scale;
-    for (let i = 0; i < 12; i++) {
-      const y = groundY - (stemHeight * (i / 12));
-      const side = i % 2 === 0 ? 1 : -1;
-      ctx.beginPath();
-      ctx.moveTo(centerX, y);
-      ctx.quadraticCurveTo(centerX + side * 30 * scale, y - 20 * scale, centerX + side * 60 * scale, y - 40 * scale);
-      ctx.stroke();
+// Water (blue) moving up the xylem; sugar (orange) moving from the leaves in the phloem.
+function drawTransport(fn, s, t, pot, a, daylight) {
+  const rate = 0.0004 * (0.4 + pot.health / 100);
+  const photosynth = daylight > 0.3 && a.factors[0].value > 5;
+  for (let k = 0; k < 6; k++) {
+    const u = (t * rate + k / 6) % 1;
+    const p = fn(u);
+    ctx.fillStyle = 'rgba(40,140,255,.95)'; ctx.beginPath(); ctx.arc(p.x + 2.5 * s, p.y, 2.6 * s, 0, 7); ctx.fill();
+    if (photosynth) {
+      const q = fn(1 - u);
+      ctx.fillStyle = 'rgba(255,150,20,.95)'; ctx.beginPath(); ctx.arc(q.x - 2.5 * s, q.y, 2.6 * s, 0, 7); ctx.fill();
     }
   }
+}
 
-  function drawCactus(centerX, groundY, scale, isDead) {
-    const baseHeight = 220 * scale;
-    const bodyWidth = 50 * scale;
-    // Main body
-    ctx.fillStyle = isDead ? '#607d8b' : '#388e3c';
-    ctx.beginPath();
-    ctx.roundRect(centerX - bodyWidth / 2, groundY - baseHeight, bodyWidth, baseHeight, 20 * scale);
-    ctx.fill();
-
-    // Arms
-    ctx.beginPath();
-    ctx.roundRect(centerX - bodyWidth * 1.2, groundY - baseHeight * 0.6, 25 * scale, 90 * scale, 15 * scale);
-    ctx.roundRect(centerX + bodyWidth * 0.95, groundY - baseHeight * 0.65, 25 * scale, 85 * scale, 15 * scale);
-    ctx.fill();
+// ════════════════════════════════════════════════════════════
+//  LOOP
+// ════════════════════════════════════════════════════════════
+let prev = performance.now();
+function frame(now) {
+  const dt = Math.min((now - prev) / 1000, 0.1); prev = now;
+  if (S.speed > 0) {
+    S.clock += dt * S.speed;
+    while (S.clock >= S.day + 1) advanceDay();
   }
+  drawScene(now);
+  requestAnimationFrame(frame);
+}
 
-  // Run the loop at ~30fps
-  setInterval(update, 100);
+initControls();
+S.pots[0].condition = null;
+syncControls(); syncTime(); renderPanels(); renderLog();
+addLog(0, 'Seed planted. Day 0.');
+new ResizeObserver(resize).observe($('stageWrap'));
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>

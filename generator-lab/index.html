@@ -221,6 +221,39 @@ body {
 @keyframes pop { from{transform:translate(-50%,-50%) scale(.75);opacity:0} to{transform:translate(-50%,-50%) scale(1);opacity:1} }
 .win h2 { font-family: var(--head); font-size: 1.7rem; color: var(--green); margin-bottom: 7px; letter-spacing: .08em; }
 .win p { color: var(--dim); margin-bottom: 16px; font-size: .85rem; }
+/* Cost already shows in the badge, so the repeated cost line is hidden to save space */
+.cline { display: none; }
+.hdr-tools { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+.lbl-btn { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.35); color: var(--accent); padding: 6px 12px; border-radius: 6px;
+  font-family: var(--mono); font-size: .75rem; cursor: pointer; letter-spacing: .05em; }
+.lbl-btn:hover { background: rgba(0,212,255,.16); }
+.lbl-btn[aria-pressed="false"] { color: var(--dim); border-color: var(--border); }
+#slowmo { display: none; position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); z-index: 20; pointer-events: none;
+  background: rgba(255,215,0,.08); border: 1px solid rgba(255,215,0,.35); color: var(--yellow); border-radius: 20px;
+  padding: 4px 14px; font-family: var(--mono); font-size: .7rem; letter-spacing: .04em; white-space: nowrap; }
+/* Shorter laptop screens: tighter cards so all seven sliders fit */
+@media (max-height: 820px) {
+  .cc { padding: 6px 10px; margin-bottom: 5px; }
+  .ch { margin-bottom: 3px; }
+  .cd { font-size: .6rem; line-height: 1.3; }
+  .panel { padding: 9px 12px; }
+  .stitle { margin-bottom: 7px; padding-bottom: 4px; }
+  #hdr { padding: 6px 20px 5px; }
+  .emf-disp { padding: 8px; }
+  .emf-val { font-size: 1.6rem; }
+}
+/* Narrow screens and tablets in portrait: 3D view on top, panels stacked below */
+@media (max-width: 900px) {
+  body { overflow: auto; height: auto; }
+  #ui-root { position: relative; inset: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; pointer-events: none; }
+  #hdr { margin: -10px -10px 0; flex-wrap: wrap; gap: 8px; }
+  #ui-root > div[style*="grid-column:2"] { height: calc(55vh - 90px); flex-shrink: 0; }
+  #left-col, #right-col { max-height: none; overflow: visible; }
+  #right-col { order: 3; }
+  #left-col { order: 4; }
+  #hint3d { display: none; }
+  #slowmo { position: absolute; bottom: auto; top: calc(55vh - 34px); }
+}
 </style>
 </head>
 <body>
@@ -237,12 +270,15 @@ body {
       <h1>&#9889; Generator Lab 3D</h1>
       <div class="hdr-sub">Design the optimal electrical generator — drag to rotate view</div>
     </div>
+    <div class="hdr-tools">
+    <button class="lbl-btn" id="lblBtn" aria-pressed="true" title="Show or hide the part names in the 3D view">Labels: on</button>
     <div class="panel" style="text-align:right;min-width:160px">
       <div class="budget-bar">
         <span class="blabel">Budget</span>
         <div class="btrack"><div class="bfill" id="bfill" style="width:0%"></div></div>
       </div>
       <div class="bnums"><span class="sp" id="spent">$0</span><span class="tot"> / <span id="budgetTotal">$500</span></span></div>
+    </div>
     </div>
   </div>
 
@@ -300,7 +336,7 @@ body {
           <div><div class="cn">Magnet Grade</div><div class="cd">Higher grade (N35–N52) = stronger field. Much pricier.</div></div>
           <div class="cp" id="p_mgrade">$0</div>
         </div>
-        <div class="srow"><input type="range" id="mgrade" min="1" max="4" value="1" step="1"><span class="sval">N<span id="v_mgrade">35</span></span></div>
+        <div class="srow"><input type="range" id="mgrade" min="1" max="4" value="1" step="1"><span class="sval"><span id="v_mgrade">N35</span></span></div>
         <div class="cline">Cost: <span id="c_mgrade">$20</span></div>
       </div>
 
@@ -387,7 +423,7 @@ body {
 
       <div class="tcon" id="tab-scope">
         <canvas id="scopeCanvas"></canvas>
-        <div style="font-size:.6rem;color:var(--dim);margin-top:3px;text-align:center">Simulated AC output — peak = EMF</div>
+        <div style="font-size:.6rem;color:var(--dim);margin-top:3px;text-align:center">Live AC output (dot = now). Dashed lines = target.</div>
       </div>
 
       <div class="sbar ok" id="sbar">
@@ -400,6 +436,7 @@ body {
 
 </div><!-- end ui-root -->
 
+<div id="slowmo"></div>
 <div id="hint3d">&#x1F5B1; Drag to rotate · Scroll to zoom · Right-drag to pan</div>
 
 <div class="overlay" id="overlay" onclick="closeWin()"></div>
@@ -56148,15 +56185,19 @@ const canvas = el('three-canvas');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x080c18);
-scene.fog = new THREE.FogExp2(0x080c18, 0.04);
+scene.fog = new THREE.FogExp2(0x080c18, 0.025);
 
-const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
+// On narrow screens the 3D view only fills the top 55% of the screen (see the CSS)
+function viewW() { return window.innerWidth; }
+function viewH() { return window.innerWidth <= 900 ? Math.round(window.innerHeight * 0.55) : window.innerHeight; }
+function viewFov() { const a = viewW() / viewH(); return a < 1.3 ? Math.min(80, 52 * 1.3 / a) : 52; }
+const camera = new THREE.PerspectiveCamera(viewFov(), viewW() / viewH(), 0.1, 200);
 // Position gives a clear view of the shaft running left-right and the coil sweeping up/down
-camera.position.set(1.5, 3.5, 6.5);
+camera.position.set(1.4, 2.6, 9.2);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(viewW(), viewH());
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -56165,14 +56206,14 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 3;
-controls.maxDistance = 18;
-controls.target.set(0, 0, 0);
+controls.maxDistance = 20;
+controls.target.set(0.15, -0.25, 0);
 
 // Post-processing (Bloom)
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  new THREE.Vector2(viewW(), viewH()),
   0.6,   // strength
   0.5,   // radius
   0.55   // threshold – lowered so wire and field lines glow
@@ -56188,6 +56229,9 @@ keyLight.position.set(5, 8, 5);
 keyLight.castShadow = true;
 scene.add(keyLight);
 
+const crankLight = new THREE.PointLight(0xffe0b0, 6, 8);
+crankLight.position.set(-3.6, 1.6, 2.2);
+scene.add(crankLight);
 const fillLight = new THREE.PointLight(0x00d4ff, 4, 20);
 fillLight.position.set(-4, 2, 3);
 scene.add(fillLight);
@@ -56197,52 +56241,113 @@ const coilGlow = new THREE.PointLight(0x00ff88, 0, 6);
 scene.add(coilGlow);
 
 // ── Floor / ground plane ──
-const floorGeo = new THREE.PlaneGeometry(30, 30);
-const floorMat = new THREE.MeshStandardMaterial({
-  color: 0x060a14,
-  roughness: 0.9,
-  metalness: 0.1
-});
+const floorGeo = new THREE.PlaneGeometry(40, 40);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x0a1222, roughness: 0.85, metalness: 0.15 });
 const floor = new THREE.Mesh(floorGeo, floorMat);
 floor.rotation.x = -Math.PI / 2;
-floor.position.y = -2.2;
+floor.position.y = -2.6;
 floor.receiveShadow = true;
 scene.add(floor);
 
-// Grid helper faintly visible on floor
-const grid = new THREE.GridHelper(30, 40, 0x0a1428, 0x0a1428);
-grid.position.y = -2.18;
+const grid = new THREE.GridHelper(40, 50, 0x123052, 0x0d1d36);
+grid.position.y = -2.58;
 scene.add(grid);
 
+// ── Workbench base plate the machine is bolted to ──
+const baseMat = new THREE.MeshStandardMaterial({ color: 0x1c2a40, metalness: 0.6, roughness: 0.45 });
+const basePlate = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.22, 4.6), baseMat);
+basePlate.position.set(-0.1, -2.45, -0.3);
+basePlate.receiveShadow = true;
+scene.add(basePlate);
+// accent strip along the front edge
+const _unusedTrim = (new THREE.BoxGeometry(8.6, 0.04, 0.04),
+  new THREE.MeshStandardMaterial({ color: 0x00d4ff, emissive: 0x00d4ff, emissiveIntensity: 0.8 }));
+
+// (trim strip removed: too bright)
+
 // ── Shaft (the axis) ──
-const shaftGeo = new THREE.CylinderGeometry(0.07, 0.07, 5.5, 20);
-const shaftMat = new THREE.MeshStandardMaterial({ color: 0x778899, metalness: 0.9, roughness: 0.15 });
+const shaftGeo = new THREE.CylinderGeometry(0.07, 0.07, 6.5, 20);
+const shaftMat = new THREE.MeshStandardMaterial({ color: 0x9aa8b8, metalness: 0.95, roughness: 0.12 });
 const shaft = new THREE.Mesh(shaftGeo, shaftMat);
 shaft.rotation.z = Math.PI / 2;
 shaft.castShadow = true;
 scene.add(shaft);
 
-// Shaft end caps / bearings
-[-2.6, 2.6].forEach(x => {
-  const capGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.18, 20);
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x445566, metalness: 0.95, roughness: 0.1 });
-  const cap = new THREE.Mesh(capGeo, capMat);
-  cap.rotation.z = Math.PI / 2;
-  cap.position.x = x;
-  scene.add(cap);
+// Bearing pedestals holding the shaft
+const pedMat = new THREE.MeshStandardMaterial({ color: 0x3a4a62, metalness: 0.8, roughness: 0.3 });
+[-2.55, 2.55].forEach(x => {
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.3, 0.5), pedMat);
+  post.position.set(x, -1.2, 0);
+  post.castShadow = true;
+  scene.add(post);
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.9), pedMat);
+  foot.position.set(x, -2.28, 0);
+  scene.add(foot);
+  const bearing = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 24),
+    new THREE.MeshStandardMaterial({ color: 0x55667a, metalness: 0.95, roughness: 0.1 }));
+  bearing.rotation.z = Math.PI / 2;
+  bearing.position.x = x;
+  scene.add(bearing);
 });
 
-// ── Stator housing (outer ring, stationary) ──
-const statorRingGeo = new THREE.TorusGeometry(2.1, 0.12, 16, 80);
-const statorMat = new THREE.MeshStandardMaterial({ color: 0x334455, metalness: 0.7, roughness: 0.3 });
-const statorRingA = new THREE.Mesh(statorRingGeo, statorMat);
-statorRingA.position.x = -1.2;
-statorRingA.rotation.y = Math.PI / 2;
-scene.add(statorRingA);
-const statorRingB = statorRingA.clone();
-statorRingB.position.x = 1.2;
-scene.add(statorRingB);
+// ── Stator: iron ring the magnets are fixed to (see-through so the coil stays visible) ──
+const statorMat = new THREE.MeshStandardMaterial({
+  color: 0x5a6f8c, metalness: 0.85, roughness: 0.35,
+  transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false
+});
+const statorRing = new THREE.Mesh(new THREE.CylinderGeometry(2.62, 2.62, 1.6, 64, 1, true), statorMat);
+statorRing.rotation.z = Math.PI / 2;
+scene.add(statorRing);
+const rimMat = new THREE.MeshStandardMaterial({ color: 0x6a809e, metalness: 0.9, roughness: 0.25 });
+[].forEach(x => {
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.045, 10, 96), rimMat);
+  rim.rotation.y = Math.PI / 2;
+  rim.position.x = x;
+  scene.add(rim);
+});
+// stator feet down to the base
+[-0.55, 0.55].forEach(x => {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.45, 1.6), pedMat);
+  leg.position.set(x, -2.6 + 0.37, 0);
+  scene.add(leg);
+});
 
+// ── Text labels (sprites that always face the camera) ──
+const labelGroup = new THREE.Group();
+scene.add(labelGroup);
+function makeLabel(text, opts = {}) {
+  const fs = opts.size || 44;
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d');
+  g.font = `bold ${fs}px Arial, sans-serif`;
+  const w = Math.ceil(g.measureText(text).width) + fs;
+  c.width = w; c.height = Math.round(fs * 1.6);
+  g.font = `bold ${fs}px Arial, sans-serif`;
+  if (opts.bg !== false) {
+    g.fillStyle = opts.bg || 'rgba(8,14,30,0.82)';
+    g.strokeStyle = opts.border || 'rgba(0,212,255,0.7)';
+    g.lineWidth = 4;
+    const r = c.height / 2 - 4;
+    g.beginPath(); g.roundRect(2, 2, w - 4, c.height - 4, r); g.fill(); g.stroke();
+  }
+  g.fillStyle = opts.color || '#cfefff';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, w / 2, c.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+  const sp = new THREE.Sprite(mat);
+  const h = opts.height || 0.3;
+  sp.scale.set(h * w / c.height, h, 1);
+  sp.renderOrder = 10;
+  return sp;
+}
+function addLabel(text, x, y, z, opts) {
+  const s = makeLabel(text, opts);
+  s.position.set(x, y, z);
+  labelGroup.add(s);
+  return s;
+}
 // ── Rotor group (rotates) ──
 const rotorGroup = new THREE.Group();
 scene.add(rotorGroup);
@@ -56363,7 +56468,7 @@ function buildMagnets(count, mgrade) {
   while (magnetGroup.children.length > 0) {
     const c = magnetGroup.children[0];
     const kids = [...c.children];
-    kids.forEach(k => { k.geometry.dispose(); k.material.dispose(); });
+    kids.forEach(k => { if (k.isSprite) { k.material.map.dispose(); k.material.dispose(); } else { k.geometry.dispose(); k.material.dispose(); } });
     magnetGroup.remove(c);
   }
 
@@ -56421,91 +56526,106 @@ function buildMagnets(count, mgrade) {
     const outerHalf = new THREE.Mesh(halfGeo, outerMat);
     outerHalf.position.z = -magH / 4;
 
-    // Pole labels — small flat boxes on the inward face
-    const labelGeo = new THREE.BoxGeometry(magD * 0.5, magW * 0.5, 0.02);
-    const labelMat = new THREE.MeshStandardMaterial({
-      color: northInward ? 0xff6688 : 0x6699ff,
-      emissive: northInward ? 0xff4466 : 0x4477ff,
-      emissiveIntensity: 0.8
+    // Pole letter (N or S) floating just inside the pole face
+    const label = makeLabel(northInward ? 'N' : 'S', {
+      bg: northInward ? 'rgba(200,20,50,0.92)' : 'rgba(30,70,220,0.92)', border: '#ffffff', color: '#ffffff', height: 0.3
     });
-    const label = new THREE.Mesh(labelGeo, labelMat);
-    label.position.z = magH / 2 + 0.012; // just proud of the inner face
+    label.material.depthTest = true;
+    label.position.z = magH / 2 + 0.2;
     group.add(label);
 
     group.add(innerHalf, outerHalf);
     magnetGroup.add(group);
   }
 
+  // One magnet: an iron keeper opposite gives the field a path back
+  if (count === 1) {
+    const keeper = new THREE.Group();
+    keeper.position.set(0, -radius, 0);
+    keeper.lookAt(new THREE.Vector3(0, 0, 0));
+    keeper.rotateY(Math.PI);
+    const iron = new THREE.Mesh(new THREE.BoxGeometry(magD, magW, magH),
+      new THREE.MeshStandardMaterial({ color: 0x6b7686, metalness: 0.9, roughness: 0.35 }));
+    keeper.add(iron);
+    const tag = makeLabel('iron', { height: 0.22, color: '#c8d4e4' });
+    tag.material.depthTest = true;
+    tag.position.z = magH / 2 + 0.2;
+    keeper.add(tag);
+    magnetGroup.add(keeper);
+  }
+
   lastMagnetCount = count;
   lastMgradeVal   = mgrade;
 }
 
-// ── Field lines (arcy curves between magnet faces) ──
+// ── Field lines: from N pole faces to S pole faces, with arrowheads ──
 const fieldLineGroup = new THREE.Group();
 scene.add(fieldLineGroup);
 let fieldLineMeshes = [];
+let fieldArrows = [];
 
 function buildFieldLines(count, B) {
-  // Remove old
-  fieldLineMeshes.forEach(m => {
+  [...fieldLineMeshes, ...fieldArrows].forEach(m => {
     fieldLineGroup.remove(m);
     m.geometry.dispose();
     m.material.dispose();
   });
   fieldLineMeshes = [];
+  fieldArrows = [];
 
-  const radius = 2.0;
+  const faceR = 1.5;    // inner pole-face radius
   const intensity = Math.min(B / 0.28, 1);
 
-  function addCurve(p1, mid, p2) {
-    const pts = new THREE.QuadraticBezierCurve3(p1, mid, p2).getPoints(40);
-    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 6, false);
+  function addCurve(ang1, ang2, x) {
+    const p1 = new THREE.Vector3(x, Math.cos(ang1) * faceR, Math.sin(ang1) * faceR);
+    const p2 = new THREE.Vector3(x, Math.cos(ang2) * faceR, Math.sin(ang2) * faceR);
+    // Opposite poles: straight across. Neighbouring poles: arc that bulges toward the centre.
+    let diff = Math.abs(ang2 - ang1) % (Math.PI * 2);
+    if (diff > Math.PI) diff = Math.PI * 2 - diff;
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    const ctrl = diff > Math.PI * 0.95 ? mid : mid.clone().multiplyScalar(0.15);
+    ctrl.x = x;
+    const curve = new THREE.QuadraticBezierCurve3(p1, ctrl, p2);
+    const geo = new THREE.TubeGeometry(curve, 40, 0.014, 6, false);
     const mat = new THREE.MeshStandardMaterial({
-      color: 0x00d4ff,
-      transparent: true,
-      opacity: 0.12 + intensity * 0.35,
-      emissive: 0x00d4ff,
-      emissiveIntensity: 0.2 + intensity * 1.2
+      color: 0x00d4ff, transparent: true, depthWrite: false,
+      opacity: 0.15 + intensity * 0.35,
+      emissive: 0x00d4ff, emissiveIntensity: 0.2 + intensity * 1.2
     });
     const mesh = new THREE.Mesh(geo, mat);
+    mesh.userData.curve = curve;
     fieldLineGroup.add(mesh);
     fieldLineMeshes.push(mesh);
+    // Arrowheads point N → S along the line
+    [0.3, 0.7].forEach(t => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 10),
+        new THREE.MeshStandardMaterial({ color: 0x7fe9ff, emissive: 0x00d4ff, emissiveIntensity: 1.2, transparent: true }));
+      const pos = curve.getPoint(t), tan = curve.getTangent(t);
+      cone.position.copy(pos);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan.normalize());
+      fieldLineGroup.add(cone);
+      fieldArrows.push(cone);
+    });
   }
 
-  const drawnEdges = new Set();
-
-  for (let i = 0; i < count; i++) {
-    // We only need to trace from North poles (even index) to South poles (odd index)
-    // to avoid drawing duplicate lines.
-    if (i % 2 !== 0 && count > 1) continue; 
-    
-    const ang1 = (i / count) * Math.PI * 2;
-    const p1 = new THREE.Vector3(0, Math.cos(ang1) * radius, Math.sin(ang1) * radius);
-    
-    if (count === 1) {
-      // Loop back through center to fake a field return
-      const p2 = new THREE.Vector3(0, Math.cos(Math.PI) * radius, Math.sin(Math.PI) * radius);
-      addCurve(p1, new THREE.Vector3(0, 0, 0), p2);
-    } else {
-      const nextIdx = (i + 1) % count;
-      const prevIdx = (i - 1 + count) % count;
-      
-      [nextIdx, prevIdx].forEach(idx => {
-        // Only connect to South poles (odd indices). 
-        if (idx % 2 !== 0) {
-          const edgeId = Math.min(i, idx) + '-' + Math.max(i, idx);
-          if (!drawnEdges.has(edgeId)) {
-            drawnEdges.add(edgeId);
-            const ang2 = (idx / count) * Math.PI * 2;
-            const p2 = new THREE.Vector3(0, Math.cos(ang2) * radius, Math.sin(ang2) * radius);
-            addCurve(p1, new THREE.Vector3(0, 0, 0), p2);
-          }
-        }
-      });
-    }
+  const xs = [-0.5, 0, 0.5];
+  if (count === 1) {
+    // Single magnet: field returns through the iron keeper on the opposite side
+    xs.forEach(x => addCurve(0, Math.PI, x));
+    return;
+  }
+  const drawn = new Set();
+  for (let i = 0; i < count; i += 2) {           // N poles are the even indices
+    [(i + 1) % count, (i - 1 + count) % count].forEach(j => {
+      if (j % 2 === 0) return;                    // only N → S
+      const key = Math.min(i, j) + '-' + Math.max(i, j);
+      if (drawn.has(key)) return;
+      drawn.add(key);
+      const a1 = (i / count) * Math.PI * 2, a2 = (j / count) * Math.PI * 2;
+      xs.forEach(x => addCurve(a1, a2, x));
+    });
   }
 }
-
 // ── Brush / slip ring sparks particles ──
 const sparkGeo   = new THREE.SphereGeometry(0.04, 6, 6);
 const sparkMat   = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 3 });
@@ -56519,7 +56639,7 @@ for (let i = 0; i < NUM_SPARKS; i++) {
   sparkGroup.add(s);
   sparks.push({ mesh: s, life: 0, vel: new THREE.Vector3() });
 }
-sparkGroup.position.set(2.7, 0, 0);
+sparkGroup.position.set(1.7, 0.22, 0);
 
 function emitSparks(emf) {
   if (emf < 5) return;
@@ -56554,49 +56674,179 @@ function updateSparks(dt) {
   });
 }
 
-// ── Load indicator (glowing sphere that brightens with EMF) ──
-const loadGeo = new THREE.SphereGeometry(0.35, 32, 32);
-const loadMat = new THREE.MeshStandardMaterial({
-  color: 0x222222,
-  emissive: 0xfff0aa,
-  emissiveIntensity: 0,
-  roughness: 0.3
+// ── Slip rings (turn with the coil) and carbon brushes (fixed) ──
+const RING_X = [1.55, 1.85];
+const ringMat = new THREE.MeshStandardMaterial({ color: 0xc87533, metalness: 0.95, roughness: 0.18, emissive: 0x331100, emissiveIntensity: 0.3 });
+RING_X.forEach(x => {
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.16, 32), ringMat);
+  ring.rotation.z = Math.PI / 2;
+  ring.position.x = x;
+  rotorGroup.add(ring);
 });
-const loadMesh = new THREE.Mesh(loadGeo, loadMat);
-loadMesh.position.set(4.0, 0.5, 0);
+// insulating sleeve between the rings
+const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 20),
+  new THREE.MeshStandardMaterial({ color: 0x1a1a22, roughness: 0.8 }));
+sleeve.rotation.z = Math.PI / 2;
+sleeve.position.x = 1.7;
+rotorGroup.add(sleeve);
+// coil leads running along the shaft to each ring
+RING_X.forEach((x, k) => {
+  const pts = [new THREE.Vector3(1.05, 0.06 * (k ? -1 : 1), 0.12), new THREE.Vector3(1.3, 0.09 * (k ? -1 : 1), 0.12),
+               new THREE.Vector3(x, 0.15 * (k ? -1 : 1), 0.1)];
+  const lead = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.018, 6, false),
+    new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 0.8, roughness: 0.3 }));
+  rotorGroup.add(lead);
+});
+const brushMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.9 });
+const holderMat = new THREE.MeshStandardMaterial({ color: 0x8899aa, metalness: 0.9, roughness: 0.2 });
+const BRUSH_TOP = [];
+RING_X.forEach(x => {
+  const brush = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.2, 0.12), brushMat);
+  brush.position.set(x, 0.3, 0);
+  scene.add(brush);
+  const holder = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.16), holderMat);
+  holder.position.set(x, 0.46, 0);
+  scene.add(holder);
+  BRUSH_TOP.push(new THREE.Vector3(x, 0.52, 0));
+});
+
+// ── Light bulb (the load) on a stand ──
+const BULB = new THREE.Vector3(3.35, 0.55, 0.6);
+const bulbStand = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.75, 12), pedMat);
+bulbStand.position.set(BULB.x, BULB.y - 1.62, BULB.z);
+scene.add(bulbStand);
+const bulbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.3, 24),
+  new THREE.MeshStandardMaterial({ color: 0xa8b4c0, metalness: 0.95, roughness: 0.2 }));
+bulbBase.position.set(BULB.x, BULB.y - 0.32, BULB.z);
+scene.add(bulbBase);
+const loadMat = new THREE.MeshStandardMaterial({
+  color: 0x99aabb, emissive: 0xfff0aa, emissiveIntensity: 0, roughness: 0.1, metalness: 0.1,
+  transparent: true, opacity: 0.45
+});
+const loadMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 32), loadMat);
+loadMesh.position.copy(BULB).add(new THREE.Vector3(0, 0.12, 0));
 scene.add(loadMesh);
-
-// Socket beneath
-const socketGeo = new THREE.CylinderGeometry(0.08, 0.1, 0.25, 16);
-const socketMat = new THREE.MeshStandardMaterial({ color: 0x333344, metalness: 0.8, roughness: 0.2 });
-const socket = new THREE.Mesh(socketGeo, socketMat);
-socket.position.set(4.0, 0.12, 0);
-scene.add(socket);
-
-const bulbLight = new THREE.PointLight(0xfff0aa, 0, 5);
+const filamentMat = new THREE.MeshStandardMaterial({ color: 0x553311, emissive: 0xffc860, emissiveIntensity: 0 });
+const filament = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 24, Math.PI), filamentMat);
+filament.position.copy(loadMesh.position);
+scene.add(filament);
+const bulbLight = new THREE.PointLight(0xfff0aa, 0, 7);
 bulbLight.position.copy(loadMesh.position);
 scene.add(bulbLight);
 
-// Wire from generator to bulb
-const wirePts = [
-  new THREE.Vector3(2.7, 0, 0),
-  new THREE.Vector3(3.1, 0.3, 0),
-  new THREE.Vector3(3.7, 0.3, 0),
-  new THREE.Vector3(4.0, 0.15, 0)
-];
-const wireGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wirePts), 30, 0.025, 6, false);
+// ── Circuit wires: brush → bulb → brush ──
 const wireMat = new THREE.MeshStandardMaterial({ color: 0xcc4400, metalness: 0.4, roughness: 0.6 });
-scene.add(new THREE.Mesh(wireGeo, wireMat));
+const wireOut = new THREE.CatmullRomCurve3([
+  BRUSH_TOP[0], new THREE.Vector3(1.6, 1.05, 0.15), new THREE.Vector3(2.5, 1.2, 0.4),
+  new THREE.Vector3(3.2, 0.9, 0.6), new THREE.Vector3(BULB.x - 0.08, BULB.y - 0.46, BULB.z)
+]);
+const wireBack = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(BULB.x + 0.08, BULB.y - 0.46, BULB.z), new THREE.Vector3(3.2, -0.3, 0.6),
+  new THREE.Vector3(2.4, 0.7, 0.4), new THREE.Vector3(1.85, 0.85, 0.1), BRUSH_TOP[1]
+]);
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(wireOut, 60, 0.026, 6, false), wireMat));
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(wireBack, 60, 0.026, 6, false), wireMat.clone()));
 
-// ── Return wire (bottom) ──
-const wireRetPts = [
-  new THREE.Vector3(4.0, 0.15, 0),
-  new THREE.Vector3(3.5, -0.5, 0),
-  new THREE.Vector3(2.7, 0, 0)
-];
-const wireRetGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wireRetPts), 20, 0.025, 6, false);
-scene.add(new THREE.Mesh(wireRetGeo, wireMat.clone()));
+// Moving charge dots show the current. They reverse direction every half-turn (AC).
+const chargeMat = new THREE.MeshStandardMaterial({ color: 0xfff6a0, emissive: 0xffe066, emissiveIntensity: 2.5 });
+const chargeGeo = new THREE.SphereGeometry(0.035, 8, 8);
+const charges = [];
+const circuitLen = 2;   // two curves, parameter 0..2
+for (let i = 0; i < 18; i++) {
+  const m = new THREE.Mesh(chargeGeo, chargeMat);
+  m.visible = false;
+  scene.add(m);
+  charges.push({ mesh: m, s: i / 18 * circuitLen });
+}
+function chargePos(s, out) {
+  s = ((s % circuitLen) + circuitLen) % circuitLen;
+  return s < 1 ? wireOut.getPoint(s, out) : wireBack.getPoint(s - 1, out);
+}
 
+// ── Hand crank and drive gears ──
+// The small pinion is on the generator shaft. The big gear is on the crank axle.
+// Same tooth size, so the big gear has (ratio × 8) teeth: one crank turn = ratio turns of the coil.
+const PINION_R = 0.16, PINION_TEETH = 8, GEAR_X = -2.95;
+const gearMat = new THREE.MeshStandardMaterial({ color: 0xd4a537, metalness: 0.9, roughness: 0.25 });
+const gearMat2 = new THREE.MeshStandardMaterial({ color: 0xa8b8c8, metalness: 0.9, roughness: 0.25 });
+function gearGeometry(r, teeth) {
+  const shape = new THREE.Shape();
+  const toothH = 0.07, root = r - toothH / 2, tip = r + toothH / 2;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = (i / teeth) * Math.PI * 2, step = (Math.PI * 2) / teeth;
+    const pts = [[root, a0], [tip, a0 + step * 0.18], [tip, a0 + step * 0.45], [root, a0 + step * 0.63]];
+    pts.forEach(([rr, aa], k) => {
+      const x = Math.cos(aa) * rr, y = Math.sin(aa) * rr;
+      (i === 0 && k === 0) ? shape.moveTo(x, y) : shape.lineTo(x, y);
+    });
+  }
+  shape.closePath();
+  if (r > 0.35) {  // lightening holes in the big gear
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, r * 0.62, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: false, curveSegments: 24 });
+  geo.translate(0, 0, -0.05);
+  geo.rotateY(Math.PI / 2);   // gear face now in the YZ plane, axle along X
+  return geo;
+}
+const pinion = new THREE.Mesh(gearGeometry(PINION_R, PINION_TEETH), gearMat2);
+pinion.position.x = GEAR_X;
+rotorGroup.add(pinion);
+
+const crankGroup = new THREE.Group();     // positioned and spun around X
+scene.add(crankGroup);
+let crankGearMesh = null, crankSpokes = [], lastGear = -1, crankR = 0;
+const crankArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 1), holderMat);
+const crankHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.45, 16),
+  new THREE.MeshStandardMaterial({ color: 0xff6b35, roughness: 0.5, emissive: 0x401000, emissiveIntensity: 0.4 }));
+crankHandle.rotation.z = Math.PI / 2;
+crankGroup.add(crankArm, crankHandle);
+const crankAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 12), shaftMat);
+crankAxle.rotation.z = Math.PI / 2;
+crankGroup.add(crankAxle);
+const crankPost = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1, 0.3), pedMat);
+scene.add(crankPost);
+
+function buildGears(ratio) {
+  if (crankGearMesh) { crankGroup.remove(crankGearMesh); crankGearMesh.geometry.dispose(); }
+  crankSpokes.forEach(s => { crankGroup.remove(s); s.geometry.dispose(); });
+  crankSpokes = [];
+  crankR = PINION_R * ratio;
+  crankGearMesh = new THREE.Mesh(gearGeometry(crankR, PINION_TEETH * ratio), gearMat);
+  crankGroup.add(crankGearMesh);
+  if (crankR > 0.35) {
+    for (let k = 0; k < 4; k++) {
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, crankR * 1.3), gearMat);
+      spoke.rotation.x = k * Math.PI / 4;
+      crankGroup.add(spoke);
+      crankSpokes.push(spoke);
+    }
+  }
+  // Gears mesh side by side (crank axle behind the shaft)
+  crankGroup.position.set(GEAR_X, 0, -(PINION_R + crankR));
+  const armLen = Math.max(crankR * 0.85, 0.45);
+  crankArm.scale.z = armLen;
+  crankArm.position.set(-0.22, 0, armLen / 2);
+  crankHandle.position.set(-0.45, 0, armLen);
+  crankAxle.position.set(-0.1, 0, 0);
+  crankPost.scale.y = 2.6 - 0.15;
+  crankPost.position.set(GEAR_X + 0.22, -1.3, crankGroup.position.z);
+  lastGear = ratio;
+  if (lbl.crank) lbl.crank.position.set(GEAR_X - 0.6, armLen + 0.35, crankGroup.position.z + armLen * 0.4);
+}
+
+// ── Labels ──
+const lbl = {};
+lbl.coil    = addLabel('Coil (spins)',        0, 1.25, 1.4);
+lbl.mag     = addLabel('Magnets', -1.25, 2.35, 0.4);
+lbl.rings   = addLabel('Slip rings',          1.7, -0.55, 0.55);
+lbl.brushes = addLabel('Brushes',             1.7, 0.85, -0.45);
+lbl.bulb    = addLabel('Bulb (load)',         BULB.x, BULB.y + 0.75, BULB.z);
+lbl.crank   = addLabel('Hand crank',          GEAR_X, 1.2, -1);
+lbl.gears   = addLabel('Gears',               GEAR_X - 0.1, -0.75, 0.45);
+buildGears(3);
 // ═══════════════════════════════════════════════
 //  GAME UI UPDATE FUNCTION
 // ═══════════════════════════════════════════════
@@ -56699,35 +56949,57 @@ function update() {
   }
 
   // Target omega for the rotor spin
+  if (Math.round(gv('gear')) !== lastGear) buildGears(Math.round(gv('gear')));
+
   targetOmega = p.omega;
 
-  drawScope(p.emf, p.omega);
+  drawScope();
 }
 
-// ── Oscilloscope ──
-function drawScope(emf, omega) {
+// ── Oscilloscope: live trace that follows the spinning coil ──
+// EMF ∝ sin(coil angle). The newest point is on the right; the dot marks "now".
+const scopeHist = [];
+function drawScope() {
   const c = el('scopeCanvas');
   if (!c || !c.offsetWidth) return;
   const dpr = window.devicePixelRatio || 1;
-  c.width  = c.offsetWidth * dpr;
-  c.height = c.offsetHeight * dpr;
-  const ctx = c.getContext('2d');
-  ctx.scale(dpr, dpr);
   const w = c.offsetWidth, h = c.offsetHeight;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(0,212,255,.07)'; ctx.lineWidth = 1;
-  for (let x = 0; x <= w; x += w/8) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
-  for (let y = 0; y <= h; y += h/4)  { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
-  if (emf <= 0) return;
-  const amp = Math.min((emf / 250) * (h/2 - 4), h/2 - 4);
-  ctx.beginPath(); ctx.strokeStyle = 'rgba(0,255,136,.15)'; ctx.lineWidth = 7;
-  for (let px = 0; px <= w; px++) { const sy = h/2 - amp*Math.sin(2*Math.PI*(px/w)*3); px===0?ctx.moveTo(px,sy):ctx.lineTo(px,sy); }
-  ctx.stroke();
-  ctx.beginPath(); ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2;
-  for (let px = 0; px <= w; px++) { const sy = h/2 - amp*Math.sin(2*Math.PI*(px/w)*3); px===0?ctx.moveTo(px,sy):ctx.lineTo(px,sy); }
-  ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,212,255,.08)'; ctx.lineWidth = 1;
+  for (let x = 0; x <= w; x += w / 8) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y <= h; y += h / 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(0,212,255,.25)'; ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+  const p = physics();
+  // Scale so the target voltage sits at 80% of the height (dashed yellow lines)
+  const tgt = challenges[cidx].target;
+  const full = Math.max(tgt / 0.8, p.emf);
+  const half = h / 2 - 5;
+  const ty = half * tgt / full;
+  ctx.strokeStyle = 'rgba(255,215,0,.55)'; ctx.setLineDash([4, 4]);
+  [h / 2 - ty, h / 2 + ty].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); });
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,215,0,.75)'; ctx.font = '9px monospace'; ctx.fillText('target ' + tgt + ' V', 4, h / 2 - ty - 3);
+  const amp = half * p.emf / full;
+  if (amp <= 0.2) return;
+  // trace = the last 3 coil turns
+  const span = 3 * Math.PI * 2;
+  const pts = [];
+  for (let px = 0; px <= w; px += 2) {
+    const ang = rotorAngle - span * (1 - px / w);
+    pts.push([px, h / 2 - amp * Math.sin(ang)]);
+  }
+  [[7, 'rgba(0,255,136,.15)'], [2, '#00ff88']].forEach(([lw, col]) => {
+    ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = lw;
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.stroke();
+  });
+  const yNow = h / 2 - amp * Math.sin(rotorAngle);
+  ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#00ff88'; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(w - 4, yNow, 4, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
 }
-
 // ═══════════════════════════════════════════════
 //  ANIMATION LOOP
 // ═══════════════════════════════════════════════
@@ -56736,6 +57008,10 @@ let rotorAngle  = Math.PI / 4;
 let targetOmega = 0;
 let smoothOmega = 0;
 let prevTime    = performance.now();
+// Above this the spin is too fast to see (it would strobe), so the view runs in slow motion.
+// Only the picture slows down: every number on screen still uses the real ω.
+const VIEW_MAX_OMEGA = 14;   // rad/s ≈ 134 RPM on screen
+let chargeOffset = 0;
 
 function animate() {
   requestAnimationFrame(animate);
@@ -56744,52 +57020,62 @@ function animate() {
   const dt  = Math.min((now - prevTime) / 1000, 0.05);
   prevTime  = now;
 
-  // Smooth the omega (like the original game)
   smoothOmega += (targetOmega - smoothOmega) * (1 - Math.exp(-dt * 4));
-  rotorAngle  += smoothOmega * dt;
-
-  // Spin the rotor
+  const viewOmega = Math.min(smoothOmega, VIEW_MAX_OMEGA);
+  rotorAngle  += viewOmega * dt;
   rotorGroup.rotation.x = rotorAngle;
 
-  // Get current physics for 3D updates
+  const slow = targetOmega > VIEW_MAX_OMEGA * 1.02 ? targetOmega / VIEW_MAX_OMEGA : 1;
+  const sm = el('slowmo');
+  if (slow > 1) { sm.style.display = 'block'; sm.textContent = 'Slow-motion view: ' + (slow < 10 ? slow.toFixed(1) : Math.round(slow)) + '× slower than real'; }
+  else sm.style.display = 'none';
+
+  // Crank turns the other way, 1/ratio as fast as the coil
+  const ratio = gv('gear');
+  crankGroup.rotation.x = -rotorAngle / ratio + Math.PI / (PINION_TEETH * ratio);
+
   const p = physics();
+  const sinA = Math.sin(rotorAngle);
 
-  // Coil emissive glow driven by |sin(angle)| — peaks when coil cuts field
-  if (coilMesh) {
-    const sinA = Math.abs(Math.sin(rotorAngle));
-    const emfRatio = Math.min(p.emf / 300, 1);
-    coilMesh.material.emissiveIntensity = sinA * emfRatio * 1.5;
-  }
+  // Coil glows when it cuts the field fastest (EMF ∝ sin θ)
+  if (coilMesh) coilMesh.material.emissiveIntensity = Math.abs(sinA) * Math.min(p.emf / 300, 1) * 1.5;
 
-  // Field lines pulsing
+  // Field lines pulse gently; brightness shows B
+  const bRatio = Math.min(p.B / 0.28, 1);
   fieldLineMeshes.forEach((m, i) => {
-    const phase = (Date.now() / 800) + i * 0.8;
-    m.material.opacity = (0.15 + Math.min(p.B / 0.28, 1) * 0.4) * (0.7 + 0.3 * Math.sin(phase));
-    m.material.emissiveIntensity = 0.3 + Math.min(p.B / 0.28, 1) * 1.5;
+    const phase = (now / 800) + i * 0.8;
+    m.material.opacity = (0.15 + bRatio * 0.4) * (0.7 + 0.3 * Math.sin(phase));
+    m.material.emissiveIntensity = 0.3 + bRatio * 1.5;
   });
+  fieldArrows.forEach(a => { a.material.opacity = 0.35 + bRatio * 0.6; });
 
-  // Key light subtly pulses with emf
-  const emfRatio = Math.min(p.emf / 500, 1);
   coilGlow.position.copy(rotorGroup.position);
-  coilGlow.intensity = emfRatio * 3 * Math.abs(Math.sin(rotorAngle));
+  coilGlow.intensity = Math.min(p.emf / 500, 1) * 3 * Math.abs(sinA);
 
-  // Bulb / load brightness
-  const bulbRatio = Math.min(p.emf / 150, 1);
+  // Bulb flickers with the AC: brightest at each peak of |EMF|
+  const bulbRatio = Math.min(p.emf / 150, 1) * (0.35 + 0.65 * Math.abs(sinA));
   loadMat.emissiveIntensity = bulbRatio * 1.8;
-  bulbLight.intensity = bulbRatio * 12;
+  filamentMat.emissiveIntensity = bulbRatio * 4;
+  bulbLight.intensity = bulbRatio * 14;
 
-  // Magnet grade visual — emissive on magnets
-  magnetGroup.children.forEach(mg => {
-    mg.children.forEach(child => {
-      if (child.material) {
-        child.material.emissiveIntensity = 0.1 + ((gv('mgrade') - 1) / 3) * 0.5;
-      }
-    });
+  magnetGroup.children.forEach(mg => mg.children.forEach(child => {
+    if (child.material && child.material.emissive && !child.isSprite) {
+      child.material.emissiveIntensity = 0.1 + ((gv('mgrade') - 1) / 3) * 0.5;
+    }
+  }));
+
+  // Charges flow one way, then the other, each half-turn
+  const flow = p.current > 0.005;
+  chargeOffset += sinA * Math.min(p.current * 3, 1.2) * dt * (viewOmega / Math.max(smoothOmega, 1e-6) || 1);
+  charges.forEach(c => {
+    c.mesh.visible = flow;
+    if (flow) chargePos(c.s + chargeOffset, c.mesh.position);
   });
 
-  // Sparks at brush / slip ring
-  if (p.omega > 5) emitSparks(p.emf);
+  if (viewOmega > 5) emitSparks(p.emf);
   updateSparks(dt);
+
+  if (el('tab-scope').classList.contains('active')) drawScope();
 
   controls.update();
   composer.render();
@@ -56901,7 +57187,7 @@ window.switchTab = function (name, btn) {
   document.querySelectorAll('.tcon').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
   el('tab-' + name).classList.add('active');
-  if (name === 'scope') { const p = physics(); drawScope(p.emf, p.omega); }
+  if (name === 'scope') drawScope();
 };
 window.jumpToCode = function () {
   const input = el('codeInput').value.trim().toUpperCase();
@@ -56928,12 +57214,19 @@ window.jumpToCode = function () {
 });
 
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = viewW() / viewH();
+  camera.fov = viewFov();
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  composer.setSize(window.innerWidth, window.innerHeight);
-  bloom.resolution.set(window.innerWidth, window.innerHeight);
+  renderer.setSize(viewW(), viewH());
+  composer.setSize(viewW(), viewH());
+  bloom.resolution.set(viewW(), viewH());
   update();
+});
+
+el('lblBtn').addEventListener('click', () => {
+  labelGroup.visible = !labelGroup.visible;
+  el('lblBtn').textContent = 'Labels: ' + (labelGroup.visible ? 'on' : 'off');
+  el('lblBtn').setAttribute('aria-pressed', labelGroup.visible);
 });
 
 // First build
