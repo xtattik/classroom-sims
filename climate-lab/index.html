@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climate Lab: the greenhouse effect</title>
+<meta name="description" content="Climate Lab: see how greenhouse gases keep Earth warm, then plan the world's emissions to 2100. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<style>
+  :root { --green:#2d6a4f; --green-soft:#e3f1ea; --ink:#1d2b24; --muted:#5b6b63; --line:#d5ddd8; --sun:#f4b400; --heat:#d9480f; --cold:#1971c2; --bg:#f3f6f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 14px 20px 0; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 10px; opacity: .92; }
+  nav.tabs { display: flex; gap: 4px; }
+  nav.tabs a { color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.14); font-weight: 600; }
+  nav.tabs a[aria-current="page"] { background: var(--bg); color: var(--green); }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--green); }
+  .card + .card { margin-top: 16px; }
+  label.field { display: block; margin: 12px 0; font-weight: 600; }
+  label.field .val { float: right; font-weight: 700; color: var(--green); }
+  input[type=range] { width: 100%; accent-color: var(--green); }
+  .ticks { position: relative; height: 30px; font-size: .74rem; color: var(--muted); }
+  .ticks span { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.15; }
+  .ticks span::before { content: ""; display: block; width: 1px; height: 6px; background: #9aa; margin: 0 auto 2px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; font-size: .95rem; }
+  .hint { color: var(--muted); font-size: .88rem; margin: 6px 0; }
+  .big { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+  .big .temp { font-size: 2.2rem; font-weight: 800; }
+  .verdict { padding: 10px 12px; border-radius: 8px; background: var(--green-soft); margin-top: 10px; font-size: .95rem; }
+  .verdict.hot { background: #fff0e6; }
+  .verdict.cold { background: #e7f1fb; }
+  svg.scene { width: 100%; height: auto; display: block; border-radius: 10px; }
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .numbers div { background: #f7faf8; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .85rem; color: var(--muted); }
+  .numbers strong { display: block; font-size: 1.15rem; color: var(--ink); }
+  .sector { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+  .sector:first-of-type { border-top: 0; }
+  .sector .name { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+  .sector .name .val { color: var(--green); white-space: nowrap; }
+  .sector .how { font-size: .85rem; color: var(--muted); margin: 2px 0 4px; }
+  .sector .gt { font-size: .82rem; color: var(--muted); }
+  .proscons { font-size: .82rem; margin: 4px 0 2px; display: grid; gap: 2px; }
+  .proscons .p::before { content: "+ "; color: var(--green); font-weight: 800; }
+  .proscons .c::before { content: "\2212 "; color: var(--heat); font-weight: 800; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+  .seg button { flex: 1; border: 0; background: #fff; padding: 7px 4px; font: inherit; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--green); color: #fff; font-weight: 700; }
+  .btn { border: 0; background: var(--green); color: #fff; font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+  .btn.ghost { background: #fff; color: var(--green); border: 1px solid var(--green); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .year { font-size: 2rem; font-weight: 800; }
+  .goals { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .goal { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: .85rem; background: #fff; }
+  .goal.met { background: var(--green-soft); border-color: var(--green); font-weight: 700; }
+  .goal.missed { background: #fff0e6; border-color: var(--heat); }
+  .chart text { font-size: 12px; fill: var(--muted); }
+  .chart .axis { stroke: #9aa; }
+  .chart .grid { stroke: #edf1ee; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 4px 16px 24px; color: var(--muted); font-size: .82rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Climate Lab</h1>
+  <p>How do greenhouse gases keep Earth warm, and what happens if we add more?</p>
+  <nav class="tabs" aria-label="Part">
+    <a href="#how" id="tabHow">1 · How it works</a>
+    <a href="#future" id="tabFuture">2 · Plan the future</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ Part 1: how the greenhouse effect works ============ -->
+  <section id="partHow" class="grid" aria-label="How the greenhouse effect works">
+    <div>
+      <div class="card">
+        <h2>Greenhouse gases</h2>
+        <label class="field" for="ppm">Carbon dioxide in the air <span class="val" id="ppmVal"></span></label>
+        <input type="range" id="ppm" min="200" max="1000" step="2" value="280">
+        <div class="ticks" aria-hidden="true">
+          <span style="left:10%">280<br>1800s</span>
+          <span style="left:28%">424<br>now</span>
+          <span style="left:45%">560<br>double</span>
+        </div>
+        <label class="check"><input type="checkbox" id="none"> <span>Take away <b>all</b> greenhouse gases (even water vapour)</span></label>
+        <div class="big">
+          <div aria-hidden="true">🌡️</div>
+          <div><div class="hint" style="margin:0">Earth's average temperature</div><div class="temp" id="tempBig"></div></div>
+        </div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers,real:Compare with real data"></div>
+      </div>
+      <div class="card" data-layer="real">
+        <h2>Real data</h2>
+        <p class="hint" style="margin-top:0">Measured carbon dioxide and warming since 1960 (rounded, NOAA and WMO). Move the slider to the 2024 value and compare.</p>
+        <div id="historyTable"></div>
+        <p class="hint">The slider shows where the temperature <b>settles</b>. Earth takes decades to catch up, so today's measured warming (about 1.3 °C) is less than the settled value for 424 ppm.</p>
+      </div>
+    </div>
+    <div class="card">
+      <svg class="scene" id="scene" viewBox="0 0 720 470" role="img" aria-labelledby="sceneTitle">
+        <title id="sceneTitle">Sunlight warms Earth's surface; the surface gives off heat; greenhouse gases send some of it back down</title>
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d3a"/><stop offset="1" stop-color="#27466e"/></linearGradient>
+          <marker id="ahSun" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f4b400"/></marker>
+          <marker id="ahHeat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b35"/></marker>
+        </defs>
+        <rect width="720" height="470" fill="url(#sky)"/>
+        <text x="16" y="26" fill="#cfd8e3" font-size="15" data-layer="labels">Space</text>
+        <circle cx="70" cy="70" r="38" fill="#f4b400"/>
+        <rect id="atmos" x="0" y="150" width="720" height="130" fill="#9ad1ff" opacity=".25"/>
+        <text x="16" y="172" fill="#e6f3ff" font-size="15" data-layer="labels">Atmosphere</text>
+        <g id="molecules"></g>
+        <path id="ground" d="M0,360 Q180,342 360,356 T720,352 L720,470 L0,470 z" fill="#3f8f5a"/>
+        <text x="16" y="455" fill="#fff" font-size="15" data-layer="labels">Earth's surface</text>
+        <g id="photons"></g>
+        <g data-layer="labels" font-size="14" font-weight="700">
+          <text x="150" y="128" fill="#ffd54f">Sunlight passes through</text>
+          <text x="455" y="130" fill="#ffb08a">Some heat escapes</text>
+          <text x="430" y="336" fill="#ffb08a">↑ Heat (infrared) from the surface</text>
+          <text x="40" y="304" fill="#ffd6c2" id="backLabel">↓ Greenhouse gases send some heat back</text>
+        </g>
+        <g data-layer="numbers" font-size="15" font-weight="700" fill="#fff">
+          <text x="560" y="200" id="numAbsorbed"></text>
+          <text x="560" y="222" font-weight="400" font-size="13">of the surface's heat</text>
+          <text x="560" y="238" font-weight="400" font-size="13">is caught by the air</text>
+        </g>
+      </svg>
+      <p class="hint">Yellow dots are sunlight. Orange dots are heat (infrared) given off by the warm surface. Each orange dot that the greenhouse gases catch is sent off in a random direction, so some of it comes back down and warms the surface again.</p>
+    </div>
+  </section>
+
+  <!-- ============ Part 2: plan the future ============ -->
+  <section id="partFuture" class="grid" aria-label="Plan the world's emissions" hidden>
+    <div class="card">
+      <h2>Your plan for the world</h2>
+      <p class="hint" style="margin-top:0">Choose how much each part of the world cuts its greenhouse gas emissions. Then press Run.</p>
+      <div id="sectors"></div>
+      <div class="sector">
+        <div class="name">Reach these cuts by</div>
+        <div class="seg" id="targetYear" role="group" aria-label="Reach the cuts by">
+          <button type="button" data-year="2035" aria-pressed="false">2035</button>
+          <button type="button" data-year="2050" aria-pressed="true">2050</button>
+          <button type="button" data-year="2070" aria-pressed="false">2070</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="row" style="margin-top:0; justify-content: space-between">
+          <div><div class="hint" style="margin:0">Year</div><div class="year" id="yearBig">2024</div></div>
+          <div><div class="hint" style="margin:0">Warming since the late 1800s</div><div class="year" id="warmBig">+1.3 °C</div></div>
+          <div class="row" style="margin:0">
+            <button type="button" class="btn" id="run">▶ Run to 2100</button>
+            <button type="button" class="btn ghost" id="jump">Skip to 2100</button>
+          </div>
+        </div>
+        <svg class="scene" id="earthStrip" viewBox="0 0 720 110" role="img" aria-label="A strip of Earth that changes colour as it warms">
+          <rect width="720" height="110" fill="#bfe3ff" id="stripSky"/>
+          <circle cx="640" cy="30" r="18" fill="#f4b400"/>
+          <path d="M0,70 Q180,58 360,68 T720,64 L720,110 L0,110 z" id="stripGround" fill="#3f8f5a"/>
+          <text x="14" y="100" font-size="14" fill="#fff" id="stripWords"></text>
+        </svg>
+        <div class="verdict" id="futureVerdict" aria-live="polite">Set your plan, then press Run. With no cuts at all, the world keeps adding about 57 billion tonnes of greenhouse gases a year.</div>
+        <div class="layers" data-layers="graph:Graph,numbers:Numbers,proscons:Pros and cons,goals:Paris goals"></div>
+        <div class="goals" data-layer="goals" id="goals"></div>
+        <div class="numbers" data-layer="numbers" id="futureNumbers"></div>
+      </div>
+      <div class="card" data-layer="graph">
+        <h2>Warming and emissions</h2>
+        <div id="chart"></div>
+        <p class="hint">Grey line: measured warming (1960 to 2020). Coloured line: your plan. Bars: emissions each year.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  This is a simple model to show patterns, not a forecast. Part 1 uses a climate sensitivity of 3 °C for each doubling of CO₂ (IPCC best estimate). Part 2 uses the IPCC rule that every 1000 billion tonnes of CO₂ added warms Earth by about 0.45 °C, and counts methane and nitrous oxide as CO₂-equivalent. Starting emissions: 57 billion tonnes a year (UNEP Emissions Gap Report 2024); sector sizes are rounded.
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var M = window.ClimateModel;
+  function $(id) { return document.getElementById(id); }
+  function fmt(x, dp) { return Number(x).toLocaleString('en-AU', { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
+
+  // ---------------- tabs ----------------
+  function showTab() {
+    var future = location.hash === '#future';
+    $('partHow').hidden = future;
+    $('partFuture').hidden = !future;
+    if (future) { $('tabFuture').setAttribute('aria-current', 'page'); $('tabHow').removeAttribute('aria-current'); }
+    else { $('tabHow').setAttribute('aria-current', 'page'); $('tabFuture').removeAttribute('aria-current'); }
+    if (future) drawFuture(); else drawHow();
+  }
+  window.addEventListener('hashchange', showTab);
+
+  // ---------------- Part 1 ----------------
+  var how = { ppm: 280, none: false, eps: 0.76 };
+  var photons = [];
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var ATMOS_TOP = 150, ATMOS_BOTTOM = 280, GROUND = 352;
+
+  function drawHow() {
+    how.ppm = Number($('ppm').value);
+    how.none = $('none').checked;
+    $('ppm').disabled = how.none;
+    var t = M.settledTemp(how.ppm, how.none);
+    how.eps = M.absorbed(t);
+    $('ppmVal').textContent = how.none ? 'none' : how.ppm + ' ppm';
+    $('tempBig').textContent = fmt(t, 1) + ' °C';
+    $('tempBig').style.color = t < 0 ? 'var(--cold)' : t > 16 ? 'var(--heat)' : 'var(--ink)';
+    var v = $('verdict');
+    v.className = 'verdict' + (t < 0 ? ' cold' : t > 16 ? ' hot' : '');
+    if (how.none) v.textContent = 'With no greenhouse gases, heat escapes straight to space. Earth would average about −18 °C: most of it frozen.';
+    else if (how.ppm <= 300) v.textContent = 'The natural greenhouse effect keeps Earth at about 14 °C, warm enough for liquid water and life.';
+    else if (how.ppm <= 450) v.textContent = 'Extra greenhouse gases catch more heat, so Earth warms. This is the enhanced greenhouse effect.';
+    else v.textContent = 'Much more greenhouse gas: much more heat sent back down. Earth settles at a much higher temperature.';
+    $('numAbsorbed').textContent = Math.round(how.eps * 100) + '%';
+    $('backLabel').style.opacity = how.none ? 0 : 1;
+    $('atmos').setAttribute('opacity', how.none ? 0.06 : 0.12 + 0.35 * Math.min(1, (how.ppm - 200) / 800));
+    $('ground').setAttribute('fill', groundColour(t));
+    drawMolecules();
+  }
+
+  function groundColour(t) {
+    if (t < 0) return '#dfeaf2';              // frozen
+    if (t > 16) return t > 18 ? '#b0894f' : '#8aa04f'; // drying out
+    return '#3f8f5a';
+  }
+
+  function drawMolecules() {
+    var g = $('molecules');
+    g.innerHTML = '';
+    if (how.none) return;
+    var n = Math.round(6 + 30 * (how.ppm - 200) / 800);
+    var rand = seeded(7);
+    for (var i = 0; i < n; i++) {
+      var x = 20 + rand() * 680, y = ATMOS_TOP + 14 + rand() * (ATMOS_BOTTOM - ATMOS_TOP - 28);
+      var c = document.createElementNS(SVGNS, 'g');
+      c.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')');
+      c.innerHTML = '<circle r="3" fill="#cfd8e3"/><circle cx="-5" r="2.4" fill="#8ecbff"/><circle cx="5" r="2.4" fill="#8ecbff"/>';
+      g.appendChild(c);
+    }
+  }
+
+  function seeded(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+  // Dots: sunlight falls from the Sun to the ground; the ground sends heat up; in the atmosphere a heat dot is
+  // caught with chance eps and sent up or down at random.
+  function spawnSun() {
+    photons.push({ kind: 'sun', x: 90 + Math.random() * 600, y: 90, vx: 0, vy: 3.2 });
+  }
+  function spawnHeat(x) {
+    photons.push({ kind: 'heat', x: x, y: GROUND - 4, vx: (Math.random() - 0.5) * 0.8, vy: -2.6, checked: false });
+  }
+  var lastSun = 0;
+  function tick(now) {
+    if (!$('partHow').hidden) {
+      if (now - lastSun > 140) { spawnSun(); lastSun = now; }
+      for (var i = photons.length - 1; i >= 0; i--) {
+        var p = photons[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.kind === 'sun' && p.y >= GROUND - 4) { photons.splice(i, 1); spawnHeat(p.x); continue; }
+        if (p.kind === 'heat' && !p.checked && p.vy < 0 && p.y < ATMOS_BOTTOM - 20 - Math.random() * 60) {
+          p.checked = true;
+          if (Math.random() < how.eps) {
+            // caught and sent off again: half up, half down
+            p.caught = true;
+            if (Math.random() < 0.5) p.vy = 2.6;
+          }
+        }
+        if (p.kind === 'heat' && p.vy > 0 && p.y >= GROUND - 4) { photons.splice(i, 1); spawnHeat(p.x + (Math.random() - 0.5) * 40); continue; }
+        if (p.y < -10 || p.x < -10 || p.x > 730) photons.splice(i, 1);
+      }
+      if (photons.length > 400) photons.splice(0, photons.length - 400);
+      var g = $('photons');
+      var html = '';
+      photons.forEach(function (p) {
+        var fill = p.kind === 'sun' ? '#ffd43b' : p.caught && p.vy > 0 ? '#ff8787' : '#ff922b';
+        html += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (p.kind === 'sun' ? 3 : 3.6) + '" fill="' + fill + '"/>';
+      });
+      g.innerHTML = html;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function historyTable() {
+    var rows = M.HISTORY.map(function (h) { return '<tr><td>' + h.year + '</td><td>' + h.ppm + ' ppm</td><td>+' + fmt(h.warming, 2) + ' °C</td></tr>'; }).join('');
+    $('historyTable').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left">Year</th><th style="text-align:left">CO₂</th><th style="text-align:left">Warming</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  $('ppm').addEventListener('input', drawHow);
+  $('none').addEventListener('change', drawHow);
+
+  // ---------------- Part 2 ----------------
+  var plan = { cuts: {}, targetYear: 2050 };
+  var shownYear = M.START_YEAR, running = false, rows = M.project(plan);
+
+  function sectorsUI() {
+    $('sectors').innerHTML = M.SECTORS.map(function (s) {
+      plan.cuts[s.id] = 0;
+      var full = s.cutTo < 0 ? 'stop clearing and plant trees' : s.cutTo > 0 ? 'cut by ' + Math.round((1 - s.cutTo) * 100) + '% (some can\'t be avoided)' : 'cut to zero';
+      return '<div class="sector"><div class="name"><span>' + s.name + '</span><span class="val" id="v_' + s.id + '">no change</span></div>' +
+        '<div class="how">' + s.how + '</div>' +
+        '<input type="range" min="0" max="100" step="5" value="0" id="c_' + s.id + '" aria-label="' + s.name + ': how far to go">' +
+        '<div class="gt" data-layer="numbers">Now ' + fmt(s.now, 1) + ' billion tonnes a year. All the way: ' + full + '.</div>' +
+        '<div class="proscons" data-layer="proscons"><span class="p">' + s.pro + '</span><span class="c">' + s.con + '</span></div></div>';
+    }).join('');
+    M.SECTORS.forEach(function (s) {
+      $('c_' + s.id).addEventListener('input', function () {
+        plan.cuts[s.id] = Number(this.value) / 100;
+        $('v_' + s.id).textContent = this.value === '0' ? 'no change' : this.value === '100' ? 'all the way' : this.value + '% of the way';
+        replan();
+      });
+    });
+    if (window.Layers) Layers.refresh();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#targetYear button'), function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#targetYear button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      plan.targetYear = Number(b.dataset.year);
+      replan();
+    });
+  });
+
+  function replan() {
+    running = false;
+    rows = M.project(plan);
+    shownYear = M.START_YEAR;
+    $('run').disabled = false;
+    $('futureVerdict').className = 'verdict';
+    $('futureVerdict').textContent = 'Plan changed. Press Run to see what happens.';
+    drawFuture();
+  }
+
+  function rowFor(year) { return rows[year - M.START_YEAR]; }
+
+  function drawFuture() {
+    var r = rowFor(shownYear);
+    $('yearBig').textContent = shownYear;
+    $('warmBig').textContent = '+' + fmt(r.warming, 1) + ' °C';
+    $('warmBig').style.color = r.warming >= 2 ? 'var(--heat)' : r.warming >= 1.5 ? '#c77d00' : 'var(--green)';
+    var w = r.warming;
+    $('stripSky').setAttribute('fill', w < 1.5 ? '#bfe3ff' : w < 2 ? '#d9e3ef' : w < 3 ? '#f1dccb' : '#f3c4a8');
+    $('stripGround').setAttribute('fill', w < 1.5 ? '#3f8f5a' : w < 2 ? '#6f9a4c' : w < 3 ? '#9a8f4c' : '#a8774a');
+    $('stripWords').textContent = w < 1.5 ? '' : w < 2 ? 'More heatwaves and bushfire weather' : w < 3 ? 'Many more extreme heat days; coral reefs bleach most years' : 'Severe heat, droughts and floods; sea levels rising fast';
+    var total = r.emissions;
+    $('futureNumbers').innerHTML =
+      '<div>Emissions this year<strong>' + fmt(total, 1) + ' Gt</strong></div>' +
+      '<div>CO₂ in the air<strong>' + Math.round(r.ppm) + ' ppm</strong></div>' +
+      '<div>Warming<strong>+' + fmt(r.warming, 2) + ' °C</strong></div>' +
+      M.SECTORS.map(function (s) { return '<div>' + s.name + '<strong>' + fmt(r.bySector[s.id], 1) + ' Gt</strong></div>'; }).join('');
+    var final = rows[rows.length - 1].warming;
+    var done = shownYear === M.END_YEAR;
+    $('goals').innerHTML = [[1.5, 'Paris goal: keep warming to 1.5 °C'], [2, 'Paris limit: well below 2 °C']].map(function (g) {
+      var cls = done ? (final <= g[0] ? 'met' : 'missed') : '';
+      return '<span class="goal ' + cls + '">' + (done ? (final <= g[0] ? '✓ ' : '✗ ') : '') + g[1] + '</span>';
+    }).join('');
+    drawChart();
+  }
+
+  function finish() {
+    var final = rows[rows.length - 1];
+    var v = $('futureVerdict');
+    var stopped = final.emissions <= 1.5;
+    v.className = 'verdict' + (final.warming >= 2 ? ' hot' : '');
+    var cutAny = M.SECTORS.some(function (s) { return plan.cuts[s.id] > 0; });
+    var words = 'By 2100 Earth is about ' + fmt(final.warming, 1) + ' °C warmer than in the late 1800s. ';
+    if (!cutAny) words += 'With no cuts, emissions stay at 57 billion tonnes a year and the warming keeps climbing.';
+    else if (stopped) words += 'Emissions reached about zero, so the warming stopped rising. The earlier the cuts, the lower it stops.';
+    else words += 'Emissions are still ' + fmt(final.emissions, 0) + ' billion tonnes a year, so the warming is still rising.';
+    v.textContent = words;
+    $('run').disabled = false;
+    running = false;
+  }
+
+  $('run').addEventListener('click', function () {
+    if (running) return;
+    running = true;
+    $('run').disabled = true;
+    shownYear = M.START_YEAR;
+    var last = 0;
+    function step(now) {
+      if (!running) return;
+      if (now - last > 90) {
+        last = now;
+        shownYear++;
+        drawFuture();
+        if (shownYear >= M.END_YEAR) { finish(); return; }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  $('jump').addEventListener('click', function () { running = false; shownYear = M.END_YEAR; drawFuture(); finish(); });
+
+  // Warming 1960 to 2100: measured (grey), your plan (coloured, up to the year shown), Paris lines; emissions as bars.
+  function drawChart() {
+    var W = 680, H = 300, L = 52, R = 52, T = 18, B = 34;
+    var x0 = 1960, x1 = 2100;
+    var maxW = Math.max(3.5, Math.ceil(rows[rows.length - 1].warming * 2) / 2);
+    var maxE = 60;
+    function X(y) { return L + (y - x0) / (x1 - x0) * (W - L - R); }
+    function Y(w) { return T + (1 - w / maxW) * (H - T - B); }
+    function YE(e) { return T + (1 - Math.max(0, e) / maxE) * (H - T - B); }
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Warming from 1960 to 2100: measured and your plan">';
+    for (var w = 0; w <= maxW + 1e-9; w += 0.5) {
+      s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(w) + '" y2="' + Y(w) + '"/>';
+      s += '<text x="' + (L - 6) + '" y="' + (Y(w) + 4) + '" text-anchor="end">' + fmt(w, 1) + '</text>';
+    }
+    for (var e = 0; e <= maxE; e += 20) s += '<text x="' + (W - R + 6) + '" y="' + (YE(e) + 4) + '">' + e + '</text>';
+    for (var y = 1960; y <= 2100; y += 20) s += '<text x="' + X(y) + '" y="' + (H - 12) + '" text-anchor="middle">' + y + '</text>';
+    s += '<text x="8" y="12">Warming (°C)</text><text x="' + (W - 8) + '" y="12" text-anchor="end">Emissions (Gt/yr)</text>';
+    // emissions bars, every 2 years up to the year shown
+    rows.forEach(function (r) {
+      if (r.year > shownYear || r.year % 2) return;
+      var top = YE(r.emissions);
+      s += '<rect x="' + (X(r.year) - 2.5) + '" y="' + top + '" width="5" height="' + Math.max(0, YE(0) - top) + '" fill="#c9d6ce"/>';
+    });
+    [[1.5, '1.5 °C'], [2, '2 °C']].forEach(function (g) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g[0]) + '" y2="' + Y(g[0]) + '" stroke="#e8590c" stroke-dasharray="5 4"/>';
+      s += '<text x="' + (L + 4) + '" y="' + (Y(g[0]) - 4) + '" fill="#e8590c">' + g[1] + '</text>';
+    });
+    // Measured warming to 2020; 2024 alone (1.55 degC, an El Nino year) sits above the long-term level the plan starts from.
+    s += '<polyline fill="none" stroke="#868e96" stroke-width="3" points="' + M.HISTORY.filter(function (h) { return h.year <= 2020; }).map(function (h) { return X(h.year) + ',' + Y(h.warming); }).join(' ') + '"/>';
+    var mine = rows.filter(function (r) { return r.year <= shownYear; });
+    if (mine.length > 1) s += '<polyline fill="none" stroke="#2d6a4f" stroke-width="3" points="' + mine.map(function (r) { return X(r.year) + ',' + Y(r.warming); }).join(' ') + '"/>';
+    var lastR = mine[mine.length - 1];
+    s += '<circle cx="' + X(lastR.year) + '" cy="' + Y(lastR.warming) + '" r="5" fill="#2d6a4f"/>';
+    s += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+    s += '</svg>';
+    $('chart').innerHTML = s;
+  }
+
+  // ---------------- start ----------------
+  historyTable();
+  sectorsUI();
+  if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#how');
+  showTab();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

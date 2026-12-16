@@ -25,3 +25,5 @@ chemistry-labs/*.md
 .pytest_cache
 # Inclined Plane Lab: publish only the page and its model
 incline-lab/tests/
+# Climate Lab: publish only the page and its model
+climate-lab/tests/
