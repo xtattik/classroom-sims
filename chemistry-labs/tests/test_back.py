@@ -223,3 +223,17 @@ def test_no_sideways_scrolling_on_a_phone(back_file, browser):
     page.get_by_role('button', name='Start the back titration').click()
     assert page.evaluate('document.documentElement.scrollWidth') <= 360
     context.close()
+
+
+def test_check_your_working_appears_only_after_submitting(back_file, page):
+    s, answer = full_run(page, back_file)
+    assert 'Check your working' not in page.inner_text('body')
+    s.click('Submit my answer')
+    check = page.locator('details.working-check')
+    assert check.count() == 1
+    assert check.get_attribute('open') is None
+    check.locator('summary').click()
+    assert check.locator('h4').count() == 3
+    average = float(re.search(r'Average of your samples: ([\d.]+)%', check.inner_text()).group(1))
+    assert abs(average - answer) < 0.15, (average, answer)
+    assert page.problems == []

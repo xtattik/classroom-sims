@@ -131,6 +131,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
 }
 @media (prefers-reduced-motion:reduce){ .meter i{transition:none} }
 </style>
+<script src="../shared/layers.js"></script>
 </head>
 <body>
 <header>
@@ -206,6 +207,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
     </div>
     <div id="stageWrap"><canvas id="stage" role="img" aria-label="Plants growing in pots"></canvas></div>
     <div class="stagenote" id="stageNote">1× = one day per second. Day and night are shown at 1× and 2× only.</div>
+    <div class="layers" data-layers="status:Plant status and diary,data:Results graph and table" style="padding:0 14px 6px"></div>
   </section>
 
   <section id="why">
@@ -214,7 +216,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
       <div id="overall" class="overall ok"></div>
       <div id="factors"></div>
     </div>
-    <div class="card">
+    <div class="card" data-layer="status">
       <h2>📊 Plant status</h2>
       <div class="meters" id="meters"></div>
       <h2 style="margin-top:14px">📝 Diary</h2>
@@ -223,7 +225,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
   </section>
 
   <section id="data">
-    <div class="card">
+    <div class="card" data-layer="data">
       <div class="graphhead">
         <h2>📈 Results graph</h2>
         <div class="seg" role="group" aria-label="Graph shows" id="metricSeg">
@@ -235,7 +237,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
       <div class="legend" id="legend"></div>
     </div>
     <div class="side">
-      <div class="card">
+      <div class="card" data-layer="data">
         <div class="graphhead">
           <h2>🧾 Results table</h2>
           <button class="btn ghost" id="csvBtn">⬇ Download data (CSV)</button>
@@ -1129,6 +1131,8 @@ syncControls(); syncTime(); renderPanels(); renderLog();
 addLog(0, 'Seed planted. Day 0.');
 new ResizeObserver(resize).observe($('stageWrap'));
 window.addEventListener('resize', resize);
+// A panel switched on from the "Show" chips: redraw so the graph fills its new space.
+window.addEventListener('layerchange', () => { resize(); drawGraph(); });
 resize();
 requestAnimationFrame(frame);
 </script>
