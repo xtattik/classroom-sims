@@ -29,7 +29,11 @@ main { padding:14px; max-width:1500px; margin:0 auto; }
 input[type=range] { width:100%; accent-color: var(--brand2); }
 select { width:100%; font:inherit; padding:6px; border-radius:8px; border:1px solid #bcccdc; background:#fff; }
 .row { display:flex; gap:6px; align-items:center; }
-.row input[type=number] { width:76px; font:inherit; padding:4px 6px; border:1px solid #bcccdc; border-radius:6px; }
+.row input[type=range] { flex:1; min-width:0; }
+.step { flex:none; width:28px; height:28px; border:1px solid #bcccdc; background:#fff; border-radius:6px; font:inherit; font-weight:700; cursor:pointer; padding:0; }
+.step:hover { background:#f0f4f8; }
+.step:focus-visible { outline:3px solid #f59e0b; outline-offset:1px; }
+.row input[type=number] { width:64px; font:inherit; padding:4px 6px; border:1px solid #bcccdc; border-radius:6px; }
 .check { display:flex; gap:6px; align-items:flex-start; font-size:.9rem; margin:6px 0; cursor:pointer; }
 .mu-box { background:#f0f4f8; border-radius:8px; padding:6px 10px; font-size:.9rem; margin-top:6px; }
 .btn { border:1px solid #bcccdc; background:#fff; color:var(--ink); border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; }
@@ -96,18 +100,24 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
       <label class="field"><span>Object and surface</span><select id="pair"></select></label>
       <div class="mu-box" id="muBox"></div>
       <div id="customBox" hidden>
-        <label class="field"><span>&mu;<sub>s</sub> (static): <strong id="musVal"></strong></span><input id="mus" type="range" min="0" max="1.2" step="0.01" /></label>
-        <label class="field"><span>&mu;<sub>k</sub> (kinetic): <strong id="mukVal"></strong></span><input id="muk" type="range" min="0" max="1.2" step="0.01" /></label>
+        <div class="field"><span id="musLbl">&mu;<sub>s</sub> (static)</span>
+        <div class="row"><input id="mus" type="range" min="0" max="1.2" step="0.01" aria-labelledby="musLbl" /><button type="button" class="step" data-k="mus" data-d="-1" aria-label="Decrease">&minus;</button><input id="musNum" type="number" min="0" max="1.2" step="0.01" aria-labelledby="musLbl" /><button type="button" class="step" data-k="mus" data-d="1" aria-label="Increase">+</button></div></div>
+        <div class="field"><span id="mukLbl">&mu;<sub>k</sub> (kinetic)</span>
+        <div class="row"><input id="muk" type="range" min="0" max="1.2" step="0.01" aria-labelledby="mukLbl" /><button type="button" class="step" data-k="muk" data-d="-1" aria-label="Decrease">&minus;</button><input id="mukNum" type="number" min="0" max="1.2" step="0.01" aria-labelledby="mukLbl" /><button type="button" class="step" data-k="muk" data-d="1" aria-label="Increase">+</button></div></div>
       </div>
-      <label class="field" style="margin-top:12px"><span>Angle of the ramp &theta;</span>
-        <div class="row"><input id="angle" type="range" min="0" max="60" step="0.5" /><input id="angleNum" type="number" min="0" max="60" step="0.5" aria-label="Angle in degrees" />&deg;</div></label>
-      <label class="field"><span>Mass: <strong id="massVal"></strong> kg</span><input id="mass" type="range" min="0.5" max="20" step="0.5" /></label>
-      <label class="field"><span>Applied force along the slope: <strong id="appVal"></strong> N</span><input id="app" type="range" min="-100" max="300" step="1" />
-        <small class="hint">+ pushes up the slope, &minus; pushes down the slope</small></label>
-      <label class="field"><span>Starting speed: <strong id="v0Val"></strong> m/s</span><input id="v0" type="range" min="-4" max="4" step="0.1" />
-        <small class="hint">+ down the slope, &minus; up the slope (starts near the bottom)</small></label>
+      <div class="field"><span id="angleLbl">Angle of the ramp &theta;</span>
+        <div class="row"><input id="angle" type="range" min="0" max="60" step="0.5" aria-labelledby="angleLbl" /><button type="button" class="step" data-k="angle" data-d="-1" aria-label="Decrease">&minus;</button><input id="angleNum" type="number" min="0" max="60" step="0.5" aria-labelledby="angleLbl" /><button type="button" class="step" data-k="angle" data-d="1" aria-label="Increase">+</button>&deg;</div></div>
+      <div class="field"><span id="massLbl">Mass</span>
+        <div class="row"><input id="mass" type="range" min="0.5" max="20" step="0.5" aria-labelledby="massLbl" /><button type="button" class="step" data-k="mass" data-d="-1" aria-label="Decrease">&minus;</button><input id="massNum" type="number" min="0.5" max="20" step="0.5" aria-labelledby="massLbl" /><button type="button" class="step" data-k="mass" data-d="1" aria-label="Increase">+</button>kg</div></div>
+      <div class="field"><span id="appLbl">Applied force along the slope</span>
+        <div class="row"><input id="app" type="range" min="-100" max="300" step="1" aria-labelledby="appLbl" /><button type="button" class="step" data-k="app" data-d="-1" aria-label="Decrease">&minus;</button><input id="appNum" type="number" min="-100" max="300" step="1" aria-labelledby="appLbl" /><button type="button" class="step" data-k="app" data-d="1" aria-label="Increase">+</button>N</div>
+        <small class="hint">+ pushes up the slope, &minus; pushes down the slope. Type 0 in the box to remove it.</small></div>
+      <div class="field"><span id="v0Lbl">Starting speed</span>
+        <div class="row"><input id="v0" type="range" min="-4" max="4" step="0.1" aria-labelledby="v0Lbl" /><button type="button" class="step" data-k="v0" data-d="-1" aria-label="Decrease">&minus;</button><input id="v0Num" type="number" min="-4" max="4" step="0.1" aria-labelledby="v0Lbl" /><button type="button" class="step" data-k="v0" data-d="1" aria-label="Increase">+</button>m/s</div>
+        <small class="hint">+ down the slope, &minus; up the slope (starts near the bottom)</small></div>
       <label class="check"><input type="checkbox" id="showComp" checked /> Show the weight's components</label>
       <label class="check"><input type="checkbox" id="showVals" checked /> Show force values on the diagram</label>
+      <button type="button" class="btn" id="resetAll" style="margin-top:10px;width:100%">Reset settings</button>
     </section>
 
     <section class="panel" aria-label="Ramp">
@@ -116,7 +126,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
         <button class="btn primary" id="go">Release</button>
         <button class="btn" id="pause">Pause</button>
         <button class="btn" id="slip">Find the slip angle</button>
-        <button class="btn" id="reset">Reset</button>
+        <button class="btn" id="reset" title="Put the block back at the start, keeping your settings">Restart run</button>
       </div>
       <p class="status idle" id="status" aria-live="polite"></p>
     </section>
@@ -176,34 +186,49 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   sel.value = st.pair;
   sel.addEventListener('change', function () {
     st.pair = sel.value;
-    if (st.pair !== 'custom') { var p = pairObj(); st.mus = p.mus; st.muk = p.muk; $('mus').value = st.mus; $('muk').value = st.muk; }
+    if (st.pair !== 'custom') { var p = pairObj(); st.mus = p.mus; st.muk = p.muk; show('mus'); show('muk'); }
     reset();
   });
-  function bind(id, key, after) {
-    var e = $(id); e.value = st[key];
-    e.addEventListener('input', function () { st[key] = Number(e.value); if (after) after(); reset(); });
+  // each number control = slider + number box + -/+ buttons, all kept in step
+  var KEYS = ['mus', 'muk', 'angle', 'mass', 'app', 'v0'];
+  function show(key) { $(key).value = st[key]; $(key + 'Num').value = st[key]; }
+  function setVal(key, v) {
+    var r = $(key), mn = Number(r.min), mx = Number(r.max), stp = Number(r.step);
+    if (!isFinite(v)) v = st[key];
+    v = Math.min(mx, Math.max(mn, Math.round(v / stp) * stp));
+    st[key] = Number(v.toFixed(2));
+    if (key === 'mus' && st.muk > st.mus) st.muk = st.mus;
+    if (key === 'muk' && st.muk > st.mus) st.mus = st.muk;
+    KEYS.forEach(show);
+    reset();
   }
-  bind('mus', 'mus', function () { if (st.muk > st.mus) { st.muk = st.mus; $('muk').value = st.muk; } });
-  bind('muk', 'muk', function () { if (st.muk > st.mus) { st.mus = st.muk; $('mus').value = st.mus; } });
-  bind('angle', 'angle', function () { $('angleNum').value = st.angle; });
-  $('angleNum').value = st.angle;
-  $('angleNum').addEventListener('change', function () {
-    var v = Math.max(0, Math.min(60, Number(this.value) || 0)); st.angle = v; this.value = v; $('angle').value = v; reset();
+  KEYS.forEach(function (key) {
+    show(key);
+    $(key).addEventListener('input', function () { setVal(key, Number(this.value)); });
+    $(key + 'Num').addEventListener('change', function () { setVal(key, this.value === '' ? 0 : Number(this.value)); });
   });
-  bind('mass', 'mass'); bind('app', 'app'); bind('v0', 'v0');
+  document.querySelectorAll('.step').forEach(function (b) {
+    b.addEventListener('click', function () { var k = b.dataset.k; setVal(k, st[k] + Number(b.dataset.d) * Number($(k).step)); });
+  });
+  $('resetAll').addEventListener('click', function () {
+    var p = st.pair === 'custom' ? null : pairObj();
+    st.angle = 20; st.mass = 2; st.app = 0; st.v0 = 0;
+    if (p) { st.mus = p.mus; st.muk = p.muk; }
+    KEYS.forEach(show);
+    reset();
+  });
   $('showComp').addEventListener('change', function () { st.showComp = this.checked; draw(); });
   $('showVals').addEventListener('change', function () { st.showVals = this.checked; draw(); });
 
   $('go').addEventListener('click', function () {
     if (run.done || run.started && !run.running && run.hitEnd) reset();
     if (!run.started) { run.started = true; run.v = st.v0; }
-    run.running = true; run.slipMode = false; loop();
+    run.running = true; run.slipMode = !!run.slipPaused; run.slipPaused = false; loop();
   });
-  $('pause').addEventListener('click', function () { run.running = false; run.slipMode = false; update(); });
+  $('pause').addEventListener('click', function () { run.slipPaused = run.slipMode; run.running = false; run.slipMode = false; update(); });
   $('reset').addEventListener('click', reset);
   $('slip').addEventListener('click', function () {
-    st.app = 0; $('app').value = 0; st.v0 = 0; $('v0').value = 0;
-    st.angle = 0; $('angle').value = 0; $('angleNum').value = 0;
+    st.app = 0; st.v0 = 0; st.angle = 0; KEYS.forEach(show);
     reset();
     run.started = true; run.running = true; run.slipMode = true; loop();
   });
@@ -212,7 +237,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   $('clear').addEventListener('click', function () { trials = []; renderTrials(); });
 
   function reset() {
-    run.running = false; run.slipMode = false; run.started = false; run.done = false; run.hitEnd = null;
+    run.running = false; run.slipMode = false; run.slipPaused = false; run.started = false; run.done = false; run.hitEnd = null;
     run.x = st.v0 < 0 ? RUN : 0; run.startX = run.x; run.v = 0; run.t = 0; run.samples = []; run.slipAngle = null;
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     update();
@@ -233,7 +258,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
       var fr = M.forces(opts(), 0);
       if (fr.state === 'static') {
         st.angle = Math.min(60, Math.round((st.angle + 3 * dt) * 100) / 100);
-        $('angle').value = st.angle; $('angleNum').value = f(st.angle, 1).replace(/,/g, '');
+        show('angle');
         if (st.angle >= 60) { run.running = false; run.slipMode = false; update(); return; }
         update(); raf = requestAnimationFrame(tick); return;
       }
@@ -253,6 +278,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
     run.samples.push({ t: run.t, v: run.v });
     if (s.hitEnd) { run.running = false; run.hitEnd = s.hitEnd; run.done = true; }
     else if (run.t > 12) { run.running = false; run.done = true; }
+    else if (run.v === 0 && M.forces(opts(), 0).state === 'static') { run.running = false; run.done = true; } // held by static friction: nothing more will happen
     update();
     if (run.running) raf = requestAnimationFrame(tick);
   }
@@ -261,8 +287,6 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
 
   /* ---------- update ---------- */
   function update() {
-    $('musVal').textContent = f(st.mus, 2); $('mukVal').textContent = f(st.muk, 2);
-    $('massVal').textContent = f(st.mass, 1); $('appVal').textContent = f(st.app, 0); $('v0Val').textContent = f(st.v0, 1);
     $('customBox').hidden = st.pair !== 'custom';
     $('muBox').innerHTML = '&mu;<sub>s</sub> = <b>' + f(st.mus, 2) + '</b>, &nbsp;&mu;<sub>k</sub> = <b>' + f(st.muk, 2) + '</b><br><span class="hint">Slips when &theta; &gt; tan<sup>&minus;1</sup>(&mu;<sub>s</sub>) = ' + f(M.slipAngle(st.mus), 1) + '&deg; (no applied force)</span>';
     $('pause').disabled = !run.running;
@@ -278,7 +302,8 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
 
   function status(fr) {
     var el = $('status'), msg, cls;
-    if (run.slipMode) { cls = 'static'; msg = 'Tilting slowly… θ = ' + f(st.angle, 1) + '°. Static friction is holding the block: f = ' + f(-fr.friction, 1) + ' N (max ' + f(fr.fsMax, 1) + ' N).'; }
+    if (run.slipPaused) { cls = 'static'; msg = 'Paused while tilting at θ = ' + f(st.angle, 1) + '°. Press Resume to keep tilting.'; }
+    else if (run.slipMode) { cls = 'static'; msg = 'Tilting slowly… θ = ' + f(st.angle, 1) + '°. Static friction is holding the block: f = ' + f(-fr.friction, 1) + ' N (max ' + f(fr.fsMax, 1) + ' N).'; }
     else if (!run.started) { cls = 'idle'; msg = fr.state === 'static' ? 'Press Release. With these settings static friction will hold the block (' + f(Math.abs(fr.friction), 1) + ' N needed, ' + f(fr.fsMax, 1) + ' N available).' : 'Press Release. Static friction (max ' + f(fr.fsMax, 1) + ' N) is not enough, so the block will slide.'; }
     else if (fr.state === 'static' && Math.abs(run.v) < 1e-9) { cls = 'static'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '° and stopped. ' : '') + 'At rest: static friction ' + f(Math.abs(fr.friction), 1) + ' N balances the other forces (max ' + f(fr.fsMax, 1) + ' N).'; }
     else { cls = 'moving'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '° (tan = ' + f(Math.tan(run.slipAngle * Math.PI / 180), 3) + '). ' : '') + 'Sliding ' + (fr.state === 'up' ? 'up' : 'down') + ' the slope: kinetic friction ' + f(fr.fk, 1) + ' N, a = ' + f(fr.a, 2) + ' m/s²' + (fr.state === 'up' ? ' (negative = towards the top... check the sign)' : '') + '.'; }
@@ -386,7 +411,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
     // weight
     out.push(arrow(C.x, C.y, C.x, C.y + fr.W * k, COL.weight, '', lab('mg', fr.W), C.x + 6, C.y + fr.W * k + 2));
     if (st.showComp && st.angle > 0.5) {
-      out.push(arrow(C.x, C.y, C.x + d.x * fr.par * k, C.y + d.y * fr.par * k, COL.comp, 'comp', lab('mg sinθ', fr.par), C.x + d.x * fr.par * k + 6, C.y + d.y * fr.par * k + 14));
+      out.push(arrow(C.x, C.y, C.x + d.x * fr.par * k, C.y + d.y * fr.par * k, COL.comp, 'comp', lab('mg sinθ', fr.par), C.x + d.x * (fr.par * k + 8) + n.x * 4, C.y + d.y * (fr.par * k + 8) + n.y * 4 + 4));
       out.push(arrow(C.x, C.y, C.x - n.x * fr.perp * k, C.y - n.y * fr.perp * k, COL.comp, 'comp', lab('mg cosθ', fr.perp), C.x - n.x * fr.perp * k - 6, C.y - n.y * fr.perp * k + 4, 'end'));
     }
     // normal, from the contact face outward
@@ -396,13 +421,21 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
       var F0 = { x: P.x - d.x * bw / 2, y: P.y - d.y * bw / 2 };
       if (fr.friction > 0) F0 = { x: P.x + d.x * bw / 2, y: P.y + d.y * bw / 2 };
       var fx = F0.x + d.x * fr.friction * k, fy = F0.y + d.y * fr.friction * k;
-      out.push(arrow(F0.x, F0.y, fx, fy, COL.fric, '', lab(fr.state === 'static' ? 'static f' : 'kinetic f', Math.abs(fr.friction)), fx + (fr.friction < 0 ? -6 : 6), fy - 8, fr.friction < 0 ? 'end' : 'start'));
+      out.push(arrow(F0.x, F0.y, fx, fy, COL.fric, '', lab(fr.state === 'static' ? 'static f' : 'kinetic f', Math.abs(fr.friction)), fr.friction < 0 ? fx - 6 : fx + d.x * 8 - n.x * 14, fr.friction < 0 ? fy - 8 : fy + d.y * 8 - n.y * 14 + 4, fr.friction < 0 ? 'end' : 'start'));
     }
     if (st.app) {
-      var A0 = st.app > 0 ? { x: P.x + d.x * bw / 2 + n.x * bh / 2, y: P.y + d.y * bw / 2 + n.y * bh / 2 } : { x: P.x - d.x * bw / 2 + n.x * bh / 2, y: P.y - d.y * bw / 2 + n.y * bh / 2 };
-      var ax = st.app > 0 ? A0.x + d.x * (st.app * k + 4) : A0.x - d.x * (-st.app * k + 4);
-      var ay = st.app > 0 ? A0.y + d.y * (st.app * k + 4) : A0.y - d.y * (-st.app * k + 4);
-      out.push(arrow(ax, ay, A0.x, A0.y, COL.app, '', lab('F applied', Math.abs(st.app)), ax + 4, ay + 16));
+      // drawn on the up-slope face near the top of the block (a pull up the slope, or a push down it),
+      // so it stays clear of the mg sinθ component and the friction arrow
+      var hA = bh - 9, len = Math.abs(st.app) * k;
+      var A0 = { x: P.x - d.x * bw / 2 + n.x * hA, y: P.y - d.y * bw / 2 + n.y * hA };
+      // keep the arrow inside the picture (clear of the text at the top); the label says when it is shortened
+      var room = Math.min(170, d.x > 1e-6 ? (A0.x - 30) / d.x : 1e9, d.y > 1e-6 ? (A0.y - 75) / d.y : 1e9);
+      var short = len > room + 0.5; if (short) len = Math.max(20, room);
+      var A1 = { x: A0.x - d.x * len, y: A0.y - d.y * len };
+      var lx = Math.max(95, Math.min(470, A1.x + n.x * 16)), ly = Math.max(62, A1.y + n.y * 16 + 4);
+      var aLab = lab('F applied', Math.abs(st.app)) + (short ? ' (arrow shortened)' : '');
+      out.push(st.app > 0 ? arrow(A0.x, A0.y, A1.x, A1.y, COL.app, '', aLab, lx, ly, 'middle')
+                          : arrow(A1.x, A1.y, A0.x, A0.y, COL.app, '', aLab, lx, ly, 'middle'));
     }
     // velocity read-out
     out.push('<text x="16" y="26" class="small" style="font-size:13px;font-weight:600">t = ' + f(run.t, 2) + ' s &nbsp; v = ' + f(run.v, 2) + ' m/s &nbsp; s = ' + f(Math.abs(run.x - run.startX), 2) + ' m</text>');
