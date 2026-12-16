@@ -15,3 +15,11 @@ __pycache__
 Thumbs.db
 .claude
 .superpowers
+# Chemistry labs: publish only the built pages (chemistry-labs/<lab>/index.html and chemistry-labs/index.html)
+chemistry-labs/src/
+chemistry-labs/shared/
+chemistry-labs/tests/
+chemistry-labs/plans/
+chemistry-labs/*.py
+chemistry-labs/*.md
+.pytest_cache

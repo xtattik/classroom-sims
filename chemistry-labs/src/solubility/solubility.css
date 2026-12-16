@@ -1,0 +1,20 @@
+/* The solubility lab: spotting-tile grids, the test tube and the reagent shelf. */
+table.grid { border-collapse: collapse; background: var(--card); font-size: 0.9rem; }
+table.grid caption { text-align: left; font-weight: 600; padding: 0.3rem 0; }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 0.35rem; text-align: center; vertical-align: middle; min-width: 4.6rem; }
+table.grid thead th { font-weight: 600; font-size: 0.82rem; }
+table.grid tbody th { text-align: left; position: sticky; left: 0; background: var(--card); font-size: 0.85rem; min-width: 7rem; }
+table.grid select { font: inherit; padding: 0.3rem; min-height: 2.5rem; }
+table.grid button.mix { min-width: 3.5rem; }
+td.mixed .well { display: block; margin: 0 auto 0.15rem; }
+.cell-words { display: block; font-size: 0.78rem; line-height: 1.2; }
+table.compare td { font-size: 0.8rem; text-align: left; }
+table.compare td[data-match="no"] { outline: 2px solid #d55e00; outline-offset: -2px; }
+.match { display: block; font-weight: 600; }
+.ion sub, .ion sup { font-size: 0.7em; }
+.observation { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; max-width: 42rem; min-height: 1.5rem; }
+.tube-row { display: flex; gap: 1.2rem; align-items: flex-start; flex-wrap: wrap; }
+.shelf { flex: 1 1 18rem; }
+.shelf-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.rule-answer { background: var(--notice); padding: 0.4rem 0.6rem; border-radius: 0.4rem; margin: 0.3rem 0 0; }
+table.summary tr[data-right="false"] td:nth-child(2) { color: #d55e00; font-weight: 600; }

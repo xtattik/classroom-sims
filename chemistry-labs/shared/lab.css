@@ -1,0 +1,140 @@
+/* Shared look for every lab. System fonts only: nothing is loaded from outside the file. */
+:root {
+  --ink: #1a1a1a;
+  --muted: #555555;
+  --page: #f4f7fb;
+  --card: #ffffff;
+  --line: #c9d3df;
+  --accent: #0072b2;
+  --accent-ink: #ffffff;
+  --notice: #fff3b0;
+  font-size: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eeeeee;
+    --muted: #b8c0cc;
+    --page: #14181d;
+    --card: #1f252c;
+    --line: #3a4552;
+    --accent: #56b4e9;
+    --accent-ink: #0b1620;
+    --notice: #4a4320;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 64rem; margin: 0 auto; padding: 1rem; outline: none; }
+h1 { font-size: 1.75rem; margin: 0.5rem 0; }
+h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.lead { font-size: 1.1rem; max-width: 42rem; }
+.aside { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+.notice { background: var(--notice); padding: 0.6rem 0.8rem; border-radius: 0.4rem; margin: 1rem 0; }
+.plan { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; max-width: 42rem; }
+.field { margin: 1rem 0; max-width: 24rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input[type=text], input[type=number], select {
+  width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line);
+  border-radius: 0.4rem; background: var(--card); color: var(--ink);
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem; }
+button {
+  font: inherit; padding: 0.6rem 1rem; border-radius: 0.4rem; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; min-height: 2.75rem;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #e69f00; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 0.5rem; }
+.skip:focus { left: 0; z-index: 10; }
+
+/* ---- the bench and the stages ---- */
+.topbar { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: space-between; }
+.progress { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 0.5rem 0 1rem; list-style: none; counter-reset: step; }
+.progress li { counter-increment: step; color: var(--muted); font-size: 0.9rem; }
+.progress li::before { content: counter(step) '. '; }
+.progress li[aria-current] { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--accent); }
+.stage { display: grid; gap: 1rem; }
+fieldset { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem 0.9rem 0.75rem; margin: 0; background: var(--card); }
+/* a floated legend sits inside the box, so a long question wrapping on a phone never runs through the border */
+legend { font-weight: 600; float: left; width: 100%; padding: 0; margin: 0 0 0.25rem; }
+legend + * { clear: both; }
+.choice { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; margin: 0.15rem 0; min-height: 2.25rem; }
+.choice input { width: 1.25rem; height: 1.25rem; flex: none; }
+.row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; }
+.balance { font-family: ui-monospace, Consolas, monospace; background: #1a1a1a; color: #7CFC9A; padding: 0.35rem 0.7rem; border-radius: 0.3rem; font-size: 1.1rem; }
+.note-text { display: block; min-height: 1.25rem; color: var(--ink); font-size: 0.9rem; margin-top: 0.25rem; }
+.buttons, .nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nav { justify-content: space-between; margin-top: 0.5rem; }
+.flask-fill { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.flask-fill .buttons { flex: 1 1 14rem; }
+.bench { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.apparatus-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+.apparatus { height: auto; max-width: 100%; }
+.apparatus.burette { width: 7.5rem; }
+.apparatus.flask { width: 8.5rem; }
+.apparatus.volumetric { width: 18rem; max-width: 100%; }
+.controls p { margin: 0.25rem 0; }
+.table-wrap { overflow-x: auto; }
+table.results { border-collapse: collapse; width: 100%; background: var(--card); }
+table.results th, table.results td { border: 1px solid var(--line); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+table.results input { width: 100%; min-width: 5rem; }
+.field.wide { max-width: 40rem; }
+textarea { width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--card); color: var(--ink); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 40rem) {
+  .bench { grid-template-columns: 1fr; }
+  .apparatus.burette { width: 6rem; }
+  .apparatus.flask { width: 7rem; }
+}
+
+/* ---- review ---- */
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.decision { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: 0.4rem; padding: 0.5rem 0.8rem; }
+.decision p { margin: 0.25rem 0; }
+.decision.kind-fault { border-left-color: #d55e00; }
+.decision.kind-harmless { border-left-color: #0072b2; }
+.decision.kind-fine { border-left-color: #009e73; }
+.badge { display: inline-block; padding: 0 0.5rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.85rem; font-weight: 600; }
+.carried { background: var(--notice); padding: 0.5rem 0.8rem; border-radius: 0.4rem; }
+table.summary { border-collapse: collapse; width: 100%; background: var(--card); }
+table.summary th, table.summary td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; }
+.review-step { margin: 1rem 0; }
+.teacher-values { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.4rem 1rem; }
+.teacher-values dt { font-weight: 600; }
+.teacher-values dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+@media print {
+  .topbar, .skip, button, .buttons, .nav { display: none !important; }
+  body { background: #ffffff; color: #000000; }
+  .notice { border: 1px solid #000000; background: none; }
+  .decision { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* ---- learn ---- */
+.coach { margin: 0.4rem 0 0; padding: 0.35rem 0.6rem; border-left: 4px solid var(--accent); background: var(--page); font-size: 0.95rem; min-height: 0; }
+.coach:empty { display: none; }
+.rhyme { font-size: 1.25rem; font-weight: 700; background: var(--notice); padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0; }
+.curve { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem; }
+.curve svg { width: 100%; height: auto; max-width: 36rem; }
+.curve-key { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.5rem 0 0; }
+.curve-key dt { font-weight: 600; }
+.curve-key dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+.steps-list { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.report-id { font-weight: 600; margin: 0.25rem 0 0.5rem; }
+table.readings { border-collapse: collapse; width: 100%; background: var(--card); }
+table.readings th, table.readings td { border: 1px solid var(--line); padding: 0.35rem 0.6rem; text-align: left; }
+.working { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 0.4rem; padding: 0.6rem 0.8rem; }
+/* Download-for-offline button, shown only when the lab is served from the web. */
+.offline-footer { max-width: 64rem; margin: 2rem auto 1rem; padding: 0 1rem; }
+.offline-banner { max-width: 64rem; margin: 0.5rem auto 0; }
+.offline-footer .aside, .offline-banner .aside { display: inline; margin-left: 0.4rem; }
+@media print { .offline-footer, .offline-banner { display: none; } }

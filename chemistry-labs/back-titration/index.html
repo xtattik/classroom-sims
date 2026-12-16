@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual back titration lab</title>
+<style>
+/* lab.css */
+/* Shared look for every lab. System fonts only: nothing is loaded from outside the file. */
+:root {
+  --ink: #1a1a1a;
+  --muted: #555555;
+  --page: #f4f7fb;
+  --card: #ffffff;
+  --line: #c9d3df;
+  --accent: #0072b2;
+  --accent-ink: #ffffff;
+  --notice: #fff3b0;
+  font-size: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eeeeee;
+    --muted: #b8c0cc;
+    --page: #14181d;
+    --card: #1f252c;
+    --line: #3a4552;
+    --accent: #56b4e9;
+    --accent-ink: #0b1620;
+    --notice: #4a4320;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 64rem; margin: 0 auto; padding: 1rem; outline: none; }
+h1 { font-size: 1.75rem; margin: 0.5rem 0; }
+h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.lead { font-size: 1.1rem; max-width: 42rem; }
+.aside { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+.notice { background: var(--notice); padding: 0.6rem 0.8rem; border-radius: 0.4rem; margin: 1rem 0; }
+.plan { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; max-width: 42rem; }
+.field { margin: 1rem 0; max-width: 24rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input[type=text], input[type=number], select {
+  width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line);
+  border-radius: 0.4rem; background: var(--card); color: var(--ink);
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem; }
+button {
+  font: inherit; padding: 0.6rem 1rem; border-radius: 0.4rem; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; min-height: 2.75rem;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #e69f00; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 0.5rem; }
+.skip:focus { left: 0; z-index: 10; }
+
+/* ---- the bench and the stages ---- */
+.topbar { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: space-between; }
+.progress { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 0.5rem 0 1rem; list-style: none; counter-reset: step; }
+.progress li { counter-increment: step; color: var(--muted); font-size: 0.9rem; }
+.progress li::before { content: counter(step) '. '; }
+.progress li[aria-current] { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--accent); }
+.stage { display: grid; gap: 1rem; }
+fieldset { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem 0.9rem 0.75rem; margin: 0; background: var(--card); }
+/* a floated legend sits inside the box, so a long question wrapping on a phone never runs through the border */
+legend { font-weight: 600; float: left; width: 100%; padding: 0; margin: 0 0 0.25rem; }
+legend + * { clear: both; }
+.choice { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; margin: 0.15rem 0; min-height: 2.25rem; }
+.choice input { width: 1.25rem; height: 1.25rem; flex: none; }
+.row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; }
+.balance { font-family: ui-monospace, Consolas, monospace; background: #1a1a1a; color: #7CFC9A; padding: 0.35rem 0.7rem; border-radius: 0.3rem; font-size: 1.1rem; }
+.note-text { display: block; min-height: 1.25rem; color: var(--ink); font-size: 0.9rem; margin-top: 0.25rem; }
+.buttons, .nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nav { justify-content: space-between; margin-top: 0.5rem; }
+.flask-fill { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.flask-fill .buttons { flex: 1 1 14rem; }
+.bench { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.apparatus-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+.apparatus { height: auto; max-width: 100%; }
+.apparatus.burette { width: 7.5rem; }
+.apparatus.flask { width: 8.5rem; }
+.apparatus.volumetric { width: 18rem; max-width: 100%; }
+.controls p { margin: 0.25rem 0; }
+.table-wrap { overflow-x: auto; }
+table.results { border-collapse: collapse; width: 100%; background: var(--card); }
+table.results th, table.results td { border: 1px solid var(--line); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+table.results input { width: 100%; min-width: 5rem; }
+.field.wide { max-width: 40rem; }
+textarea { width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--card); color: var(--ink); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 40rem) {
+  .bench { grid-template-columns: 1fr; }
+  .apparatus.burette { width: 6rem; }
+  .apparatus.flask { width: 7rem; }
+}
+
+/* ---- review ---- */
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.decision { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: 0.4rem; padding: 0.5rem 0.8rem; }
+.decision p { margin: 0.25rem 0; }
+.decision.kind-fault { border-left-color: #d55e00; }
+.decision.kind-harmless { border-left-color: #0072b2; }
+.decision.kind-fine { border-left-color: #009e73; }
+.badge { display: inline-block; padding: 0 0.5rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.85rem; font-weight: 600; }
+.carried { background: var(--notice); padding: 0.5rem 0.8rem; border-radius: 0.4rem; }
+table.summary { border-collapse: collapse; width: 100%; background: var(--card); }
+table.summary th, table.summary td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; }
+.review-step { margin: 1rem 0; }
+.teacher-values { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.4rem 1rem; }
+.teacher-values dt { font-weight: 600; }
+.teacher-values dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+@media print {
+  .topbar, .skip, button, .buttons, .nav { display: none !important; }
+  body { background: #ffffff; color: #000000; }
+  .notice { border: 1px solid #000000; background: none; }
+  .decision { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* ---- learn ---- */
+.coach { margin: 0.4rem 0 0; padding: 0.35rem 0.6rem; border-left: 4px solid var(--accent); background: var(--page); font-size: 0.95rem; min-height: 0; }
+.coach:empty { display: none; }
+.rhyme { font-size: 1.25rem; font-weight: 700; background: var(--notice); padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0; }
+.curve { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem; }
+.curve svg { width: 100%; height: auto; max-width: 36rem; }
+.curve-key { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.5rem 0 0; }
+.curve-key dt { font-weight: 600; }
+.curve-key dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+.steps-list { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.report-id { font-weight: 600; margin: 0.25rem 0 0.5rem; }
+table.readings { border-collapse: collapse; width: 100%; background: var(--card); }
+table.readings th, table.readings td { border: 1px solid var(--line); padding: 0.35rem 0.6rem; text-align: left; }
+.working { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 0.4rem; padding: 0.6rem 0.8rem; }
+/* Download-for-offline button, shown only when the lab is served from the web. */
+.offline-footer { max-width: 64rem; margin: 2rem auto 1rem; padding: 0 1rem; }
+.offline-banner { max-width: 64rem; margin: 0.5rem auto 0; }
+.offline-footer .aside, .offline-banner .aside { display: inline; margin-left: 0.4rem; }
+@media print { .offline-footer, .offline-banner { display: none; } }
+
+</style>
+</head>
+<body data-mode="start">
+<a class="skip" href="#app">Skip to the lab</a>
+<main id="app" tabindex="-1"></main>
+<script>
+/* kit.js */
+// Small helpers shared by every lab: lab codes, safe storage, spreadsheet export, tiny DOM builder.
+(function () {
+  function normaliseCode(code) {
+    if (code === null || code === undefined) return '';
+    return String(code).trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  // FNV-1a over the UTF-16 units, then mixed, so any text (accents, emoji, 500 characters) gives a seed.
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 15; h = Math.imul(h, 2246822507);
+    h ^= h >>> 13; h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  // mulberry32: the same code always gives the same sequence, uniform in [0, 1).
+  function seededRandom(code) {
+    let a = hash(normaliseCode(code));
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Browser storage that never throws: if it is blocked (private windows, school settings) the page keeps
+  // working and simply forgets when it is closed.
+  const memory = {};
+  function storage() {
+    try {
+      return globalThis.localStorage || null;
+    } catch (error) {
+      return null;
+    }
+  }
+  function safeStore(namespace) {
+    const prefix = 'virtuallab:' + namespace + ':';
+    return {
+      get(key) {
+        const k = prefix + key;
+        try {
+          const s = storage();
+          const raw = s ? s.getItem(k) : null;
+          if (raw !== null && raw !== undefined) return JSON.parse(raw);
+        } catch (error) { /* fall through to memory */ }
+        return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : undefined;
+      },
+      set(key, value) {
+        const k = prefix + key;
+        memory[k] = value;
+        try {
+          const s = storage();
+          if (s) s.setItem(k, JSON.stringify(value));
+        } catch (error) { /* memory copy is enough */ }
+      },
+      remove(key) {
+        const k = prefix + key;
+        delete memory[k];
+        try {
+          const s = storage();
+          if (s) s.removeItem(k);
+        } catch (error) { /* nothing to do */ }
+      },
+    };
+  }
+
+  function csvCell(value) {
+    const text = value === null || value === undefined ? '' : String(value);
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+  function toCSV(rows) {
+    return rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  }
+
+  // Saves text as a file on the student's device. A byte-order mark makes Excel read accents correctly.
+  function download(filename, text, mime) {
+    const bom = /csv/.test(mime) ? '﻿' : '';
+    const blob = new Blob([bom + text], { type: mime + ';charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  // el('button', {class: 'x', onclick: fn}, 'text', childElement)
+  function el(tag, attributes, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes || {})) {
+      if (value === null || value === undefined || value === false) continue;
+      if (name.startsWith('on') && typeof value === 'function') node.addEventListener(name.slice(2), value);
+      else if (name === 'text') node.textContent = value;
+      else node.setAttribute(name, value === true ? '' : value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  // svg('rect', {x: 1, width: 10, fill: 'red'}, children...) builds an SVG element.
+  function svg(tag, attributes, ...children) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);   // xml-namespace: a name, not a request
+    for (const [name, value] of Object.entries(attributes || {})) {
+      if (value !== null && value !== undefined && value !== false) node.setAttribute(name, value === true ? '' : value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  // Served from the web, a lab offers a copy of itself that works offline. A browser ignores a download link that points
+  // to another site, so the Stage 6 site links to "<lab>/?download", which puts the button at the top as well.
+  function offlineName(path) {
+    const parts = String(path || '').split('/').filter(Boolean);
+    let name = parts.length ? parts[parts.length - 1] : 'virtual';
+    if (name === 'index.html' && parts.length > 1) name = parts[parts.length - 2];
+    name = name.replace(/\.html?$/i, '');
+    return (/lab$|curves$/.test(name) ? name : name + '-lab') + '.html';
+  }
+  function offerOfflineCopy() {
+    const where = globalThis.location;
+    if (!where || !/^https?:$/.test(where.protocol) || typeof fetch !== 'function') return;
+    const filename = offlineName(where.pathname);
+    function button() {
+      const status = el('span', { class: 'aside', role: 'status' });
+      const b = el('button', {
+        type: 'button',
+        class: 'offline-copy',
+        onclick: () => {
+          status.textContent = 'Preparing the file…';
+          fetch(where.pathname, { cache: 'no-cache' })
+            .then(response => { if (!response.ok) throw new Error(response.status); return response.text(); })
+            .then(text => { download(filename, text, 'text/html'); status.textContent = 'Saved as ' + filename + '. Open it in any browser, even without the internet.'; })
+            .catch(() => { status.textContent = 'That did not work. Use your browser\'s Save page (Ctrl+S) instead.'; });
+        },
+      }, 'Download this lab (works offline)');
+      return [b, ' ', status];
+    }
+    document.body.append(el('footer', { class: 'offline-footer' }, button()));
+    if (/(^|[?&])download\b/.test(where.search)) {
+      document.body.prepend(el('div', { class: 'notice offline-banner', role: 'region', 'aria-label': 'Download' },
+        el('strong', {}, 'Keep a copy of this lab. '), 'It is one file that works without the internet. ', button()));
+    }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', offerOfflineCopy);
+    else offerOfflineCopy();
+  }
+
+  globalThis.LabKit = { offlineName, normaliseCode, seededRandom, safeStore, toCSV, download, el, svg };
+})();
+
+/* chem.js */
+// Chemistry shared by the labs: molar masses, indicators, and acid-base titration curves.
+// Constants agree with the Stage 6 Science Companion site and NESA's data sheet.
+(function () {
+  // Relative atomic masses as printed on the site and the HSC data sheet.
+  const ATOMIC_MASS = {
+    H: 1.008, C: 12.01, N: 14.01, O: 16.00, Na: 22.99, Mg: 24.31, S: 32.07, Cl: 35.45,
+    K: 39.10, Ca: 40.08, Fe: 55.85, Cu: 63.55,
+  };
+
+  function parsePart(text) {
+    let i = 0;
+    const readNumber = () => {
+      const start = i;
+      while (i < text.length && /[0-9]/.test(text[i])) i++;
+      return i > start ? Number(text.slice(start, i)) : 1;
+    };
+    function group() {
+      const counts = {};
+      while (i < text.length && text[i] !== ')') {
+        if (text[i] === '(') {
+          i++;
+          const inner = group();
+          if (text[i] !== ')') throw new Error('Bad formula: a bracket is not closed');
+          i++;
+          const times = readNumber();
+          for (const [el, n] of Object.entries(inner)) counts[el] = (counts[el] || 0) + n * times;
+        } else if (/[A-Z]/.test(text[i])) {
+          let el = text[i++];
+          while (i < text.length && /[a-z]/.test(text[i])) el += text[i++];
+          counts[el] = (counts[el] || 0) + readNumber();
+        } else {
+          throw new Error('Bad formula: unexpected "' + text[i] + '"');
+        }
+      }
+      return counts;
+    }
+    const counts = group();
+    if (i < text.length) throw new Error('Bad formula: unexpected ")"');
+    return counts;
+  }
+
+  // "Na2CO3.10H2O" is the carbonate plus ten waters.
+  function molarMass(formula) {
+    if (typeof formula !== 'string' || !formula.trim()) throw new Error('Give a formula such as "NaOH"');
+    const total = {};
+    formula.trim().split(/[.·]/).forEach((part, index) => {
+      let coefficient = 1;
+      if (index > 0) {
+        const m = /^(\d+)(.*)$/.exec(part);
+        if (m) { coefficient = Number(m[1]); part = m[2]; }
+      }
+      for (const [el, n] of Object.entries(parsePart(part))) total[el] = (total[el] || 0) + n * coefficient;
+    });
+    let mass = 0;
+    for (const [el, n] of Object.entries(total)) {
+      if (!(el in ATOMIC_MASS)) throw new Error('Unknown element ' + el);
+      mass += ATOMIC_MASS[el] * n;
+    }
+    return mass;
+  }
+
+  // Colour-change ranges as on the site. Colours are for drawing; the words are always shown too.
+  const INDICATORS = {
+    methylOrange: { label: 'Methyl orange', low: 3.1, high: 4.4, acidWords: 'red', midWords: 'orange', baseWords: 'yellow', endWords: 'orange',
+                    acid: [214, 40, 40], base: [243, 201, 40] },
+    bromothymolBlue: { label: 'Bromothymol blue', low: 6.0, high: 7.6, acidWords: 'yellow', midWords: 'green', baseWords: 'blue', endWords: 'green',
+                       acid: [243, 214, 60], base: [40, 90, 200] },
+    phenolphthalein: { label: 'Phenolphthalein', low: 8.3, high: 10.0, acidWords: 'colourless', midWords: 'faint pink', baseWords: 'pink', endWords: 'colourless',
+                       acid: [242, 247, 252], base: [224, 58, 140] },
+  };
+
+  function indicator(name) {
+    if (!Object.prototype.hasOwnProperty.call(INDICATORS, name)) throw new Error('Unknown indicator ' + name);
+    return INDICATORS[name];
+  }
+
+  // The fraction in the base-form colour: 0.5 at the middle of the range, about 7% and 93% at its edges.
+  function baseFraction(name, pH) {
+    const ind = indicator(name);
+    const k = 2.2 / (ind.high - ind.low);
+    return 1 / (1 + Math.pow(10, ((ind.low + ind.high) / 2 - pH) * k));
+  }
+
+  function indicatorColour(name, pH) {
+    const ind = indicator(name);
+    if (typeof pH !== 'number' || !Number.isFinite(pH)) throw new Error('pH must be a number');
+    const f = baseFraction(name, pH);
+    const mix = ind.acid.map((a, i) => Math.round(a + (ind.base[i] - a) * f));
+    const words = f < 0.15 ? ind.acidWords : f > 0.85 ? ind.baseWords : ind.midWords;
+    return { css: 'rgb(' + mix.join(',') + ')', words, baseFraction: f };
+  }
+
+  const KW = 1.0e-14;
+  const KA1 = Math.pow(10, -6.35);    // carbonic acid, typical literature value
+  const KA2 = Math.pow(10, -10.33);   // hydrogencarbonate, typical literature value
+
+  // Solves the charge balance  cations + [H+] = anions + [OH-] + (carbonate species charge)  for pH.
+  // The left minus the right falls as pH rises, so bisection finds the single root.
+  function solvePH(cations, anions, carbonateTotal) {
+    const balance = pH => {
+      const h = Math.pow(10, -pH);
+      let weak = 0;
+      if (carbonateTotal) {
+        weak = carbonateTotal * (KA1 * h + 2 * KA1 * KA2) / (h * h + KA1 * h + KA1 * KA2);
+      }
+      return cations + h - KW / h - anions - weak;
+    };
+    let low = -1, high = 15;
+    for (let i = 0; i < 100; i++) {
+      const mid = (low + high) / 2;
+      if (balance(mid) > 0) low = mid; else high = mid;
+    }
+    return (low + high) / 2;
+  }
+
+  const positive = x => typeof x === 'number' && Number.isFinite(x) && x > 0;
+
+  // spec = {flask: {kind: 'strongBase'|'strongAcid'|'carbonate', concentration, volumeMl},
+  //         burette: {kind: 'strongAcid'|'strongBase', concentration}}   (concentrations in mol/L)
+  function titrationCurve(spec) {
+    const { flask, burette } = spec;
+    if (!positive(flask.concentration) || !positive(flask.volumeMl) || !positive(burette.concentration)) {
+      throw new Error('Concentrations and volumes must be positive numbers');
+    }
+    if (!['strongBase', 'strongAcid', 'carbonate'].includes(flask.kind) || !['strongAcid', 'strongBase'].includes(burette.kind)) {
+      throw new Error('That combination is not supported');
+    }
+    if (flask.kind === 'carbonate' && burette.kind !== 'strongAcid') throw new Error('That combination is not supported');
+
+    const flaskMol = flask.concentration * flask.volumeMl / 1000;
+    return function pH(addedMl) {
+      if (typeof addedMl !== 'number' || !Number.isFinite(addedMl) || addedMl < 0) {
+        throw new Error('The volume added must be zero or more');
+      }
+      const burMol = burette.concentration * addedMl / 1000;
+      const litres = (flask.volumeMl + addedMl) / 1000;
+      let cations = 0, anions = 0, carbonate = 0;
+      if (flask.kind === 'strongBase') cations += flaskMol;
+      else if (flask.kind === 'strongAcid') anions += flaskMol;
+      else { cations += 2 * flaskMol; carbonate = flaskMol / litres; }
+      if (burette.kind === 'strongAcid') anions += burMol; else cations += burMol;
+      return solvePH(cations / litres, anions / litres, carbonate);
+    };
+  }
+
+  // The volume at which the flask first shows the indicator's end-point colour (endWords), titrating a base with acid:
+  // methyl orange at its first orange, bromothymol blue at green, phenolphthalein when the pink has gone.
+  // Returns null if that colour is not reached within maxMl.
+  function endPointMl(curve, indicatorName, options) {
+    const maxMl = (options && options.maxMl) || 60;
+    const step = (options && options.stepMl) || 0.005;
+    const target = indicator(indicatorName).endWords;
+    const reached = v => indicatorColour(indicatorName, curve(v)).words === target;
+    if (reached(0)) return 0;
+    for (let v = step; v <= maxMl + 1e-9; v += step) {
+      if (reached(v)) {
+        let low = v - step, high = v;
+        for (let i = 0; i < 40; i++) {
+          const mid = (low + high) / 2;
+          if (reached(mid)) high = mid; else low = mid;
+        }
+        return high;
+      }
+    }
+    return null;
+  }
+
+  // Ka values as on the site's Acid Strength and Buffers page (25 °C).
+  const KA = { ethanoicAcid: 1.8e-5, ammonium: 5.6e-10 };
+
+  // An acid in the flask titrated with a base from the burette, either of which may be weak:
+  // spec = {acid: {strength: 'strong'|'weak', ka (if weak), concentration, volumeMl},
+  //         base: {strength: 'strong'|'weak', kaConjugate (Ka of BH+, if weak), concentration}}   (mol/L, mL)
+  // Charge balance: [Na+] + [BH+] + [H+] = [Cl-] + [A-] + [OH-], with [A-] = C·Ka/(Ka + [H+]) and
+  // [BH+] = C·[H+]/([H+] + Ka(BH+)). The left minus the right falls as pH rises, so bisection finds the root.
+  function acidBaseCurve(spec) {
+    const { acid, base } = spec || {};
+    if (!acid || !base || !positive(acid.concentration) || !positive(acid.volumeMl) || !positive(base.concentration)) {
+      throw new Error('Concentrations and volumes must be positive numbers');
+    }
+    if (!['strong', 'weak'].includes(acid.strength) || !['strong', 'weak'].includes(base.strength)) {
+      throw new Error('Strength must be strong or weak');
+    }
+    if (acid.strength === 'weak' && !positive(acid.ka)) throw new Error('A weak acid needs its Ka');
+    if (base.strength === 'weak' && !positive(base.kaConjugate)) throw new Error('A weak base needs the Ka of its conjugate acid');
+    const acidMol = acid.concentration * acid.volumeMl / 1000;
+    return function pH(addedMl) {
+      if (typeof addedMl !== 'number' || !Number.isFinite(addedMl) || addedMl < 0) {
+        throw new Error('The volume added must be zero or more');
+      }
+      const litres = (acid.volumeMl + addedMl) / 1000;
+      const ca = acidMol / litres, cb = base.concentration * addedMl / 1000 / litres;
+      const balance = p => {
+        const h = Math.pow(10, -p);
+        const plus = (base.strength === 'strong' ? cb : cb * h / (h + base.kaConjugate)) + h;
+        const minus = (acid.strength === 'strong' ? ca : ca * acid.ka / (acid.ka + h)) + KW / h;
+        return plus - minus;
+      };
+      let low = -1, high = 15;
+      for (let i = 0; i < 100; i++) {
+        const mid = (low + high) / 2;
+        if (balance(mid) > 0) low = mid; else high = mid;
+      }
+      return (low + high) / 2;
+    };
+  }
+
+  // For a rising curve (base added to acid): the volume at which the indicator first shows a change from its starting
+  // colour (methyl orange's first orange, bromothymol blue's first green, phenolphthalein's first faint pink), and the
+  // volume at which it reaches its final colour. Either is null if not reached within maxMl.
+  function colourChangeMl(curve, indicatorName, options) {
+    const maxMl = (options && options.maxMl) || 50;
+    const step = (options && options.stepMl) || 0.005;
+    const ind = indicator(indicatorName);
+    const words = v => indicatorColour(indicatorName, curve(v)).words;
+    const firstWords = words(0);
+    const find = test => {
+      if (test(0)) return 0;
+      for (let v = step; v <= maxMl + 1e-9; v += step) {
+        if (test(v)) {
+          let low = v - step, high = v;
+          for (let i = 0; i < 40; i++) {
+            const mid = (low + high) / 2;
+            if (test(mid)) high = mid; else low = mid;
+          }
+          return high;
+        }
+      }
+      return null;
+    };
+    return { first: find(v => words(v) !== firstWords), full: find(v => words(v) === ind.baseWords) };
+  }
+
+  globalThis.Chem = { ATOMIC_MASS, molarMass, INDICATORS, indicatorColour, titrationCurve, endPointMl, KA, acidBaseCurve, colourChangeMl };
+})();
+
+/* bench.js */
+// The apparatus, drawn as inline SVG. Each function takes plain numbers and returns an element, so Learn and
+// Perform draw the same bench. Nothing here knows about right or wrong.
+(function () {
+  const { svg } = LabKit;
+  const INK = '#1a1a1a';
+  const GLASS = '#e8f1f8';
+  const WATER = '#cfe6f5';
+
+  const ZOOM = '#0072b2';   // the dashed "zoomed in" marker (site blue)
+
+  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+
+  // The conical flask outline and its liquid, in the flask's own coordinates (x 16–124, y 10–158).
+  const FLASK = 'M56 10 L84 10 L84 60 L118 140 Q124 158 106 158 L34 158 Q16 158 22 140 L56 60 Z';
+  const LIQUID = 'M40 108 L100 108 L118 140 Q124 158 106 158 L34 158 Q16 158 22 140 Z';
+
+  // A small magnifying glass, centred on (cx, cy).
+  function magnifier(cx, cy) {
+    return svg('g', { 'aria-hidden': 'true' },
+      svg('circle', { cx, cy, r: 6, fill: '#ffffff', stroke: ZOOM, 'stroke-width': 2 }),
+      svg('line', { x1: cx + 4.2, y1: cy + 4.2, x2: cx + 10, y2: cy + 10, stroke: ZOOM, 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+  }
+
+  // A 50 mL burette. readingMl is the reading at the bottom of the meniscus; liquid fills below it.
+  // With flaskColourCss, a small conical flask on a white tile sits under the tip, circled as the flask
+  // that flaskView shows zoomed in.
+  function buretteView(readingMl, flaskColourCss) {
+    const top = 20, bottom = 300, height = bottom - top;
+    const y = ml => top + (clamp(ml, 0, 50) / 50) * height;
+    const level = y(readingMl);
+    const marks = [];
+    for (let ml = 0; ml <= 50; ml += 1) {
+      const long = ml % 10 === 0, mid = ml % 5 === 0;
+      marks.push(svg('line', { x1: 52, x2: long ? 36 : mid ? 42 : 46, y1: y(ml), y2: y(ml), stroke: INK, 'stroke-width': long ? 1.6 : 1 }));
+      if (long) marks.push(svg('text', { x: 32, y: y(ml) + 4, 'text-anchor': 'end', 'font-size': 12, fill: INK }, String(ml)));
+    }
+    // The small flask under the tip: the flask outline scaled down, its neck around the burette tip.
+    const s = 0.36, fx = 60 - 70 * s, fy = 324 - 10 * s;            // flask centre x 70 -> tip x 60; neck top y 324
+    const flaskBottom = fy + 158 * s, zoomY = fy + 95 * s, zoomR = 34;
+    const small = flaskColourCss ? [
+      svg('rect', { x: 28, y: flaskBottom + 1, width: 64, height: 5, fill: '#ffffff', stroke: '#999' }),
+      svg('g', { transform: `translate(${fx} ${fy}) scale(${s})` },
+        svg('path', { d: FLASK, fill: GLASS, stroke: 'none' }),
+        svg('path', { d: LIQUID, fill: flaskColourCss, stroke: 'none' }),
+        svg('path', { d: FLASK, fill: 'none', stroke: INK, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' })),
+      svg('circle', { cx: 60, cy: zoomY, r: zoomR, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      svg('line', { x1: 60 + zoomR, y1: zoomY, x2: 138, y2: zoomY, stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(60 + zoomR * 0.72, zoomY - zoomR * 0.72),
+    ] : [];
+    const height2 = flaskColourCss ? 400 : 350;
+    return svg('svg', { viewBox: `0 0 140 ${height2}`, class: 'apparatus burette' + (flaskColourCss ? ' with-flask' : ''), role: 'img',
+      'aria-label': flaskColourCss ? 'Burette, with its tip in the neck of a conical flask on a white tile. The flask is circled: the picture beside it is a zoomed-in view of it.' : 'Burette' },
+      svg('rect', { x: 52, y: top, width: 16, height, fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+      svg('rect', { x: 53, y: level, width: 14, height: bottom - level, fill: WATER }),
+      svg('line', { x1: 53, x2: 67, y1: level, y2: level, stroke: INK, 'stroke-width': 1.5 }),
+      ...marks,
+      svg('rect', { x: 46, y: bottom, width: 28, height: 10, rx: 3, fill: '#888', stroke: INK }),
+      ...small,
+      svg('path', { d: 'M56 310 L64 310 L61 330 L59 330 Z', fill: GLASS, stroke: INK, 'stroke-width': 1.2 }));
+  }
+
+  // A conical flask on a white tile; the liquid colour comes from the indicator. With zoomed set, it is framed
+  // and labelled as the zoomed-in view of the small flask under the burette.
+  function flaskView(colourCss, zoomed) {
+    const frame = zoomed ? [
+      svg('rect', { x: 3, y: 3, width: 134, height: 206, rx: 10, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(18, 20),
+      svg('text', { x: 34, y: 24, 'font-size': 12, 'font-weight': 'bold', fill: ZOOM }, 'Zoomed in'),
+    ] : [];
+    const dy = zoomed ? 26 : 0;
+    return svg('svg', { viewBox: `0 0 140 ${zoomed ? 212 : 190}`, class: 'apparatus flask' + (zoomed ? ' zoomed' : ''), role: 'img',
+      'aria-label': zoomed ? 'Zoomed-in view of the conical flask under the burette, on a white tile, so you can see the colour' : 'Conical flask on a white tile' },
+      ...frame,
+      svg('g', { transform: `translate(0 ${dy})` },
+        svg('rect', { x: 10, y: 160, width: 120, height: 14, fill: '#ffffff', stroke: '#999' }),
+        svg('path', { d: FLASK, fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+        svg('path', { d: LIQUID, fill: colourCss, stroke: 'none' }),
+        svg('path', { d: FLASK, fill: 'none', stroke: INK, 'stroke-width': 1.5 })));
+  }
+
+  // A concave meniscus across a tube from x1 to x2: the liquid climbs the glass at the edges, so the BOTTOM of the
+  // curve (at y) is where the volume is read. depth is how far the edges rise above the bottom.
+  const meniscus = (x1, x2, y, depth) => `M${x1} ${y - depth} Q${x1 + 1} ${y} ${(x1 + x2) / 2} ${y} Q${x2 - 1} ${y} ${x2} ${y - depth}`;
+
+  // The 250 mL volumetric flask. levelMl is the volume in it (the mark is at 250 mL), drawn at ten pixels per
+  // millilitre in the neck. Beside it, a zoomed-in view of the neck around the etched mark shows the curved
+  // meniscus at twenty-five pixels per millilitre, so a student can bring its bottom onto the mark drop by drop.
+  // With stoppered set, a stopper sits in the neck.
+  function volumetricView(levelMl, stoppered) {
+    const markY = 60, perMl = 10;
+    const level = isFinite(levelMl) ? levelMl : 0;
+    const surface = clamp(markY - (level - 250) * perMl, 24, 150);
+    const inNeck = surface > 24 && surface < 150;
+
+    // The zoom window: the neck from 1.6 mL under the mark to 1.6 mL over it.
+    const zx = 178, zw = 100, zTop = 34, zBottom = 194, zMid = (zTop + zBottom) / 2, zPerMl = 25;
+    const zSurface = zMid - (level - 250) * zPerMl;
+    const nx1 = zx + 22, nx2 = zx + zw - 22;                                  // the neck's walls in the zoom
+    const zClipped = clamp(zSurface, zTop - 10, zBottom + 10);
+    const zoomCx = 80, zoomR = 20;
+
+    const stopper = stoppered ? [
+      svg('path', { d: 'M67 30 L93 30 L91 6 L69 6 Z', fill: '#d9d9d9', stroke: INK, 'stroke-width': 1.3 }),
+      svg('rect', { x: 63, y: 0.8, width: 34, height: 6, rx: 2, fill: '#bfbfbf', stroke: INK, 'stroke-width': 1.3 }),
+    ] : [];
+
+    return svg('svg', { viewBox: '0 0 290 262', class: 'apparatus volumetric', role: 'img',
+      'aria-label': `Volumetric flask, 250 mL, with its mark on the neck${stoppered ? ', stoppered' : ''}. Beside it, a zoomed-in view of the neck shows the curved meniscus and the mark.` },
+      defs(),
+      // the whole flask
+      svg('path', { d: 'M65 20 L65 150 Q20 170 20 215 Q20 250 80 250 Q140 250 140 215 Q140 170 95 150 L95 20 Z', fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+      svg('path', { d: `M65.7 ${surface} L94.3 ${surface} L94.3 150 Q139 170 139 215 Q139 249 80 249 Q21 249 21 215 Q21 170 65.7 150 Z`, fill: WATER, stroke: 'none' }),
+      inNeck ? svg('path', { d: meniscus(65.7, 94.3, surface, 2.5), fill: WATER, stroke: INK, 'stroke-width': 1.2 }) : null,
+      svg('line', { x1: 60, x2: 100, y1: markY, y2: markY, stroke: MARK, 'stroke-width': 1.6 }),
+      svg('text', { x: 26, y: markY + 4, 'font-size': 11, fill: INK, 'text-anchor': 'end' }, '250'),
+      svg('text', { x: 26, y: markY + 16, 'font-size': 11, fill: INK, 'text-anchor': 'end' }, 'mL'),
+      ...stopper,
+      // where the zoom looks, and the line out to it
+      svg('circle', { cx: zoomCx, cy: markY, r: zoomR, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      svg('line', { x1: zoomCx + zoomR, y1: markY, x2: zx, y2: markY, stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      // the zoomed-in neck
+      svg('g', { 'clip-path': 'url(#neck-zoom)' },
+        svg('rect', { x: zx, y: zTop, width: zw, height: zBottom - zTop, fill: '#ffffff' }),
+        svg('rect', { x: nx1, y: zTop - 20, width: nx2 - nx1, height: zBottom - zTop + 40, fill: GLASS }),
+        zClipped < zBottom + 10 ? svg('path', {
+          d: `${meniscus(nx1, nx2, zClipped, 12)} L${nx2} ${zBottom + 20} L${nx1} ${zBottom + 20} Z`, fill: WATER, stroke: 'none' }) : null,
+        // the etched ring: at eye level its front and back line up, so it looks like one straight line
+        svg('line', { x1: nx1, x2: nx2, y1: zMid, y2: zMid, stroke: MARK, 'stroke-width': 2 }),
+        zSurface > zTop - 10 && zSurface < zBottom + 10 ? svg('path', { d: meniscus(nx1, nx2, zSurface, 12), fill: 'none', stroke: INK, 'stroke-width': 1.6 }) : null,
+        svg('line', { x1: nx1, x2: nx1, y1: zTop - 20, y2: zBottom + 20, stroke: INK, 'stroke-width': 1.6 }),
+        svg('line', { x1: nx2, x2: nx2, y1: zTop - 20, y2: zBottom + 20, stroke: INK, 'stroke-width': 1.6 })),
+      svg('rect', { x: zx, y: zTop, width: zw, height: zBottom - zTop, rx: 10, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(zx + 12, zTop - 14),
+      svg('text', { x: zx + 26, y: zTop - 10, 'font-size': 12, 'font-weight': 'bold', fill: ZOOM }, 'Zoomed in'),
+      svg('text', { x: zx + zw / 2, y: zBottom + 18, 'font-size': 11, fill: INK, 'text-anchor': 'middle' }, 'The neck, with your'),
+      svg('text', { x: zx + zw / 2, y: zBottom + 32, 'font-size': 11, fill: INK, 'text-anchor': 'middle' }, 'eye level with the mark'));
+  }
+
+  const MARK = '#b3002d';
+  // The zoom window's clip (a screen shows only one volumetric flask at a time).
+  function defs() {
+    return svg('defs', {}, svg('clipPath', { id: 'neck-zoom' }, svg('rect', { x: 178, y: 34, width: 100, height: 160, rx: 10 })));
+  }
+
+  globalThis.Bench = { buretteView, flaskView, volumetricView };
+})();
+
+/* calc.js */
+// Reading what a student types in a number box. One function decides, so every box behaves the same way.
+(function () {
+  const UNITS = /\s*(?:mol\s*\/\s*l|mol\s*l\s*\^?\s*[-−–]\s*1|mol\s*l⁻¹|mol\s*per\s*l|ml|g|m)\s*$/i;
+
+  // -> {empty: true} for a blank box, {invalid: true} if it isn't a usable number, else {value}.
+  function parseNumber(text, options) {
+    const allowZero = Boolean(options && options.allowZero);
+    let t = String(text === null || text === undefined ? '' : text).trim();
+    if (t === '') return { empty: true };
+    t = t.replace(UNITS, '').trim();
+    if (!/^[0-9]*[.,]?[0-9]+(?:e[+-]?[0-9]+)?$|^[0-9]+[.,]$/i.test(t)) return { invalid: true };
+    const value = Number(t.replace(',', '.'));
+    if (!Number.isFinite(value) || value < 0 || (value === 0 && !allowZero)) return { invalid: true };
+    return { value };
+  }
+
+  globalThis.Calc = { parseNumber };
+})();
+
+/* model.js */
+// The back titration: calcium carbonate in crushed eggshell (Year 12 Acid–Base Reactions, Quantitative analysis,
+// Part B). Each sample of eggshell is weighed into a conical flask, 50.00 mL of standardised HCl (an excess) is
+// pipetted in, and once the fizzing stops the leftover HCl is titrated with standardised NaOH.
+//
+// Everything is a pure function of the lab code and a `choices` record, as in the titration lab:
+//   choices = { prep: {burette: {rinsedWith, bubbleRemoved, funnelLeftIn}, pipette: {rinsedWith}, flask: {rinsedWith},
+//                      indicator, warmed, cooled},
+//               samples: [{massG, stopAtMl, readError}] }
+//
+// Realistic ranges drawn from the lab code (listed once, here):
+//   calcium carbonate in the eggshell   90.0 to 97.0 % by mass
+//   standardised HCl (given)            0.1950 to 0.2050 mol/L, four significant figures
+//   standardised NaOH (given)           0.0950 to 0.1050 mol/L, four significant figures
+//   water film in a wet burette         0.5 to 1.5 mL in 50 mL
+//   air bubble in the burette tip       0.10 to 0.25 mL
+//   funnel drips into the burette       0.10 to 0.30 mL
+//   water film in a wet 50 mL pipette   0.3 to 0.8 mL
+//   HCl film in a flask rinsed with it  0.3 to 0.8 mL
+//   carbonate still unreacted if the mixture is not warmed until the fizzing stops   4 to 10 %
+//   leftover HCl lost if titrated while still warm   3 to 6 %
+(function () {
+  const BURETTE_ML = 50.00;
+  const ACID_ML = 50.00;
+  const DROP_ML = 0.05;
+  const READ_LIMIT_ML = 0.30;
+  const M_CACO3 = Chem.molarMass('CaCO3');
+
+  const truthCache = new Map();
+  function truth(code) {
+    const key = LabKit.normaliseCode(code);
+    if (!truthCache.has(key)) {
+      const next = LabKit.seededRandom(key + ':back');
+      const draw = (low, high) => low + (high - low) * next();
+      truthCache.set(key, {
+        fraction: Number(draw(0.900, 0.970).toFixed(3)),
+        hclC: Number(draw(0.1950, 0.2050).toFixed(4)),
+        naohC: Number(draw(0.0950, 0.1050).toFixed(4)),
+        burettePutWaterMl: draw(0.5, 1.5),
+        bubbleMl: draw(0.10, 0.25),
+        funnelMl: draw(0.10, 0.30),
+        pipetteWaterMl: draw(0.3, 0.8),
+        flaskFilmMl: draw(0.3, 0.8),
+        unreacted: draw(0.04, 0.10),
+        warmLoss: draw(0.03, 0.06),
+      });
+    }
+    return truthCache.get(key);
+  }
+
+  // What the student is told, and the answer.
+  function givens(code) {
+    const t = truth(code);
+    return { hclC: t.hclC, naohC: t.naohC, percent: Number((t.fraction * 100).toFixed(1)) };
+  }
+
+  const isNumber = x => typeof x === 'number' && Number.isFinite(x);
+  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+  const wetGlass = rinsedWith => rinsedWith === 'water' || rinsedWith === 'nothing';
+
+  // What really happens in one sample's flask.
+  function flaskOf(code, choices, massG) {
+    const t = truth(code);
+    const prep = choices.prep || {};
+    const pipette = prep.pipette || {}, flask = prep.flask || {};
+    let acidMl = wetGlass(pipette.rinsedWith) ? ACID_ML * ACID_ML / (ACID_ML + t.pipetteWaterMl) : ACID_ML;
+    if (flask.rinsedWith === 'acid') acidMl += t.flaskFilmMl;
+    const added = t.hclC * acidMl / 1000;                                   // mol HCl really in the flask
+    const carbonate = massG * t.fraction / M_CACO3;
+    const reacting = carbonate * (prep.warmed ? 1 : 1 - t.unreacted);       // lumps left if it is not warmed until the fizzing stops
+    const reacted = Math.min(added, 2 * reacting);
+    let leftover = added - reacted;
+    if (!prep.cooled) leftover *= 1 - t.warmLoss;                           // HCl escapes from warm solution
+    return { added, leftover, inExcess: added > 2 * carbonate, volumeMl: ACID_ML };
+  }
+
+  const endCache = new Map();
+  function curveOf(code, choices, massG) {
+    const t = truth(code);
+    const prep = choices.prep || {};
+    const burette = prep.burette || {};
+    const f = flaskOf(code, choices, massG);
+    const naoh = t.naohC * (wetGlass(burette.rinsedWith) ? BURETTE_ML / (BURETTE_ML + t.burettePutWaterMl) : 1);
+    const acidC = Math.max(f.leftover, 1e-9) * 1000 / f.volumeMl;
+    const pHAt = Chem.acidBaseCurve({ acid: { strength: 'strong', concentration: acidC, volumeMl: f.volumeMl },
+                                      base: { strength: 'strong', concentration: naoh } });
+    let trueEndMl = null;
+    if (Chem.INDICATORS[prep.indicator]) {
+      const key = JSON.stringify([acidC.toPrecision(9), naoh.toPrecision(9), prep.indicator]);
+      if (!endCache.has(key)) endCache.set(key, Chem.colourChangeMl(pHAt, prep.indicator, { maxMl: 60, stepMl: 0.02 }).first);
+      trueEndMl = endCache.get(key);
+    }
+    return { pHAt, trueEndMl, flask: f };
+  }
+
+  // One sample at the bench: the burette reading for a true volume delivered, the colour, the end point.
+  function sample(code, choices, massG) {
+    const t = truth(code);
+    const burette = (choices.prep || {}).burette || {};
+    const c = curveOf(code, choices, massG);
+    const readingFor = trueMl => {
+      const v = isNumber(trueMl) ? Math.max(0, trueMl) : 0;
+      if (v === 0) return 0;
+      let reading = v;
+      if (burette.bubbleRemoved === false) reading += t.bubbleMl;
+      if (burette.funnelLeftIn) reading = Math.max(0, reading - t.funnelMl);
+      return reading;
+    };
+    const colourAt = trueMl => Chem.indicatorColour((choices.prep || {}).indicator, c.pHAt(isNumber(trueMl) ? Math.max(0, trueMl) : 0));
+    return { trueEndMl: c.trueEndMl, readingFor, colourAt, inExcess: c.flask.inExcess };
+  }
+
+  function recordedTitre(s, st) {
+    const slip = clamp(isNumber(st.readError) ? st.readError : 0, -READ_LIMIT_ML, READ_LIMIT_ML);
+    return Number((Math.round((s.readingFor(st.stopAtMl) + slip) / DROP_ML) * DROP_ML).toFixed(2));
+  }
+
+  // The student's calculation for one sample, from the given concentrations and their own titre and mass.
+  function percentFrom(code, massG, titreMl) {
+    const g = givens(code);
+    const reacted = g.hclC * ACID_ML / 1000 - g.naohC * titreMl / 1000;
+    return (reacted / 2) * M_CACO3 / massG * 100;
+  }
+
+  // The student's answer for each sample, and the average.
+  function studentAnswer(code, choices) {
+    const per = (choices.samples || []).map(st => {
+      if (!isNumber(st.massG) || st.massG <= 0) return null;
+      const s = sample(code, choices, st.massG);
+      if (!isNumber(st.stopAtMl) || st.stopAtMl < 0) return null;
+      return percentFrom(code, st.massG, recordedTitre(s, st));
+    });
+    const used = per.filter(isNumber);
+    return { per, mean: used.length ? used.reduce((a, b) => a + b, 0) / used.length : null };
+  }
+
+  function carefulPrep() {
+    return { burette: { rinsedWith: 'titrant', bubbleRemoved: true, funnelLeftIn: false }, pipette: { rinsedWith: 'acid' },
+             flask: { rinsedWith: 'water' }, indicator: 'phenolphthalein', warmed: true, cooled: true };
+  }
+
+  // Each stop re-derived as "stopped at the colour change", to the nearest drop.
+  function withStops(code, choices) {
+    const out = structuredClone(choices);
+    for (const st of out.samples) {
+      const end = sample(code, out, st.massG).trueEndMl;
+      if (isNumber(end)) st.stopAtMl = Number((Math.round(end / DROP_ML) * DROP_ML).toFixed(2));
+    }
+    return out;
+  }
+
+  // A careful run: three samples near 0.40 g (as weighed on the balance for this code).
+  function carefulChoices(code) {
+    const masses = [1, 2, 3].map(attempt => balanceReading(code, attempt, 0.400));
+    return withStops(code, { prep: carefulPrep(), samples: masses.map(massG => ({ massG, stopAtMl: 0, readError: 0 })) });
+  }
+
+  // As in the titration lab: by hand the balance shows within 4% of the mass aimed for.
+  function balanceReading(code, attempt, targetG) {
+    const next = LabKit.seededRandom(LabKit.normaliseCode(code) + ':back-weigh:' + attempt);
+    return Number((targetG * (1 + 0.04 * (2 * next() - 1))).toFixed(3));
+  }
+
+  globalThis.BackModel = { givens, sample, recordedTitre, percentFrom, studentAnswer, withStops, carefulChoices, carefulPrep,
+                           balanceReading, flaskOf, M_CACO3, ACID_ML };
+})();
+
+/* review.js */
+// The review after "Submit": for each decision, the model replays every sample with only that decision corrected,
+// and the change in the average percentage is that decision's effect. Nothing is guessed.
+(function () {
+  const DROP_ML = 0.05;
+  const NO_EFFECT = 0.15;                  // percentage points: below this, a decision made no measurable difference
+  const SAFE_MASS_G = 0.400;               // what a corrected sample would have weighed
+  const TITRE_RANGE_ML = [15, 35];
+  const LINKS = {
+    back: 'quantitative-analysis/#back-titrations',
+    technique: 'quantitative-analysis/#doing-a-titration-accurately',
+    indicator: 'quantitative-analysis/#equivalence-point-and-end-point',
+  };
+  const M = () => globalThis.BackModel;
+  const roundDrop = x => Number((Math.round(x / DROP_ML) * DROP_ML).toFixed(2));
+  const RINSE = { titrant: 'the sodium hydroxide', acid: 'the hydrochloric acid', water: 'distilled water', nothing: 'nothing' };
+
+  function offsetsOf(code, choices) {
+    return choices.samples.map(st => {
+      const end = M().sample(code, choices, st.massG).trueEndMl;
+      return end === null || end === undefined ? 0 : Number((st.stopAtMl - roundDrop(end)).toFixed(2));
+    });
+  }
+
+  // Each sample stopped at the colour change wherever the apparatus now puts it, keeping the student's own over- or undershoot.
+  function replay(code, choices, offsets) {
+    const copy = structuredClone(choices);
+    copy.samples.forEach((st, i) => {
+      const end = M().sample(code, copy, st.massG).trueEndMl;
+      if (end !== null && end !== undefined) st.stopAtMl = Math.max(0, Number((roundDrop(end) + offsets[i]).toFixed(2)));
+    });
+    return M().studentAnswer(code, copy).mean;
+  }
+
+  const DECISIONS = [
+    { id: 'excess', label: 'Mass of eggshell: was the HCl in excess?', link: LINKS.back,
+      chose: (c, code) => {
+        const short = c.samples.filter(st => !M().flaskOf(code, c, st.massG).inExcess).length;
+        return short ? `${short} of ${c.samples.length} samples too heavy` : 'every sample left HCl over';
+      },
+      isFault: (c, code) => c.samples.some(st => !M().flaskOf(code, c, st.massG).inExcess),
+      fix: (c, code) => { c.samples.forEach(st => { if (!M().flaskOf(code, c, st.massG).inExcess) st.massG = SAFE_MASS_G; }); },
+      explain: () => 'For a back titration the HCl must be in excess, so that all the calcium carbonate reacts and the carbonate is the limiting reagent. With too much eggshell the HCl ran out first: some carbonate never reacted, so less reacted than the eggshell contained. 50.00 mL of 0.2 mol/L HCl is 0.0100 mol, enough for 0.00500 mol (0.500 g) of calcium carbonate, so a sample of about 0.40 g leaves a sensible excess.' },
+    { id: 'warmed', label: 'Warming until the fizzing stopped', link: LINKS.back,
+      chose: c => (c.prep.warmed ? 'warmed until the fizzing stopped' : 'did not warm'),
+      isFault: c => !c.prep.warmed, fix: c => { c.prep.warmed = true; },
+      explain: () => 'Lumps of eggshell react slowly. If you titrate before the fizzing has stopped, some calcium carbonate has not yet used up its HCl, so more HCl is left over, the titre is larger, and you calculate too little calcium carbonate.' },
+    { id: 'cooled', label: 'Cooling before titrating', link: LINKS.back,
+      chose: c => (c.prep.cooled ? 'cooled first' : 'titrated while warm'),
+      isFault: c => !c.prep.cooled, fix: c => { c.prep.cooled = true; },
+      explain: () => 'Some HCl escapes from a warm solution, so less is left to titrate. A smaller titre makes it look as if more HCl reacted, so you calculate too much calcium carbonate. Cool the flask to room temperature first.' },
+    { id: 'pipette', label: 'Rinsing the pipette for the HCl', link: LINKS.technique,
+      chose: c => RINSE[c.prep.pipette.rinsedWith],
+      isFault: c => c.prep.pipette.rinsedWith !== 'acid', fix: c => { c.prep.pipette.rinsedWith = 'acid'; },
+      explain: () => 'Rinse the pipette with the solution it will deliver. Water left inside dilutes the HCl, so less than the 50.00 mL × concentration you assume goes into the flask. Long and thin? Rinse with what goes within.' },
+    { id: 'flask', label: 'Rinsing the conical flasks', link: LINKS.technique,
+      chose: c => RINSE[c.prep.flask.rinsedWith],
+      harmless: c => c.prep.flask.rinsedWith !== 'acid',
+      isFault: c => c.prep.flask.rinsedWith === 'acid', fix: c => { c.prep.flask.rinsedWith = 'water'; },
+      explain: c => (c.prep.flask.rinsedWith === 'acid'
+        ? 'Rinsing the flask with HCl leaves extra acid behind, more than the 50.00 mL you pipetted, so more is left over and you calculate too little calcium carbonate.'
+        : 'Water left in the flask does not change the moles of HCl or eggshell in it, so it has no effect. Round or fat? Water rinses that!') },
+    { id: 'burette', label: 'Rinsing the burette', link: LINKS.technique,
+      chose: c => RINSE[c.prep.burette.rinsedWith],
+      isFault: c => c.prep.burette.rinsedWith !== 'titrant', fix: c => { c.prep.burette.rinsedWith = 'titrant'; },
+      explain: () => 'Rinse the burette with the sodium hydroxide. Water on the walls dilutes it, so the titre is larger, it looks as if more HCl was left over, and you calculate too little calcium carbonate.' },
+    { id: 'funnel', label: 'Removing the funnel', link: LINKS.technique,
+      chose: c => (c.prep.burette.funnelLeftIn ? 'left in the burette' : 'removed after filling'),
+      isFault: c => c.prep.burette.funnelLeftIn, fix: c => { c.prep.burette.funnelLeftIn = false; },
+      explain: () => 'A funnel left in the burette drips extra solution in while you titrate, so the reading drops by less than the volume delivered and your titre reads too small.' },
+    { id: 'air', label: 'Removing the air from the nozzle', link: LINKS.technique,
+      chose: c => (c.prep.burette.bubbleRemoved ? 'ran titrant through' : 'left the air in'),
+      isFault: c => !c.prep.burette.bubbleRemoved, fix: c => { c.prep.burette.bubbleRemoved = true; },
+      explain: () => 'An air bubble in the nozzle leaves as you titrate, so the reading drops by more than the liquid delivered and your titre reads too large.' },
+    { id: 'indicator', label: 'Choosing the indicator', link: LINKS.indicator,
+      chose: c => (Chem.INDICATORS[c.prep.indicator] || {}).label || 'none',
+      isFault: c => c.prep.indicator !== 'phenolphthalein', fix: c => { c.prep.indicator = 'phenolphthalein'; },
+      explain: c => (c.prep.indicator === 'methylOrange'
+        ? 'Leftover HCl titrated with NaOH is strong acid with strong base, but methyl orange (pH 3.1 to 4.4) starts to change while there is still some acid left, so the titre is a little small. Phenolphthalein (or bromothymol blue) changes within a drop of the equivalence point.'
+        : 'Strong acid with strong base: the pH jumps so steeply that phenolphthalein or bromothymol blue gives the end point within a drop.') },
+    { id: 'stop', label: 'Stopping at the end point', link: LINKS.technique, perSample: true,
+      chose: (c, code, ctx) => { const worst = Math.max(...ctx.offsets.map(Math.abs)); return worst < 0.10 ? 'at the colour change' : `up to ${worst.toFixed(2)} mL from it`; },
+      isFault: (c, code, ctx) => ctx.offsets.some(o => Math.abs(o) >= 0.10),
+      fix: (c, code, ctx) => { ctx.offsets = ctx.offsets.map(() => 0); },
+      explain: () => 'Add the last millilitre drop by drop, swirling, and stop at the first lasting faint pink. Going past makes a titre too large; stopping short makes it too small.' },
+    { id: 'reading', label: 'Reading the burette', link: LINKS.technique,
+      chose: () => 'your readings',
+      isFault: c => c.samples.some(st => Math.abs(st.readError || 0) >= 0.05),
+      fix: c => { c.samples.forEach(st => { st.readError = 0; }); },
+      explain: () => 'A titre you wrote down differed from the burette. Read the bottom of the meniscus at eye level, to the nearest 0.05 mL.' },
+  ];
+
+  function review(code, choices, typedPercent, titres) {
+    const truth = M().givens(code).percent;
+    const offsets = offsetsOf(code, choices);
+    const base = replay(code, choices, offsets);
+    const items = DECISIONS.map(d => {
+      const ctx = { offsets: [...offsets] };
+      const fixed = structuredClone(choices);
+      d.fix(fixed, code, ctx);
+      const fixedAnswer = replay(code, fixed, ctx.offsets);
+      const change = base === null || fixedAnswer === null ? null : base - fixedAnswer;    // percentage points
+      const direction = change === null || Math.abs(change) < NO_EFFECT ? 'none' : change > 0 ? 'high' : 'low';
+      const harmless = Boolean(d.harmless && d.harmless(choices));
+      const fault = Boolean(d.isFault(choices, code, { offsets }));
+      const kind = harmless ? 'harmless' : fault || (change !== null && Math.abs(change) >= 0.5) ? 'fault' : 'fine';
+      const text = d.explain(choices);
+      const size = kind === 'fault' && change !== null
+        ? (direction === 'none' ? ' This made no measurable difference this time.' : ` This made your answer about ${Math.abs(change).toFixed(1)} percentage points ${direction}.`) : '';
+      return { decision: d.label, chose: d.chose(choices, code, { offsets }), kind, change, direction,
+               explanation: kind === 'fault' ? text + size : kind === 'harmless' ? text : 'This was done properly.', link: d.link };
+    });
+    const recorded = titres || [];
+    const small = recorded.filter(t => t < TITRE_RANGE_ML[0]).length, large = recorded.filter(t => t > TITRE_RANGE_ML[1]).length;
+    const titreNote = small ? `${small === 1 ? 'One' : small} of your titres ${small === 1 ? 'was' : 'were'} under ${TITRE_RANGE_ML[0]} mL. A small titre means little HCl was left over: the uncertainty of each burette reading is a larger share of it, and with a heavier sample the HCl can run out altogether. A lighter sample leaves more HCl over.`
+      : large ? `${large === 1 ? 'One' : large} of your titres ${large === 1 ? 'was' : 'were'} over ${TITRE_RANGE_ML[1]} mL, so little calcium carbonate reacted and the subtraction is of two nearly equal numbers. A heavier sample (still leaving HCl over) gives a more reliable result.` : null;
+    return {
+      typed: typedPercent, truth, fromRecord: base,
+      difference: typedPercent === null ? null : typedPercent - truth,
+      perSample: M().studentAnswer(code, choices).per,
+      items, titreNote,
+    };
+  }
+
+  function reportRows(code, choices, result, extras) {
+    const more = extras || {};
+    const g = M().givens(code);
+    const rows = [['Virtual back titration lab'], ['Simulation, not measured data']];
+    if (more.name) rows.push(['Name', more.name]);
+    rows.push(['Lab code', code], ['Concentration of HCl (mol/L)', g.hclC], ['Concentration of NaOH (mol/L)', g.naohC], ['']);
+    rows.push(['Your answer (% CaCO3)', result.typed === null ? '' : result.typed], ['True value (% CaCO3)', result.truth], ['']);
+    rows.push(['Sample', 'Mass of eggshell (g)', 'Initial reading (mL)', 'Final reading (mL)', 'Titre (mL)']);
+    (more.runs || []).forEach((run, i) => rows.push([i + 1, run.massG, run.initial, run.final, run.titre === null ? '' : run.titre.toFixed(2)]));
+    if (more.notes) rows.push([''], ['Working'], [more.notes]);
+    rows.push([''], ['Your decisions'], ['Decision', 'You chose', 'Kind', 'Effect on your answer', 'What happened']);
+    for (const item of result.items) {
+      rows.push([item.decision, item.chose, item.kind === 'fault' ? 'affected your result' : item.kind === 'harmless' ? 'no effect' : 'fine',
+        item.change === null ? 'not measurable' : item.direction === 'none' ? 'none' : `${Math.abs(item.change).toFixed(1)} points ${item.direction}`, item.explanation]);
+    }
+    return rows;
+  }
+
+  globalThis.BackReview = { review, reportRows, LINKS };
+})();
+
+/* ui.js */
+// The back titration lab's screens: start, perform (set up, bench, answer), review, and the teacher view.
+// As in the titration lab's Perform mode, nothing on the screens depends on whether a choice was a good one:
+// only the student's own choices and observations (readings, colours, what is in the flask) vary.
+(function () {
+  const { el } = LabKit;
+  const SITE = 'https://senior-science-website.pages.dev/chemistry/year-12/acid-base-reactions/'; // site-link
+  const BURETTE_ML = 50;
+  const MAX_SAMPLES = 4;
+  const store = LabKit.safeStore('back-titration:perform');
+  const KIND_WORDS = { fault: 'Affected your result', harmless: 'No effect', fine: 'Done properly' };
+
+  const OPTIONS = {
+    burette: [['titrant', 'The solution it will hold'], ['water', 'Distilled water'], ['nothing', 'Nothing']],
+    pipette: [['acid', 'The hydrochloric acid'], ['water', 'Distilled water'], ['nothing', 'Nothing']],
+    flask: [['water', 'Distilled water'], ['acid', 'The hydrochloric acid'], ['nothing', 'Nothing']],
+    indicator: [['methylOrange', 'Methyl orange'], ['bromothymolBlue', 'Bromothymol blue'], ['phenolphthalein', 'Phenolphthalein']],
+    yesNo: [['yes', 'Yes'], ['no', 'No']],
+  };
+  const PICKS = ['burette', 'funnel', 'air', 'pipette', 'flask', 'indicator', 'warm', 'cool'];
+
+  const newSample = () => ({ target: '', massG: null, weighTried: false, reacted: false, delivered: 0, ranOut: false,
+                             finished: false, trueDelivered: null, initial: '', final: '' });
+  function newState(code) {
+    return { code, stage: 1, picks: Object.fromEntries(PICKS.map(k => [k, null])), weighCount: 0,
+             samples: [newSample()], answer: '', notes: '', submitted: false, name: '' };
+  }
+  function usable(saved, code) {
+    const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+    return object(saved) && LabKit.normaliseCode(saved.code) === LabKit.normaliseCode(code)
+      && [1, 2, 3].includes(saved.stage) && object(saved.picks) && Array.isArray(saved.samples)
+      && saved.samples.length >= 1 && saved.samples.every(object);
+  }
+
+  const reading = text => Calc.parseNumber(text, { allowZero: true });
+  const displayed = ml => Math.round(ml / 0.05) * 0.05;
+  const fixed2 = x => (Math.round(x * 100) / 100).toFixed(2);
+  const titreOf = s => {
+    const i = reading(s.initial), f = reading(s.final);
+    return i.value !== undefined && f.value !== undefined ? Number((f.value - i.value).toFixed(2)) : null;
+  };
+
+  function prepOf(state) {
+    const p = state.picks;
+    return { burette: { rinsedWith: p.burette || 'titrant', bubbleRemoved: p.air === 'yes', funnelLeftIn: p.funnel === 'no' },
+             pipette: { rinsedWith: p.pipette || 'acid' }, flask: { rinsedWith: p.flask || 'water' },
+             indicator: p.indicator || 'phenolphthalein', warmed: p.warm === 'yes', cooled: p.cool === 'yes' };
+  }
+
+  // From the screens to the model's choices: finished samples only, with any misreading of the burette.
+  function buildChoices(state) {
+    const choices = { prep: prepOf(state), samples: [] };
+    for (const s of state.samples.filter(x => x.finished && x.massG !== null)) {
+      const model = BackModel.sample(state.code, choices, s.massG);
+      const titre = titreOf(s);
+      const shown = displayed(model.readingFor(s.trueDelivered));
+      choices.samples.push({ massG: s.massG, stopAtMl: s.trueDelivered, readError: titre === null ? 0 : titre - shown });
+    }
+    return choices;
+  }
+
+  // ---- drawing -------------------------------------------------------------------------------------------------
+  let root = null, state = null, refreshers = [];
+  const save = () => store.set('state', state);
+  const refreshAll = () => refreshers.forEach(fn => fn());
+  const change = fn => () => { fn(); save(); draw(); };
+
+  function radioGroup(legend, key, options) {
+    return el('fieldset', {}, el('legend', {}, legend),
+      options.map(([value, label]) => el('label', { class: 'choice' },
+        el('input', { type: 'radio', name: key, value, checked: state.picks[key] === value,
+          onchange: change(() => { state.picks[key] = value; }) }), ' ', label)));
+  }
+  const message = (key, text) => el('span', { class: 'note-text', 'data-for': key, role: 'status' }, text || '');
+
+  function setupStage() {
+    const g = BackModel.givens(state.code);
+    const go = el('button', { type: 'button', class: 'primary', onclick: change(() => { state.stage = 2; }) }, 'Go to the bench');
+    refreshers.push(() => { go.disabled = !PICKS.every(k => state.picks[k] !== null); });
+    return el('section', { class: 'stage' },
+      el('p', { class: 'lead' }, 'Find the percentage by mass of calcium carbonate in crushed eggshell, by a back titration.'),
+      el('p', { class: 'plan' },
+        `For each sample you weigh some eggshell into a conical flask and pipette in 50.00 mL of standardised hydrochloric acid, ${g.hclC.toFixed(4)} mol L⁻¹. `,
+        `When the reaction has finished, you titrate the HCl left over with standardised sodium hydroxide, ${g.naohC.toFixed(4)} mol L⁻¹, from the burette. `,
+        'Eggshell is mostly calcium carbonate. Work out a mass of eggshell that leaves the HCl in excess and needs a titre between 15 and 35 mL.'),
+      el('h3', {}, 'The reaction'),
+      radioGroup('Rinse the pipette for the HCl with', 'pipette', OPTIONS.pipette),
+      radioGroup('Rinse the conical flasks with', 'flask', OPTIONS.flask),
+      radioGroup('Warm the flask gently until the fizzing stops?', 'warm', OPTIONS.yesNo),
+      radioGroup('Cool the flask to room temperature before titrating?', 'cool', OPTIONS.yesNo),
+      el('h3', {}, 'The titration'),
+      radioGroup('Rinse the burette with', 'burette', OPTIONS.burette),
+      radioGroup('After filling the burette, remove the funnel?', 'funnel', OPTIONS.yesNo),
+      radioGroup('Run titrant through the nozzle to remove air?', 'air', OPTIONS.yesNo),
+      radioGroup('Indicator', 'indicator', OPTIONS.indicator),
+      el('div', { class: 'nav' }, go));
+  }
+
+  function weighPart(s, index) {
+    const mass = el('input', { id: 'mass', type: 'text', inputmode: 'decimal', value: s.target, autocomplete: 'off' });
+    const weigh = change(() => {
+      const parsed = Calc.parseNumber(mass.value);
+      state.weighCount += 1;
+      s.target = mass.value;
+      s.weighTried = true;
+      s.massG = parsed.value === undefined ? null : BackModel.balanceReading(state.code, state.weighCount, parsed.value);
+    });
+    const react = el('button', { type: 'button', class: 'primary', disabled: s.massG === null, onclick: change(() => { s.reacted = true; }) }, 'Add the HCl');
+    return el('div', { class: 'stage' },
+      el('h3', {}, `Sample ${index + 1}: weigh the eggshell`),
+      el('div', { class: 'field' }, el('label', { for: 'mass' }, 'Mass of eggshell to weigh (g)'), mass,
+        el('div', { class: 'row' }, el('button', { type: 'button', onclick: weigh }, 'Weigh'),
+          el('output', { class: 'balance', 'data-observed': 'balance' }, s.massG === null ? '0.000 g' : `${s.massG.toFixed(3)} g`)),
+        message('mass', s.weighTried && s.massG === null ? 'Nothing weighed on the balance. Enter a mass above zero, such as 0.400.' : ''),
+        el('p', { class: 'aside' }, 'The balance shows how much you actually weighed. It is recorded in your results table.')),
+      el('div', { class: 'nav' }, react));
+  }
+
+  // What the student would see in the flask once the acid is in and their chosen steps are done.
+  function flaskWords(s) {
+    const prep = prepOf(state);
+    const f = BackModel.flaskOf(state.code, { prep }, s.massG);
+    const words = ['You pipetted 50.00 mL of hydrochloric acid onto the eggshell and swirled.'];
+    words.push(prep.warmed ? 'You warmed the flask gently until the fizzing stopped.' : 'You did not warm the flask.');
+    words.push(prep.cooled ? 'You cooled it to room temperature.' : 'The flask is still warm.');
+    const seen = [];
+    if (!f.inExcess) seen.push('Some white solid is still in the flask, and nothing is fizzing.');
+    else if (!prep.warmed) seen.push('A few bits of eggshell are still fizzing slowly.');
+    else seen.push('The eggshell has dissolved, apart from a few flecks of membrane.');
+    return el('p', {}, words.join(' '), ' ', el('span', { 'data-observed': 'flask-contents' }, seen.join(' ')));
+  }
+
+  function benchPart(s, index) {
+    const prep = prepOf(state);
+    const model = BackModel.sample(state.code, { prep }, s.massG);
+    const shown = displayed(model.readingFor(s.delivered));
+    const colour = model.colourAt(s.delivered);
+    const add = (ml, label) => el('button', { type: 'button', disabled: s.finished, onclick: change(() => {
+      if (s.delivered + ml > BURETTE_ML + 1e-9) { s.delivered = BURETTE_ML; s.ranOut = true; }
+      else s.delivered = Number((s.delivered + ml).toFixed(3));
+    }) }, label);
+    return el('div', { class: 'stage' },
+      el('h3', {}, `Sample ${index + 1}: titrate the leftover HCl`),
+      flaskWords(s),
+      el('div', { class: 'bench' },
+        el('div', { class: 'apparatus-row' }, Bench.buretteView(shown, colour.css), Bench.flaskView(colour.css, true)),
+        el('div', { class: 'controls' },
+          el('p', {}, 'Burette reading: ', el('strong', { id: 'burette-reading', 'data-observed': 'reading' }, `${fixed2(shown)} mL`)),
+          el('p', { id: 'flask-colour', 'aria-live': 'polite', 'data-observed': 'colour', 'data-colour': colour.words },
+            'The solution in the flask is ', el('strong', {}, colour.words), '.'),
+          s.ranOut ? el('p', { role: 'status', 'data-observed': 'ran-out' }, 'Burette ran out. Refill it and start this titration again.') : null,
+          el('div', { class: 'buttons' }, add(1.00, 'Add 1.00 mL'), add(0.10, 'Add 0.10 mL'), add(0.05, 'Add 1 drop (0.05 mL)'),
+            el('button', { type: 'button', disabled: s.finished, onclick: change(() => { s.delivered = 0; s.ranOut = false; }) }, 'Refill the burette')),
+          el('div', { class: 'buttons' }, el('button', { type: 'button', disabled: s.finished || s.delivered === 0,
+            onclick: change(() => { s.finished = true; s.trueDelivered = s.delivered; }) }, 'Finish this titration')))));
+  }
+
+  function resultsTable() {
+    const rows = state.samples.map((s, index) => {
+      const label = `Sample ${index + 1}`;
+      const box = (field, words) => el('input', { type: 'text', inputmode: 'decimal', value: s[field], autocomplete: 'off',
+        'aria-label': `${label} ${words} reading (mL)`, disabled: !s.finished,
+        oninput: event => { s[field] = event.target.value; save(); refreshAll(); } });
+      return el('tr', {}, el('th', { scope: 'row' }, label),
+        el('td', {}, el('output', { 'data-observed': 'mass' }, s.massG === null ? '' : s.massG.toFixed(3))),
+        el('td', {}, box('initial', 'initial'), message(`${label} initial`)),
+        el('td', {}, box('final', 'final'), message(`${label} final`)),
+        el('td', {}, el('output', { 'data-observed': 'titre', 'data-titre': index }, '')));
+    });
+    return el('div', { class: 'table-wrap' }, el('table', { class: 'results' },
+      el('caption', {}, 'Your results'),
+      el('thead', {}, el('tr', {}, ['Sample', 'Mass of eggshell (g)', 'Initial reading (mL)', 'Final reading (mL)', 'Titre'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, rows)));
+  }
+
+  function benchStage() {
+    const s = state.samples[state.samples.length - 1];
+    const index = state.samples.length - 1;
+    const another = el('button', { type: 'button', disabled: !s.finished || state.samples.length >= MAX_SAMPLES,
+      onclick: change(() => { state.samples.push(newSample()); }) }, 'Weigh another sample');
+    const proceed = el('button', { type: 'button', class: 'primary', onclick: change(() => { state.stage = 3; }) }, 'Continue');
+    refreshers.push(() => {
+      let ready = state.samples.some(x => x.finished);
+      state.samples.forEach((x, i) => {
+        const label = `Sample ${i + 1}`;
+        const bad = parsed => (parsed.invalid ? 'Enter a number such as 12.35' : '');
+        const initialMsg = root.querySelector(`[data-for="${label} initial"]`), finalMsg = root.querySelector(`[data-for="${label} final"]`);
+        if (initialMsg) initialMsg.textContent = x.finished ? bad(reading(x.initial)) : '';
+        if (finalMsg) finalMsg.textContent = x.finished ? bad(reading(x.final)) : '';
+        const titre = titreOf(x);
+        const out = root.querySelector(`[data-titre="${i}"]`);
+        if (out) out.textContent = titre === null ? '' : `${fixed2(titre)} mL`;
+        if (x.finished && (titre === null || titre < 0)) ready = false;
+      });
+      proceed.disabled = !ready;
+    });
+    return el('section', { class: 'stage' },
+      s.reacted ? benchPart(s, index) : weighPart(s, index),
+      resultsTable(),
+      el('p', { class: 'aside' }, 'Each sample has its own mass, so the titres will differ. Work out the percentage for each sample and average them.'),
+      el('div', { class: 'buttons' }, another),
+      el('div', { class: 'nav' }, el('button', { type: 'button', onclick: change(() => { state.stage = 1; }) }, 'Back'), proceed));
+  }
+
+  function answerStage() {
+    const submit = el('button', { type: 'button', class: 'primary', onclick: change(() => { state.submitted = true; }) }, 'Submit my answer');
+    refreshers.push(() => {
+      const parsed = Calc.parseNumber(state.answer);
+      const msg = root.querySelector('[data-for="answer"]');
+      if (msg) msg.textContent = parsed.invalid ? 'Enter a number such as 93.5' : '';
+      submit.disabled = parsed.value === undefined;
+    });
+    return el('section', { class: 'stage' },
+      el('p', { class: 'lead' }, 'Write your working in the box, then enter the percentage of calcium carbonate: the average of your samples.'),
+      el('div', { class: 'field' }, el('label', { for: 'answer' }, 'Calcium carbonate in the eggshell (% by mass)'),
+        el('input', { id: 'answer', type: 'text', inputmode: 'decimal', value: state.answer, autocomplete: 'off',
+          oninput: event => { state.answer = event.target.value; save(); refreshAll(); } }), message('answer')),
+      el('div', { class: 'field wide' }, el('label', { for: 'working' }, 'Working'),
+        el('textarea', { id: 'working', rows: 8, oninput: event => { state.notes = event.target.value; save(); } }, state.notes)),
+      el('div', { class: 'nav' }, el('button', { type: 'button', onclick: change(() => { state.stage = 2; }) }, 'Back'), submit));
+  }
+
+  // ---- the review ----------------------------------------------------------------------------------------------
+  function reviewView() {
+    const choices = buildChoices(state);
+    const finished = state.samples.filter(s => s.finished);
+    const titres = finished.map(titreOf).filter(t => t !== null);
+    const typed = Calc.parseNumber(state.answer).value;
+    const result = BackReview.review(state.code, choices, typed === undefined ? null : typed, titres);
+    const g = BackModel.givens(state.code);
+    const identity = () => `${state.name ? `Name: ${state.name} · ` : ''}Lab code: ${state.code || '(none)'}`;
+    const reportId = el('p', { id: 'report-id', class: 'report-id' }, identity());
+    const runs = finished.map(s => ({ massG: s.massG.toFixed(3), initial: s.initial, final: s.final, titre: titreOf(s) }));
+    const rows = () => BackReview.reportRows(state.code, choices, result, { name: state.name, runs, notes: state.notes });
+    return [
+      el('h2', {}, 'Your review'),
+      el('p', { class: 'lead' }, 'Here is what each of your decisions did to your answer. Nothing was marked while you worked.'),
+      reportId,
+      el('div', { class: 'field' }, el('label', { for: 'student-name' }, 'Your name (optional)'),
+        el('input', { id: 'student-name', type: 'text', value: state.name, maxlength: '60', autocomplete: 'name',
+          oninput: event => { state.name = event.target.value; save(); reportId.textContent = identity(); } })),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'summary' },
+        el('caption', {}, 'Your answer against the true value'),
+        el('thead', {}, el('tr', {}, ['Quantity', 'Your answer', 'True value', 'Difference'].map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, el('tr', {}, el('th', { scope: 'row' }, 'Calcium carbonate in the eggshell (% by mass)'),
+          el('td', {}, result.typed === null ? 'no answer' : String(result.typed)), el('td', {}, g.percent.toFixed(1)),
+          el('td', {}, result.difference === null ? '' : `${result.difference >= 0 ? '+' : '-'}${Math.abs(result.difference).toFixed(1)} points`))))),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'readings' },
+        el('caption', {}, 'Your samples'),
+        el('thead', {}, el('tr', {}, ['Sample', 'Mass (g)', 'Initial (mL)', 'Final (mL)', 'Titre (mL)', 'From your readings (%)'].map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, runs.map((r, i) => el('tr', {}, el('th', { scope: 'row' }, String(i + 1)), el('td', {}, r.massG), el('td', {}, r.initial),
+          el('td', {}, r.final), el('td', {}, r.titre === null ? '' : r.titre.toFixed(2)),
+          el('td', {}, result.perSample[i] === null || result.perSample[i] === undefined ? '' : result.perSample[i].toFixed(1))))))),
+      result.titreNote ? el('p', { class: 'carried titre-note' }, result.titreNote) : null,
+      state.notes ? el('section', { class: 'review-step' }, el('h3', {}, 'Your working'), el('p', { class: 'working' }, state.notes)) : null,
+      el('section', { class: 'review-step' }, el('h3', {}, 'Your decisions'),
+        el('ol', { class: 'timeline' }, result.items.map(item => el('li', { class: `decision kind-${item.kind}` },
+          el('p', {}, el('strong', {}, item.decision), ' (you chose: ', item.chose, ') ', el('span', { class: 'badge' }, KIND_WORDS[item.kind])),
+          el('p', {}, item.explanation),
+          item.kind === 'fault' || item.kind === 'harmless' ? el('p', { class: 'aside' },
+            el('a', { href: SITE + item.link, target: '_blank', rel: 'noopener' }, 'Read more on the site')) : null)))),
+      el('div', { class: 'buttons' },
+        el('button', { type: 'button', onclick: () => { store.remove('state'); render(); } }, 'Try again with the same eggshell'),
+        el('button', { type: 'button', onclick: () => { store.set('code', 'lab-' + Math.random().toString(36).slice(2, 8)); store.remove('state'); render(); } }, 'New eggshell'),
+        el('button', { type: 'button', onclick: () => LabKit.download(`back-titration-${(state.code || 'lab').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`, LabKit.toCSV(rows()), 'text/csv') }, 'Download results (CSV)'),
+        el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF')),
+    ].filter(Boolean);
+  }
+
+  const TITLES = ['Set up', 'Weigh, react and titrate', 'Calculate and submit'];
+
+  function draw() {
+    const active = document.activeElement;
+    const focusId = active && active.dataset ? active.dataset.focusId : null;
+    const scroll = window.scrollY;
+    refreshers = [];
+    root.replaceChildren(
+      el('div', { class: 'topbar' },
+        el('button', { type: 'button', onclick: () => show('start') }, 'Back to start'),
+        el('button', { type: 'button', onclick: () => { store.remove('state'); state = newState(state.code); save(); draw(); } }, 'Start again')),
+      el('h1', {}, 'Back titration: calcium carbonate in eggshell'),
+      el('p', { class: 'notice' }, `Lab code: ${state.code || '(none)'}. This is a simulation, not measured data.`),
+      ...(state.submitted ? reviewView()
+        : [el('ol', { class: 'progress' }, TITLES.map((t, i) => el('li', { 'aria-current': state.stage === i + 1 ? 'step' : null }, t))),
+           el('h2', {}, `Step ${state.stage}: ${TITLES[state.stage - 1]}`),
+           state.stage === 1 ? setupStage() : state.stage === 2 ? benchStage() : answerStage()]));
+    root.querySelectorAll('button, input, textarea').forEach(node => {
+      node.dataset.focusId = [node.tagName, node.getAttribute('aria-label') || node.name || node.id || '', node.type === 'radio' ? node.value : node.textContent.trim()].join('|');
+    });
+    refreshAll();
+    if (focusId) {
+      const target = [...root.querySelectorAll('[data-focus-id]')].find(node => node.dataset.focusId === focusId);
+      if (target) target.focus({ preventScroll: true });
+    }
+    window.scrollTo(0, scroll);
+  }
+
+  function performScreen(app) {
+    root = app;
+    const code = store.get('code') || '';
+    const saved = store.get('state');
+    state = usable(saved, code) ? saved : newState(code);
+    try { draw(); } catch (error) { store.remove('state'); state = newState(code); draw(); }
+  }
+
+  // ---- start and teacher ---------------------------------------------------------------------------------------
+  function startScreen(app) {
+    const code = el('input', { id: 'lab-code', type: 'text', value: store.get('code') || '', autocomplete: 'off', maxlength: '60' });
+    app.append(
+      el('h1', {}, 'Virtual back titration lab'),
+      el('p', { class: 'lead' }, 'Find the percentage of calcium carbonate in eggshell: react weighed samples with an excess of hydrochloric acid, then titrate the acid left over with sodium hydroxide.'),
+      el('div', { class: 'field' }, el('label', { for: 'lab-code' }, 'Lab code'), code,
+        el('p', { class: 'aside' }, 'Choose any code word you like. If you get interrupted, come back on this device and type the same word to carry on. The same word always gives the same eggshell and solutions.')),
+      el('div', { class: 'nav' }, el('button', { type: 'button', class: 'primary', onclick: () => { store.set('code', code.value); show('perform'); } }, 'Start the back titration')),
+      el('p', { class: 'notice' }, 'This is a simulation, not measured data. Do not report its numbers as results from a real practical.'),
+      el('p', { class: 'aside' }, el('a', { href: SITE + 'quantitative-analysis/#part-b-a-back-titration', target: '_blank', rel: 'noopener' }, 'Back to Part B on the Stage 6 Science Companion site')));
+  }
+
+  function teacherScreen(app) {
+    const input = el('input', { id: 'teacher-code', type: 'text', value: store.get('code') || '', autocomplete: 'off' });
+    const values = el('dl', { class: 'teacher-values' });
+    const showValues = () => {
+      const g = BackModel.givens(input.value);
+      const careful = BackModel.studentAnswer(input.value, BackModel.carefulChoices(input.value)).mean;
+      const row = (key, label, value) => [el('dt', {}, label), el('dd', {}, el('output', { 'data-key': key }, value))];
+      values.replaceChildren(
+        ...row('hclC', 'Standardised HCl given to students (mol/L)', g.hclC.toFixed(4)),
+        ...row('naohC', 'Standardised NaOH given to students (mol/L)', g.naohC.toFixed(4)),
+        ...row('percent', 'Calcium carbonate in the eggshell: true value (% by mass)', g.percent.toFixed(1)),
+        ...row('careful', 'A careful run with three samples of about 0.40 g gives (%)', careful === null ? '' : careful.toFixed(1)));
+    };
+    input.addEventListener('input', showValues);
+    app.append(
+      el('button', { type: 'button', onclick: () => show('start') }, 'Back to start'),
+      el('h1', {}, 'Teacher view'),
+      el('p', { class: 'notice' }, 'This is not secret: a student who looks inside the file can find it. These labs are for learning and review, not for graded assessment.'),
+      el('div', { class: 'field' }, el('label', { for: 'teacher-code' }, 'Lab code'), input), values);
+    showValues();
+  }
+
+  // ---- the router ----------------------------------------------------------------------------------------------
+  const SCREENS = { start: startScreen, perform: performScreen, teacher: teacherScreen };
+  const current = () => { const f = location.hash.replace('#', '').toLowerCase(); return SCREENS[f] ? f : 'start'; };
+  function render() {
+    const app = document.getElementById('app');
+    document.body.dataset.mode = current();
+    app.replaceChildren();
+    SCREENS[current()](app);
+    app.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  function show(name) { location.hash = name === 'start' ? '' : name; render(); }
+
+  window.addEventListener('hashchange', () => { if (document.body.dataset.mode !== current()) render(); });
+  globalThis.BackLab = { buildChoices, newState };
+  render();
+})();
+
+</script>
+</body>
+</html>

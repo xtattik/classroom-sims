@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual combustion lab</title>
+<style>
+/* lab.css */
+/* Shared look for every lab. System fonts only: nothing is loaded from outside the file. */
+:root {
+  --ink: #1a1a1a;
+  --muted: #555555;
+  --page: #f4f7fb;
+  --card: #ffffff;
+  --line: #c9d3df;
+  --accent: #0072b2;
+  --accent-ink: #ffffff;
+  --notice: #fff3b0;
+  font-size: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eeeeee;
+    --muted: #b8c0cc;
+    --page: #14181d;
+    --card: #1f252c;
+    --line: #3a4552;
+    --accent: #56b4e9;
+    --accent-ink: #0b1620;
+    --notice: #4a4320;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 64rem; margin: 0 auto; padding: 1rem; outline: none; }
+h1 { font-size: 1.75rem; margin: 0.5rem 0; }
+h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.lead { font-size: 1.1rem; max-width: 42rem; }
+.aside { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+.notice { background: var(--notice); padding: 0.6rem 0.8rem; border-radius: 0.4rem; margin: 1rem 0; }
+.plan { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; max-width: 42rem; }
+.field { margin: 1rem 0; max-width: 24rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input[type=text], input[type=number], select {
+  width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line);
+  border-radius: 0.4rem; background: var(--card); color: var(--ink);
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem; }
+button {
+  font: inherit; padding: 0.6rem 1rem; border-radius: 0.4rem; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; min-height: 2.75rem;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #e69f00; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 0.5rem; }
+.skip:focus { left: 0; z-index: 10; }
+
+/* ---- the bench and the stages ---- */
+.topbar { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: space-between; }
+.progress { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 0.5rem 0 1rem; list-style: none; counter-reset: step; }
+.progress li { counter-increment: step; color: var(--muted); font-size: 0.9rem; }
+.progress li::before { content: counter(step) '. '; }
+.progress li[aria-current] { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--accent); }
+.stage { display: grid; gap: 1rem; }
+fieldset { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem 0.9rem 0.75rem; margin: 0; background: var(--card); }
+/* a floated legend sits inside the box, so a long question wrapping on a phone never runs through the border */
+legend { font-weight: 600; float: left; width: 100%; padding: 0; margin: 0 0 0.25rem; }
+legend + * { clear: both; }
+.choice { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; margin: 0.15rem 0; min-height: 2.25rem; }
+.choice input { width: 1.25rem; height: 1.25rem; flex: none; }
+.row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; }
+.balance { font-family: ui-monospace, Consolas, monospace; background: #1a1a1a; color: #7CFC9A; padding: 0.35rem 0.7rem; border-radius: 0.3rem; font-size: 1.1rem; }
+.note-text { display: block; min-height: 1.25rem; color: var(--ink); font-size: 0.9rem; margin-top: 0.25rem; }
+.buttons, .nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nav { justify-content: space-between; margin-top: 0.5rem; }
+.flask-fill { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.flask-fill .buttons { flex: 1 1 14rem; }
+.bench { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.apparatus-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+.apparatus { height: auto; max-width: 100%; }
+.apparatus.burette { width: 7.5rem; }
+.apparatus.flask { width: 8.5rem; }
+.apparatus.volumetric { width: 18rem; max-width: 100%; }
+.controls p { margin: 0.25rem 0; }
+.table-wrap { overflow-x: auto; }
+table.results { border-collapse: collapse; width: 100%; background: var(--card); }
+table.results th, table.results td { border: 1px solid var(--line); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+table.results input { width: 100%; min-width: 5rem; }
+.field.wide { max-width: 40rem; }
+textarea { width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--card); color: var(--ink); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 40rem) {
+  .bench { grid-template-columns: 1fr; }
+  .apparatus.burette { width: 6rem; }
+  .apparatus.flask { width: 7rem; }
+}
+
+/* ---- review ---- */
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.decision { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: 0.4rem; padding: 0.5rem 0.8rem; }
+.decision p { margin: 0.25rem 0; }
+.decision.kind-fault { border-left-color: #d55e00; }
+.decision.kind-harmless { border-left-color: #0072b2; }
+.decision.kind-fine { border-left-color: #009e73; }
+.badge { display: inline-block; padding: 0 0.5rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.85rem; font-weight: 600; }
+.carried { background: var(--notice); padding: 0.5rem 0.8rem; border-radius: 0.4rem; }
+table.summary { border-collapse: collapse; width: 100%; background: var(--card); }
+table.summary th, table.summary td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; }
+.review-step { margin: 1rem 0; }
+.teacher-values { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.4rem 1rem; }
+.teacher-values dt { font-weight: 600; }
+.teacher-values dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+@media print {
+  .topbar, .skip, button, .buttons, .nav { display: none !important; }
+  body { background: #ffffff; color: #000000; }
+  .notice { border: 1px solid #000000; background: none; }
+  .decision { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* ---- learn ---- */
+.coach { margin: 0.4rem 0 0; padding: 0.35rem 0.6rem; border-left: 4px solid var(--accent); background: var(--page); font-size: 0.95rem; min-height: 0; }
+.coach:empty { display: none; }
+.rhyme { font-size: 1.25rem; font-weight: 700; background: var(--notice); padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0; }
+.curve { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem; }
+.curve svg { width: 100%; height: auto; max-width: 36rem; }
+.curve-key { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.5rem 0 0; }
+.curve-key dt { font-weight: 600; }
+.curve-key dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+.steps-list { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.report-id { font-weight: 600; margin: 0.25rem 0 0.5rem; }
+table.readings { border-collapse: collapse; width: 100%; background: var(--card); }
+table.readings th, table.readings td { border: 1px solid var(--line); padding: 0.35rem 0.6rem; text-align: left; }
+.working { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 0.4rem; padding: 0.6rem 0.8rem; }
+/* Download-for-offline button, shown only when the lab is served from the web. */
+.offline-footer { max-width: 64rem; margin: 2rem auto 1rem; padding: 0 1rem; }
+.offline-banner { max-width: 64rem; margin: 0.5rem auto 0; }
+.offline-footer .aside, .offline-banner .aside { display: inline; margin-left: 0.4rem; }
+@media print { .offline-footer, .offline-banner { display: none; } }
+
+/* combustion.css */
+/* The combustion lab: the flame drawing, test buttons, the carbon bar and the equations. */
+.sources { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+.sources legend { width: 100%; }
+.bench-row { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; margin: 1rem 0; }
+.flame-box { flex: 0 1 20rem; }
+.flame-drawing { width: 100%; max-width: 20rem; height: auto; display: block; border: 1px solid var(--line); border-radius: 0.5rem; }
+.controls { flex: 1 1 18rem; }
+.controls h2 { margin-top: 0; }
+.test-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+.observation { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; min-height: 1.5rem; }
+input[type=range] { width: 100%; max-width: 20rem; display: block; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.8rem 1rem; margin: 1rem 0; }
+.share-bar { display: flex; height: 1.6rem; border: 1px solid var(--line); border-radius: 0.3rem; overflow: hidden; max-width: 36rem; }
+.share-bar span { display: block; height: 100%; }
+.share-key { list-style: none; padding: 0; }
+.share-key li { margin: 0.25rem 0; }
+.swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 0.15rem; margin-right: 0.4rem; vertical-align: -0.1rem; border: 1px solid var(--line); }
+.equations li { margin: 0.6rem 0; }
+.eq { font-size: 1.05rem; white-space: normal; }
+input.coef { width: 3rem; display: inline-block; padding: 0.25rem; text-align: center; margin: 0 0.15rem; }
+.check { margin-left: 0.5rem; font-weight: 600; }
+details summary { cursor: pointer; color: var(--accent); }
+.blend-note { border-left: 6px solid #e69f00; padding: 0.2rem 0.8rem; margin: 0.8rem 0; }
+.blend-note h3 { margin: 0.4rem 0; }
+.badge.demo { margin-left: 0.6rem; font-size: 0.8rem; vertical-align: middle; background: var(--notice); }
+.blends li { margin: 0.5rem 0; }
+
+</style>
+</head>
+<body data-mode="start">
+<a class="skip" href="#app">Skip to the lab</a>
+<main id="app" tabindex="-1"></main>
+<script>
+/* kit.js */
+// Small helpers shared by every lab: lab codes, safe storage, spreadsheet export, tiny DOM builder.
+(function () {
+  function normaliseCode(code) {
+    if (code === null || code === undefined) return '';
+    return String(code).trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  // FNV-1a over the UTF-16 units, then mixed, so any text (accents, emoji, 500 characters) gives a seed.
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 15; h = Math.imul(h, 2246822507);
+    h ^= h >>> 13; h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  // mulberry32: the same code always gives the same sequence, uniform in [0, 1).
+  function seededRandom(code) {
+    let a = hash(normaliseCode(code));
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Browser storage that never throws: if it is blocked (private windows, school settings) the page keeps
+  // working and simply forgets when it is closed.
+  const memory = {};
+  function storage() {
+    try {
+      return globalThis.localStorage || null;
+    } catch (error) {
+      return null;
+    }
+  }
+  function safeStore(namespace) {
+    const prefix = 'virtuallab:' + namespace + ':';
+    return {
+      get(key) {
+        const k = prefix + key;
+        try {
+          const s = storage();
+          const raw = s ? s.getItem(k) : null;
+          if (raw !== null && raw !== undefined) return JSON.parse(raw);
+        } catch (error) { /* fall through to memory */ }
+        return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : undefined;
+      },
+      set(key, value) {
+        const k = prefix + key;
+        memory[k] = value;
+        try {
+          const s = storage();
+          if (s) s.setItem(k, JSON.stringify(value));
+        } catch (error) { /* memory copy is enough */ }
+      },
+      remove(key) {
+        const k = prefix + key;
+        delete memory[k];
+        try {
+          const s = storage();
+          if (s) s.removeItem(k);
+        } catch (error) { /* nothing to do */ }
+      },
+    };
+  }
+
+  function csvCell(value) {
+    const text = value === null || value === undefined ? '' : String(value);
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+  function toCSV(rows) {
+    return rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  }
+
+  // Saves text as a file on the student's device. A byte-order mark makes Excel read accents correctly.
+  function download(filename, text, mime) {
+    const bom = /csv/.test(mime) ? '﻿' : '';
+    const blob = new Blob([bom + text], { type: mime + ';charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  // el('button', {class: 'x', onclick: fn}, 'text', childElement)
+  function el(tag, attributes, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes || {})) {
+      if (value === null || value === undefined || value === false) continue;
+      if (name.startsWith('on') && typeof value === 'function') node.addEventListener(name.slice(2), value);
+      else if (name === 'text') node.textContent = value;
+      else node.setAttribute(name, value === true ? '' : value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  // svg('rect', {x: 1, width: 10, fill: 'red'}, children...) builds an SVG element.
+  function svg(tag, attributes, ...children) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);   // xml-namespace: a name, not a request
+    for (const [name, value] of Object.entries(attributes || {})) {
+      if (value !== null && value !== undefined && value !== false) node.setAttribute(name, value === true ? '' : value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  // Served from the web, a lab offers a copy of itself that works offline. A browser ignores a download link that points
+  // to another site, so the Stage 6 site links to "<lab>/?download", which puts the button at the top as well.
+  function offlineName(path) {
+    const parts = String(path || '').split('/').filter(Boolean);
+    let name = parts.length ? parts[parts.length - 1] : 'virtual';
+    if (name === 'index.html' && parts.length > 1) name = parts[parts.length - 2];
+    name = name.replace(/\.html?$/i, '');
+    return (/lab$|curves$/.test(name) ? name : name + '-lab') + '.html';
+  }
+  function offerOfflineCopy() {
+    const where = globalThis.location;
+    if (!where || !/^https?:$/.test(where.protocol) || typeof fetch !== 'function') return;
+    const filename = offlineName(where.pathname);
+    function button() {
+      const status = el('span', { class: 'aside', role: 'status' });
+      const b = el('button', {
+        type: 'button',
+        class: 'offline-copy',
+        onclick: () => {
+          status.textContent = 'Preparing the file…';
+          fetch(where.pathname, { cache: 'no-cache' })
+            .then(response => { if (!response.ok) throw new Error(response.status); return response.text(); })
+            .then(text => { download(filename, text, 'text/html'); status.textContent = 'Saved as ' + filename + '. Open it in any browser, even without the internet.'; })
+            .catch(() => { status.textContent = 'That did not work. Use your browser\'s Save page (Ctrl+S) instead.'; });
+        },
+      }, 'Download this lab (works offline)');
+      return [b, ' ', status];
+    }
+    document.body.append(el('footer', { class: 'offline-footer' }, button()));
+    if (/(^|[?&])download\b/.test(where.search)) {
+      document.body.prepend(el('div', { class: 'notice offline-banner', role: 'region', 'aria-label': 'Download' },
+        el('strong', {}, 'Keep a copy of this lab. '), 'It is one file that works without the internet. ', button()));
+    }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', offerOfflineCopy);
+    else offerOfflineCopy();
+  }
+
+  globalThis.LabKit = { offlineName, normaliseCode, seededRandom, safeStore, toCSV, download, el, svg };
+})();
+
+/* chem.js */
+// Chemistry shared by the labs: molar masses, indicators, and acid-base titration curves.
+// Constants agree with the Stage 6 Science Companion site and NESA's data sheet.
+(function () {
+  // Relative atomic masses as printed on the site and the HSC data sheet.
+  const ATOMIC_MASS = {
+    H: 1.008, C: 12.01, N: 14.01, O: 16.00, Na: 22.99, Mg: 24.31, S: 32.07, Cl: 35.45,
+    K: 39.10, Ca: 40.08, Fe: 55.85, Cu: 63.55,
+  };
+
+  function parsePart(text) {
+    let i = 0;
+    const readNumber = () => {
+      const start = i;
+      while (i < text.length && /[0-9]/.test(text[i])) i++;
+      return i > start ? Number(text.slice(start, i)) : 1;
+    };
+    function group() {
+      const counts = {};
+      while (i < text.length && text[i] !== ')') {
+        if (text[i] === '(') {
+          i++;
+          const inner = group();
+          if (text[i] !== ')') throw new Error('Bad formula: a bracket is not closed');
+          i++;
+          const times = readNumber();
+          for (const [el, n] of Object.entries(inner)) counts[el] = (counts[el] || 0) + n * times;
+        } else if (/[A-Z]/.test(text[i])) {
+          let el = text[i++];
+          while (i < text.length && /[a-z]/.test(text[i])) el += text[i++];
+          counts[el] = (counts[el] || 0) + readNumber();
+        } else {
+          throw new Error('Bad formula: unexpected "' + text[i] + '"');
+        }
+      }
+      return counts;
+    }
+    const counts = group();
+    if (i < text.length) throw new Error('Bad formula: unexpected ")"');
+    return counts;
+  }
+
+  // "Na2CO3.10H2O" is the carbonate plus ten waters.
+  function molarMass(formula) {
+    if (typeof formula !== 'string' || !formula.trim()) throw new Error('Give a formula such as "NaOH"');
+    const total = {};
+    formula.trim().split(/[.·]/).forEach((part, index) => {
+      let coefficient = 1;
+      if (index > 0) {
+        const m = /^(\d+)(.*)$/.exec(part);
+        if (m) { coefficient = Number(m[1]); part = m[2]; }
+      }
+      for (const [el, n] of Object.entries(parsePart(part))) total[el] = (total[el] || 0) + n * coefficient;
+    });
+    let mass = 0;
+    for (const [el, n] of Object.entries(total)) {
+      if (!(el in ATOMIC_MASS)) throw new Error('Unknown element ' + el);
+      mass += ATOMIC_MASS[el] * n;
+    }
+    return mass;
+  }
+
+  // Colour-change ranges as on the site. Colours are for drawing; the words are always shown too.
+  const INDICATORS = {
+    methylOrange: { label: 'Methyl orange', low: 3.1, high: 4.4, acidWords: 'red', midWords: 'orange', baseWords: 'yellow', endWords: 'orange',
+                    acid: [214, 40, 40], base: [243, 201, 40] },
+    bromothymolBlue: { label: 'Bromothymol blue', low: 6.0, high: 7.6, acidWords: 'yellow', midWords: 'green', baseWords: 'blue', endWords: 'green',
+                       acid: [243, 214, 60], base: [40, 90, 200] },
+    phenolphthalein: { label: 'Phenolphthalein', low: 8.3, high: 10.0, acidWords: 'colourless', midWords: 'faint pink', baseWords: 'pink', endWords: 'colourless',
+                       acid: [242, 247, 252], base: [224, 58, 140] },
+  };
+
+  function indicator(name) {
+    if (!Object.prototype.hasOwnProperty.call(INDICATORS, name)) throw new Error('Unknown indicator ' + name);
+    return INDICATORS[name];
+  }
+
+  // The fraction in the base-form colour: 0.5 at the middle of the range, about 7% and 93% at its edges.
+  function baseFraction(name, pH) {
+    const ind = indicator(name);
+    const k = 2.2 / (ind.high - ind.low);
+    return 1 / (1 + Math.pow(10, ((ind.low + ind.high) / 2 - pH) * k));
+  }
+
+  function indicatorColour(name, pH) {
+    const ind = indicator(name);
+    if (typeof pH !== 'number' || !Number.isFinite(pH)) throw new Error('pH must be a number');
+    const f = baseFraction(name, pH);
+    const mix = ind.acid.map((a, i) => Math.round(a + (ind.base[i] - a) * f));
+    const words = f < 0.15 ? ind.acidWords : f > 0.85 ? ind.baseWords : ind.midWords;
+    return { css: 'rgb(' + mix.join(',') + ')', words, baseFraction: f };
+  }
+
+  const KW = 1.0e-14;
+  const KA1 = Math.pow(10, -6.35);    // carbonic acid, typical literature value
+  const KA2 = Math.pow(10, -10.33);   // hydrogencarbonate, typical literature value
+
+  // Solves the charge balance  cations + [H+] = anions + [OH-] + (carbonate species charge)  for pH.
+  // The left minus the right falls as pH rises, so bisection finds the single root.
+  function solvePH(cations, anions, carbonateTotal) {
+    const balance = pH => {
+      const h = Math.pow(10, -pH);
+      let weak = 0;
+      if (carbonateTotal) {
+        weak = carbonateTotal * (KA1 * h + 2 * KA1 * KA2) / (h * h + KA1 * h + KA1 * KA2);
+      }
+      return cations + h - KW / h - anions - weak;
+    };
+    let low = -1, high = 15;
+    for (let i = 0; i < 100; i++) {
+      const mid = (low + high) / 2;
+      if (balance(mid) > 0) low = mid; else high = mid;
+    }
+    return (low + high) / 2;
+  }
+
+  const positive = x => typeof x === 'number' && Number.isFinite(x) && x > 0;
+
+  // spec = {flask: {kind: 'strongBase'|'strongAcid'|'carbonate', concentration, volumeMl},
+  //         burette: {kind: 'strongAcid'|'strongBase', concentration}}   (concentrations in mol/L)
+  function titrationCurve(spec) {
+    const { flask, burette } = spec;
+    if (!positive(flask.concentration) || !positive(flask.volumeMl) || !positive(burette.concentration)) {
+      throw new Error('Concentrations and volumes must be positive numbers');
+    }
+    if (!['strongBase', 'strongAcid', 'carbonate'].includes(flask.kind) || !['strongAcid', 'strongBase'].includes(burette.kind)) {
+      throw new Error('That combination is not supported');
+    }
+    if (flask.kind === 'carbonate' && burette.kind !== 'strongAcid') throw new Error('That combination is not supported');
+
+    const flaskMol = flask.concentration * flask.volumeMl / 1000;
+    return function pH(addedMl) {
+      if (typeof addedMl !== 'number' || !Number.isFinite(addedMl) || addedMl < 0) {
+        throw new Error('The volume added must be zero or more');
+      }
+      const burMol = burette.concentration * addedMl / 1000;
+      const litres = (flask.volumeMl + addedMl) / 1000;
+      let cations = 0, anions = 0, carbonate = 0;
+      if (flask.kind === 'strongBase') cations += flaskMol;
+      else if (flask.kind === 'strongAcid') anions += flaskMol;
+      else { cations += 2 * flaskMol; carbonate = flaskMol / litres; }
+      if (burette.kind === 'strongAcid') anions += burMol; else cations += burMol;
+      return solvePH(cations / litres, anions / litres, carbonate);
+    };
+  }
+
+  // The volume at which the flask first shows the indicator's end-point colour (endWords), titrating a base with acid:
+  // methyl orange at its first orange, bromothymol blue at green, phenolphthalein when the pink has gone.
+  // Returns null if that colour is not reached within maxMl.
+  function endPointMl(curve, indicatorName, options) {
+    const maxMl = (options && options.maxMl) || 60;
+    const step = (options && options.stepMl) || 0.005;
+    const target = indicator(indicatorName).endWords;
+    const reached = v => indicatorColour(indicatorName, curve(v)).words === target;
+    if (reached(0)) return 0;
+    for (let v = step; v <= maxMl + 1e-9; v += step) {
+      if (reached(v)) {
+        let low = v - step, high = v;
+        for (let i = 0; i < 40; i++) {
+          const mid = (low + high) / 2;
+          if (reached(mid)) high = mid; else low = mid;
+        }
+        return high;
+      }
+    }
+    return null;
+  }
+
+  // Ka values as on the site's Acid Strength and Buffers page (25 °C).
+  const KA = { ethanoicAcid: 1.8e-5, ammonium: 5.6e-10 };
+
+  // An acid in the flask titrated with a base from the burette, either of which may be weak:
+  // spec = {acid: {strength: 'strong'|'weak', ka (if weak), concentration, volumeMl},
+  //         base: {strength: 'strong'|'weak', kaConjugate (Ka of BH+, if weak), concentration}}   (mol/L, mL)
+  // Charge balance: [Na+] + [BH+] + [H+] = [Cl-] + [A-] + [OH-], with [A-] = C·Ka/(Ka + [H+]) and
+  // [BH+] = C·[H+]/([H+] + Ka(BH+)). The left minus the right falls as pH rises, so bisection finds the root.
+  function acidBaseCurve(spec) {
+    const { acid, base } = spec || {};
+    if (!acid || !base || !positive(acid.concentration) || !positive(acid.volumeMl) || !positive(base.concentration)) {
+      throw new Error('Concentrations and volumes must be positive numbers');
+    }
+    if (!['strong', 'weak'].includes(acid.strength) || !['strong', 'weak'].includes(base.strength)) {
+      throw new Error('Strength must be strong or weak');
+    }
+    if (acid.strength === 'weak' && !positive(acid.ka)) throw new Error('A weak acid needs its Ka');
+    if (base.strength === 'weak' && !positive(base.kaConjugate)) throw new Error('A weak base needs the Ka of its conjugate acid');
+    const acidMol = acid.concentration * acid.volumeMl / 1000;
+    return function pH(addedMl) {
+      if (typeof addedMl !== 'number' || !Number.isFinite(addedMl) || addedMl < 0) {
+        throw new Error('The volume added must be zero or more');
+      }
+      const litres = (acid.volumeMl + addedMl) / 1000;
+      const ca = acidMol / litres, cb = base.concentration * addedMl / 1000 / litres;
+      const balance = p => {
+        const h = Math.pow(10, -p);
+        const plus = (base.strength === 'strong' ? cb : cb * h / (h + base.kaConjugate)) + h;
+        const minus = (acid.strength === 'strong' ? ca : ca * acid.ka / (acid.ka + h)) + KW / h;
+        return plus - minus;
+      };
+      let low = -1, high = 15;
+      for (let i = 0; i < 100; i++) {
+        const mid = (low + high) / 2;
+        if (balance(mid) > 0) low = mid; else high = mid;
+      }
+      return (low + high) / 2;
+    };
+  }
+
+  // For a rising curve (base added to acid): the volume at which the indicator first shows a change from its starting
+  // colour (methyl orange's first orange, bromothymol blue's first green, phenolphthalein's first faint pink), and the
+  // volume at which it reaches its final colour. Either is null if not reached within maxMl.
+  function colourChangeMl(curve, indicatorName, options) {
+    const maxMl = (options && options.maxMl) || 50;
+    const step = (options && options.stepMl) || 0.005;
+    const ind = indicator(indicatorName);
+    const words = v => indicatorColour(indicatorName, curve(v)).words;
+    const firstWords = words(0);
+    const find = test => {
+      if (test(0)) return 0;
+      for (let v = step; v <= maxMl + 1e-9; v += step) {
+        if (test(v)) {
+          let low = v - step, high = v;
+          for (let i = 0; i < 40; i++) {
+            const mid = (low + high) / 2;
+            if (test(mid)) high = mid; else low = mid;
+          }
+          return high;
+        }
+      }
+      return null;
+    };
+    return { first: find(v => words(v) !== firstWords), full: find(v => words(v) === ind.baseWords) };
+  }
+
+  globalThis.Chem = { ATOMIC_MASS, molarMass, INDICATORS, indicatorColour, titrationCurve, endPointMl, KA, acidBaseCurve, colourChangeMl };
+})();
+
+/* bench.js */
+// The apparatus, drawn as inline SVG. Each function takes plain numbers and returns an element, so Learn and
+// Perform draw the same bench. Nothing here knows about right or wrong.
+(function () {
+  const { svg } = LabKit;
+  const INK = '#1a1a1a';
+  const GLASS = '#e8f1f8';
+  const WATER = '#cfe6f5';
+
+  const ZOOM = '#0072b2';   // the dashed "zoomed in" marker (site blue)
+
+  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+
+  // The conical flask outline and its liquid, in the flask's own coordinates (x 16–124, y 10–158).
+  const FLASK = 'M56 10 L84 10 L84 60 L118 140 Q124 158 106 158 L34 158 Q16 158 22 140 L56 60 Z';
+  const LIQUID = 'M40 108 L100 108 L118 140 Q124 158 106 158 L34 158 Q16 158 22 140 Z';
+
+  // A small magnifying glass, centred on (cx, cy).
+  function magnifier(cx, cy) {
+    return svg('g', { 'aria-hidden': 'true' },
+      svg('circle', { cx, cy, r: 6, fill: '#ffffff', stroke: ZOOM, 'stroke-width': 2 }),
+      svg('line', { x1: cx + 4.2, y1: cy + 4.2, x2: cx + 10, y2: cy + 10, stroke: ZOOM, 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+  }
+
+  // A 50 mL burette. readingMl is the reading at the bottom of the meniscus; liquid fills below it.
+  // With flaskColourCss, a small conical flask on a white tile sits under the tip, circled as the flask
+  // that flaskView shows zoomed in.
+  function buretteView(readingMl, flaskColourCss) {
+    const top = 20, bottom = 300, height = bottom - top;
+    const y = ml => top + (clamp(ml, 0, 50) / 50) * height;
+    const level = y(readingMl);
+    const marks = [];
+    for (let ml = 0; ml <= 50; ml += 1) {
+      const long = ml % 10 === 0, mid = ml % 5 === 0;
+      marks.push(svg('line', { x1: 52, x2: long ? 36 : mid ? 42 : 46, y1: y(ml), y2: y(ml), stroke: INK, 'stroke-width': long ? 1.6 : 1 }));
+      if (long) marks.push(svg('text', { x: 32, y: y(ml) + 4, 'text-anchor': 'end', 'font-size': 12, fill: INK }, String(ml)));
+    }
+    // The small flask under the tip: the flask outline scaled down, its neck around the burette tip.
+    const s = 0.36, fx = 60 - 70 * s, fy = 324 - 10 * s;            // flask centre x 70 -> tip x 60; neck top y 324
+    const flaskBottom = fy + 158 * s, zoomY = fy + 95 * s, zoomR = 34;
+    const small = flaskColourCss ? [
+      svg('rect', { x: 28, y: flaskBottom + 1, width: 64, height: 5, fill: '#ffffff', stroke: '#999' }),
+      svg('g', { transform: `translate(${fx} ${fy}) scale(${s})` },
+        svg('path', { d: FLASK, fill: GLASS, stroke: 'none' }),
+        svg('path', { d: LIQUID, fill: flaskColourCss, stroke: 'none' }),
+        svg('path', { d: FLASK, fill: 'none', stroke: INK, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' })),
+      svg('circle', { cx: 60, cy: zoomY, r: zoomR, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      svg('line', { x1: 60 + zoomR, y1: zoomY, x2: 138, y2: zoomY, stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(60 + zoomR * 0.72, zoomY - zoomR * 0.72),
+    ] : [];
+    const height2 = flaskColourCss ? 400 : 350;
+    return svg('svg', { viewBox: `0 0 140 ${height2}`, class: 'apparatus burette' + (flaskColourCss ? ' with-flask' : ''), role: 'img',
+      'aria-label': flaskColourCss ? 'Burette, with its tip in the neck of a conical flask on a white tile. The flask is circled: the picture beside it is a zoomed-in view of it.' : 'Burette' },
+      svg('rect', { x: 52, y: top, width: 16, height, fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+      svg('rect', { x: 53, y: level, width: 14, height: bottom - level, fill: WATER }),
+      svg('line', { x1: 53, x2: 67, y1: level, y2: level, stroke: INK, 'stroke-width': 1.5 }),
+      ...marks,
+      svg('rect', { x: 46, y: bottom, width: 28, height: 10, rx: 3, fill: '#888', stroke: INK }),
+      ...small,
+      svg('path', { d: 'M56 310 L64 310 L61 330 L59 330 Z', fill: GLASS, stroke: INK, 'stroke-width': 1.2 }));
+  }
+
+  // A conical flask on a white tile; the liquid colour comes from the indicator. With zoomed set, it is framed
+  // and labelled as the zoomed-in view of the small flask under the burette.
+  function flaskView(colourCss, zoomed) {
+    const frame = zoomed ? [
+      svg('rect', { x: 3, y: 3, width: 134, height: 206, rx: 10, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(18, 20),
+      svg('text', { x: 34, y: 24, 'font-size': 12, 'font-weight': 'bold', fill: ZOOM }, 'Zoomed in'),
+    ] : [];
+    const dy = zoomed ? 26 : 0;
+    return svg('svg', { viewBox: `0 0 140 ${zoomed ? 212 : 190}`, class: 'apparatus flask' + (zoomed ? ' zoomed' : ''), role: 'img',
+      'aria-label': zoomed ? 'Zoomed-in view of the conical flask under the burette, on a white tile, so you can see the colour' : 'Conical flask on a white tile' },
+      ...frame,
+      svg('g', { transform: `translate(0 ${dy})` },
+        svg('rect', { x: 10, y: 160, width: 120, height: 14, fill: '#ffffff', stroke: '#999' }),
+        svg('path', { d: FLASK, fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+        svg('path', { d: LIQUID, fill: colourCss, stroke: 'none' }),
+        svg('path', { d: FLASK, fill: 'none', stroke: INK, 'stroke-width': 1.5 })));
+  }
+
+  // A concave meniscus across a tube from x1 to x2: the liquid climbs the glass at the edges, so the BOTTOM of the
+  // curve (at y) is where the volume is read. depth is how far the edges rise above the bottom.
+  const meniscus = (x1, x2, y, depth) => `M${x1} ${y - depth} Q${x1 + 1} ${y} ${(x1 + x2) / 2} ${y} Q${x2 - 1} ${y} ${x2} ${y - depth}`;
+
+  // The 250 mL volumetric flask. levelMl is the volume in it (the mark is at 250 mL), drawn at ten pixels per
+  // millilitre in the neck. Beside it, a zoomed-in view of the neck around the etched mark shows the curved
+  // meniscus at twenty-five pixels per millilitre, so a student can bring its bottom onto the mark drop by drop.
+  // With stoppered set, a stopper sits in the neck.
+  function volumetricView(levelMl, stoppered) {
+    const markY = 60, perMl = 10;
+    const level = isFinite(levelMl) ? levelMl : 0;
+    const surface = clamp(markY - (level - 250) * perMl, 24, 150);
+    const inNeck = surface > 24 && surface < 150;
+
+    // The zoom window: the neck from 1.6 mL under the mark to 1.6 mL over it.
+    const zx = 178, zw = 100, zTop = 34, zBottom = 194, zMid = (zTop + zBottom) / 2, zPerMl = 25;
+    const zSurface = zMid - (level - 250) * zPerMl;
+    const nx1 = zx + 22, nx2 = zx + zw - 22;                                  // the neck's walls in the zoom
+    const zClipped = clamp(zSurface, zTop - 10, zBottom + 10);
+    const zoomCx = 80, zoomR = 20;
+
+    const stopper = stoppered ? [
+      svg('path', { d: 'M67 30 L93 30 L91 6 L69 6 Z', fill: '#d9d9d9', stroke: INK, 'stroke-width': 1.3 }),
+      svg('rect', { x: 63, y: 0.8, width: 34, height: 6, rx: 2, fill: '#bfbfbf', stroke: INK, 'stroke-width': 1.3 }),
+    ] : [];
+
+    return svg('svg', { viewBox: '0 0 290 262', class: 'apparatus volumetric', role: 'img',
+      'aria-label': `Volumetric flask, 250 mL, with its mark on the neck${stoppered ? ', stoppered' : ''}. Beside it, a zoomed-in view of the neck shows the curved meniscus and the mark.` },
+      defs(),
+      // the whole flask
+      svg('path', { d: 'M65 20 L65 150 Q20 170 20 215 Q20 250 80 250 Q140 250 140 215 Q140 170 95 150 L95 20 Z', fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+      svg('path', { d: `M65.7 ${surface} L94.3 ${surface} L94.3 150 Q139 170 139 215 Q139 249 80 249 Q21 249 21 215 Q21 170 65.7 150 Z`, fill: WATER, stroke: 'none' }),
+      inNeck ? svg('path', { d: meniscus(65.7, 94.3, surface, 2.5), fill: WATER, stroke: INK, 'stroke-width': 1.2 }) : null,
+      svg('line', { x1: 60, x2: 100, y1: markY, y2: markY, stroke: MARK, 'stroke-width': 1.6 }),
+      svg('text', { x: 26, y: markY + 4, 'font-size': 11, fill: INK, 'text-anchor': 'end' }, '250'),
+      svg('text', { x: 26, y: markY + 16, 'font-size': 11, fill: INK, 'text-anchor': 'end' }, 'mL'),
+      ...stopper,
+      // where the zoom looks, and the line out to it
+      svg('circle', { cx: zoomCx, cy: markY, r: zoomR, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      svg('line', { x1: zoomCx + zoomR, y1: markY, x2: zx, y2: markY, stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      // the zoomed-in neck
+      svg('g', { 'clip-path': 'url(#neck-zoom)' },
+        svg('rect', { x: zx, y: zTop, width: zw, height: zBottom - zTop, fill: '#ffffff' }),
+        svg('rect', { x: nx1, y: zTop - 20, width: nx2 - nx1, height: zBottom - zTop + 40, fill: GLASS }),
+        zClipped < zBottom + 10 ? svg('path', {
+          d: `${meniscus(nx1, nx2, zClipped, 12)} L${nx2} ${zBottom + 20} L${nx1} ${zBottom + 20} Z`, fill: WATER, stroke: 'none' }) : null,
+        // the etched ring: at eye level its front and back line up, so it looks like one straight line
+        svg('line', { x1: nx1, x2: nx2, y1: zMid, y2: zMid, stroke: MARK, 'stroke-width': 2 }),
+        zSurface > zTop - 10 && zSurface < zBottom + 10 ? svg('path', { d: meniscus(nx1, nx2, zSurface, 12), fill: 'none', stroke: INK, 'stroke-width': 1.6 }) : null,
+        svg('line', { x1: nx1, x2: nx1, y1: zTop - 20, y2: zBottom + 20, stroke: INK, 'stroke-width': 1.6 }),
+        svg('line', { x1: nx2, x2: nx2, y1: zTop - 20, y2: zBottom + 20, stroke: INK, 'stroke-width': 1.6 })),
+      svg('rect', { x: zx, y: zTop, width: zw, height: zBottom - zTop, rx: 10, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(zx + 12, zTop - 14),
+      svg('text', { x: zx + 26, y: zTop - 10, 'font-size': 12, 'font-weight': 'bold', fill: ZOOM }, 'Zoomed in'),
+      svg('text', { x: zx + zw / 2, y: zBottom + 18, 'font-size': 11, fill: INK, 'text-anchor': 'middle' }, 'The neck, with your'),
+      svg('text', { x: zx + zw / 2, y: zBottom + 32, 'font-size': 11, fill: INK, 'text-anchor': 'middle' }, 'eye level with the mark'));
+  }
+
+  const MARK = '#b3002d';
+  // The zoom window's clip (a screen shows only one volumetric flask at a time).
+  function defs() {
+    return svg('defs', {}, svg('clipPath', { id: 'neck-zoom' }, svg('rect', { x: 178, y: 34, width: 100, height: 160, rx: 10 })));
+  }
+
+  globalThis.Bench = { buretteView, flaskView, volumetricView };
+})();
+
+/* calc.js */
+// Reading what a student types in a number box. One function decides, so every box behaves the same way.
+(function () {
+  const UNITS = /\s*(?:mol\s*\/\s*l|mol\s*l\s*\^?\s*[-−–]\s*1|mol\s*l⁻¹|mol\s*per\s*l|ml|g|m)\s*$/i;
+
+  // -> {empty: true} for a blank box, {invalid: true} if it isn't a usable number, else {value}.
+  function parseNumber(text, options) {
+    const allowZero = Boolean(options && options.allowZero);
+    let t = String(text === null || text === undefined ? '' : text).trim();
+    if (t === '') return { empty: true };
+    t = t.replace(UNITS, '').trim();
+    if (!/^[0-9]*[.,]?[0-9]+(?:e[+-]?[0-9]+)?$|^[0-9]+[.,]$/i.test(t)) return { invalid: true };
+    const value = Number(t.replace(',', '.'));
+    if (!Number.isFinite(value) || value < 0 || (value === 0 && !allowZero)) return { invalid: true };
+    return { value };
+  }
+
+  globalThis.Calc = { parseNumber };
+})();
+
+/* model.js */
+// The combustion lab's chemistry: the fuels and their three equations (complete, partial, incomplete), the six
+// flames, and what each test shows.
+//
+// Equations and energies are real chemistry. Energies use Hess's law from the fuel's enthalpy of combustion:
+// partial combustion releases 283 kJ less per carbon atom (CO + 1/2 O2 -> CO2, -283 kJ/mol), and soot 394 kJ less per
+// carbon atom (C + O2 -> CO2, -394 kJ/mol). The SHARE of carbon going to each product in each flame is illustrative:
+// real flames are not evenly mixed (a candle makes soot even in plenty of air), so the shares are chosen to match
+// what each flame is seen to do, and the lab says so.
+(function () {
+  const FUELS = {
+    methane: { name: 'methane', formula: 'CH4', carbons: 1, dHc: 890, note: 'natural gas, which is mostly methane' },
+    butane: { name: 'butane', formula: 'C4H10', carbons: 4, dHc: 2877, note: 'the gas in a camping stove canister' },
+    ethanol: { name: 'ethanol', formula: 'C2H5OH', carbons: 2, dHc: 1367, note: 'methylated spirits, which is mostly ethanol' },
+    paraffin: { name: 'paraffin wax', formula: 'C25H52', carbons: 25, dHc: 16600, approx: true,
+                note: 'a mixture of long alkanes; C25H52 stands in for it' },
+    cellulose: { name: 'cellulose', formula: 'C6H10O5', carbons: 6, dHc: 2800, approx: true,
+                 note: 'the main substance in wood; C6H10O5 is one repeating unit of the cellulose chain' },
+  };
+
+  // [fuel, O2, product, H2O] coefficients. Product: CO2 (complete), CO (partial), C (incomplete).
+  const EQUATIONS = {
+    methane: { complete: [1, 2, 1, 2], partial: [2, 3, 2, 4], incomplete: [1, 1, 1, 2] },
+    butane: { complete: [2, 13, 8, 10], partial: [2, 9, 8, 10], incomplete: [2, 5, 8, 10] },
+    ethanol: { complete: [1, 3, 2, 3], partial: [1, 2, 2, 3], incomplete: [1, 1, 2, 3] },
+    paraffin: { complete: [1, 38, 25, 26], partial: [2, 51, 50, 52], incomplete: [1, 13, 25, 26] },
+    cellulose: { complete: [1, 6, 6, 5], partial: [1, 3, 6, 5], incomplete: [1, 0, 6, 5] },
+  };
+  const PRODUCT = { complete: 'CO2', partial: 'CO', incomplete: 'C' };
+  const KINDS = ['complete', 'partial', 'incomplete'];
+  const KIND_WORDS = { complete: 'Complete combustion', partial: 'Partial combustion (carbon monoxide)', incomplete: 'Incomplete combustion (soot)' };
+
+  // ---- formulas and balancing ----------------------------------------------------------------------------------
+  function atoms(formula) {
+    const count = {};
+    for (const [, el, n] of formula.matchAll(/([A-Z][a-z]?)(\d*)/g)) count[el] = (count[el] || 0) + (n ? Number(n) : 1);
+    return count;
+  }
+  function sideAtoms(terms) {
+    const total = {};
+    for (const [coef, formula] of terms) for (const [el, n] of Object.entries(atoms(formula))) total[el] = (total[el] || 0) + coef * n;
+    return total;
+  }
+  function terms(fuel, kind, coefs) {
+    const [a, b, c, d] = coefs || EQUATIONS[fuel][kind];
+    return { left: [[a, FUELS[fuel].formula], [b, 'O2']], right: [[c, PRODUCT[kind]], [d, 'H2O']] };
+  }
+  function isBalanced(fuel, kind, coefs) {
+    const t = terms(fuel, kind, coefs);
+    const L = sideAtoms(t.left), R = sideAtoms(t.right);
+    const els = new Set([...Object.keys(L), ...Object.keys(R)]);
+    return [...els].every(e => (L[e] || 0) === (R[e] || 0));
+  }
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  // A student's coefficients: balanced, and in the smallest whole numbers?
+  function checkCoefficients(fuel, kind, coefs) {
+    if (coefs.some(c => !Number.isInteger(c) || c < 0) || coefs[0] < 1) return 'whole';
+    if (!isBalanced(fuel, kind, coefs)) return 'unbalanced';
+    const g = coefs.filter(c => c > 0).reduce(gcd);
+    return g > 1 ? 'not-lowest' : 'ok';
+  }
+
+  // Energy released per mole of fuel, by each route (kJ).
+  function energyPerMole(fuel, kind) {
+    const f = FUELS[fuel];
+    return kind === 'complete' ? f.dHc : kind === 'partial' ? f.dHc - 283 * f.carbons : f.dHc - 394 * f.carbons;
+  }
+
+  // ---- the flames ----------------------------------------------------------------------------------------------
+  // shares: fraction of the fuel's carbon that ends up in CO2, CO and C.
+  const SOURCES = {
+    bunsen: { name: 'Bunsen burner', fuel: 'methane', adjustable: true },
+    cooktop: { name: 'Gas cooktop', fuel: 'methane', shares: { complete: 0.98, partial: 0.02, incomplete: 0 }, look: 'blue',
+               words: 'A ring of small, steady blue flames. They are quiet and hard to see in bright light.', tempC: 1500 },
+    camping: { name: 'Camping stove', fuel: 'butane', shares: { complete: 0.97, partial: 0.03, incomplete: 0 }, look: 'blue',
+               words: 'A roaring ring of blue flames with a darker inner cone.', tempC: 1500 },
+    spirit: { name: 'Spirit burner', fuel: 'ethanol', shares: { complete: 0.98, partial: 0.02, incomplete: 0 }, look: 'pale-blue',
+              words: 'A small, pale blue flame, almost invisible in daylight.', tempC: 1300 },
+    candle: { name: 'Candle', fuel: 'paraffin', shares: { complete: 0.91, partial: 0.05, incomplete: 0.04 }, look: 'yellow',
+              words: 'A bright yellow flame with a small blue region at the base, and a thin wisp of smoke from the tip when it flickers.', tempC: 1000 },
+    wood: { name: 'Wood fire', fuel: 'cellulose', shares: { complete: 0.75, partial: 0.15, incomplete: 0.10 }, look: 'orange',
+            words: 'Large, flickering orange-yellow flames, grey smoke, and glowing red embers. White-grey ash is left behind.', tempC: 900 },
+  };
+  const BUNSEN_CLOSED = { complete: 0.88, partial: 0.05, incomplete: 0.07 };
+  const BUNSEN_OPEN = { complete: 0.99, partial: 0.01, incomplete: 0 };
+
+  // air: 0 (air hole closed) to 1 (fully open). Only the Bunsen burner uses it.
+  function flame(sourceKey, air) {
+    const s = SOURCES[sourceKey];
+    if (!s.adjustable) return { ...s, key: sourceKey };
+    const a = Math.min(1, Math.max(0, air));
+    const mix = k => Math.round((BUNSEN_CLOSED[k] + (BUNSEN_OPEN[k] - BUNSEN_CLOSED[k]) * a) * 1000) / 1000;
+    const shares = { complete: mix('complete'), partial: mix('partial'), incomplete: mix('incomplete') };
+    const look = a < 0.35 ? 'yellow' : a < 0.75 ? 'blue-tipped' : 'blue';
+    const words = a < 0.35 ? 'A tall, wavy, bright yellow flame (the "safety flame"). It is quiet and easy to see.'
+      : a < 0.75 ? 'A blue flame with a yellow tip. It makes a soft rushing sound.'
+      : 'A roaring blue flame with a pale blue inner cone. The hottest part is just above the tip of the inner cone.';
+    return { ...s, key: sourceKey, shares, look, words, tempC: Math.round(1000 + 500 * a), air: a };
+  }
+  const airWords = a => a < 0.15 ? 'closed' : a < 0.35 ? 'almost closed' : a < 0.65 ? 'half open' : a < 0.9 ? 'mostly open' : 'fully open';
+
+  // Energy per mole of fuel for a flame's mix of routes, and as a percentage of complete combustion.
+  function flameEnergy(f) {
+    const e = KINDS.reduce((sum, k) => sum + f.shares[k] * energyPerMole(f.fuel, k), 0);
+    return { kJ: e, percent: (100 * e) / FUELS[f.fuel].dHc };
+  }
+
+  // ---- the tests -----------------------------------------------------------------------------------------------
+  function tileTest(f) {
+    const c = f.shares.incomplete;
+    if (c === 0) return 'No black mark. A little water condenses on the cold tile at first, then dries.';
+    if (c < 0.02) return 'A faint grey film of soot.';
+    if (c < 0.06) return 'A black layer of soot.';
+    return 'A thick black layer of soot builds up quickly.';
+  }
+  const beakerTest = () => 'Droplets of water form on the inside of the cold beaker. Cobalt chloride paper touched to them turns from blue to pink.';
+  function limewaterTest(f) {
+    return f.key === 'wood' ? 'The limewater turns milky (carbon dioxide). The gas is smoky, and the tube gets a brown, tarry coating.'
+      : 'The limewater turns milky (carbon dioxide).';
+  }
+  const coPpm = f => Math.round(f.shares.partial * 600);
+  const coTest = f => `The carbon monoxide meter, 30 cm above the flame, reads ${coPpm(f)} ppm.`;
+
+  // Blends written as single equations: the same fuel (methane) with less and less oxygen. Real flames vary like
+  // this; the lab's demonstrations show each "pure" route, and these show how a real result can sit between them.
+  const BLENDS = [
+    { words: 'Plenty of oxygen, but not quite enough: carbon dioxide and some carbon monoxide, no soot',
+      left: [[4, 'CH4'], [7, 'O2']], right: [[2, 'CO2'], [2, 'CO'], [8, 'H2O']] },
+    { words: 'Less oxygen: all three carbon products',
+      left: [[8, 'CH4'], [13, 'O2']], right: [[4, 'CO2'], [2, 'CO'], [2, 'C'], [16, 'H2O']] },
+    { words: 'Even less oxygen: more soot than anything else',
+      left: [[8, 'CH4'], [11, 'O2']], right: [[2, 'CO2'], [2, 'CO'], [4, 'C'], [16, 'H2O']] },
+  ];
+  const BLEND = BLENDS[1];
+
+  // ---- complete combustion of fuels ------------------------------------------------------------------------------
+  const ATOMIC_MASS = { H: 1.008, C: 12.01, O: 16.00, Mg: 24.31, Ca: 40.08, Na: 22.99, Zn: 65.38, Al: 26.98, Fe: 55.85, Cu: 63.55 };
+  const molarMass = f => Object.entries(atoms(f)).reduce((m, [el, n]) => m + ATOMIC_MASS[el] * n, 0);
+
+  // ΔHc in kJ/mol (to liquid water), as in school data tables.
+  const COMPLETE_FUELS = {
+    hydrogen: { name: 'hydrogen', formula: 'H2', dHc: 286, family: 'Other', burner: 'jet', look: 'pale-blue',
+                words: 'A very pale blue flame, almost invisible in daylight. It burns with a squeaky pop if a test tube of it is lit.' },
+    methane: { name: 'methane', formula: 'CH4', dHc: 890, family: 'Alkanes', burner: 'jet', look: 'blue', words: 'A steady blue flame with a darker inner cone.' },
+    propane: { name: 'propane', formula: 'C3H8', dHc: 2220, family: 'Alkanes', burner: 'jet', look: 'blue', words: 'A steady blue flame (barbecue gas).' },
+    butane: { name: 'butane', formula: 'C4H10', dHc: 2877, family: 'Alkanes', burner: 'jet', look: 'blue', words: 'A steady blue flame (camping stove and lighter gas).' },
+    octane: { name: 'octane', formula: 'C8H18', dHc: 5470, family: 'Alkanes', burner: 'spirit', look: 'blue',
+              words: 'A blue flame, when it is mixed well with air, as in a car engine. (Burning in an open dish, it makes a sooty yellow flame.)' },
+    methanol: { name: 'methanol', formula: 'CH3OH', dHc: 726, family: 'Alcohols', burner: 'spirit', look: 'pale-blue', words: 'A pale blue flame, almost invisible in daylight.' },
+    ethanol: { name: 'ethanol', formula: 'C2H5OH', dHc: 1367, family: 'Alcohols', burner: 'spirit', look: 'pale-blue', words: 'A pale blue flame, hard to see in daylight.' },
+    propanol: { name: 'propan-1-ol', formula: 'C3H7OH', dHc: 2021, family: 'Alcohols', burner: 'spirit', look: 'blue', words: 'A blue flame.' },
+  };
+  const gcdAll = list => list.filter(c => c > 0).reduce(gcd);
+  // CxHyOz + (x + y/4 - z/2) O2 -> x CO2 + (y/2) H2O, in the smallest whole numbers: [fuel, O2, CO2, H2O].
+  function completeCoefficients(formula) {
+    const a = atoms(formula), x = a.C || 0, y = a.H || 0, z = a.O || 0;
+    const raw = [4, 4 * x + y - 2 * z, 4 * x, 2 * y];          // everything times 4, to clear the fractions
+    const g = gcdAll(raw);
+    return raw.map(n => n / g);
+  }
+  function completeTerms(formula, coefs) {
+    const [a, b, c, d] = coefs || completeCoefficients(formula);
+    return { left: [[a, formula], [b, 'O2']], right: [[c, 'CO2'], [d, 'H2O']] };
+  }
+  function checkComplete(formula, coefs) {
+    if (coefs.some(c => !Number.isInteger(c) || c < 0) || coefs[0] < 1) return 'whole';
+    const t = completeTerms(formula, coefs);
+    const L = sideAtoms(t.left), R = sideAtoms(t.right);
+    if (![...new Set([...Object.keys(L), ...Object.keys(R)])].every(e => (L[e] || 0) === (R[e] || 0))) return 'unbalanced';
+    return gcdAll(coefs) > 1 ? 'not-lowest' : 'ok';
+  }
+  function fuelEnergy(key) {
+    const f = COMPLETE_FUELS[key], mm = molarMass(f.formula);
+    const [a, b] = completeCoefficients(f.formula);
+    return { kJmol: f.dHc, kJg: f.dHc / mm, molarMass: mm, oxygenPerMole: b / a };
+  }
+
+  // ---- combustion of metals --------------------------------------------------------------------------------------
+  // Most reactive first, as in the activity series. pH: the oxide added to water with universal indicator.
+  const METALS = {
+    sodium: { name: 'sodium', symbol: 'Na', oxide: 'Na2O', oxideName: 'sodium oxide', eq: [4, 1, 2], demo: true,
+              sample: 'a small piece, cut from under oil (teacher demonstration only)', flame: 'bright yellow-orange', flameHex: '#ffb020',
+              burn: 'It melts, catches fire and burns fiercely with a bright yellow-orange flame.', productLook: 'a white-yellow solid', productHex: '#f4ecc8',
+              pH: 13, water: 'It dissolves and reacts to form sodium hydroxide: strongly basic.' },
+    calcium: { name: 'calcium', symbol: 'Ca', oxide: 'CaO', oxideName: 'calcium oxide', eq: [2, 1, 2], demo: true,
+               sample: 'a small piece of calcium turning (teacher demonstration)', flame: 'orange-red (brick red)', flameHex: '#e2572b',
+               burn: 'It burns with an orange-red flame.', productLook: 'a white solid', productHex: '#f2f2f2',
+               pH: 12, water: 'It reacts to form calcium hydroxide (limewater): basic.' },
+    magnesium: { name: 'magnesium', symbol: 'Mg', oxide: 'MgO', oxideName: 'magnesium oxide', eq: [2, 1, 2],
+                 sample: 'a 2 cm strip of magnesium ribbon, held in tongs', flame: 'brilliant white', flameHex: '#ffffff',
+                 burn: 'It burns with a dazzling white light. Don\'t look straight at it.', productLook: 'a white powder', productHex: '#f4f4f4',
+                 pH: 10, water: 'A little dissolves, forming magnesium hydroxide: weakly basic.' },
+    aluminium: { name: 'aluminium', symbol: 'Al', oxide: 'Al2O3', oxideName: 'aluminium oxide', eq: [4, 3, 2],
+                 sample: 'a pinch of aluminium powder sprinkled into the flame (foil only melts, because its oxide layer protects it)', flame: 'brilliant white sparks', flameHex: '#fffbe6',
+                 burn: 'The powder burns in a shower of brilliant white sparks.', productLook: 'a white powder', productHex: '#f0f0f0',
+                 pH: 7, water: 'It doesn\'t dissolve, so the pH of the water doesn\'t change.' },
+    zinc: { name: 'zinc', symbol: 'Zn', oxide: 'ZnO', oxideName: 'zinc oxide', eq: [2, 1, 2],
+            sample: 'a pinch of zinc powder sprinkled into the flame', flame: 'blue-green and white', flameHex: '#bfeee0',
+            burn: 'It burns with a blue-green flame. The product is yellow while hot and white when it cools.', productLook: 'a white powder (yellow while hot)', productHex: '#f6f3e0',
+            pH: 7, water: 'It doesn\'t dissolve, so the pH of the water doesn\'t change.' },
+    iron: { name: 'iron', symbol: 'Fe', oxide: 'Fe3O4', oxideName: 'iron oxide (Fe₃O₄)', eq: [3, 2, 1],
+            sample: 'a tuft of steel wool, held in tongs', flame: 'orange sparks', flameHex: '#ff9a2e',
+            burn: 'It glows and burns with bright orange sparks.', productLook: 'a dark grey-black, brittle solid', productHex: '#3a3a3a',
+            pH: 7, water: 'It doesn\'t dissolve, so the pH of the water doesn\'t change.',
+            note: 'Burning iron makes mostly black Fe₃O₄. Rust, which forms slowly in damp air, is a different oxide: hydrated iron(III) oxide, Fe₂O₃.' },
+    copper: { name: 'copper', symbol: 'Cu', oxide: 'CuO', oxideName: 'copper(II) oxide', eq: [2, 1, 2],
+              sample: 'a piece of copper foil, held in tongs', flame: 'no flame of its own', flameHex: null,
+              burn: 'It doesn\'t burn. It glows red-hot, and its surface turns black.', productLook: 'a black coating', productHex: '#1f1f1f',
+              pH: 7, water: 'It doesn\'t dissolve, so the pH of the water doesn\'t change.' },
+  };
+  const METAL_ORDER = ['sodium', 'calcium', 'magnesium', 'aluminium', 'zinc', 'iron', 'copper'];
+  function metalTerms(key, coefs) {
+    const m = METALS[key], [a, b, c] = coefs || m.eq;
+    return { left: [[a, m.symbol], [b, 'O2']], right: [[c, m.oxide]] };
+  }
+  function checkMetal(key, coefs) {
+    if (coefs.some(c => !Number.isInteger(c) || c < 1)) return 'whole';
+    const t = metalTerms(key, coefs), L = sideAtoms(t.left), R = sideAtoms(t.right);
+    if (![...new Set([...Object.keys(L), ...Object.keys(R)])].every(e => (L[e] || 0) === (R[e] || 0))) return 'unbalanced';
+    return gcdAll(coefs) > 1 ? 'not-lowest' : 'ok';
+  }
+  // Mass of oxide from a mass of metal (complete reaction): uses the equation's ratio.
+  function oxideMass(key, metalGrams) {
+    const m = METALS[key], [a, , c] = m.eq;
+    return metalGrams / ATOMIC_MASS[m.symbol] * (c / a) * molarMass(m.oxide);
+  }
+
+  globalThis.CombustionModel = { BLEND, BLENDS, ATOMIC_MASS, molarMass, COMPLETE_FUELS, completeCoefficients, completeTerms, checkComplete, fuelEnergy,
+                                 METALS, METAL_ORDER, metalTerms, checkMetal, oxideMass, FUELS, EQUATIONS, PRODUCT, KINDS, KIND_WORDS, SOURCES, atoms, sideAtoms, terms, isBalanced, checkCoefficients,
+                                 energyPerMole, flame, airWords, flameEnergy, tileTest, beakerTest, limewaterTest, coPpm, coTest };
+})();
+
+/* ui-complete.js */
+// The combustion lab's complete-combustion part (#complete): clean flames for a range of fuels, their products,
+// the balanced equation (or balance it yourself), and the energy each fuel releases per mole and per gram.
+(function () {
+  const { el } = LabKit;
+  const M = CombustionModel;
+  const store = LabKit.safeStore('combustion:complete');
+  const ORDER = ['hydrogen', 'methane', 'propane', 'butane', 'octane', 'methanol', 'ethanol', 'propanol'];
+  const fresh = () => ({ fuel: 'methane', results: {}, last: '', balance: false, typed: {}, paused: false });
+  let state = store.get('state');
+  if (!state || typeof state !== 'object' || !M.COMPLETE_FUELS[state.fuel]) state = fresh();
+  const save = () => store.set('state', state);
+  let root = null;
+  const fmt = (x, d) => x.toLocaleString('en-AU', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function eqSpan(formulaText, coefs) {
+    const { formula } = CombustionDraw;
+    const [a, b, c, d] = coefs;
+    const k = n => (n === 1 ? '' : `${n} `);
+    return el('span', { class: 'eq' }, k(a), formula(formulaText), ' + ', k(b), formula('O2'), ' → ',
+      c ? [k(c), formula('CO2'), ' + '] : null, k(d), formula('H2O'));
+  }
+
+  function equation(key) {
+    const f = M.COMPLETE_FUELS[key];
+    const { formula } = CombustionDraw;
+    if (!state.balance) return el('p', { id: 'complete-eq' }, eqSpan(f.formula, M.completeCoefficients(f.formula)));
+    const typed = state.typed[key] || ['', '', '', ''];
+    const box = i => el('input', { type: 'text', inputmode: 'numeric', class: 'coef', id: `complete-${key}-${i}`, 'aria-label': `Coefficient ${i + 1}`,
+      value: typed[i], oninput: event => { typed[i] = event.target.value; state.typed[key] = typed; save(); } });
+    const out = el('span', { class: 'check', role: 'status', id: `complete-${key}-check` });
+    const check = () => {
+      const r = M.checkComplete(f.formula, typed.map(x => (x.trim() === '' ? NaN : Number(x))));
+      out.textContent = { ok: '✓ Balanced, in the smallest whole numbers.', 'not-lowest': 'Balanced, but divide every coefficient by a common factor.',
+                          unbalanced: '✗ Not balanced yet: count each element on both sides.', whole: 'Use whole numbers (0 if a product isn\'t made).' }[r];
+      out.dataset.result = r;
+    };
+    return el('p', {}, el('span', { class: 'eq' }, box(0), formula(f.formula), ' + ', box(1), formula('O2'), ' → ', box(2), formula('CO2'), ' + ', box(3), formula('H2O')),
+      el('button', { type: 'button', onclick: check }, 'Check'), out);
+  }
+
+  function run(key, test) {
+    const f = M.COMPLETE_FUELS[key], e = M.fuelEnergy(key), hasC = M.completeCoefficients(f.formula)[2] > 0;
+    const seen = {
+      limewater: hasC ? 'The limewater turns milky (carbon dioxide).' : 'The limewater stays clear: no carbon dioxide (hydrogen contains no carbon).',
+      beaker: 'Droplets of water form on the cold beaker. Cobalt chloride paper turns from blue to pink.',
+      tile: 'No black mark: no soot.',
+      heat: `Burning 1.00 g of ${f.name} under 500 g of water (no heat lost) raises its temperature by ${fmt(e.kJg * 1000 / (500 * 4.18), 1)} °C.`,
+    }[test];
+    const row = state.results[key] || { order: Object.keys(state.results).length };
+    row[test] = seen;
+    state.results[key] = row;
+    state.last = seen;
+    save(); draw();
+  }
+
+  const QUESTIONS = [
+    ['Why does hydrogen leave the limewater clear, when every other fuel turns it milky?',
+     'Hydrogen contains no carbon, so its only product is water: 2H₂ + O₂ → 2H₂O. The other fuels all contain carbon, which ends up as carbon dioxide in complete combustion.'],
+    ['Which fuel releases the most energy per mole, and which per gram? Why are the two lists in a different order?',
+     'Per mole, octane releases the most (5470 kJ), because each molecule is big and has many bonds to form into CO₂ and H₂O. Per gram, hydrogen releases the most (about 142 kJ/g), because its molecules are so light. Comparing per gram is fairer when you carry or store a fuel by mass.'],
+    ['Describe the pattern in ΔHc for methane, propane and butane, and explain it.',
+     'Each extra CH₂ group adds roughly the same amount, about 650 kJ/mol. Each CH₂ adds one more CO₂ and one more H₂O to the products, so it adds about the same energy each time.'],
+    ['Ethanol releases less energy per gram than octane. Suggest why.',
+     'Ethanol already contains an oxygen atom: it is partly oxidised already, so it has less left to release. That oxygen also adds mass without adding energy, so the energy per gram is lower.'],
+    ['Write the balanced equation for the complete combustion of propan-1-ol.',
+     '2C₃H₇OH + 9O₂ → 6CO₂ + 8H₂O. Balance C (3), then H (8 H makes 4 H₂O), then count O, remembering the O already in the alcohol, and double to clear the half.'],
+  ];
+
+  function draw() {
+    const { flameDrawing, mdBold, reduceMotion, formula } = CombustionDraw;
+    const key = state.fuel, f = M.COMPLETE_FUELS[key], e = M.fuelEnergy(key);
+    const active = document.activeElement, focusId = active && active.id, scroll = window.scrollY;
+    const drawing = flameDrawing({ key: f.burner, look: f.look, shares: { incomplete: 0 }, words: f.words, paused: state.paused,
+                                   label: `${f.name} burning: ${f.words}` });
+    const rows = Object.entries(state.results).sort((a, b) => a[1].order - b[1].order);
+    root.replaceChildren(
+      el('div', { class: 'topbar' }, el('button', { type: 'button', onclick: () => { location.hash = ''; } }, 'Back to start')),
+      el('h1', {}, 'Complete combustion of fuels'),
+      el('p', { class: 'notice' }, 'This is a simulation, not measured data. Do not report its results as results from a real practical.'),
+      el('p', { class: 'lead' }, 'With plenty of oxygen, a fuel burns completely: all its carbon becomes carbon dioxide and all its hydrogen becomes water. Compare the products and the energy released.'),
+      el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a fuel'),
+        ORDER.map(k => el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'fuel', value: k, checked: key === k,
+          onchange: () => { state.fuel = k; state.last = ''; save(); draw(); } }), ' ', M.COMPLETE_FUELS[k].name, ' (', formula(M.COMPLETE_FUELS[k].formula), ')'))),
+      el('div', { class: 'bench-row' },
+        el('div', { class: 'flame-box' }, drawing,
+          reduceMotion ? null : el('button', { type: 'button', id: 'pause', onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play the animation' : 'Pause the animation')),
+        el('div', { class: 'controls' },
+          el('h2', {}, `${f.name[0].toUpperCase()}${f.name.slice(1)} (${f.family === 'Other' ? 'element' : f.family.toLowerCase().replace(/s$/, '')})`),
+          el('p', { id: 'flame-words' }, f.words),
+          el('div', { class: 'test-buttons' },
+            [['tile', 'Hold a cold white tile in the flame'], ['beaker', 'Hold a cold, dry beaker above the flame'],
+             ['limewater', 'Draw the gases through limewater'], ['heat', 'Burn 1.00 g to heat 500 g of water']]
+              .map(([t, label]) => el('button', { type: 'button', id: `test-${t}`, onclick: () => run(key, t) }, label))),
+          el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose a test to see what happens.'))),
+      el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
+        el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),
+        equation(key),
+        el('table', { class: 'summary', id: 'energy-table' }, el('tbody', {},
+          el('tr', {}, el('th', { scope: 'row' }, 'Enthalpy of combustion, ΔHc'), el('td', {}, `−${fmt(e.kJmol, 0)} kJ/mol`)),
+          el('tr', {}, el('th', { scope: 'row' }, 'Molar mass'), el('td', {}, `${fmt(e.molarMass, 2)} g/mol`)),
+          el('tr', {}, el('th', { scope: 'row' }, 'Energy released per gram'), el('td', {}, `${fmt(e.kJg, 1)} kJ/g`)),
+          el('tr', {}, el('th', { scope: 'row' }, 'Oxygen needed'), el('td', {}, `${fmt(e.oxygenPerMole, 1)} mol O₂ per mole of fuel`)))),
+        el('p', { class: 'aside' }, 'ΔHc values are for complete combustion to liquid water, as in school data tables.')),
+      el('section', { class: 'panel' }, el('h2', {}, 'Your results'),
+        el('div', { class: 'table-wrap' }, el('table', { class: 'results', id: 'results' },
+          el('thead', {}, el('tr', {}, ['Fuel', 'White tile', 'Cold beaker', 'Limewater', '1.00 g heating 500 g of water'].map(h => el('th', { scope: 'col' }, h)))),
+          el('tbody', {}, rows.length ? rows.map(([k, r]) => el('tr', {}, el('th', { scope: 'row' }, M.COMPLETE_FUELS[k].name),
+            ['tile', 'beaker', 'limewater', 'heat'].map(t => el('td', {}, r[t] || '')))) : el('tr', {}, el('td', { colspan: 5 }, 'Choose a fuel and run a test.')))))),
+      el('section', { class: 'panel' }, el('h2', {}, 'Questions'),
+        el('ol', {}, QUESTIONS.map(([q, a]) => el('li', {}, el('p', {}, q), el('details', {}, el('summary', {}, 'Answer'), el('p', {}, mdBold(a))))))),
+      el('div', { class: 'buttons' },
+        el('button', { type: 'button', onclick: () => LabKit.download('complete-combustion.csv', LabKit.toCSV([['Virtual combustion lab: complete combustion'], ['Simulation, not measured data'], [],
+          ['Fuel', 'White tile', 'Cold beaker', 'Limewater', 'Heating 500 g of water'], ...rows.map(([k, r]) => [M.COMPLETE_FUELS[k].name, r.tile || '', r.beaker || '', r.limewater || '', r.heat || ''])]), 'text/csv') },
+          'Download results (CSV)'),
+        el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF'),
+        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')));
+    if (focusId) { const t = document.getElementById(focusId); if (t) t.focus({ preventScroll: true }); }
+    window.scrollTo(0, scroll);
+  }
+
+  globalThis.CombustionScreens = Object.assign(globalThis.CombustionScreens || {}, {
+    complete(app) { root = app; try { draw(); } catch (error) { state = fresh(); save(); draw(); } },
+  });
+})();
+
+/* ui-incomplete.js */
+// The combustion lab's incomplete-combustion part (#incomplete): choose a flame, watch it, test its products, see where
+// the carbon goes, and work with the complete, partial and incomplete equations for its fuel. Also shares the flame
+// drawing with the other parts (CombustionDraw).
+(function () {
+  const { el, svg } = LabKit;
+  const M = CombustionModel;
+  const SITE = 'https://senior-science-website.pages.dev/chemistry/year-12/organic-chemistry/alcohols/#combustion-complete-and-incomplete'; // site-link
+  const store = LabKit.safeStore('combustion');
+  const ORDER = ['bunsen', 'cooktop', 'camping', 'spirit', 'candle', 'wood'];
+  const TESTS = [['tile', 'Hold a cold white tile in the flame'], ['beaker', 'Hold a cold, dry beaker above the flame'],
+                 ['limewater', 'Draw the gases through limewater'], ['co', 'Read the carbon monoxide meter']];
+  const SHARE_PAINT = { complete: '#0072b2', partial: '#e69f00', incomplete: '#1a1a1a' };   // DIAGRAM-STYLE palette
+  const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let state = store.get('state');
+  if (!state || typeof state !== 'object' || !M.SOURCES[state.source]) state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {} };
+  const save = () => store.set('state', state);
+  const current = () => M.flame(state.source, state.air);
+  const rowKey = f => f.adjustable ? `bunsen-${M.airWords(f.air)}` : f.key;
+  const rowName = f => f.adjustable ? `Bunsen burner, air hole ${M.airWords(f.air)}` : f.name;
+
+  // ---- formulas ------------------------------------------------------------------------------------------------
+  function formula(text) {
+    const span = el('span', { class: 'formula' });
+    text.split(/(\d+)/).forEach((part, i) => { if (part) span.append(i % 2 ? el('sub', {}, part) : part); });
+    return span;
+  }
+
+  // ---- the flame drawing ---------------------------------------------------------------------------------------
+  const W = 320, H = 360;
+  const FLAME_LOOK = {
+    yellow: [{ fill: '#ffcf3a', opacity: 0.95, w: 1, h: 1 }, { fill: '#ff9a1f', opacity: 0.55, w: 0.55, h: 0.6 }, { fill: '#3d6df2', opacity: 0.7, w: 0.45, h: 0.14 }],
+    'blue-tipped': [{ fill: '#6fa3ff', opacity: 0.55, w: 1, h: 1 }, { fill: '#ffcf3a', opacity: 0.85, w: 0.55, h: 1, tip: true }, { fill: '#2b55d6', opacity: 0.85, w: 0.55, h: 0.45 }],
+    blue: [{ fill: '#7fb0ff', opacity: 0.5, w: 1, h: 1 }, { fill: '#2b55d6', opacity: 0.9, w: 0.55, h: 0.45 }],
+    'pale-blue': [{ fill: '#a9c8ff', opacity: 0.45, w: 1, h: 1 }, { fill: '#5d86e8', opacity: 0.6, w: 0.5, h: 0.4 }],
+    orange: [{ fill: '#ff8a1f', opacity: 0.9, w: 1, h: 1 }, { fill: '#ffc93a', opacity: 0.85, w: 0.6, h: 0.65 }],
+  };
+
+  function tongue(cx, baseY, w, h, t, seed, tipOnly) {
+    const sway = Math.sin(t * 6 + seed) * w * 0.18 + Math.sin(t * 13 + seed * 2) * w * 0.06;
+    const hh = h * (1 + Math.sin(t * 9 + seed * 3) * 0.06);
+    const tipX = cx + sway, tipY = baseY - hh;
+    const y0 = tipOnly ? baseY - hh * 0.62 : baseY, half = tipOnly ? w * 0.22 : w / 2;
+    return `M${cx - half},${y0} C${cx - half},${y0 - hh * 0.35} ${tipX - w * 0.12},${tipY + hh * 0.2} ${tipX},${tipY} `
+         + `C${tipX + w * 0.12},${tipY + hh * 0.2} ${cx + half},${y0 - hh * 0.35} ${cx + half},${y0} Z`;
+  }
+
+  // Where each flame sits, and how big, for each source.
+  function flameSpots(f) {
+    if (f.key === 'bunsen') return f.look === 'yellow' ? [[160, 200, 34, 150]] : f.look === 'blue-tipped' ? [[160, 200, 30, 115]] : [[160, 200, 28, 95]];
+    if (f.key === 'cooktop') return [-60, -36, -12, 12, 36, 60].map(dx => [160 + dx, 268 - Math.abs(dx) * 0.08, 12, 26]);
+    if (f.key === 'camping') return [-40, -20, 0, 20, 40].map(dx => [160 + dx, 214, 14, 34]);
+    if (f.key === 'spirit') return [[160, 232, 18, 52]];
+    if (f.key === 'jet') return [[160, 214, 24, 92]];
+    if (f.key === 'candle') return [[160, 186, 22, 70]];
+    return [[130, 262, 46, 120], [168, 262, 52, 150], [205, 262, 44, 110]];
+  }
+
+  function apparatus(f) {
+    const grey = '#8c96a3', dark = '#4a525c';
+    switch (f.key) {
+      case 'bunsen': {
+        const open = 4 + 16 * f.air;
+        return [svg('rect', { x: 110, y: 320, width: 100, height: 14, rx: 3, fill: grey, stroke: dark }),
+          svg('rect', { x: 148, y: 200, width: 24, height: 122, fill: '#b8c0ca', stroke: dark }),
+          svg('rect', { x: 144, y: 278, width: 32, height: 22, fill: '#9aa4b0', stroke: dark }),
+          svg('rect', { x: 160 - open / 2, y: 283, width: open, height: 12, fill: '#20262d' }),
+          svg('rect', { x: 210, y: 322, width: 70, height: 6, fill: '#e69f00' })];
+      }
+      case 'cooktop':
+        return [svg('rect', { x: 30, y: 280, width: 260, height: 24, rx: 4, fill: '#2d333b' }),
+          svg('ellipse', { cx: 160, cy: 270, rx: 72, ry: 14, fill: '#5a626d', stroke: '#20262d' }),
+          svg('ellipse', { cx: 160, cy: 268, rx: 40, ry: 7, fill: '#3b424b' })];
+      case 'camping':
+        return [svg('rect', { x: 120, y: 240, width: 80, height: 92, rx: 14, fill: '#c0392b', stroke: '#6e1f17' }),
+          svg('rect', { x: 150, y: 224, width: 20, height: 18, fill: grey, stroke: dark }),
+          svg('ellipse', { cx: 160, cy: 216, rx: 52, ry: 9, fill: '#7a838e', stroke: dark })];
+      case 'spirit':
+        return [svg('path', { d: 'M120,330 L120,262 Q120,250 140,248 L180,248 Q200,250 200,262 L200,330 Z', fill: '#dfeefa', stroke: dark, opacity: 0.9 }),
+          svg('rect', { x: 122, y: 280, width: 76, height: 48, fill: '#b9dcf3', opacity: 0.8 }),
+          svg('rect', { x: 150, y: 236, width: 20, height: 14, fill: grey, stroke: dark }),
+          svg('line', { x1: 160, y1: 236, x2: 160, y2: 228, stroke: '#333', 'stroke-width': 3 })];
+      case 'jet':
+        return [svg('rect', { x: 120, y: 320, width: 80, height: 14, rx: 3, fill: grey, stroke: dark }),
+          svg('rect', { x: 152, y: 214, width: 16, height: 108, fill: '#b8c0ca', stroke: dark }),
+          svg('rect', { x: 200, y: 322, width: 80, height: 6, fill: '#e69f00' })];
+      case 'candle':
+        return [svg('rect', { x: 140, y: 196, width: 40, height: 136, rx: 4, fill: '#f6efd8', stroke: '#b3a678' }),
+          svg('line', { x1: 160, y1: 196, x2: 160, y2: 184, stroke: '#222', 'stroke-width': 2.5 })];
+      default:
+        return [svg('rect', { x: 70, y: 290, width: 180, height: 26, rx: 12, fill: '#7a4a24', stroke: '#3d2410', transform: 'rotate(-12 160 303)' }),
+          svg('rect', { x: 70, y: 290, width: 180, height: 26, rx: 12, fill: '#8b5a2b', stroke: '#3d2410', transform: 'rotate(12 160 303)' }),
+          svg('ellipse', { cx: 160, cy: 312, rx: 70, ry: 10, fill: '#c0392b', opacity: 0.7 })];
+    }
+  }
+
+  let frame = null;
+  function flameDrawing(f) {
+    const look = FLAME_LOOK[f.look];
+    const layers = look.map(() => svg('g', {}));
+    const smoke = svg('g', {});
+    const label = f.label || `${rowName(f)}: ${f.words}`;
+    const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'flame-drawing', role: 'img', 'aria-label': label },
+      svg('rect', { width: W, height: H, fill: '#eef3f8', rx: 8 }), smoke, apparatus(f), layers);
+    const spots = flameSpots(f);
+    const smoky = f.shares.incomplete >= 0.03 || f.key === 'wood';
+    const puffs = smoky ? Array.from({ length: f.key === 'wood' ? 14 : 5 }, (_, i) => ({ seed: i * 1.7, spot: spots[i % spots.length] })) : [];
+    function paint(t) {
+      look.forEach((layer, li) => layers[li].replaceChildren(...spots.map(([cx, y, w, h], si) =>
+        svg('path', { d: tongue(cx, y, w * layer.w, h * layer.h, t, si * 2.1 + li, layer.tip), fill: layer.fill, opacity: layer.opacity }))));
+      smoke.replaceChildren(...puffs.map(p => {
+        const life = ((t * 0.35 + p.seed * 0.13) % 1);
+        const [cx, y, , h] = p.spot;
+        return svg('circle', { cx: cx + Math.sin(t * 2 + p.seed) * 10 + life * 14, cy: y - h - life * (y - h - 10), r: 3 + life * (f.key === 'wood' ? 16 : 6),
+                               fill: f.key === 'wood' ? '#8a8f96' : '#3a3a3a', opacity: (1 - life) * (f.key === 'wood' ? 0.45 : 0.35) });
+      }));
+    }
+    if (frame) cancelAnimationFrame(frame);
+    if (reduceMotion || (f.paused !== undefined ? f.paused : state.paused)) paint(0.4);
+    else {
+      const start = performance.now();
+      const step = now => { if (!root.isConnected) return; paint((now - start) / 1000); frame = requestAnimationFrame(step); };
+      paint(0); frame = requestAnimationFrame(step);
+    }
+    return root;
+  }
+
+  // ---- panels --------------------------------------------------------------------------------------------------
+  function sourcePicker() {
+    return el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a flame'),
+      ORDER.map(k => el('label', { class: 'choice' },
+        el('input', { type: 'radio', name: 'source', value: k, checked: state.source === k, onchange: () => { state.source = k; state.last = ''; save(); draw(); } }),
+        ' ', M.SOURCES[k].name)));
+  }
+
+  function airControl(f) {
+    if (!f.adjustable) return null;
+    const value = el('output', { id: 'air-words', for: 'air' }, M.airWords(f.air));
+    return el('div', { class: 'field' }, el('label', { for: 'air' }, 'Air hole (turn the collar)'),
+      el('input', { id: 'air', type: 'range', min: 0, max: 100, step: 5, value: Math.round(f.air * 100),
+        oninput: event => { state.air = Number(event.target.value) / 100; value.textContent = M.airWords(state.air); },
+        onchange: () => { state.last = ''; save(); draw(); } }), value);
+  }
+
+  function runTest(f, test) {
+    const fns = { tile: M.tileTest, beaker: M.beakerTest, limewater: M.limewaterTest, co: M.coTest };
+    const seen = fns[test](f);
+    const k = rowKey(f);
+    state.results[k] = { ...(state.results[k] || { name: rowName(f), flame: f.words }), [test]: seen, order: state.results[k] ? state.results[k].order : Object.keys(state.results).length };
+    state.last = seen;
+    save(); draw();
+  }
+
+  function carbonBar(f) {
+    const e = M.flameEnergy(f);
+    const fuel = M.FUELS[f.fuel];
+    return el('section', { class: 'panel' }, el('h2', {}, 'Where the carbon goes'),
+      el('div', { class: 'share-bar', role: 'img', 'aria-label': 'Out of every 100 carbon atoms: ' + M.KINDS.map(k => `${Math.round(f.shares[k] * 100)} to ${{ complete: 'carbon dioxide', partial: 'carbon monoxide', incomplete: 'soot' }[k]}`).join(', ') },
+        M.KINDS.map(k => f.shares[k] > 0 ? el('span', { style: `width:${f.shares[k] * 100}%;background:${SHARE_PAINT[k]}` }) : null)),
+      el('ul', { class: 'share-key' }, M.KINDS.map(k => el('li', { 'data-kind': k },
+        el('span', { class: 'swatch', style: `background:${SHARE_PAINT[k]}` }),
+        `${Math.round(f.shares[k] * 100)} of every 100 carbon atoms → `, formula(M.PRODUCT[k]),
+        ` (${k} combustion)`))),
+      el('p', {}, f.shares.complete < 0.99 ? 'This flame makes a blend of carbon products, not just one.' : 'This flame is very close to complete combustion.'),
+      el('p', { id: 'energy' }, `Energy released: about ${Math.round(e.kJ).toLocaleString('en-AU')} kJ per mole of ${fuel.name}, which is ${Math.round(e.percent)}% of what complete combustion would release (${fuel.dHc.toLocaleString('en-AU')} kJ${fuel.approx ? ', approximately' : ''}).`),
+      el('p', { class: 'aside' }, 'The share of each product in each flame is illustrative: real flames are not evenly mixed, so these are chosen to match what each flame is seen to do. The equations and the energy per route are real chemistry.'));
+  }
+
+  function equationRow(fuelKey, kind) {
+    const [a, b, c, d] = M.EQUATIONS[fuelKey][kind];
+    const fuel = M.FUELS[fuelKey].formula, product = M.PRODUCT[kind];
+    const kJ = M.energyPerMole(fuelKey, kind);
+    const perMole = el('span', { class: 'aside' }, ` Releases about ${Math.round(kJ).toLocaleString('en-AU')} kJ per mole of fuel.`);
+    if (!state.balance) {
+      const coef = n => n === 1 ? '' : `${n} `;
+      return el('li', { class: 'equation', 'data-kind': kind }, el('strong', {}, M.KIND_WORDS[kind] + ': '),
+        el('span', { class: 'eq' }, coef(a), formula(fuel), b ? [' + ', coef(b), formula('O2')] : null, ' → ', coef(c), formula(product), ' + ', coef(d), formula('H2O')),
+        b === 0 ? el('span', { class: 'aside' }, ' No oxygen is needed: heating wood without air chars it into charcoal.') : null, perMole);
+    }
+    const id = `${fuelKey}-${kind}`;
+    const typed = state.typed[id] || ['', '', '', ''];
+    const box = i => el('input', { type: 'text', inputmode: 'numeric', class: 'coef', id: `${id}-${i}`, 'aria-label': `Coefficient ${i + 1} in ${M.KIND_WORDS[kind].toLowerCase()}`,
+      value: typed[i], oninput: event => { typed[i] = event.target.value; state.typed[id] = typed; save(); } });
+    const out = el('span', { class: 'check', role: 'status', id: `${id}-check` });
+    const check = () => {
+      const nums = typed.map(t => t.trim() === '' ? NaN : Number(t));
+      const r = M.checkCoefficients(fuelKey, kind, nums);
+      out.textContent = { ok: '✓ Balanced, in the smallest whole numbers.', 'not-lowest': 'Balanced, but divide every coefficient by a common factor.',
+                          unbalanced: '✗ Not balanced yet: count each element on both sides.', whole: 'Use whole numbers (0 if a substance isn\'t needed).' }[r];
+      out.dataset.result = r;
+    };
+    return el('li', { class: 'equation', 'data-kind': kind }, el('strong', {}, M.KIND_WORDS[kind] + ': '),
+      el('span', { class: 'eq' }, box(0), formula(fuel), ' + ', box(1), formula('O2'), ' → ', box(2), formula(product), ' + ', box(3), formula('H2O')),
+      el('button', { type: 'button', onclick: check }, 'Check'), out);
+  }
+
+  function equations(f) {
+    const fuel = M.FUELS[f.fuel];
+    return el('section', { class: 'panel' }, el('h2', {}, `The equations for ${fuel.name}`),
+      el('p', { class: 'aside' }, `Fuel: ${fuel.note}.`),
+      el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: event => { state.balance = event.target.checked; save(); draw(); } }),
+        ' Balance them yourself'),
+      el('ol', { class: 'equations' }, M.KINDS.map(k => equationRow(f.fuel, k))),
+      el('div', { class: 'blend-note', id: 'blend-note' }, el('h3', {}, 'A sliding scale, not three separate reactions'),
+        el('p', {}, 'Each equation above shows one "pure" route on its own, so you can see its products. A real flame is a blend: apart from a clean, complete flame, it rarely makes only carbon monoxide or only soot. It usually makes two or three carbon products at once, and the exact blend depends on conditions that are hard to predict (how well the fuel and air mix, the temperature, draughts). Even the same fuel can give quite different results. For example, methane with less and less oxygen:'),
+        el('ul', { class: 'blends' }, M.BLENDS.map(b => el('li', {}, el('span', { class: 'eq' },
+          b.left.flatMap(([n, s], i) => [i ? ' + ' : '', `${n} `, formula(s)]), ' → ', b.right.flatMap(([n, s], i) => [i ? ' + ' : '', `${n} `, formula(s)])),
+          el('br'), el('span', { class: 'aside' }, b.words))))),
+      el('p', { class: 'aside' }, 'Partial combustion (making carbon monoxide) and incomplete combustion (making soot) are both called "incomplete combustion" in the syllabus. Here they are named separately so you can see each product.'));
+  }
+
+  function resultsTable() {
+    const rows = Object.values(state.results).sort((a, b) => a.order - b.order);
+    return el('section', { class: 'panel' }, el('h2', {}, 'Your results'),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'results', id: 'results' },
+        el('thead', {}, el('tr', {}, ['Flame', 'White tile (soot)', 'Cold beaker (water)', 'Limewater (CO₂)', 'CO meter'].map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, rows.length ? rows.map(r => el('tr', {}, el('th', { scope: 'row' }, r.name),
+          ['tile', 'beaker', 'limewater', 'co'].map(t => el('td', {}, r[t] || '')))) : el('tr', {}, el('td', { colspan: 5 }, 'Choose a flame and run a test.'))))));
+  }
+
+  const QUESTIONS = [
+    ['Compare the Bunsen burner with the air hole closed and open: the flame, the products, and why they differ.',
+     'Closed: a tall, yellow, luminous flame that leaves soot on a cold tile and makes more carbon monoxide. Open: a roaring blue flame with no soot. With the air hole open, air mixes with the gas **before** it burns, so there is enough oxygen for complete combustion. With it closed, the gas only meets oxygen at the edge of the flame, so some carbon is left as soot or carbon monoxide.'],
+    ['Why is a luminous (yellow) flame yellow?',
+     'It contains tiny particles of unburnt carbon (soot). They are heated until they glow yellow, like the filament of an old light bulb. The same particles are what blacken a cold tile held in the flame.'],
+    ['Why does a Bunsen burner with the air hole open heat a beaker faster, and keep it clean?',
+     'Complete combustion releases the most energy per mole of fuel (for methane 890 kJ, compared with about 607 kJ making carbon monoxide and 496 kJ making soot), and the blue flame is hotter. No soot forms, so the beaker isn\'t blackened.'],
+    ['A camping stove burns with a clean blue flame. Why is it still dangerous to use one inside a closed tent?',
+     'In a closed space the stove uses up the oxygen, so combustion becomes partial and makes much more carbon monoxide. Carbon monoxide is colourless and odourless, and it stops the blood carrying oxygen, so people can be poisoned without noticing.'],
+    ['Write the equation for the partial combustion of butane, and explain why it releases less energy than complete combustion.',
+     '2C₄H₁₀ + 9O₂ → 8CO + 10H₂O. Less oxygen reacts, and the strong C=O bonds in CO₂ are not all formed: each CO could still release 283 kJ/mol if it burned on to CO₂. So the 8 carbon atoms release 8 × 283 = 2264 kJ less for every 2 mol of butane.'],
+    ['Why does a wood fire make smoke and ash, when a gas flame doesn\'t?',
+     'Wood is a solid mixture, not a pure fuel. Heating it releases many different gases, and not all of them burn completely in the flame, so they leave as smoke (with soot and carbon monoxide). Wood also contains minerals that don\'t burn, which are left behind as ash.'],
+    ['A sooty candle flame is called "incomplete combustion". Why doesn\'t an equation making only soot describe it well? Write one balanced equation for methane making CO₂, CO and C in the ratio 2 : 1 : 1.',
+     'Combustion is a **sliding scale**: a real flame makes a blend of carbon products at the same time, here mostly CO₂ with some CO and some soot, so a soot-only equation shows just one part of what happens. For methane: 8CH₄ + 13O₂ → 4CO₂ + 2CO + 2C + 16H₂O (C: 8 = 4 + 2 + 2; H: 32 = 32; O: 26 = 8 + 2 + 16).'],
+  ];
+  const mdBold = text => text.split(/\*\*(.+?)\*\*/).map((part, i) => i % 2 ? el('strong', {}, part) : part);
+
+  function questions() {
+    return el('section', { class: 'panel' }, el('h2', {}, 'Questions'),
+      el('ol', {}, QUESTIONS.map(([q, a]) => el('li', {}, el('p', {}, q), el('details', {}, el('summary', {}, 'Answer'), el('p', {}, mdBold(a)))))));
+  }
+
+  function csvRows() {
+    const rows = [['Virtual combustion lab'], ['Simulation, not measured data'], [], ['Flame', 'White tile (soot)', 'Cold beaker (water)', 'Limewater (CO2)', 'CO meter']];
+    Object.values(state.results).sort((a, b) => a.order - b.order).forEach(r => rows.push([r.name, r.tile || '', r.beaker || '', r.limewater || '', r.co || '']));
+    return rows;
+  }
+
+  // ---- the page ------------------------------------------------------------------------------------------------
+  let root = null;
+  function draw() {
+    const active = document.activeElement, focusId = active && active.id, scroll = window.scrollY;
+    const f = current();
+    root.replaceChildren(
+      el('div', { class: 'topbar' }, el('button', { type: 'button', onclick: () => { location.hash = ''; } }, 'Back to start')),
+      el('h1', {}, 'Incomplete combustion: comparing flames'),
+      el('p', { class: 'notice' }, 'This is a simulation, not measured data. Do not report its results as results from a real practical.'),
+      el('p', { class: 'lead' }, 'Compare flames, test what they make, and link what you see to the equations for complete, partial and incomplete combustion.'),
+      sourcePicker(),
+      el('div', { class: 'bench-row' },
+        el('div', { class: 'flame-box' }, flameDrawing(f),
+          reduceMotion ? null : el('button', { type: 'button', id: 'pause', onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play the animation' : 'Pause the animation')),
+        el('div', { class: 'controls' },
+          el('h2', {}, rowName(f)),
+          airControl(f),
+          el('p', { id: 'flame-words' }, f.words, ` About ${f.tempC.toLocaleString('en-AU')} °C at its hottest.`),
+          el('div', { class: 'test-buttons' }, TESTS.map(([k, label]) => el('button', { type: 'button', id: `test-${k}`, onclick: () => runTest(f, k) }, label))),
+          el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose a test to see what happens.'))),
+      carbonBar(f),
+      equations(f),
+      resultsTable(),
+      questions(),
+      el('div', { class: 'buttons' },
+        el('button', { type: 'button', onclick: () => LabKit.download('combustion-results.csv', LabKit.toCSV(csvRows()), 'text/csv') }, 'Download results (CSV)'),
+        el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF'),
+        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')),
+      el('p', { class: 'aside' }, el('a', { href: SITE, target: '_blank', rel: 'noopener' }, 'Back to complete and incomplete combustion on the Stage 6 Science Companion site')));
+    if (focusId) { const t = document.getElementById(focusId); if (t) t.focus({ preventScroll: true }); }
+    window.scrollTo(0, scroll);
+  }
+
+  globalThis.CombustionDraw = { formula, flameDrawing, mdBold, reduceMotion };
+  globalThis.CombustionScreens = Object.assign(globalThis.CombustionScreens || {}, {
+    incomplete(app) {
+      root = app;
+      try { draw(); } catch (error) { store.remove('state'); state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {} }; draw(); }
+    },
+  });
+})();
+
+/* ui-metals.js */
+// The combustion lab's metals part (#metals): heat a metal in a Bunsen flame, watch it burn (or not), and test the
+// oxide it makes: its mass, and what it does in water with universal indicator.
+(function () {
+  const { el, svg } = LabKit;
+  const M = CombustionModel;
+  const store = LabKit.safeStore('combustion:metals');
+  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', balance: false, typed: {} });
+  let state = store.get('state');
+  if (!state || typeof state !== 'object' || !M.METALS[state.metal]) state = fresh();
+  if (state.phase === 'burning') state.phase = 'done';
+  const save = () => store.set('state', state);
+  let root = null, frame = null, timer = null;
+  const INDICATOR = { 7: 'green (about pH 7)', 10: 'blue (about pH 10)', 12: 'purple (about pH 12)', 13: 'purple (about pH 13)' };
+  const INDICATOR_HEX = { 7: '#3c9a48', 10: '#3b6fd1', 12: '#6c3c9c', 13: '#5b2a8c' };
+  // Only the surface of a piece of copper foil reacts: about a tenth of it.
+  const massAfter = key => 1 + (M.oxideMass(key, 1) - 1) * (key === 'copper' ? 0.1 : 1);
+
+  function picture(m) {
+    const { reduceMotion } = CombustionDraw;
+    const sparks = svg('g', {});
+    const sampleColour = state.phase === 'done' ? m.productHex : '#a9b0b8';
+    const burning = state.phase === 'burning';
+    const glowColour = m.flameHex || '#ff5a1f';
+    const root = svg('svg', { viewBox: '0 0 320 300', class: 'flame-drawing', role: 'img',
+      'aria-label': burning ? `The ${m.name} is burning: ${m.burn}` : state.phase === 'done' ? `Left in the tongs: ${m.productLook}.` : `A sample of ${m.name} held in tongs above a Bunsen burner.` },
+      svg('rect', { width: 320, height: 300, fill: '#eef3f8', rx: 8 }),
+      svg('rect', { x: 60, y: 270, width: 90, height: 12, rx: 3, fill: '#8c96a3', stroke: '#4a525c' }),
+      svg('rect', { x: 94, y: 170, width: 22, height: 102, fill: '#b8c0ca', stroke: '#4a525c' }),
+      svg('path', { d: 'M93,170 C93,140 105,110 105,92 C105,110 117,140 117,170 Z', fill: '#7fb0ff', opacity: 0.6 }),
+      svg('path', { d: 'M99,170 C99,155 105,140 105,132 C105,140 111,155 111,170 Z', fill: '#2b55d6', opacity: 0.85 }),
+      svg('line', { x1: 112, y1: 122, x2: 290, y2: 60, stroke: '#555', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+      svg('line', { x1: 112, y1: 128, x2: 290, y2: 72, stroke: '#555', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+      burning ? svg('circle', { cx: 106, cy: 124, r: 34, fill: glowColour, opacity: 0.55 }) : null,
+      burning ? svg('circle', { cx: 106, cy: 124, r: 16, fill: glowColour, opacity: 0.95 }) : null,
+      svg('rect', { x: 94, y: 118, width: 22, height: 12, rx: 2, fill: burning ? (m.flameHex ? '#ffffff' : '#ff6a2a') : sampleColour, stroke: '#555' }),
+      sparks);
+    const paint = t => {
+      if (!burning || !m.flameHex) { sparks.replaceChildren(); return; }
+      sparks.replaceChildren(...Array.from({ length: 22 }, (_, i) => {
+        const a = i * 2.39 + t * 3, r = 20 + ((t * 90 + i * 17) % 60);
+        return svg('line', { x1: 106 + Math.cos(a) * (r - 8), y1: 124 + Math.sin(a) * (r - 8), x2: 106 + Math.cos(a) * r, y2: 124 + Math.sin(a) * r,
+                             stroke: glowColour, 'stroke-width': 2, opacity: 0.9 });
+      }));
+    };
+    if (frame) cancelAnimationFrame(frame);
+    if (reduceMotion || !burning) paint(0.3);
+    else { const start = performance.now(); const step = now => { if (!root.isConnected) return; paint((now - start) / 1000); frame = requestAnimationFrame(step); }; frame = requestAnimationFrame(step); }
+    return root;
+  }
+
+  function equation(key) {
+    const { formula } = CombustionDraw;
+    const m = M.METALS[key], [a, b, c] = m.eq;
+    const k = n => (n === 1 ? '' : `${n} `);
+    if (!state.balance) return el('p', { id: 'metal-eq' }, el('span', { class: 'eq' }, k(a), formula(m.symbol), ' + ', k(b), formula('O2'), ' → ', k(c), formula(m.oxide)));
+    const typed = state.typed[key] || ['', '', ''];
+    const box = i => el('input', { type: 'text', inputmode: 'numeric', class: 'coef', id: `metal-${key}-${i}`, 'aria-label': `Coefficient ${i + 1}`,
+      value: typed[i], oninput: event => { typed[i] = event.target.value; state.typed[key] = typed; save(); } });
+    const out = el('span', { class: 'check', role: 'status', id: `metal-${key}-check` });
+    const check = () => {
+      const r = M.checkMetal(key, typed.map(x => (x.trim() === '' ? NaN : Number(x))));
+      out.textContent = { ok: '✓ Balanced, in the smallest whole numbers.', 'not-lowest': 'Balanced, but divide every coefficient by a common factor.',
+                          unbalanced: '✗ Not balanced yet: count each element on both sides.', whole: 'Use whole numbers of 1 or more.' }[r];
+      out.dataset.result = r;
+    };
+    return el('p', {}, el('span', { class: 'eq' }, box(0), formula(m.symbol), ' + ', box(1), formula('O2'), ' → ', box(2), formula(m.oxide)),
+      el('button', { type: 'button', onclick: check }, 'Check'), out);
+  }
+
+  function record(key, field, text) {
+    const row = state.results[key] || { order: Object.keys(state.results).length };
+    row[field] = text;
+    state.results[key] = row;
+    state.last = text;
+  }
+
+  function heat() {
+    const key = state.metal, m = M.METALS[key];
+    state.phase = 'burning';
+    record(key, 'burn', m.burn);
+    save(); draw();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (state.metal !== key) return;
+      state.phase = 'done';
+      record(key, 'product', `Left behind: ${m.productLook}.`);
+      save();
+      if (location.hash.toLowerCase() === '#metals') draw();     // the student may have left this part
+    }, CombustionDraw.reduceMotion ? 50 : 2200);
+  }
+
+  const QUESTIONS = [
+    ['Write the equation for magnesium burning, and explain why the product weighs more than the magnesium did.',
+     '2Mg + O₂ → 2MgO. The magnesium combines with oxygen from the air. That oxygen wasn\'t weighed at the start, but it is part of the product, so the mass goes up (1.00 g of magnesium makes 1.66 g of magnesium oxide). Mass is still conserved: the air lost the same mass of oxygen.'],
+    ['Put sodium, magnesium, iron and copper in order of how vigorously they burn. How does this match the activity series?',
+     'Sodium > magnesium > iron > copper (copper doesn\'t burn at all; it only forms a black oxide on its surface). This is the same order as the activity series: the more reactive the metal, the more readily it gives up electrons to oxygen.'],
+    ['Aluminium is high in the activity series, but a sheet of foil doesn\'t burn in a Bunsen flame. Aluminium powder does. Explain both.',
+     'Aluminium foil is covered by a thin, tough layer of aluminium oxide, which stops oxygen reaching the metal. Powder has an enormous surface area, and each tiny grain heats up quickly, so it burns in a shower of sparks.'],
+    ['The oxides of sodium, calcium and magnesium turn universal indicator blue or purple, but the others leave it green. Explain.',
+     'Metal oxides are **basic**. Sodium and calcium oxides react with water to form soluble hydroxides (NaOH, Ca(OH)₂), so the solution is strongly basic; magnesium hydroxide is only slightly soluble, so it is weakly basic. The other oxides don\'t dissolve, so they can\'t change the pH of the water.'],
+    ['Burning steel wool and rusting both make iron oxides. How are they different?',
+     'Burning is fast, needs a flame, and makes mostly black Fe₃O₄ (3Fe + 2O₂ → Fe₃O₄). Rusting is slow, needs water as well as oxygen, and makes orange-brown hydrated iron(III) oxide, Fe₂O₃. Both are oxidation of iron, and both increase the mass.'],
+  ];
+
+  function draw() {
+    const { mdBold, formula } = CombustionDraw;
+    const key = state.metal, m = M.METALS[key];
+    const active = document.activeElement, focusId = active && active.id, scroll = window.scrollY;
+    const done = state.phase === 'done';
+    const rows = Object.entries(state.results).sort((a, b) => a[1].order - b[1].order);
+    root.replaceChildren(
+      el('div', { class: 'topbar' }, el('button', { type: 'button', onclick: () => { location.hash = ''; } }, 'Back to start')),
+      el('h1', {}, 'Combustion of metals'),
+      el('p', { class: 'notice' }, 'This is a simulation, not measured data. Do not report its results as results from a real practical.'),
+      el('p', { class: 'lead' }, 'Metals burn in oxygen to form metal oxides. Heat each one in a Bunsen flame, watch what happens, and test the oxide it makes. The metals are listed in activity series order, most reactive first.'),
+      el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a metal'),
+        M.METAL_ORDER.map(k => el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'metal', value: k, checked: key === k,
+          onchange: () => { clearTimeout(timer); state.metal = k; state.phase = 'ready'; state.last = ''; save(); draw(); } }), ' ', M.METALS[k].name))),
+      el('div', { class: 'bench-row' },
+        el('div', { class: 'flame-box' }, picture(m)),
+        el('div', { class: 'controls' },
+          el('h2', {}, `${m.name[0].toUpperCase()}${m.name.slice(1)}`, m.demo ? el('span', { class: 'badge demo' }, 'Teacher demonstration only') : null),
+          el('p', {}, `The sample: ${m.sample}.`),
+          el('div', { class: 'test-buttons' },
+            el('button', { type: 'button', id: 'heat', disabled: state.phase === 'burning', onclick: heat }, done ? 'Heat a fresh sample' : 'Heat it in the flame'),
+            el('button', { type: 'button', id: 'test-mass', disabled: !done, onclick: () => { record(key, 'mass', `1.00 g of ${m.name} before; ${massAfter(key).toFixed(2)} g after.`); save(); draw(); } }, 'Weigh before and after'),
+            el('button', { type: 'button', id: 'test-water', disabled: !done, onclick: () => { record(key, 'water', `${m.water} Universal indicator: ${INDICATOR[m.pH]}.`); save(); draw(); } },
+              'Add the product to water with universal indicator')),
+          el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose Heat it in the flame.'),
+          done && state.last.includes('Universal indicator') ? el('p', { class: 'aside' }, el('span', { class: 'swatch', style: `background:${INDICATOR_HEX[m.pH]}` }), ' the indicator colour') : null,
+          m.note ? el('p', { class: 'aside' }, m.note) : null)),
+      el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
+        el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),
+        equation(key),
+        el('p', { class: 'aside' }, 'The product is ', m.oxideName, ' (', formula(m.oxide), '). The metal is oxidised: it loses electrons to oxygen.')),
+      el('section', { class: 'panel' }, el('h2', {}, 'Your results'),
+        el('div', { class: 'table-wrap' }, el('table', { class: 'results', id: 'results' },
+          el('thead', {}, el('tr', {}, ['Metal', 'In the flame', 'Product', 'Mass', 'In water with indicator'].map(h => el('th', { scope: 'col' }, h)))),
+          el('tbody', {}, rows.length ? rows.map(([k, r]) => el('tr', {}, el('th', { scope: 'row' }, M.METALS[k].name),
+            ['burn', 'product', 'mass', 'water'].map(t => el('td', {}, r[t] || '')))) : el('tr', {}, el('td', { colspan: 5 }, 'Choose a metal and heat it.')))))),
+      el('section', { class: 'panel' }, el('h2', {}, 'Questions'),
+        el('ol', {}, QUESTIONS.map(([q, a]) => el('li', {}, el('p', {}, q), el('details', {}, el('summary', {}, 'Answer'), el('p', {}, mdBold(a))))))),
+      el('div', { class: 'buttons' },
+        el('button', { type: 'button', onclick: () => LabKit.download('metal-combustion.csv', LabKit.toCSV([['Virtual combustion lab: metals'], ['Simulation, not measured data'], [],
+          ['Metal', 'In the flame', 'Product', 'Mass', 'In water with indicator'], ...rows.map(([k, r]) => [M.METALS[k].name, r.burn || '', r.product || '', r.mass || '', r.water || ''])]), 'text/csv') },
+          'Download results (CSV)'),
+        el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF'),
+        el('button', { type: 'button', id: 'clear', onclick: () => { state = fresh(); save(); draw(); } }, 'Clear my results')));
+    if (focusId) { const t = document.getElementById(focusId); if (t) t.focus({ preventScroll: true }); }
+    window.scrollTo(0, scroll);
+  }
+
+  globalThis.CombustionScreens = Object.assign(globalThis.CombustionScreens || {}, {
+    metals(app) { root = app; try { draw(); } catch (error) { state = fresh(); save(); draw(); } },
+  });
+})();
+
+/* zz-app.js */
+// The combustion lab's start screen and router: #metals, #complete and #incomplete.
+(function () {
+  const { el } = LabKit;
+  const SITE = 'https://senior-science-website.pages.dev/chemistry/'; // site-link
+  const PARTS = [
+    ['metals', 'Combustion of metals', 'Burn magnesium, calcium, sodium, aluminium, zinc, iron and copper, and test the oxides they make. Year 11 Chemical Reactions.', 'Start with metals'],
+    ['complete', 'Complete combustion of fuels', 'Clean flames for hydrogen, alkanes and alcohols: their products, balanced equations, and energy per mole and per gram. Year 11 and Year 12.', 'Start with fuels'],
+    ['incomplete', 'Incomplete combustion: comparing flames', 'A Bunsen burner from air hole closed to open, a cooktop, a camping stove, a spirit burner, a candle and a wood fire: soot, carbon monoxide and the sliding scale. Year 12 Organic Chemistry.', 'Start comparing flames'],
+  ];
+
+  function start(app) {
+    app.append(
+      el('h1', {}, 'Virtual combustion lab'),
+      el('p', { class: 'lead' }, 'Combustion is a reaction with oxygen. Choose a part to explore.'),
+      el('div', { class: 'cards' }, PARTS.map(([hash, title, words, button]) => el('section', { class: 'card' },
+        el('h2', {}, title), el('p', {}, words),
+        el('button', { type: 'button', class: 'primary', onclick: () => { location.hash = hash; } }, button)))),
+      el('p', { class: 'notice' }, 'This is a simulation, not measured data. Do not report its results as results from a real practical.'),
+      el('p', { class: 'aside' }, el('a', { href: SITE + 'year-12/organic-chemistry/alcohols/#combustion-complete-and-incomplete', target: '_blank', rel: 'noopener' },
+        'Complete and incomplete combustion on the Stage 6 Science Companion site')));
+  }
+
+  const here = () => { const f = location.hash.replace('#', '').toLowerCase(); return CombustionScreens[f] ? f : 'start'; };
+  function render() {
+    const app = document.getElementById('app');
+    document.body.dataset.mode = here();
+    app.replaceChildren();
+    if (here() === 'start') start(app); else CombustionScreens[here()](app);
+    app.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', render);
+  render();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual solubility lab</title>
+<style>
+/* lab.css */
+/* Shared look for every lab. System fonts only: nothing is loaded from outside the file. */
+:root {
+  --ink: #1a1a1a;
+  --muted: #555555;
+  --page: #f4f7fb;
+  --card: #ffffff;
+  --line: #c9d3df;
+  --accent: #0072b2;
+  --accent-ink: #ffffff;
+  --notice: #fff3b0;
+  font-size: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eeeeee;
+    --muted: #b8c0cc;
+    --page: #14181d;
+    --card: #1f252c;
+    --line: #3a4552;
+    --accent: #56b4e9;
+    --accent-ink: #0b1620;
+    --notice: #4a4320;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 64rem; margin: 0 auto; padding: 1rem; outline: none; }
+h1 { font-size: 1.75rem; margin: 0.5rem 0; }
+h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.lead { font-size: 1.1rem; max-width: 42rem; }
+.aside { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+.notice { background: var(--notice); padding: 0.6rem 0.8rem; border-radius: 0.4rem; margin: 1rem 0; }
+.plan { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; max-width: 42rem; }
+.field { margin: 1rem 0; max-width: 24rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input[type=text], input[type=number], select {
+  width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line);
+  border-radius: 0.4rem; background: var(--card); color: var(--ink);
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem; }
+button {
+  font: inherit; padding: 0.6rem 1rem; border-radius: 0.4rem; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; min-height: 2.75rem;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #e69f00; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 0.5rem; }
+.skip:focus { left: 0; z-index: 10; }
+
+/* ---- the bench and the stages ---- */
+.topbar { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: space-between; }
+.progress { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 0.5rem 0 1rem; list-style: none; counter-reset: step; }
+.progress li { counter-increment: step; color: var(--muted); font-size: 0.9rem; }
+.progress li::before { content: counter(step) '. '; }
+.progress li[aria-current] { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--accent); }
+.stage { display: grid; gap: 1rem; }
+fieldset { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem 0.9rem 0.75rem; margin: 0; background: var(--card); }
+/* a floated legend sits inside the box, so a long question wrapping on a phone never runs through the border */
+legend { font-weight: 600; float: left; width: 100%; padding: 0; margin: 0 0 0.25rem; }
+legend + * { clear: both; }
+.choice { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; margin: 0.15rem 0; min-height: 2.25rem; }
+.choice input { width: 1.25rem; height: 1.25rem; flex: none; }
+.row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; }
+.balance { font-family: ui-monospace, Consolas, monospace; background: #1a1a1a; color: #7CFC9A; padding: 0.35rem 0.7rem; border-radius: 0.3rem; font-size: 1.1rem; }
+.note-text { display: block; min-height: 1.25rem; color: var(--ink); font-size: 0.9rem; margin-top: 0.25rem; }
+.buttons, .nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nav { justify-content: space-between; margin-top: 0.5rem; }
+.flask-fill { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.flask-fill .buttons { flex: 1 1 14rem; }
+.bench { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.apparatus-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+.apparatus { height: auto; max-width: 100%; }
+.apparatus.burette { width: 7.5rem; }
+.apparatus.flask { width: 8.5rem; }
+.apparatus.volumetric { width: 18rem; max-width: 100%; }
+.controls p { margin: 0.25rem 0; }
+.table-wrap { overflow-x: auto; }
+table.results { border-collapse: collapse; width: 100%; background: var(--card); }
+table.results th, table.results td { border: 1px solid var(--line); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+table.results input { width: 100%; min-width: 5rem; }
+.field.wide { max-width: 40rem; }
+textarea { width: 100%; font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--card); color: var(--ink); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 40rem) {
+  .bench { grid-template-columns: 1fr; }
+  .apparatus.burette { width: 6rem; }
+  .apparatus.flask { width: 7rem; }
+}
+
+/* ---- review ---- */
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.decision { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: 0.4rem; padding: 0.5rem 0.8rem; }
+.decision p { margin: 0.25rem 0; }
+.decision.kind-fault { border-left-color: #d55e00; }
+.decision.kind-harmless { border-left-color: #0072b2; }
+.decision.kind-fine { border-left-color: #009e73; }
+.badge { display: inline-block; padding: 0 0.5rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.85rem; font-weight: 600; }
+.carried { background: var(--notice); padding: 0.5rem 0.8rem; border-radius: 0.4rem; }
+table.summary { border-collapse: collapse; width: 100%; background: var(--card); }
+table.summary th, table.summary td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; }
+.review-step { margin: 1rem 0; }
+.teacher-values { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.4rem 1rem; }
+.teacher-values dt { font-weight: 600; }
+.teacher-values dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+@media print {
+  .topbar, .skip, button, .buttons, .nav { display: none !important; }
+  body { background: #ffffff; color: #000000; }
+  .notice { border: 1px solid #000000; background: none; }
+  .decision { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* ---- learn ---- */
+.coach { margin: 0.4rem 0 0; padding: 0.35rem 0.6rem; border-left: 4px solid var(--accent); background: var(--page); font-size: 0.95rem; min-height: 0; }
+.coach:empty { display: none; }
+.rhyme { font-size: 1.25rem; font-weight: 700; background: var(--notice); padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0; }
+.curve { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem; }
+.curve svg { width: 100%; height: auto; max-width: 36rem; }
+.curve-key { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.5rem 0 0; }
+.curve-key dt { font-weight: 600; }
+.curve-key dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+.steps-list { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.report-id { font-weight: 600; margin: 0.25rem 0 0.5rem; }
+table.readings { border-collapse: collapse; width: 100%; background: var(--card); }
+table.readings th, table.readings td { border: 1px solid var(--line); padding: 0.35rem 0.6rem; text-align: left; }
+.working { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 0.4rem; padding: 0.6rem 0.8rem; }
+/* Download-for-offline button, shown only when the lab is served from the web. */
+.offline-footer { max-width: 64rem; margin: 2rem auto 1rem; padding: 0 1rem; }
+.offline-banner { max-width: 64rem; margin: 0.5rem auto 0; }
+.offline-footer .aside, .offline-banner .aside { display: inline; margin-left: 0.4rem; }
+@media print { .offline-footer, .offline-banner { display: none; } }
+
+/* solubility.css */
+/* The solubility lab: spotting-tile grids, the test tube and the reagent shelf. */
+table.grid { border-collapse: collapse; background: var(--card); font-size: 0.9rem; }
+table.grid caption { text-align: left; font-weight: 600; padding: 0.3rem 0; }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 0.35rem; text-align: center; vertical-align: middle; min-width: 4.6rem; }
+table.grid thead th { font-weight: 600; font-size: 0.82rem; }
+table.grid tbody th { text-align: left; position: sticky; left: 0; background: var(--card); font-size: 0.85rem; min-width: 7rem; }
+table.grid select { font: inherit; padding: 0.3rem; min-height: 2.5rem; }
+table.grid button.mix { min-width: 3.5rem; }
+td.mixed .well { display: block; margin: 0 auto 0.15rem; }
+.cell-words { display: block; font-size: 0.78rem; line-height: 1.2; }
+table.compare td { font-size: 0.8rem; text-align: left; }
+table.compare td[data-match="no"] { outline: 2px solid #d55e00; outline-offset: -2px; }
+.match { display: block; font-weight: 600; }
+.ion sub, .ion sup { font-size: 0.7em; }
+.observation { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; max-width: 42rem; min-height: 1.5rem; }
+.tube-row { display: flex; gap: 1.2rem; align-items: flex-start; flex-wrap: wrap; }
+.shelf { flex: 1 1 18rem; }
+.shelf-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.rule-answer { background: var(--notice); padding: 0.4rem 0.6rem; border-radius: 0.4rem; margin: 0.3rem 0 0; }
+table.summary tr[data-right="false"] td:nth-child(2) { color: #d55e00; font-weight: 600; }
+
+</style>
+</head>
+<body data-mode="start">
+<a class="skip" href="#app">Skip to the lab</a>
+<main id="app" tabindex="-1"></main>
+<script>
+/* kit.js */
+// Small helpers shared by every lab: lab codes, safe storage, spreadsheet export, tiny DOM builder.
+(function () {
+  function normaliseCode(code) {
+    if (code === null || code === undefined) return '';
+    return String(code).trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  // FNV-1a over the UTF-16 units, then mixed, so any text (accents, emoji, 500 characters) gives a seed.
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 15; h = Math.imul(h, 2246822507);
+    h ^= h >>> 13; h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  // mulberry32: the same code always gives the same sequence, uniform in [0, 1).
+  function seededRandom(code) {
+    let a = hash(normaliseCode(code));
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Browser storage that never throws: if it is blocked (private windows, school settings) the page keeps
+  // working and simply forgets when it is closed.
+  const memory = {};
+  function storage() {
+    try {
+      return globalThis.localStorage || null;
+    } catch (error) {
+      return null;
+    }
+  }
+  function safeStore(namespace) {
+    const prefix = 'virtuallab:' + namespace + ':';
+    return {
+      get(key) {
+        const k = prefix + key;
+        try {
+          const s = storage();
+          const raw = s ? s.getItem(k) : null;
+          if (raw !== null && raw !== undefined) return JSON.parse(raw);
+        } catch (error) { /* fall through to memory */ }
+        return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : undefined;
+      },
+      set(key, value) {
+        const k = prefix + key;
+        memory[k] = value;
+        try {
+          const s = storage();
+          if (s) s.setItem(k, JSON.stringify(value));
+        } catch (error) { /* memory copy is enough */ }
+      },
+      remove(key) {
+        const k = prefix + key;
+        delete memory[k];
+        try {
+          const s = storage();
+          if (s) s.removeItem(k);
+        } catch (error) { /* nothing to do */ }
+      },
+    };
+  }
+
+  function csvCell(value) {
+    const text = value === null || value === undefined ? '' : String(value);
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+  function toCSV(rows) {
+    return rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  }
+
+  // Saves text as a file on the student's device. A byte-order mark makes Excel read accents correctly.
+  function download(filename, text, mime) {
+    const bom = /csv/.test(mime) ? '﻿' : '';
+    const blob = new Blob([bom + text], { type: mime + ';charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  // el('button', {class: 'x', onclick: fn}, 'text', childElement)
+  function el(tag, attributes, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes || {})) {
+      if (value === null || value === undefined || value === false) continue;
+      if (name.startsWith('on') && typeof value === 'function') node.addEventListener(name.slice(2), value);
+      else if (name === 'text') node.textContent = value;
+      else node.setAttribute(name, value === true ? '' : value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  // svg('rect', {x: 1, width: 10, fill: 'red'}, children...) builds an SVG element.
+  function svg(tag, attributes, ...children) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);   // xml-namespace: a name, not a request
+    for (const [name, value] of Object.entries(attributes || {})) {
+      if (value !== null && value !== undefined && value !== false) node.setAttribute(name, value === true ? '' : value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  // Served from the web, a lab offers a copy of itself that works offline. A browser ignores a download link that points
+  // to another site, so the Stage 6 site links to "<lab>/?download", which puts the button at the top as well.
+  function offlineName(path) {
+    const parts = String(path || '').split('/').filter(Boolean);
+    let name = parts.length ? parts[parts.length - 1] : 'virtual';
+    if (name === 'index.html' && parts.length > 1) name = parts[parts.length - 2];
+    name = name.replace(/\.html?$/i, '');
+    return (/lab$|curves$/.test(name) ? name : name + '-lab') + '.html';
+  }
+  function offerOfflineCopy() {
+    const where = globalThis.location;
+    if (!where || !/^https?:$/.test(where.protocol) || typeof fetch !== 'function') return;
+    const filename = offlineName(where.pathname);
+    function button() {
+      const status = el('span', { class: 'aside', role: 'status' });
+      const b = el('button', {
+        type: 'button',
+        class: 'offline-copy',
+        onclick: () => {
+          status.textContent = 'Preparing the file…';
+          fetch(where.pathname, { cache: 'no-cache' })
+            .then(response => { if (!response.ok) throw new Error(response.status); return response.text(); })
+            .then(text => { download(filename, text, 'text/html'); status.textContent = 'Saved as ' + filename + '. Open it in any browser, even without the internet.'; })
+            .catch(() => { status.textContent = 'That did not work. Use your browser\'s Save page (Ctrl+S) instead.'; });
+        },
+      }, 'Download this lab (works offline)');
+      return [b, ' ', status];
+    }
+    document.body.append(el('footer', { class: 'offline-footer' }, button()));
+    if (/(^|[?&])download\b/.test(where.search)) {
+      document.body.prepend(el('div', { class: 'notice offline-banner', role: 'region', 'aria-label': 'Download' },
+        el('strong', {}, 'Keep a copy of this lab. '), 'It is one file that works without the internet. ', button()));
+    }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', offerOfflineCopy);
+    else offerOfflineCopy();
+  }
+
+  globalThis.LabKit = { offlineName, normaliseCode, seededRandom, safeStore, toCSV, download, el, svg };
+})();
+
+/* chem.js */
+// Chemistry shared by the labs: molar masses, indicators, and acid-base titration curves.
+// Constants agree with the Stage 6 Science Companion site and NESA's data sheet.
+(function () {
+  // Relative atomic masses as printed on the site and the HSC data sheet.
+  const ATOMIC_MASS = {
+    H: 1.008, C: 12.01, N: 14.01, O: 16.00, Na: 22.99, Mg: 24.31, S: 32.07, Cl: 35.45,
+    K: 39.10, Ca: 40.08, Fe: 55.85, Cu: 63.55,
+  };
+
+  function parsePart(text) {
+    let i = 0;
+    const readNumber = () => {
+      const start = i;
+      while (i < text.length && /[0-9]/.test(text[i])) i++;
+      return i > start ? Number(text.slice(start, i)) : 1;
+    };
+    function group() {
+      const counts = {};
+      while (i < text.length && text[i] !== ')') {
+        if (text[i] === '(') {
+          i++;
+          const inner = group();
+          if (text[i] !== ')') throw new Error('Bad formula: a bracket is not closed');
+          i++;
+          const times = readNumber();
+          for (const [el, n] of Object.entries(inner)) counts[el] = (counts[el] || 0) + n * times;
+        } else if (/[A-Z]/.test(text[i])) {
+          let el = text[i++];
+          while (i < text.length && /[a-z]/.test(text[i])) el += text[i++];
+          counts[el] = (counts[el] || 0) + readNumber();
+        } else {
+          throw new Error('Bad formula: unexpected "' + text[i] + '"');
+        }
+      }
+      return counts;
+    }
+    const counts = group();
+    if (i < text.length) throw new Error('Bad formula: unexpected ")"');
+    return counts;
+  }
+
+  // "Na2CO3.10H2O" is the carbonate plus ten waters.
+  function molarMass(formula) {
+    if (typeof formula !== 'string' || !formula.trim()) throw new Error('Give a formula such as "NaOH"');
+    const total = {};
+    formula.trim().split(/[.·]/).forEach((part, index) => {
+      let coefficient = 1;
+      if (index > 0) {
+        const m = /^(\d+)(.*)$/.exec(part);
+        if (m) { coefficient = Number(m[1]); part = m[2]; }
+      }
+      for (const [el, n] of Object.entries(parsePart(part))) total[el] = (total[el] || 0) + n * coefficient;
+    });
+    let mass = 0;
+    for (const [el, n] of Object.entries(total)) {
+      if (!(el in ATOMIC_MASS)) throw new Error('Unknown element ' + el);
+      mass += ATOMIC_MASS[el] * n;
+    }
+    return mass;
+  }
+
+  // Colour-change ranges as on the site. Colours are for drawing; the words are always shown too.
+  const INDICATORS = {
+    methylOrange: { label: 'Methyl orange', low: 3.1, high: 4.4, acidWords: 'red', midWords: 'orange', baseWords: 'yellow', endWords: 'orange',
+                    acid: [214, 40, 40], base: [243, 201, 40] },
+    bromothymolBlue: { label: 'Bromothymol blue', low: 6.0, high: 7.6, acidWords: 'yellow', midWords: 'green', baseWords: 'blue', endWords: 'green',
+                       acid: [243, 214, 60], base: [40, 90, 200] },
+    phenolphthalein: { label: 'Phenolphthalein', low: 8.3, high: 10.0, acidWords: 'colourless', midWords: 'faint pink', baseWords: 'pink', endWords: 'colourless',
+                       acid: [242, 247, 252], base: [224, 58, 140] },
+  };
+
+  function indicator(name) {
+    if (!Object.prototype.hasOwnProperty.call(INDICATORS, name)) throw new Error('Unknown indicator ' + name);
+    return INDICATORS[name];
+  }
+
+  // The fraction in the base-form colour: 0.5 at the middle of the range, about 7% and 93% at its edges.
+  function baseFraction(name, pH) {
+    const ind = indicator(name);
+    const k = 2.2 / (ind.high - ind.low);
+    return 1 / (1 + Math.pow(10, ((ind.low + ind.high) / 2 - pH) * k));
+  }
+
+  function indicatorColour(name, pH) {
+    const ind = indicator(name);
+    if (typeof pH !== 'number' || !Number.isFinite(pH)) throw new Error('pH must be a number');
+    const f = baseFraction(name, pH);
+    const mix = ind.acid.map((a, i) => Math.round(a + (ind.base[i] - a) * f));
+    const words = f < 0.15 ? ind.acidWords : f > 0.85 ? ind.baseWords : ind.midWords;
+    return { css: 'rgb(' + mix.join(',') + ')', words, baseFraction: f };
+  }
+
+  const KW = 1.0e-14;
+  const KA1 = Math.pow(10, -6.35);    // carbonic acid, typical literature value
+  const KA2 = Math.pow(10, -10.33);   // hydrogencarbonate, typical literature value
+
+  // Solves the charge balance  cations + [H+] = anions + [OH-] + (carbonate species charge)  for pH.
+  // The left minus the right falls as pH rises, so bisection finds the single root.
+  function solvePH(cations, anions, carbonateTotal) {
+    const balance = pH => {
+      const h = Math.pow(10, -pH);
+      let weak = 0;
+      if (carbonateTotal) {
+        weak = carbonateTotal * (KA1 * h + 2 * KA1 * KA2) / (h * h + KA1 * h + KA1 * KA2);
+      }
+      return cations + h - KW / h - anions - weak;
+    };
+    let low = -1, high = 15;
+    for (let i = 0; i < 100; i++) {
+      const mid = (low + high) / 2;
+      if (balance(mid) > 0) low = mid; else high = mid;
+    }
+    return (low + high) / 2;
+  }
+
+  const positive = x => typeof x === 'number' && Number.isFinite(x) && x > 0;
+
+  // spec = {flask: {kind: 'strongBase'|'strongAcid'|'carbonate', concentration, volumeMl},
+  //         burette: {kind: 'strongAcid'|'strongBase', concentration}}   (concentrations in mol/L)
+  function titrationCurve(spec) {
+    const { flask, burette } = spec;
+    if (!positive(flask.concentration) || !positive(flask.volumeMl) || !positive(burette.concentration)) {
+      throw new Error('Concentrations and volumes must be positive numbers');
+    }
+    if (!['strongBase', 'strongAcid', 'carbonate'].includes(flask.kind) || !['strongAcid', 'strongBase'].includes(burette.kind)) {
+      throw new Error('That combination is not supported');
+    }
+    if (flask.kind === 'carbonate' && burette.kind !== 'strongAcid') throw new Error('That combination is not supported');
+
+    const flaskMol = flask.concentration * flask.volumeMl / 1000;
+    return function pH(addedMl) {
+      if (typeof addedMl !== 'number' || !Number.isFinite(addedMl) || addedMl < 0) {
+        throw new Error('The volume added must be zero or more');
+      }
+      const burMol = burette.concentration * addedMl / 1000;
+      const litres = (flask.volumeMl + addedMl) / 1000;
+      let cations = 0, anions = 0, carbonate = 0;
+      if (flask.kind === 'strongBase') cations += flaskMol;
+      else if (flask.kind === 'strongAcid') anions += flaskMol;
+      else { cations += 2 * flaskMol; carbonate = flaskMol / litres; }
+      if (burette.kind === 'strongAcid') anions += burMol; else cations += burMol;
+      return solvePH(cations / litres, anions / litres, carbonate);
+    };
+  }
+
+  // The volume at which the flask first shows the indicator's end-point colour (endWords), titrating a base with acid:
+  // methyl orange at its first orange, bromothymol blue at green, phenolphthalein when the pink has gone.
+  // Returns null if that colour is not reached within maxMl.
+  function endPointMl(curve, indicatorName, options) {
+    const maxMl = (options && options.maxMl) || 60;
+    const step = (options && options.stepMl) || 0.005;
+    const target = indicator(indicatorName).endWords;
+    const reached = v => indicatorColour(indicatorName, curve(v)).words === target;
+    if (reached(0)) return 0;
+    for (let v = step; v <= maxMl + 1e-9; v += step) {
+      if (reached(v)) {
+        let low = v - step, high = v;
+        for (let i = 0; i < 40; i++) {
+          const mid = (low + high) / 2;
+          if (reached(mid)) high = mid; else low = mid;
+        }
+        return high;
+      }
+    }
+    return null;
+  }
+
+  // Ka values as on the site's Acid Strength and Buffers page (25 °C).
+  const KA = { ethanoicAcid: 1.8e-5, ammonium: 5.6e-10 };
+
+  // An acid in the flask titrated with a base from the burette, either of which may be weak:
+  // spec = {acid: {strength: 'strong'|'weak', ka (if weak), concentration, volumeMl},
+  //         base: {strength: 'strong'|'weak', kaConjugate (Ka of BH+, if weak), concentration}}   (mol/L, mL)
+  // Charge balance: [Na+] + [BH+] + [H+] = [Cl-] + [A-] + [OH-], with [A-] = C·Ka/(Ka + [H+]) and
+  // [BH+] = C·[H+]/([H+] + Ka(BH+)). The left minus the right falls as pH rises, so bisection finds the root.
+  function acidBaseCurve(spec) {
+    const { acid, base } = spec || {};
+    if (!acid || !base || !positive(acid.concentration) || !positive(acid.volumeMl) || !positive(base.concentration)) {
+      throw new Error('Concentrations and volumes must be positive numbers');
+    }
+    if (!['strong', 'weak'].includes(acid.strength) || !['strong', 'weak'].includes(base.strength)) {
+      throw new Error('Strength must be strong or weak');
+    }
+    if (acid.strength === 'weak' && !positive(acid.ka)) throw new Error('A weak acid needs its Ka');
+    if (base.strength === 'weak' && !positive(base.kaConjugate)) throw new Error('A weak base needs the Ka of its conjugate acid');
+    const acidMol = acid.concentration * acid.volumeMl / 1000;
+    return function pH(addedMl) {
+      if (typeof addedMl !== 'number' || !Number.isFinite(addedMl) || addedMl < 0) {
+        throw new Error('The volume added must be zero or more');
+      }
+      const litres = (acid.volumeMl + addedMl) / 1000;
+      const ca = acidMol / litres, cb = base.concentration * addedMl / 1000 / litres;
+      const balance = p => {
+        const h = Math.pow(10, -p);
+        const plus = (base.strength === 'strong' ? cb : cb * h / (h + base.kaConjugate)) + h;
+        const minus = (acid.strength === 'strong' ? ca : ca * acid.ka / (acid.ka + h)) + KW / h;
+        return plus - minus;
+      };
+      let low = -1, high = 15;
+      for (let i = 0; i < 100; i++) {
+        const mid = (low + high) / 2;
+        if (balance(mid) > 0) low = mid; else high = mid;
+      }
+      return (low + high) / 2;
+    };
+  }
+
+  // For a rising curve (base added to acid): the volume at which the indicator first shows a change from its starting
+  // colour (methyl orange's first orange, bromothymol blue's first green, phenolphthalein's first faint pink), and the
+  // volume at which it reaches its final colour. Either is null if not reached within maxMl.
+  function colourChangeMl(curve, indicatorName, options) {
+    const maxMl = (options && options.maxMl) || 50;
+    const step = (options && options.stepMl) || 0.005;
+    const ind = indicator(indicatorName);
+    const words = v => indicatorColour(indicatorName, curve(v)).words;
+    const firstWords = words(0);
+    const find = test => {
+      if (test(0)) return 0;
+      for (let v = step; v <= maxMl + 1e-9; v += step) {
+        if (test(v)) {
+          let low = v - step, high = v;
+          for (let i = 0; i < 40; i++) {
+            const mid = (low + high) / 2;
+            if (test(mid)) high = mid; else low = mid;
+          }
+          return high;
+        }
+      }
+      return null;
+    };
+    return { first: find(v => words(v) !== firstWords), full: find(v => words(v) === ind.baseWords) };
+  }
+
+  globalThis.Chem = { ATOMIC_MASS, molarMass, INDICATORS, indicatorColour, titrationCurve, endPointMl, KA, acidBaseCurve, colourChangeMl };
+})();
+
+/* bench.js */
+// The apparatus, drawn as inline SVG. Each function takes plain numbers and returns an element, so Learn and
+// Perform draw the same bench. Nothing here knows about right or wrong.
+(function () {
+  const { svg } = LabKit;
+  const INK = '#1a1a1a';
+  const GLASS = '#e8f1f8';
+  const WATER = '#cfe6f5';
+
+  const ZOOM = '#0072b2';   // the dashed "zoomed in" marker (site blue)
+
+  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+
+  // The conical flask outline and its liquid, in the flask's own coordinates (x 16–124, y 10–158).
+  const FLASK = 'M56 10 L84 10 L84 60 L118 140 Q124 158 106 158 L34 158 Q16 158 22 140 L56 60 Z';
+  const LIQUID = 'M40 108 L100 108 L118 140 Q124 158 106 158 L34 158 Q16 158 22 140 Z';
+
+  // A small magnifying glass, centred on (cx, cy).
+  function magnifier(cx, cy) {
+    return svg('g', { 'aria-hidden': 'true' },
+      svg('circle', { cx, cy, r: 6, fill: '#ffffff', stroke: ZOOM, 'stroke-width': 2 }),
+      svg('line', { x1: cx + 4.2, y1: cy + 4.2, x2: cx + 10, y2: cy + 10, stroke: ZOOM, 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+  }
+
+  // A 50 mL burette. readingMl is the reading at the bottom of the meniscus; liquid fills below it.
+  // With flaskColourCss, a small conical flask on a white tile sits under the tip, circled as the flask
+  // that flaskView shows zoomed in.
+  function buretteView(readingMl, flaskColourCss) {
+    const top = 20, bottom = 300, height = bottom - top;
+    const y = ml => top + (clamp(ml, 0, 50) / 50) * height;
+    const level = y(readingMl);
+    const marks = [];
+    for (let ml = 0; ml <= 50; ml += 1) {
+      const long = ml % 10 === 0, mid = ml % 5 === 0;
+      marks.push(svg('line', { x1: 52, x2: long ? 36 : mid ? 42 : 46, y1: y(ml), y2: y(ml), stroke: INK, 'stroke-width': long ? 1.6 : 1 }));
+      if (long) marks.push(svg('text', { x: 32, y: y(ml) + 4, 'text-anchor': 'end', 'font-size': 12, fill: INK }, String(ml)));
+    }
+    // The small flask under the tip: the flask outline scaled down, its neck around the burette tip.
+    const s = 0.36, fx = 60 - 70 * s, fy = 324 - 10 * s;            // flask centre x 70 -> tip x 60; neck top y 324
+    const flaskBottom = fy + 158 * s, zoomY = fy + 95 * s, zoomR = 34;
+    const small = flaskColourCss ? [
+      svg('rect', { x: 28, y: flaskBottom + 1, width: 64, height: 5, fill: '#ffffff', stroke: '#999' }),
+      svg('g', { transform: `translate(${fx} ${fy}) scale(${s})` },
+        svg('path', { d: FLASK, fill: GLASS, stroke: 'none' }),
+        svg('path', { d: LIQUID, fill: flaskColourCss, stroke: 'none' }),
+        svg('path', { d: FLASK, fill: 'none', stroke: INK, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' })),
+      svg('circle', { cx: 60, cy: zoomY, r: zoomR, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      svg('line', { x1: 60 + zoomR, y1: zoomY, x2: 138, y2: zoomY, stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(60 + zoomR * 0.72, zoomY - zoomR * 0.72),
+    ] : [];
+    const height2 = flaskColourCss ? 400 : 350;
+    return svg('svg', { viewBox: `0 0 140 ${height2}`, class: 'apparatus burette' + (flaskColourCss ? ' with-flask' : ''), role: 'img',
+      'aria-label': flaskColourCss ? 'Burette, with its tip in the neck of a conical flask on a white tile. The flask is circled: the picture beside it is a zoomed-in view of it.' : 'Burette' },
+      svg('rect', { x: 52, y: top, width: 16, height, fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+      svg('rect', { x: 53, y: level, width: 14, height: bottom - level, fill: WATER }),
+      svg('line', { x1: 53, x2: 67, y1: level, y2: level, stroke: INK, 'stroke-width': 1.5 }),
+      ...marks,
+      svg('rect', { x: 46, y: bottom, width: 28, height: 10, rx: 3, fill: '#888', stroke: INK }),
+      ...small,
+      svg('path', { d: 'M56 310 L64 310 L61 330 L59 330 Z', fill: GLASS, stroke: INK, 'stroke-width': 1.2 }));
+  }
+
+  // A conical flask on a white tile; the liquid colour comes from the indicator. With zoomed set, it is framed
+  // and labelled as the zoomed-in view of the small flask under the burette.
+  function flaskView(colourCss, zoomed) {
+    const frame = zoomed ? [
+      svg('rect', { x: 3, y: 3, width: 134, height: 206, rx: 10, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(18, 20),
+      svg('text', { x: 34, y: 24, 'font-size': 12, 'font-weight': 'bold', fill: ZOOM }, 'Zoomed in'),
+    ] : [];
+    const dy = zoomed ? 26 : 0;
+    return svg('svg', { viewBox: `0 0 140 ${zoomed ? 212 : 190}`, class: 'apparatus flask' + (zoomed ? ' zoomed' : ''), role: 'img',
+      'aria-label': zoomed ? 'Zoomed-in view of the conical flask under the burette, on a white tile, so you can see the colour' : 'Conical flask on a white tile' },
+      ...frame,
+      svg('g', { transform: `translate(0 ${dy})` },
+        svg('rect', { x: 10, y: 160, width: 120, height: 14, fill: '#ffffff', stroke: '#999' }),
+        svg('path', { d: FLASK, fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+        svg('path', { d: LIQUID, fill: colourCss, stroke: 'none' }),
+        svg('path', { d: FLASK, fill: 'none', stroke: INK, 'stroke-width': 1.5 })));
+  }
+
+  // A concave meniscus across a tube from x1 to x2: the liquid climbs the glass at the edges, so the BOTTOM of the
+  // curve (at y) is where the volume is read. depth is how far the edges rise above the bottom.
+  const meniscus = (x1, x2, y, depth) => `M${x1} ${y - depth} Q${x1 + 1} ${y} ${(x1 + x2) / 2} ${y} Q${x2 - 1} ${y} ${x2} ${y - depth}`;
+
+  // The 250 mL volumetric flask. levelMl is the volume in it (the mark is at 250 mL), drawn at ten pixels per
+  // millilitre in the neck. Beside it, a zoomed-in view of the neck around the etched mark shows the curved
+  // meniscus at twenty-five pixels per millilitre, so a student can bring its bottom onto the mark drop by drop.
+  // With stoppered set, a stopper sits in the neck.
+  function volumetricView(levelMl, stoppered) {
+    const markY = 60, perMl = 10;
+    const level = isFinite(levelMl) ? levelMl : 0;
+    const surface = clamp(markY - (level - 250) * perMl, 24, 150);
+    const inNeck = surface > 24 && surface < 150;
+
+    // The zoom window: the neck from 1.6 mL under the mark to 1.6 mL over it.
+    const zx = 178, zw = 100, zTop = 34, zBottom = 194, zMid = (zTop + zBottom) / 2, zPerMl = 25;
+    const zSurface = zMid - (level - 250) * zPerMl;
+    const nx1 = zx + 22, nx2 = zx + zw - 22;                                  // the neck's walls in the zoom
+    const zClipped = clamp(zSurface, zTop - 10, zBottom + 10);
+    const zoomCx = 80, zoomR = 20;
+
+    const stopper = stoppered ? [
+      svg('path', { d: 'M67 30 L93 30 L91 6 L69 6 Z', fill: '#d9d9d9', stroke: INK, 'stroke-width': 1.3 }),
+      svg('rect', { x: 63, y: 0.8, width: 34, height: 6, rx: 2, fill: '#bfbfbf', stroke: INK, 'stroke-width': 1.3 }),
+    ] : [];
+
+    return svg('svg', { viewBox: '0 0 290 262', class: 'apparatus volumetric', role: 'img',
+      'aria-label': `Volumetric flask, 250 mL, with its mark on the neck${stoppered ? ', stoppered' : ''}. Beside it, a zoomed-in view of the neck shows the curved meniscus and the mark.` },
+      defs(),
+      // the whole flask
+      svg('path', { d: 'M65 20 L65 150 Q20 170 20 215 Q20 250 80 250 Q140 250 140 215 Q140 170 95 150 L95 20 Z', fill: GLASS, stroke: INK, 'stroke-width': 1.5 }),
+      svg('path', { d: `M65.7 ${surface} L94.3 ${surface} L94.3 150 Q139 170 139 215 Q139 249 80 249 Q21 249 21 215 Q21 170 65.7 150 Z`, fill: WATER, stroke: 'none' }),
+      inNeck ? svg('path', { d: meniscus(65.7, 94.3, surface, 2.5), fill: WATER, stroke: INK, 'stroke-width': 1.2 }) : null,
+      svg('line', { x1: 60, x2: 100, y1: markY, y2: markY, stroke: MARK, 'stroke-width': 1.6 }),
+      svg('text', { x: 26, y: markY + 4, 'font-size': 11, fill: INK, 'text-anchor': 'end' }, '250'),
+      svg('text', { x: 26, y: markY + 16, 'font-size': 11, fill: INK, 'text-anchor': 'end' }, 'mL'),
+      ...stopper,
+      // where the zoom looks, and the line out to it
+      svg('circle', { cx: zoomCx, cy: markY, r: zoomR, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      svg('line', { x1: zoomCx + zoomR, y1: markY, x2: zx, y2: markY, stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      // the zoomed-in neck
+      svg('g', { 'clip-path': 'url(#neck-zoom)' },
+        svg('rect', { x: zx, y: zTop, width: zw, height: zBottom - zTop, fill: '#ffffff' }),
+        svg('rect', { x: nx1, y: zTop - 20, width: nx2 - nx1, height: zBottom - zTop + 40, fill: GLASS }),
+        zClipped < zBottom + 10 ? svg('path', {
+          d: `${meniscus(nx1, nx2, zClipped, 12)} L${nx2} ${zBottom + 20} L${nx1} ${zBottom + 20} Z`, fill: WATER, stroke: 'none' }) : null,
+        // the etched ring: at eye level its front and back line up, so it looks like one straight line
+        svg('line', { x1: nx1, x2: nx2, y1: zMid, y2: zMid, stroke: MARK, 'stroke-width': 2 }),
+        zSurface > zTop - 10 && zSurface < zBottom + 10 ? svg('path', { d: meniscus(nx1, nx2, zSurface, 12), fill: 'none', stroke: INK, 'stroke-width': 1.6 }) : null,
+        svg('line', { x1: nx1, x2: nx1, y1: zTop - 20, y2: zBottom + 20, stroke: INK, 'stroke-width': 1.6 }),
+        svg('line', { x1: nx2, x2: nx2, y1: zTop - 20, y2: zBottom + 20, stroke: INK, 'stroke-width': 1.6 })),
+      svg('rect', { x: zx, y: zTop, width: zw, height: zBottom - zTop, rx: 10, fill: 'none', stroke: ZOOM, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }),
+      magnifier(zx + 12, zTop - 14),
+      svg('text', { x: zx + 26, y: zTop - 10, 'font-size': 12, 'font-weight': 'bold', fill: ZOOM }, 'Zoomed in'),
+      svg('text', { x: zx + zw / 2, y: zBottom + 18, 'font-size': 11, fill: INK, 'text-anchor': 'middle' }, 'The neck, with your'),
+      svg('text', { x: zx + zw / 2, y: zBottom + 32, 'font-size': 11, fill: INK, 'text-anchor': 'middle' }, 'eye level with the mark'));
+  }
+
+  const MARK = '#b3002d';
+  // The zoom window's clip (a screen shows only one volumetric flask at a time).
+  function defs() {
+    return svg('defs', {}, svg('clipPath', { id: 'neck-zoom' }, svg('rect', { x: 178, y: 34, width: 100, height: 160, rx: 10 })));
+  }
+
+  globalThis.Bench = { buretteView, flaskView, volumetricView };
+})();
+
+/* calc.js */
+// Reading what a student types in a number box. One function decides, so every box behaves the same way.
+(function () {
+  const UNITS = /\s*(?:mol\s*\/\s*l|mol\s*l\s*\^?\s*[-−–]\s*1|mol\s*l⁻¹|mol\s*per\s*l|ml|g|m)\s*$/i;
+
+  // -> {empty: true} for a blank box, {invalid: true} if it isn't a usable number, else {value}.
+  function parseNumber(text, options) {
+    const allowZero = Boolean(options && options.allowZero);
+    let t = String(text === null || text === undefined ? '' : text).trim();
+    if (t === '') return { empty: true };
+    t = t.replace(UNITS, '').trim();
+    if (!/^[0-9]*[.,]?[0-9]+(?:e[+-]?[0-9]+)?$|^[0-9]+[.,]$/i.test(t)) return { invalid: true };
+    const value = Number(t.replace(',', '.'));
+    if (!Number.isFinite(value) || value < 0 || (value === 0 && !allowZero)) return { invalid: true };
+    return { value };
+  }
+
+  globalThis.Calc = { parseNumber };
+})();
+
+/* model.js */
+// The solubility lab's chemistry: what forms when two ions meet, the two grids (Year 11 and Year 12), the unknown
+// solution for a lab code, and a test tube that reagents are added to one at a time.
+//
+// Results are for about 0.1 mol/L solutions mixed drop for drop (so about 0.05 mol/L of each ion after mixing).
+// "faint" marks the slightly soluble salts, where Q only just passes Ksp (NESA data sheet values), so a little solid
+// forms, often slowly: Ca(OH)2 (Ksp 5.02e-6), CaSO4 (4.93e-5) and Ag2SO4 (1.20e-5). Silver acetate (about 0.06 mol/L
+// saturated) stays dissolved at these concentrations. Colours are as usually described in school texts, and are
+// always given in words as well as drawn.
+(function () {
+  const CATIONS = {
+    ag: { name: 'silver', ion: 'Ag+', solution: 'colourless' },
+    ba: { name: 'barium', ion: 'Ba2+', solution: 'colourless' },
+    ca: { name: 'calcium', ion: 'Ca2+', solution: 'colourless' },
+    cu: { name: 'copper(II)', ion: 'Cu2+', solution: 'blue' },
+    fe2: { name: 'iron(II)', ion: 'Fe2+', solution: 'pale green' },
+    fe3: { name: 'iron(III)', ion: 'Fe3+', solution: 'yellow-orange' },
+  };
+  const ANIONS = {
+    cl: { name: 'chloride', ion: 'Cl-' },
+    br: { name: 'bromide', ion: 'Br-' },
+    i: { name: 'iodide', ion: 'I-' },
+    oh: { name: 'hydroxide', ion: 'OH-' },
+    ac: { name: 'acetate', ion: 'CH3COO-' },
+    co3: { name: 'carbonate', ion: 'CO3^2-' },
+    so4: { name: 'sulfate', ion: 'SO4^2-' },
+    po4: { name: 'phosphate', ion: 'PO4^3-' },
+  };
+
+  // kind: 'solid' (a precipitate), 'faint' (a little solid, slowly), 'none', or 'redox' / 'complex' (a coloured
+  // solution from a reaction that isn't (only) a precipitation).
+  const solid = (colour, formula, extra) => ({ kind: 'solid', colour, formula, extra: extra || '' });
+  const faint = (formula, ksp) => ({ kind: 'faint', colour: 'white', formula, ksp });
+  const NONE = { kind: 'none' };
+  const TABLE = {
+    ag: { cl: solid('white', 'AgCl'), br: solid('cream', 'AgBr'), i: solid('pale yellow', 'AgI'), oh: solid('brown', 'Ag2O'),
+          ac: NONE, co3: solid('pale yellow-white', 'Ag2CO3'), so4: faint('Ag2SO4', 1.20e-5), po4: solid('yellow', 'Ag3PO4') },
+    ba: { cl: NONE, br: NONE, i: NONE, oh: NONE, ac: NONE, co3: solid('white', 'BaCO3'), so4: solid('white', 'BaSO4'), po4: solid('white', 'Ba3(PO4)2') },
+    ca: { cl: NONE, br: NONE, i: NONE, oh: faint('Ca(OH)2', 5.02e-6), ac: NONE, co3: solid('white', 'CaCO3'), so4: faint('CaSO4', 4.93e-5),
+          po4: solid('white', 'Ca3(PO4)2') },
+    cu: { cl: NONE, br: NONE, i: { kind: 'redox', colour: 'brown', formula: 'CuI', solidColour: 'off-white' }, oh: solid('pale blue', 'Cu(OH)2'),
+          ac: NONE, co3: solid('blue-green', 'CuCO3'), so4: NONE, po4: solid('pale blue', 'Cu3(PO4)2') },
+    fe2: { cl: NONE, br: NONE, i: NONE, oh: solid('dark green', 'Fe(OH)2', 'It slowly turns orange-brown at the surface.'), ac: NONE,
+           co3: solid('pale green-grey', 'FeCO3'), so4: NONE, po4: solid('pale green-white', 'Fe3(PO4)2') },
+    fe3: { cl: NONE, br: NONE, i: { kind: 'redox', colour: 'brown' }, oh: solid('red-brown', 'Fe(OH)3'),
+           ac: { kind: 'complex', colour: 'deep red' }, co3: solid('red-brown', 'Fe(OH)3', 'Bubbles of gas form as well.'), so4: NONE,
+           po4: solid('pale yellow-white', 'FePO4') },
+  };
+
+  function mix(cation, anion) {
+    const r = TABLE[cation][anion];
+    return { cation, anion, ...r, words: wordsFor(r) };
+  }
+  function wordsFor(r) {
+    if (r.kind === 'solid') return `A ${r.colour} precipitate forms.` + (r.extra ? ' ' + r.extra : '');
+    if (r.kind === 'faint') return 'A faint white cloudiness forms slowly.';
+    if (r.kind === 'redox') return r.solidColour ? `The mixture turns brown, and an ${r.solidColour} solid settles.` : 'The solution turns brown. No solid forms.';
+    if (r.kind === 'complex') return 'The solution turns deep red. No solid forms.';
+    return 'No change: no precipitate forms.';
+  }
+  const shortWords = r => r.kind === 'solid' ? `${r.colour} precipitate` : r.kind === 'faint' ? 'faint white' : r.kind === 'redox' ? 'turns brown'
+    : r.kind === 'complex' ? 'turns deep red' : 'no change';
+  const precipitates = r => r.kind === 'solid' || r.kind === 'faint' || (r.kind === 'redox' && Boolean(r.solidColour));
+
+  // What the site's solubility rules (Year 11 Classifying reactions; Year 12 Solution equilibria) say.
+  function rulesSay(cation, anion) {
+    if (anion === 'ac') return 'soluble';
+    if (['cl', 'br', 'i'].includes(anion)) return cation === 'ag' ? 'insoluble' : 'soluble';
+    if (anion === 'so4') return cation === 'ag' ? 'slightly soluble' : ['ba', 'ca'].includes(cation) ? 'insoluble' : 'soluble';
+    if (anion === 'oh') return cation === 'ba' ? 'soluble' : cation === 'ca' ? 'slightly soluble' : 'insoluble';
+    return 'insoluble';   // carbonates and phosphates: none of these cations is Group 1 or ammonium
+  }
+
+  // The two grids, with the solutions the site's practicals name.
+  const GRIDS = {
+    predict: {
+      title: 'Predicting precipitates',
+      cations: [['ag', 'Silver nitrate'], ['ba', 'Barium nitrate'], ['cu', 'Copper(II) sulfate'], ['fe3', 'Iron(III) chloride'], ['ca', 'Calcium chloride']],
+      anions: [['oh', 'Sodium hydroxide'], ['co3', 'Sodium carbonate'], ['cl', 'Sodium chloride'], ['so4', 'Sodium sulfate']],
+    },
+    rules: {
+      title: 'Constructing solubility rules',
+      cations: [['ba', 'Barium nitrate'], ['ca', 'Calcium nitrate'], ['ag', 'Silver nitrate'], ['cu', 'Copper(II) nitrate'], ['fe2', 'Iron(II) sulfate'], ['fe3', 'Iron(III) nitrate']],
+      anions: [['cl', 'Sodium chloride'], ['br', 'Sodium bromide'], ['i', 'Sodium iodide'], ['oh', 'Sodium hydroxide'], ['ac', 'Sodium acetate'],
+               ['co3', 'Sodium carbonate'], ['so4', 'Sodium sulfate'], ['po4', 'Sodium phosphate']],
+    },
+  };
+
+  // ---- the unknown -------------------------------------------------------------------------------------------
+  // The unknown is a solution, so its two ions must stay dissolved together (and not react).
+  const PAIRS = [];
+  for (const c of Object.keys(CATIONS)) for (const a of Object.keys(ANIONS)) if (TABLE[c][a].kind === 'none') PAIRS.push([c, a]);
+
+  function unknownFor(code) {
+    const random = LabKit.seededRandom(LabKit.normaliseCode(code) + ':unknown');
+    // pick the cation first, evenly, so silver (one possible pair) comes up as often as the others
+    const cations = Object.keys(CATIONS);
+    const cation = cations[Math.floor(random() * cations.length)];
+    const options = PAIRS.filter(p => p[0] === cation).map(p => p[1]);
+    return { cation, anion: options[Math.floor(random() * options.length)] };
+  }
+
+  // ---- a test tube -------------------------------------------------------------------------------------------
+  const REAGENTS = {
+    hno3: { name: 'dilute nitric acid', acid: true },
+    hcl: { name: 'dilute hydrochloric acid', acid: true, anion: 'cl' },
+    h2so4: { name: 'dilute sulfuric acid', acid: true, anion: 'so4' },
+    naoh: { name: 'sodium hydroxide solution', anion: 'oh' },
+    bano3: { name: 'barium nitrate solution', cation: 'ba' },
+    agno3: { name: 'silver nitrate solution', cation: 'ag' },
+    indicator: { name: 'universal indicator' },
+  };
+  const ACID_REMOVES = ['oh', 'co3', 'po4'];   // in acid these are gone (OH-, CO3^2- as CO2) or don't precipitate (PO4^3-)
+
+  function newTube(unknown) {
+    return { cations: [unknown.cation], anions: [unknown.anion], acid: false, solids: [], colour: CATIONS[unknown.cation].solution,
+             added: [], warmed: false };
+  }
+
+  function pHOf(tube) {
+    if (tube.acid) return 1;
+    if (tube.anions.includes('oh')) return 13;
+    if (tube.cations.includes('fe3')) return 2;
+    if (tube.cations.includes('cu') || tube.cations.includes('fe2')) return 5;
+    if (tube.anions.includes('ac')) return 8;
+    return 7;
+  }
+  const INDICATOR = [[2, 'red'], [4, 'orange'], [6, 'yellow'], [7.5, 'green'], [9, 'blue-green'], [11, 'blue'], [Infinity, 'purple']];
+  const indicatorColour = pH => INDICATOR.find(([upTo]) => pH <= upTo)[1];
+
+  // Adds a reagent and returns the observations, in words, in the order they'd be seen. Changes the tube.
+  function addReagent(tube, key) {
+    const r = REAGENTS[key];
+    const seen = [];
+    tube.added.push(key);
+    if (key === 'indicator') {
+      const pH = pHOf(tube);
+      tube.indicator = indicatorColour(pH);
+      return [`The indicator turns ${tube.indicator} (about pH ${pH}).`];
+    }
+    if (r.acid) {
+      tube.acid = true;
+      if (tube.anions.includes('co3')) seen.push('Bubbles of gas form.');
+      const before = tube.solids.length;
+      tube.solids = tube.solids.filter(s => !ACID_REMOVES.includes(s.anion));
+      if (tube.solids.length < before) seen.push('The precipitate dissolves.');
+      tube.anions = tube.anions.filter(a => !['oh', 'co3'].includes(a));
+    }
+    if (key === 'naoh') tube.acid = false;          // added until the mixture is basic
+    if (r.cation && !tube.cations.includes(r.cation)) tube.cations.push(r.cation);
+    if (r.anion && !tube.anions.includes(r.anion)) tube.anions.push(r.anion);
+    for (const c of tube.cations) {
+      for (const a of tube.anions) {
+        if (tube.solids.some(s => s.cation === c && s.anion === a) || (tube.done || []).includes(c + a)) continue;
+        if (tube.acid && ACID_REMOVES.includes(a)) continue;
+        const m = mix(c, a);
+        if (m.kind === 'none') continue;
+        tube.done = [...(tube.done || []), c + a];
+        if (precipitates(m)) tube.solids.push({ cation: c, anion: a, colour: m.solidColour || m.colour });
+        if (m.kind === 'redox' || m.kind === 'complex') tube.colour = m.colour;
+        seen.push(m.words);
+      }
+    }
+    if (!seen.length) seen.push('No visible change.');
+    return seen;
+  }
+
+  // Tests on a fresh sample of the unknown that don't add a reagent to the tube.
+  const FLAME = { ag: 'no clear colour', ba: 'pale (apple) green', ca: 'orange-red', cu: 'blue-green', fe2: 'no clear colour (a few orange sparks)',
+                  fe3: 'no clear colour (a few orange sparks)' };
+  const flameTest = unknown => `The flame turns ${FLAME[unknown.cation]}.`.replace('turns no clear colour', 'shows no clear colour');
+  function warmAndSmell(tube) {
+    tube.warmed = true;
+    if (tube.anions.includes('ac') && tube.acid) return 'A vinegar smell (ethanoic acid).';
+    if (tube.anions.includes('ac')) return 'Almost no smell.';
+    return 'No smell.';
+  }
+
+  // A sequence that identifies any unknown: the site's cation flow chart, then the anion tests.
+  const MODEL_SEQUENCE = [
+    'Look at the colour of the solution (blue: copper(II); pale green: iron(II); yellow-orange: iron(III)).',
+    'Cation: add dilute hydrochloric acid. A white precipitate means silver.',
+    'If none: add dilute sulfuric acid to a fresh sample. A white precipitate means barium (a pale green flame confirms it).',
+    'If none: add sodium hydroxide to a fresh sample. Blue: copper(II); dark green: iron(II); red-brown: iron(III); faint white: calcium (an orange-red flame confirms it).',
+    'Anion: test the pH with universal indicator. Well above 7 means hydroxide.',
+    'Acidify a fresh sample with dilute nitric acid, then add silver nitrate: white, cream or pale yellow means chloride, bromide or iodide.',
+    'Acidify a fresh sample with dilute nitric acid, then add barium nitrate: white means sulfate.',
+    'Acidify a fresh sample, warm it gently and waft: a vinegar smell means acetate.',
+  ];
+
+  globalThis.SolModel = { CATIONS, ANIONS, TABLE, GRIDS, PAIRS, REAGENTS, mix, shortWords, precipitates, rulesSay, unknownFor, newTube, addReagent,
+                          pHOf, indicatorColour, flameTest, warmAndSmell, MODEL_SEQUENCE };
+})();
+
+/* ui.js */
+// The solubility lab's screens: start, the two spotting-tile grids (#predict for Year 11, #rules for Year 12),
+// the unknown solution (#unknown, Year 12 Part B) and the teacher view (#teacher).
+// In the unknown, nothing on screen depends on whether a test was a good choice until the answer is submitted:
+// the student only ever sees what they would see in the tube.
+(function () {
+  const { el, svg } = LabKit;
+  const SITE = 'https://senior-science-website.pages.dev/chemistry/'; // site-link
+  const LINKS = {
+    predict: 'year-11/chemical-reactions/classifying-chemical-reactions/#practical-2-predicting-precipitates-with-the-solubility-rules',
+    rules: 'year-12/equilibrium/solution-equilibria/#part-a-constructing-solubility-rules',
+    unknown: 'year-12/equilibrium/solution-equilibria/#part-b-identifying-two-unknown-ions',
+  };
+  const M = SolModel;
+
+  // Drawn colours for what the student sees (always given in words as well).
+  const PAINT = {
+    white: '#f7f7f7', cream: '#efe2bd', 'pale yellow': '#f2e68c', yellow: '#efcf2f', 'pale yellow-white': '#f5efc9', brown: '#6e4426',
+    'red-brown': '#a3502a', 'pale blue': '#a9d8f2', 'blue-green': '#3b9e95', 'dark green': '#3f5a33', 'pale green-grey': '#b7c4a6',
+    'pale green-white': '#e4edd6', 'off-white': '#ece6da', 'deep red': '#8e1b1b',
+    colourless: '#eaf4fb', blue: '#4f9fe0', 'pale green': '#cfe9bd', 'yellow-orange': '#e6a33c',
+    red: '#d1352b', orange: '#ec8a25', green: '#3c9a48', purple: '#6c3c9c',
+  };
+  function ion(text) {                                  // Ag+ -> Ag<sup>+</sup>, CO3^2- -> CO<sub>3</sub><sup>2-</sup>
+    const span = el('span', { class: 'ion' });
+    const m = text.match(/^(.*?)\^?(\d?[+-])$/);
+    const body = m ? m[1] : text, charge = m ? m[2] : '';
+    body.split(/(\d+)/).forEach((part, i) => { if (part) span.append(i % 2 ? el('sub', {}, part) : part); });
+    if (charge) span.append(el('sup', {}, charge.replace('-', '−')));
+    return span;
+  }
+
+  // ---- drawings -------------------------------------------------------------------------------------------------
+  function well(result) {
+    const liquid = result.kind === 'redox' || result.kind === 'complex' ? PAINT[result.colour] : '#eaf4fb';
+    const solidColour = result.kind === 'redox' ? result.solidColour : result.colour;
+    const dots = [];
+    if (M.precipitates(result)) {
+      const n = result.kind === 'faint' ? 5 : 16;
+      for (let k = 0; k < n; k++) {
+        const angle = k * 2.399, r = 3 + (k * 7) % 11;
+        dots.push(svg('circle', { cx: 22 + r * Math.cos(angle), cy: 22 + r * Math.sin(angle), r: result.kind === 'faint' ? 1.6 : 2.6,
+                                  fill: PAINT[solidColour], stroke: '#888', 'stroke-width': 0.4 }));
+      }
+    }
+    return svg('svg', { viewBox: '0 0 44 44', width: 44, height: 44, 'aria-hidden': 'true', class: 'well' },
+      svg('circle', { cx: 22, cy: 22, r: 20, fill: '#ffffff', stroke: '#777', 'stroke-width': 1.5 }),
+      svg('circle', { cx: 22, cy: 22, r: 16, fill: liquid, stroke: '#bbb', 'stroke-width': 0.8 }), dots);
+  }
+
+  function tube(t) {
+    const liquid = t.indicator ? PAINT[t.indicator] : PAINT[t.colour] || PAINT.colourless;
+    const solids = t.solids.map((s, k) => svg('rect', { x: 34, y: 176 - 10 * (k + 1), width: 32, height: 10, fill: PAINT[s.colour], stroke: '#888', 'stroke-width': 0.6 }));
+    return svg('svg', { viewBox: '0 0 100 200', width: 90, height: 180, role: 'img', id: 'tube',
+                        'aria-label': `Test tube: ${t.indicator ? t.indicator + ' (indicator)' : t.colour} solution` + (t.solids.length ? `, with ${t.solids.map(s => s.colour).join(' and ')} solid at the bottom` : '') },
+      svg('path', { d: 'M30 20 V170 a20 20 0 0 0 40 0 V20', fill: '#ffffff', stroke: '#444', 'stroke-width': 2 }),
+      svg('path', { d: 'M32 80 V170 a18 18 0 0 0 36 0 V80 Z', fill: liquid, opacity: 0.85 }),
+      solids,
+      svg('line', { x1: 24, y1: 20, x2: 76, y2: 20, stroke: '#444', 'stroke-width': 2 }));
+  }
+
+  // ---- shared bits ----------------------------------------------------------------------------------------------
+  let root = null;
+  const stores = { predict: LabKit.safeStore('solubility:predict'), rules: LabKit.safeStore('solubility:rules'), unknown: LabKit.safeStore('solubility:unknown') };
+  const slug = text => (text || 'lab').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  const key = (c, a) => `${c}-${a}`;
+  function redraw(fn) {
+    const active = document.activeElement;
+    const focusId = active && active.id;
+    const scroll = window.scrollY;
+    root.replaceChildren(...fn());
+    if (focusId) { const t = document.getElementById(focusId); if (t) t.focus({ preventScroll: true }); }
+    window.scrollTo(0, scroll);
+  }
+  const topbar = (again) => el('div', { class: 'topbar' },
+    el('button', { type: 'button', onclick: () => show('start') }, 'Back to start'),
+    el('button', { type: 'button', onclick: again }, 'Start again'));
+  const notice = () => el('p', { class: 'notice' }, 'This is a simulation, not measured data. Do not report its results as results from a real practical.');
+  const siteLink = (mode, words) => el('p', { class: 'aside' }, el('a', { href: SITE + LINKS[mode], target: '_blank', rel: 'noopener' }, words));
+
+  // ---- the grids ------------------------------------------------------------------------------------------------
+  function gridScreen(app, mode) {
+    root = app;
+    const grid = M.GRIDS[mode];
+    const store = stores[mode];
+    const fresh = () => ({ predictions: {}, locked: mode !== 'predict', mixed: {}, rules: {}, compared: false, last: '' });
+    let state = store.get('state');
+    if (!state || typeof state !== 'object' || typeof state.mixed !== 'object') state = fresh();
+    const save = () => store.set('state', state);
+    const cells = grid.cations.flatMap(([c]) => grid.anions.map(([a]) => [c, a]));
+    const allPredicted = () => cells.every(([c, a]) => state.predictions[key(c, a)]);
+    const allMixed = () => cells.every(([c, a]) => state.mixed[key(c, a)]);
+    const solutionName = (list, k) => list.find(x => x[0] === k)[1];
+
+    function head() {
+      return el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, ''),
+        grid.anions.map(([a, name]) => el('th', { scope: 'col' }, name, el('br'), ion(M.ANIONS[a].ion)))));
+    }
+
+    function predictTable() {
+      return el('div', { class: 'table-wrap' }, el('table', { class: 'grid' },
+        el('caption', {}, 'Your predictions: P (precipitate) or N (no precipitate)'), head(),
+        el('tbody', {}, grid.cations.map(([c, name]) => el('tr', {}, el('th', { scope: 'row' }, name, el('br'), ion(M.CATIONS[c].ion)),
+          grid.anions.map(([a, aname]) => el('td', {},
+            el('select', { id: `predict-${key(c, a)}`, 'aria-label': `Prediction for ${name} with ${aname.toLowerCase()}`, disabled: state.locked,
+              onchange: event => { state.predictions[key(c, a)] = event.target.value; save(); redraw(build); } },
+              el('option', { value: '' }, '–'),
+              ['P', 'N'].map(v => el('option', { value: v, selected: state.predictions[key(c, a)] === v }, v))))))))));
+    }
+
+    function mixTable() {
+      return el('div', { class: 'table-wrap' }, el('table', { class: 'grid' },
+        el('caption', {}, 'The spotting tile: 3 drops of each solution in a well'), head(),
+        el('tbody', {}, grid.cations.map(([c, name]) => el('tr', {}, el('th', { scope: 'row' }, name, el('br'), ion(M.CATIONS[c].ion)),
+          grid.anions.map(([a, aname]) => {
+            const k = key(c, a);
+            if (!state.mixed[k]) {
+              return el('td', {}, el('button', { type: 'button', class: 'mix', id: `mix-${k}`, disabled: !state.locked,
+                'aria-label': `Mix ${name.toLowerCase()} with ${aname.toLowerCase()}`,
+                onclick: () => { state.mixed[k] = true; state.last = `${name} + ${aname.toLowerCase()}: ${M.mix(c, a).words}`; save(); redraw(build); } }, 'Mix'));
+            }
+            const r = M.mix(c, a);
+            return el('td', { class: `mixed kind-${r.kind}`, 'data-cell': k, 'data-kind': r.kind }, well(r), el('span', { class: 'cell-words' }, M.shortWords(r)));
+          }))))));
+    }
+
+    function compareTable() {
+      let matched = 0;
+      const rows = grid.cations.map(([c, name]) => el('tr', {}, el('th', { scope: 'row' }, name),
+        grid.anions.map(([a]) => {
+          const r = M.mix(c, a), p = state.predictions[key(c, a)], said = M.rulesSay(c, a);
+          const saw = M.precipitates(r) ? 'P' : 'N';
+          const ok = p === saw || said === 'slightly soluble';
+          if (ok) matched += 1;
+          return el('td', { 'data-match': ok ? 'yes' : 'no' }, `You: ${p}. Saw: ${saw}.`, el('br'), el('span', { class: 'aside' }, `Rules: ${said}`),
+            el('span', { class: 'match' }, ok ? ' ✓ matches' : ' ✗ differs'));
+        })));
+      return [el('h3', {}, 'Your predictions against what you saw'),
+        el('p', { id: 'match-count' }, `${matched} of ${cells.length} predictions matched what you saw. (For a slightly soluble salt, either prediction counts.)`),
+        el('div', { class: 'table-wrap' }, el('table', { class: 'grid compare' }, head(), el('tbody', {}, rows)))];
+    }
+
+    const RULE_TEXT = {
+      cl: 'Chlorides are soluble, except with silver (and lead).', br: 'Bromides are soluble, except with silver (and lead).',
+      i: 'Iodides are soluble, except with silver (and lead). Copper(II) and iron(III) also oxidise iodide to brown iodine.',
+      oh: 'Hydroxides are insoluble, except Group 1, ammonium and barium. Calcium hydroxide is slightly soluble.',
+      ac: 'Acetates are soluble. (Iron(III) and acetate form a deep red solution, not a precipitate.)',
+      co3: 'Carbonates are insoluble, except Group 1 and ammonium.',
+      so4: 'Sulfates are soluble, except barium, lead, calcium and strontium. Silver sulfate is only slightly soluble.',
+      po4: 'Phosphates are insoluble, except Group 1 and ammonium.',
+    };
+    function rulesPart() {
+      return [el('h3', {}, 'Write your solubility rules'),
+        el('p', {}, 'Use your results to write one rule for each anion, in the form "…are soluble, except…" or "…are insoluble, except…".'),
+        grid.anions.map(([a, aname]) => el('div', { class: 'field wide' },
+          el('label', { for: `rule-${a}` }, `${M.ANIONS[a].name[0].toUpperCase() + M.ANIONS[a].name.slice(1)} (from ${aname.toLowerCase()})`),
+          el('textarea', { id: `rule-${a}`, rows: 2, oninput: event => { state.rules[a] = event.target.value; save(); } }, state.rules[a] || ''),
+          state.compared ? el('p', { class: 'rule-answer' }, el('strong', {}, 'The site\'s rule: '), RULE_TEXT[a]) : null)),
+        state.compared ? el('div', { class: 'review-step' },
+          el('h3', {}, 'Why some results are unclear'),
+          el('p', {}, 'Calcium hydroxide (Ksp 5.02 × 10⁻⁶), calcium sulfate (4.93 × 10⁻⁵) and silver sulfate (1.20 × 10⁻⁵) are only slightly soluble. Mixing 0.1 mol/L solutions makes Q only a little bigger than Ksp, so only a faint cloudiness forms, slowly. With more dilute solutions, nothing would form. Rules that sort salts into "soluble" and "insoluble" hide this.'),
+          el('p', {}, 'Copper(II) and iron(III) ions oxidise iodide ions to iodine, which is brown in solution. That is a redox reaction, not just a precipitation, so simple solubility rules can\'t predict it.'))
+          : el('div', { class: 'nav' }, el('button', { type: 'button', class: 'primary', id: 'compare', disabled: !allMixed(),
+            onclick: () => { state.compared = true; save(); redraw(build); } }, 'Compare with the site\'s rules'))];
+    }
+
+    function csvRows() {
+      const rows = [['Virtual solubility lab: ' + grid.title], ['Simulation, not measured data'], [],
+        ['Cation solution', 'Anion solution', ...(mode === 'predict' ? ['Prediction'] : []), 'Observation', 'Solubility rules say']];
+      for (const [c, cname] of grid.cations) for (const [a, aname] of grid.anions) {
+        const k = key(c, a);
+        rows.push([cname, aname, ...(mode === 'predict' ? [state.predictions[k] || ''] : []), state.mixed[k] ? M.mix(c, a).words : 'not mixed', M.rulesSay(c, a)]);
+      }
+      if (mode === 'rules') { rows.push([]); grid.anions.forEach(([a]) => rows.push([`My rule: ${M.ANIONS[a].name}`, state.rules[a] || ''])); }
+      return rows;
+    }
+
+    function build() {
+      const done = allMixed();
+      return [
+        topbar(() => { state = fresh(); save(); redraw(build); }),
+        el('h1', {}, mode === 'predict' ? 'Predicting precipitates with the solubility rules' : 'Constructing solubility rules'),
+        notice(),
+        el('p', { class: 'plan' }, mode === 'predict'
+          ? 'Use the solubility rules to predict which pairs of solutions form a precipitate. Lock in your predictions, then mix each pair on the spotting tile and compare.'
+          : 'Mix each cation solution with each anion solution on the spotting tile, and record what you see. Then use your results to write a solubility rule for each anion.'),
+        mode === 'predict' ? predictTable() : null,
+        mode === 'predict' && !state.locked ? el('div', { class: 'nav' }, el('button', { type: 'button', class: 'primary', id: 'lock', disabled: !allPredicted(),
+          onclick: () => { state.locked = true; save(); redraw(build); } }, 'Lock in my predictions')) : null,
+        state.locked ? mixTable() : null,
+        state.locked ? el('p', { class: 'observation', role: 'status', id: 'last-mix' }, state.last || 'Choose Mix in a square to add 3 drops of each solution to that well.') : null,
+        state.locked && !done ? el('div', { class: 'nav' }, el('button', { type: 'button', id: 'mix-all', onclick: () => {
+          cells.forEach(([c, a]) => { state.mixed[key(c, a)] = true; }); state.last = 'All the pairs are mixed.'; save(); redraw(build); } }, 'Mix all the rest')) : null,
+        done && mode === 'predict' ? compareTable() : null,
+        done && mode === 'rules' ? rulesPart() : null,
+        el('div', { class: 'buttons' },
+          el('button', { type: 'button', onclick: () => LabKit.download(`solubility-${mode}.csv`, LabKit.toCSV(csvRows()), 'text/csv') }, 'Download results (CSV)'),
+          el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF')),
+        siteLink(mode, mode === 'predict' ? 'Back to Practical 2 on the Stage 6 Science Companion site' : 'Back to Part A on the Stage 6 Science Companion site'),
+      ].flat(Infinity).filter(Boolean);
+    }
+    redraw(build);
+  }
+
+  // ---- the unknown ----------------------------------------------------------------------------------------------
+  const ACTIONS = [
+    ['hno3', 'Add dilute nitric acid'], ['hcl', 'Add dilute hydrochloric acid'], ['h2so4', 'Add dilute sulfuric acid'],
+    ['naoh', 'Add sodium hydroxide'], ['bano3', 'Add barium nitrate'], ['agno3', 'Add silver nitrate'],
+    ['indicator', 'Add universal indicator'], ['warm', 'Warm gently and waft'],
+  ];
+  const actionName = k => k === 'fresh' ? 'Fresh sample' : k === 'flame' ? 'Flame test' : ACTIONS.find(a => a[0] === k)[1];
+
+  function unknownScreen(app) {
+    root = app;
+    const store = stores.unknown;
+    const code = store.get('code') || '';
+    const unknown = M.unknownFor(code);
+    const fresh = () => ({ code, samples: [[]], answer: { cation: '', anion: '' }, evidence: '', submitted: false });
+    let state = store.get('state');
+    if (!state || LabKit.normaliseCode(state.code) !== LabKit.normaliseCode(code) || !Array.isArray(state.samples)) state = fresh();
+    const save = () => store.set('state', state);
+
+    // Replay a sample's steps on a fresh tube, so the tube always matches the record.
+    function replay(steps) {
+      const t = M.newTube(unknown);
+      for (const step of steps) {
+        if (step.action === 'warm') M.warmAndSmell(t);
+        else if (step.action !== 'flame') M.addReagent(t, step.action);
+      }
+      return t;
+    }
+    const current = () => state.samples[state.samples.length - 1];
+
+    function act(action) {
+      const steps = current();
+      let seen;
+      if (action === 'flame') {
+        if (steps.length) state.samples.push([]);
+        seen = [M.flameTest(unknown)];
+        current().push({ action, seen });
+        state.samples.push([]);
+      } else {
+        const t = replay(steps);
+        seen = action === 'warm' ? [M.warmAndSmell(t)] : M.addReagent(t, action);
+        steps.push({ action, seen });
+      }
+      save(); redraw(build);
+    }
+
+    function bench() {
+      const t = replay(current());
+      return el('section', { class: 'stage' },
+        el('h2', {}, `Sample ${state.samples.length}`),
+        el('div', { class: 'tube-row' }, tube(t),
+          el('div', { class: 'shelf' },
+            el('p', { class: 'aside' }, 'Each button adds a few drops (sodium hydroxide: until the mixture is basic) to the sample in the tube.'),
+            el('div', { class: 'shelf-buttons' }, ACTIONS.map(([k, label]) => el('button', { type: 'button', id: `act-${k}`, onclick: () => act(k) }, label))),
+            el('div', { class: 'shelf-buttons' },
+              el('button', { type: 'button', id: 'act-fresh', disabled: !current().length, onclick: () => { state.samples.push([]); save(); redraw(build); } }, 'Take a fresh sample'),
+              el('button', { type: 'button', id: 'act-flame', onclick: () => act('flame') }, 'Flame test (a fresh sample)')))),
+        el('p', { class: 'observation', role: 'status', id: 'last-seen' },
+          current().length ? current()[current().length - 1].seen.join(' ') : `A fresh sample of the unknown: a ${M.CATIONS[unknown.cation].solution} solution.`));
+    }
+
+    function logTable() {
+      const rows = [];
+      state.samples.forEach((steps, i) => steps.forEach((s, j) => rows.push(el('tr', {},
+        el('td', {}, j === 0 ? String(i + 1) : ''), el('td', {}, actionName(s.action)), el('td', {}, s.seen.join(' '))))));
+      return el('div', { class: 'table-wrap' }, el('table', { class: 'results', id: 'log' },
+        el('caption', {}, 'Your tests'),
+        el('thead', {}, el('tr', {}, ['Sample', 'What you did', 'What you saw'].map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, rows.length ? rows : el('tr', {}, el('td', { colspan: 3 }, 'No tests yet.')))));
+    }
+
+    function answerForm() {
+      const pick = (name, list, label) => el('div', { class: 'field' }, el('label', { for: `answer-${name}` }, label),
+        el('select', { id: `answer-${name}`, onchange: event => { state.answer[name] = event.target.value; save(); redraw(build); } },
+          el('option', { value: '' }, 'Choose…'),
+          Object.entries(list).map(([k, v]) => el('option', { value: k, selected: state.answer[name] === k }, `${v.name} (${v.ion.replace('^', '')})`))));
+      return el('section', { class: 'stage' }, el('h2', {}, 'Your identification'),
+        pick('cation', M.CATIONS, 'The cation is'), pick('anion', M.ANIONS, 'The anion is'),
+        el('div', { class: 'field wide' }, el('label', { for: 'evidence' }, 'Your evidence (which tests, and what you saw)'),
+          el('textarea', { id: 'evidence', rows: 4, oninput: event => { state.evidence = event.target.value; save(); } }, state.evidence)),
+        el('div', { class: 'nav' }, el('button', { type: 'button', class: 'primary', id: 'submit', disabled: !state.answer.cation || !state.answer.anion,
+          onclick: () => { state.submitted = true; save(); redraw(build); } }, 'Submit my answer')));
+    }
+
+    function reviewPart() {
+      const right = { cation: state.answer.cation === unknown.cation, anion: state.answer.anion === unknown.anion };
+      const used = state.samples.filter(s => s.length).length;
+      const did = new Set(state.samples.flat().map(s => s.action));
+      const notes = [];
+      if (unknown.cation === 'ca' && !did.has('flame')) notes.push('Calcium gives only a faint white cloudiness with sodium hydroxide and with sulfuric acid, so a flame test (orange-red) is the clearest confirmation.');
+      if (unknown.cation === 'ba' && !did.has('flame')) notes.push('A pale green flame confirms barium.');
+      if (['cl', 'br', 'i'].includes(unknown.anion) && did.has('agno3') && !state.samples.some(s => { const i = s.findIndex(x => x.action === 'agno3'); return i > 0 && s.slice(0, i).some(x => ['hno3', 'hcl', 'h2so4'].includes(x.action)); }))
+        notes.push('Acidify with dilute nitric acid before adding silver nitrate, so carbonate, phosphate or hydroxide can\'t give a precipitate too.');
+      if (did.has('hcl') && state.samples.some(s => { const i = s.findIndex(x => x.action === 'hcl'); return i >= 0 && s.slice(i + 1).some(x => x.action === 'agno3'); }))
+        notes.push('Adding hydrochloric acid puts chloride ions into the tube, so a precipitate with silver nitrate afterwards can\'t show chloride in the unknown. Use nitric acid to acidify for the halide test.');
+      if (did.has('h2so4') && state.samples.some(s => { const i = s.findIndex(x => x.action === 'h2so4'); return i >= 0 && s.slice(i + 1).some(x => x.action === 'bano3'); }))
+        notes.push('Adding sulfuric acid puts sulfate ions into the tube, so a precipitate with barium nitrate afterwards can\'t show sulfate in the unknown.');
+      const name = (list, k) => `${list[k].name} (${list[k].ion.replace('^', '')})`;
+      return el('section', { class: 'stage review' },
+        el('h2', {}, 'Review'),
+        el('div', { class: 'table-wrap' }, el('table', { class: 'summary', id: 'verdict' },
+          el('thead', {}, el('tr', {}, ['', 'Your answer', 'The unknown contained'].map(h => el('th', { scope: 'col' }, h)))),
+          el('tbody', {},
+            el('tr', { 'data-right': String(right.cation) }, el('th', { scope: 'row' }, 'Cation'), el('td', {}, name(M.CATIONS, state.answer.cation), right.cation ? ' ✓' : ' ✗'), el('td', {}, name(M.CATIONS, unknown.cation))),
+            el('tr', { 'data-right': String(right.anion) }, el('th', { scope: 'row' }, 'Anion'), el('td', {}, name(M.ANIONS, state.answer.anion), right.anion ? ' ✓' : ' ✗'), el('td', {}, name(M.ANIONS, unknown.anion)))))),
+        el('p', {}, `You used ${used} sample${used === 1 ? '' : 's'} of the unknown.`),
+        state.evidence ? el('div', { class: 'review-step' }, el('h3', {}, 'Your evidence'), el('p', { class: 'working' }, state.evidence)) : null,
+        notes.length ? el('div', { class: 'review-step' }, el('h3', {}, 'About your tests'), el('ul', {}, notes.map(n => el('li', {}, n)))) : null,
+        el('div', { class: 'review-step' }, el('h3', {}, 'A sequence that identifies any of these unknowns'), el('ol', {}, M.MODEL_SEQUENCE.map(s => el('li', {}, s)))),
+        el('div', { class: 'buttons' },
+          el('button', { type: 'button', onclick: () => { state = fresh(); save(); redraw(build); } }, 'Try again with the same unknown'),
+          el('button', { type: 'button', onclick: () => { store.set('code', 'lab-' + Math.random().toString(36).slice(2, 8)); store.remove('state'); render(); } }, 'New unknown')));
+    }
+
+    function csvRows() {
+      const rows = [['Virtual solubility lab: identifying an unknown'], ['Simulation, not measured data'], ['Lab code', code], [], ['Sample', 'What I did', 'What I saw']];
+      state.samples.forEach((steps, i) => steps.forEach(s => rows.push([i + 1, actionName(s.action), s.seen.join(' ')])));
+      rows.push([], ['My cation', state.answer.cation ? M.CATIONS[state.answer.cation].name : ''], ['My anion', state.answer.anion ? M.ANIONS[state.answer.anion].name : ''], ['My evidence', state.evidence]);
+      if (state.submitted) rows.push(['The unknown contained', `${M.CATIONS[unknown.cation].name} and ${M.ANIONS[unknown.anion].name}`]);
+      return rows;
+    }
+
+    function build() {
+      return [
+        topbar(() => { state = fresh(); save(); redraw(build); }),
+        el('h1', {}, 'Identifying two unknown ions'),
+        el('p', { class: 'notice' }, `Lab code: ${code || '(none)'}. This is a simulation, not measured data.`),
+        el('p', { class: 'plan' }, 'Your unknown solution contains one cation (barium, calcium, silver, copper(II), iron(II) or iron(III)) and one anion (chloride, bromide, iodide, hydroxide, acetate, carbonate, sulfate or phosphate). Plan your tests, then carry them out on samples of the unknown. You can take as many fresh samples as you need.'),
+        state.submitted ? null : bench(),
+        logTable(),
+        state.submitted ? reviewPart() : answerForm(),
+        el('div', { class: 'buttons' },
+          el('button', { type: 'button', onclick: () => LabKit.download(`solubility-unknown-${slug(code)}.csv`, LabKit.toCSV(csvRows()), 'text/csv') }, 'Download results (CSV)'),
+          el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF')),
+        siteLink('unknown', 'Back to Part B on the Stage 6 Science Companion site'),
+      ].flat(Infinity).filter(Boolean);
+    }
+    redraw(build);
+  }
+
+  // ---- start and teacher ----------------------------------------------------------------------------------------
+  function startScreen(app) {
+    const code = el('input', { id: 'lab-code', type: 'text', value: stores.unknown.get('code') || '', autocomplete: 'off', maxlength: '60' });
+    app.append(
+      el('h1', {}, 'Virtual solubility lab'),
+      el('p', { class: 'lead' }, 'Mix solutions on a spotting tile to see which pairs of ions form a precipitate, and use what you learn to identify the ions in an unknown solution.'),
+      el('div', { class: 'cards' },
+        el('section', { class: 'card' }, el('h2', {}, 'Predicting precipitates'), el('p', {}, 'Year 11 Chemical Reactions. Predict with the solubility rules, then test 5 metal solutions against 4 sodium compounds.'),
+          el('button', { type: 'button', class: 'primary', onclick: () => show('predict') }, 'Start predicting')),
+        el('section', { class: 'card' }, el('h2', {}, 'Constructing solubility rules'), el('p', {}, 'Year 12 Equilibrium, Part A. Test 6 cations against 8 anions, then write your own rules.'),
+          el('button', { type: 'button', class: 'primary', onclick: () => show('rules') }, 'Start the grid')),
+        el('section', { class: 'card' }, el('h2', {}, 'Identifying an unknown'), el('p', {}, 'Year 12 Equilibrium, Part B. Find the cation and anion in an unknown solution.'),
+          el('div', { class: 'field' }, el('label', { for: 'lab-code' }, 'Lab code'), code,
+            el('p', { class: 'aside' }, 'Any word you like. The same word always gives the same unknown, so you can come back to it.')),
+          el('button', { type: 'button', class: 'primary', onclick: () => { stores.unknown.set('code', code.value); show('unknown'); } }, 'Start the unknown'))),
+      notice());
+  }
+
+  function teacherScreen(app) {
+    const input = el('input', { id: 'teacher-code', type: 'text', value: stores.unknown.get('code') || '', autocomplete: 'off' });
+    const out = el('dl', { class: 'teacher-values' });
+    const showValues = () => {
+      const u = M.unknownFor(input.value);
+      out.replaceChildren(el('dt', {}, 'The unknown contains'),
+        el('dd', {}, el('output', { 'data-key': 'unknown' }, `${M.CATIONS[u.cation].name} and ${M.ANIONS[u.anion].name}`)));
+    };
+    input.addEventListener('input', showValues);
+    app.append(el('button', { type: 'button', onclick: () => show('start') }, 'Back to start'), el('h1', {}, 'Teacher view'),
+      el('p', { class: 'notice' }, 'This is not secret: a student who looks inside the file can find it. These labs are for learning and review, not for graded assessment.'),
+      el('div', { class: 'field' }, el('label', { for: 'teacher-code' }, 'Lab code'), input), out);
+    showValues();
+  }
+
+  // ---- the router -------------------------------------------------------------------------------------------------
+  const SCREENS = { start: startScreen, predict: app => gridScreen(app, 'predict'), rules: app => gridScreen(app, 'rules'), unknown: unknownScreen, teacher: teacherScreen };
+  const here = () => { const f = location.hash.replace('#', '').toLowerCase(); return SCREENS[f] ? f : 'start'; };
+  function render() {
+    const app = document.getElementById('app');
+    document.body.dataset.mode = here();
+    app.replaceChildren();
+    SCREENS[here()](app);
+    app.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  function show(name) { location.hash = name === 'start' ? '' : name; render(); }
+  window.addEventListener('hashchange', () => { if (document.body.dataset.mode !== here()) render(); });
+  render();
+})();
+
+</script>
+</body>
+</html>

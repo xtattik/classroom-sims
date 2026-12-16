@@ -1,0 +1,22 @@
+/* ---- titration curves explorer ---- */
+.explorer { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1rem; align-items: start; margin-top: 1rem; }
+.choices { display: grid; gap: 0.75rem; }
+.choices .choice { align-items: flex-start; }
+.choices .choice input { margin-top: 0.2rem; }
+.choices .given { font-size: 0.9rem; color: var(--muted); margin: 0.4rem 0 0; }
+.readings { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.75rem; margin: 0.5rem 0; }
+.readings dt { font-weight: 600; }
+.readings dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+.add-buttons { margin: 0 0 0.75rem; }
+.graph { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem; }
+.graph svg { width: 100%; height: auto; display: block; }
+.toggles { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.4rem; }
+.toggles label { font-weight: 400; display: flex; gap: 0.4rem; align-items: center; margin: 0; }
+.toggles input { width: 1.1rem; height: 1.1rem; }
+.feedback { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.5rem 0.9rem; }
+.feedback:empty { display: none; }
+.feedback p { margin: 0.35rem 0; }
+.try-list { padding-left: 1.25rem; display: grid; gap: 0.35rem; }
+@media (max-width: 48rem) {
+  .explorer { grid-template-columns: 1fr; }
+}
