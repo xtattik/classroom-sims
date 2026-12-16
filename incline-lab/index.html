@@ -99,6 +99,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
       <h2>Set up</h2>
       <label class="field"><span>Object and surface</span><select id="pair"></select></label>
       <div class="mu-box" id="muBox"></div>
+      <p class="hint" id="labNote"></p>
       <div id="customBox" hidden>
         <div class="field"><span id="musLbl">&mu;<sub>s</sub> (static)</span>
         <div class="row"><input id="mus" type="range" min="0" max="1.2" step="0.01" aria-labelledby="musLbl" /><button type="button" class="step" data-k="mus" data-d="-1" aria-label="Decrease">&minus;</button><input id="musNum" type="number" min="0" max="1.2" step="0.01" aria-labelledby="musLbl" /><button type="button" class="step" data-k="mus" data-d="1" aria-label="Increase">+</button></div></div>
@@ -174,10 +175,20 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   var st = { pair: 'wood-wood', mus: 0.5, muk: 0.3, angle: 20, mass: 2, app: 0, v0: 0, showComp: true, showVals: true };
   var run = { x: 0, v: 0, t: 0, running: false, started: false, slipMode: false, slipAngle: null, samples: [], done: false, startX: 0 };
   var raf = null, last = 0, trials = [];
+  // Lab mode (?lab in the address): μ values and friction values that give them away are hidden,
+  // and each run gets a small random spread in μ, like real surfaces. Mystery surfaces are always hidden.
+  var LAB = /[?&]lab\b/.test(location.search);
+  var jit = 1;
+  function hidden() { var p = pairObj(); return LAB || !!(p && p.mystery); }
+  function newJitter() {
+    if (!hidden()) { jit = 1; return; }
+    var u = 0, i; for (i = 0; i < 6; i++) u += Math.random(); // roughly normal, mean 3, sd 0.71
+    jit = 1 + (u - 3) / 0.71 * 0.025;                         // about ±2.5% (1 sd)
+  }
   function $(id) { return document.getElementById(id); }
   function f(v, dp) { return isFinite(v) ? Number(v).toLocaleString('en-AU', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : '-'; }
   function pairObj() { return M.PAIRS.filter(function (p) { return p.id === st.pair; })[0]; }
-  function opts() { return { angle: st.angle, mass: st.mass, mus: st.mus, muk: st.muk, applied: st.app }; }
+  function opts() { return { angle: st.angle, mass: st.mass, mus: st.mus * jit, muk: Math.min(st.muk * jit, st.mus * jit), applied: st.app }; }
 
   /* ---------- controls ---------- */
   var sel = $('pair');
@@ -191,7 +202,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   });
   // each number control = slider + number box + -/+ buttons, all kept in step
   var KEYS = ['mus', 'muk', 'angle', 'mass', 'app', 'v0'];
-  function show(key) { $(key).value = st[key]; $(key + 'Num').value = st[key]; }
+  function show(key) { $(key).value = st[key]; $(key + 'Num').value = key === 'angle' ? Math.round(st.angle * 10) / 10 : st[key]; }
   function setVal(key, v) {
     var r = $(key), mn = Number(r.min), mx = Number(r.max), stp = Number(r.step);
     if (!isFinite(v)) v = st[key];
@@ -238,6 +249,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
 
   function reset() {
     run.running = false; run.slipMode = false; run.slipPaused = false; run.started = false; run.done = false; run.hitEnd = null;
+    newJitter();
     run.x = st.v0 < 0 ? RUN : 0; run.startX = run.x; run.v = 0; run.t = 0; run.samples = []; run.slipAngle = null;
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     update();
@@ -263,7 +275,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
         update(); raf = requestAnimationFrame(tick); return;
       }
       run.slipAngle = st.angle; run.slipMode = false;
-      trials.push({ kind: 'slip', pair: pairLabel(), mus: st.mus, slip: st.angle });
+      trials.push({ kind: 'slip', pair: pairLabel(), mus: st.mus, slip: st.angle, hid: hidden() });
       renderTrials();
       run.t = 0; run.samples = [];
     }
@@ -288,7 +300,10 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   /* ---------- update ---------- */
   function update() {
     $('customBox').hidden = st.pair !== 'custom';
-    $('muBox').innerHTML = '&mu;<sub>s</sub> = <b>' + f(st.mus, 2) + '</b>, &nbsp;&mu;<sub>k</sub> = <b>' + f(st.muk, 2) + '</b><br><span class="hint">Slips when &theta; &gt; tan<sup>&minus;1</sup>(&mu;<sub>s</sub>) = ' + f(M.slipAngle(st.mus), 1) + '&deg; (no applied force)</span>';
+    $('muBox').innerHTML = hidden()
+      ? '&mu;<sub>s</sub> = <b>?</b>, &nbsp;&mu;<sub>k</sub> = <b>?</b><br><span class="hint">' + (LAB ? 'Lab mode: the coefficients are hidden.' : 'Mystery surface: the coefficients are hidden.') + ' Find the slip angle to work out &mu;<sub>s</sub>.</span>'
+      : '&mu;<sub>s</sub> = <b>' + f(st.mus, 2) + '</b>, &nbsp;&mu;<sub>k</sub> = <b>' + f(st.muk, 2) + '</b><br><span class="hint">Slips when &theta; &gt; tan<sup>&minus;1</sup>(&mu;<sub>s</sub>) = ' + f(M.slipAngle(st.mus), 1) + '&deg; (no applied force)</span>';
+    $('labNote').innerHTML = LAB ? 'Student lab mode. Like real surfaces, each run varies a little, so repeat your trials.' : 'Teachers: <a href="?lab">open in student lab mode</a> to hide the &mu; values.';
     $('pause').disabled = !run.running;
     $('go').textContent = run.started && !run.done ? (run.running ? 'Running…' : 'Resume') : 'Release';
     $('go').disabled = run.running;
@@ -301,12 +316,13 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   }
 
   function status(fr) {
-    var el = $('status'), msg, cls;
+    var el = $('status'), msg, cls, H = hidden();
     if (run.slipPaused) { cls = 'static'; msg = 'Paused while tilting at θ = ' + f(st.angle, 1) + '°. Press Resume to keep tilting.'; }
-    else if (run.slipMode) { cls = 'static'; msg = 'Tilting slowly… θ = ' + f(st.angle, 1) + '°. Static friction is holding the block: f = ' + f(-fr.friction, 1) + ' N (max ' + f(fr.fsMax, 1) + ' N).'; }
+    else if (run.slipMode) { cls = 'static'; msg = 'Tilting slowly… θ = ' + f(st.angle, 1) + '°. Static friction is holding the block: f = ' + f(-fr.friction, 1) + ' N' + (H ? '.' : ' (max ' + f(fr.fsMax, 1) + ' N).'); }
+    else if (H && !run.started) { cls = 'idle'; msg = 'Press Release, or Find the slip angle.'; }
     else if (!run.started) { cls = 'idle'; msg = fr.state === 'static' ? 'Press Release. With these settings static friction will hold the block (' + f(Math.abs(fr.friction), 1) + ' N needed, ' + f(fr.fsMax, 1) + ' N available).' : 'Press Release. Static friction (max ' + f(fr.fsMax, 1) + ' N) is not enough, so the block will slide.'; }
-    else if (fr.state === 'static' && Math.abs(run.v) < 1e-9) { cls = 'static'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '° and stopped. ' : '') + 'At rest: static friction ' + f(Math.abs(fr.friction), 1) + ' N balances the other forces (max ' + f(fr.fsMax, 1) + ' N).'; }
-    else { cls = 'moving'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '° (tan = ' + f(Math.tan(run.slipAngle * Math.PI / 180), 3) + '). ' : '') + 'Sliding ' + (fr.state === 'up' ? 'up' : 'down') + ' the slope: kinetic friction ' + f(fr.fk, 1) + ' N, a = ' + f(fr.a, 2) + ' m/s²' + (fr.state === 'up' ? ' (negative = towards the top... check the sign)' : '') + '.'; }
+    else if (fr.state === 'static' && Math.abs(run.v) < 1e-9) { cls = 'static'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '° and stopped. ' : '') + 'At rest: static friction ' + f(Math.abs(fr.friction), 1) + ' N balances the other forces' + (H ? '.' : ' (max ' + f(fr.fsMax, 1) + ' N).'); }
+    else { cls = 'moving'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '°' + (H ? '. ' : ' (tan = ' + f(Math.tan(run.slipAngle * Math.PI / 180), 3) + '). ') : '') + 'Sliding ' + (fr.state === 'up' ? 'up' : 'down') + ' the slope: ' + (H ? '' : 'kinetic friction ' + f(fr.fk, 1) + ' N, ') + 'a = ' + f(fr.a, 2) + ' m/s²' + (fr.state === 'up' ? ' (negative = towards the top... check the sign)' : '') + '.'; }
     if (run.done && run.hitEnd === 'bottom') msg += ' Reached the bottom after ' + f(run.t, 2) + ' s.';
     if (run.done && run.hitEnd === 'top') msg += ' Reached the top.';
     el.className = 'status ' + cls; el.textContent = msg.replace(' (negative = towards the top... check the sign)', '');
@@ -314,7 +330,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
 
   function row(label, value, color) { return '<tr><td>' + (color ? '<span class="sw" style="background:' + color + '"></span>' : '') + label + '</td><td>' + value + '</td></tr>'; }
   function vals(fr) {
-    var th = st.angle * Math.PI / 180;
+    var th = st.angle * Math.PI / 180, H = hidden();
     var h = '<tr class="head"><td colspan="2">Angle</td></tr>' +
       row('&theta;', f(st.angle, 1) + '&deg;') + row('sin &theta;', f(Math.sin(th), 3)) + row('cos &theta;', f(Math.cos(th), 3)) +
       '<tr class="head"><td colspan="2">Forces (N)</td></tr>' +
@@ -322,9 +338,9 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
       row('Parallel F<sub>&#8741;</sub> = mg sin&theta;', f(fr.par, 1), COL.comp) +
       row('Perpendicular F<sub>&perp;</sub> = mg cos&theta;', f(fr.perp, 1), COL.comp) +
       row('Normal F<sub>N</sub>', f(fr.N, 1), COL.normal) +
-      row('Max static friction &mu;<sub>s</sub>F<sub>N</sub>', f(fr.fsMax, 1)) +
-      row('Kinetic friction &mu;<sub>k</sub>F<sub>N</sub>', f(fr.fk, 1)) +
-      row('Friction now (' + (fr.state === 'static' ? 'static' : 'kinetic') + ')', f(Math.abs(fr.friction), 1) + (Math.abs(fr.friction) > 1e-9 ? (fr.friction < 0 ? ' up' : ' down') : ''), COL.fric) +
+      row('Max static friction &mu;<sub>s</sub>F<sub>N</sub>', H ? '?' : f(fr.fsMax, 1)) +
+      row('Kinetic friction &mu;<sub>k</sub>F<sub>N</sub>', H ? '?' : f(fr.fk, 1)) +
+      row('Friction now (' + (fr.state === 'static' ? 'static' : 'kinetic') + ')', H && fr.state !== 'static' ? '?' : f(Math.abs(fr.friction), 1) + (Math.abs(fr.friction) > 1e-9 ? (fr.friction < 0 ? ' up' : ' down') : ''), COL.fric) +
       (st.app ? row('Applied force', f(Math.abs(st.app), 1) + (st.app > 0 ? ' up' : ' down'), COL.app) : '') +
       row('Net force along the slope', f(fr.net, 1), COL.net) +
       '<tr class="head"><td colspan="2">Motion (down the slope +)</td></tr>' +
@@ -340,6 +356,12 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
     e('Components of the weight', 'F<sub>&#8741;</sub> = mg sin&theta;, &nbsp;F<sub>&perp;</sub> = mg cos&theta;',
       f(st.mass, 1) + ' &times; 9.8 &times; sin ' + f(th, 1) + '&deg; = <b>' + f(fr.par, 1) + ' N</b>, &nbsp;' + f(st.mass, 1) + ' &times; 9.8 &times; cos ' + f(th, 1) + '&deg; = <b>' + f(fr.perp, 1) + ' N</b>');
     e('Normal force', 'F<sub>N</sub> = F<sub>&perp;</sub> = mg cos&theta;', 'F<sub>N</sub> = <b>' + f(fr.N, 1) + ' N</b>');
+    if (hidden()) {
+      e('Will it slide?', 'slides if F<sub>&#8741;</sub> &gt; &mu;<sub>s</sub>F<sub>N</sub> &nbsp;(the most static friction can give)', 'The coefficients are hidden, so test it: raise the angle until the block slips.');
+      if (st.app) e('With the applied force', 'F<sub>net</sub> = mg sin&theta; &minus; F<sub>applied</sub> &plusmn; friction', 'F<sub>net</sub> = <b>' + f(fr.net, 1) + ' N</b>, a = F<sub>net</sub> &divide; m = <b>' + f(fr.a, 2) + ' m/s&sup2;</b>');
+      $('eqs').innerHTML = out + '<p class="hint">Hidden in lab mode: the slip angle and acceleration equations, which would give away &mu;<sub>s</sub> and &mu;<sub>k</sub>.</p>';
+      return;
+    }
     e('Will it slide?', 'slides if F<sub>&#8741;</sub> ' + (st.app ? '&minus; F<sub>applied</sub> ' : '') + '&gt; &mu;<sub>s</sub>F<sub>N</sub>',
       f(Math.abs(fr.drive), 1) + ' N ' + (Math.abs(fr.drive) > fr.fsMax ? '&gt;' : '&le;') + ' ' + f(st.mus, 2) + ' &times; ' + f(fr.N, 1) + ' = ' + f(fr.fsMax, 1) + ' N, so it <b>' + (Math.abs(fr.drive) > fr.fsMax ? 'slides' : 'stays still (from rest)') + '</b>');
     e('Slip angle (no applied force)', 'tan&theta; = &mu;<sub>s</sub> &nbsp;&rArr;&nbsp; &theta; = tan<sup>&minus;1</sup>&mu;<sub>s</sub>', '&theta; = tan<sup>&minus;1</sup>(' + f(st.mus, 2) + ') = <b>' + f(M.slipAngle(st.mus), 1) + '&deg;</b>');
@@ -421,7 +443,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
       var F0 = { x: P.x - d.x * bw / 2, y: P.y - d.y * bw / 2 };
       if (fr.friction > 0) F0 = { x: P.x + d.x * bw / 2, y: P.y + d.y * bw / 2 };
       var fx = F0.x + d.x * fr.friction * k, fy = F0.y + d.y * fr.friction * k;
-      out.push(arrow(F0.x, F0.y, fx, fy, COL.fric, '', lab(fr.state === 'static' ? 'static f' : 'kinetic f', Math.abs(fr.friction)), fr.friction < 0 ? fx - 6 : fx + d.x * 8 - n.x * 14, fr.friction < 0 ? fy - 8 : fy + d.y * 8 - n.y * 14 + 4, fr.friction < 0 ? 'end' : 'start'));
+      out.push(arrow(F0.x, F0.y, fx, fy, COL.fric, '', (fr.state !== 'static' && hidden() ? 'kinetic f' : lab(fr.state === 'static' ? 'static f' : 'kinetic f', Math.abs(fr.friction))), fr.friction < 0 ? fx - 6 : fx + d.x * 8 - n.x * 14, fr.friction < 0 ? fy - 8 : fy + d.y * 8 - n.y * 14 + 4, fr.friction < 0 ? 'end' : 'start'));
     }
     if (st.app) {
       // drawn on the up-slope face near the top of the block (a pull up the slope, or a push down it),
@@ -478,7 +500,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
     var dist = Math.abs(run.x - run.startX);
     var fromRest = Math.abs(st.v0) < 1e-9;
     var aMeas = fromRest && dist > 0 ? 2 * dist / (run.t * run.t) : (run.v - st.v0) / run.t;
-    trials.push({ kind: 'run', pair: pairLabel(), mus: st.mus, muk: st.muk, mass: st.mass, angle: st.angle, sin: Math.sin(st.angle * Math.PI / 180),
+    trials.push({ kind: 'run', hid: hidden(), pair: pairLabel(), mus: st.mus, muk: st.muk, mass: st.mass, angle: st.angle, sin: Math.sin(st.angle * Math.PI / 180),
       app: st.app, v0: st.v0, dist: dist, t: run.t, aMeas: aMeas, aPred: st.app === 0 && fromRest ? M.slideAcceleration(st.angle, st.muk) : null });
     renderTrials();
   }
@@ -487,12 +509,12 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
     var runs = trials.filter(function (t) { return t.kind === 'run'; }), slips = trials.filter(function (t) { return t.kind === 'slip'; });
     var h = '<table class="trials"><thead><tr><th>#</th><th>Object and surface</th><th>&mu;<sub>s</sub></th><th>&mu;<sub>k</sub></th><th>Mass (kg)</th><th>&theta; (&deg;)</th><th>sin&theta;</th><th>Applied (N)</th><th>Distance s (m)</th><th>Time t (s)</th><th>Measured a (m/s&sup2;)</th><th>g sin&theta; &minus; &mu;<sub>k</sub>g cos&theta;</th></tr></thead><tbody>';
     h += runs.length ? runs.map(function (r, i) {
-      return '<tr><td>' + (i + 1) + '</td><td>' + r.pair + '</td><td>' + f(r.mus, 2) + '</td><td>' + f(r.muk, 2) + '</td><td>' + f(r.mass, 1) + '</td><td>' + f(r.angle, 1) + '</td><td>' + f(r.sin, 3) + '</td><td>' + f(r.app, 0) + '</td><td>' + f(r.dist, 3) + '</td><td>' + f(r.t, 2) + '</td><td>' + f(r.aMeas, 2) + '</td><td>' + (r.aPred == null ? '-' : f(r.aPred, 2)) + '</td></tr>';
+      return '<tr><td>' + (i + 1) + '</td><td>' + r.pair + '</td><td>' + (r.hid ? '?' : f(r.mus, 2)) + '</td><td>' + (r.hid ? '?' : f(r.muk, 2)) + '</td><td>' + f(r.mass, 1) + '</td><td>' + f(r.angle, 1) + '</td><td>' + f(r.sin, 3) + '</td><td>' + f(r.app, 0) + '</td><td>' + f(r.dist, 3) + '</td><td>' + f(r.t, 2) + '</td><td>' + f(r.aMeas, 2) + '</td><td>' + (r.hid ? '?' : r.aPred == null ? '-' : f(r.aPred, 2)) + '</td></tr>';
     }).join('') : '<tr><td colspan="12" class="empty">No runs yet.</td></tr>';
     h += '</tbody></table>';
     if (slips.length) {
       h += '<h4 style="margin-top:12px">Slip angles</h4><table class="trials"><thead><tr><th>#</th><th>Object and surface</th><th>&mu;<sub>s</sub></th><th>Slip angle (&deg;)</th><th>tan(slip angle)</th></tr></thead><tbody>' +
-        slips.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + r.pair + '</td><td>' + f(r.mus, 2) + '</td><td>' + f(r.slip, 1) + '</td><td>' + f(Math.tan(r.slip * Math.PI / 180), 3) + '</td></tr>'; }).join('') + '</tbody></table>';
+        slips.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + r.pair + '</td><td>' + (r.hid ? '?' : f(r.mus, 2)) + '</td><td>' + f(r.slip, 1) + '</td><td>' + (r.hid ? 'you work it out' : f(Math.tan(r.slip * Math.PI / 180), 3)) + '</td></tr>'; }).join('') + '</tbody></table>';
     }
     $('trials').innerHTML = h;
     aGraph(runs);
@@ -501,10 +523,10 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   function copyTable() {
     var lines = ['Object and surface\tmu_s\tmu_k\tMass (kg)\tAngle (deg)\tsin(angle)\tApplied (N)\tDistance (m)\tTime (s)\tMeasured a (m/s^2)\tPredicted a (m/s^2)'];
     trials.filter(function (t) { return t.kind === 'run'; }).forEach(function (r) {
-      lines.push([r.pair, r.mus, r.muk, r.mass, r.angle, r.sin.toFixed(4), r.app, r.dist.toFixed(3), r.t.toFixed(3), r.aMeas.toFixed(3), r.aPred == null ? '' : r.aPred.toFixed(3)].join('\t'));
+      lines.push([r.pair, r.hid ? '' : r.mus, r.hid ? '' : r.muk, r.mass, r.angle, r.sin.toFixed(4), r.app, r.dist.toFixed(3), r.t.toFixed(3), r.aMeas.toFixed(3), r.hid || r.aPred == null ? '' : r.aPred.toFixed(3)].join('\t'));
     });
     var slips = trials.filter(function (t) { return t.kind === 'slip'; });
-    if (slips.length) { lines.push(''); lines.push('Object and surface\tmu_s\tSlip angle (deg)\ttan(slip angle)'); slips.forEach(function (r) { lines.push([r.pair, r.mus, r.slip, Math.tan(r.slip * Math.PI / 180).toFixed(4)].join('\t')); }); }
+    if (slips.length) { lines.push(''); lines.push('Object and surface\tmu_s\tSlip angle (deg)\ttan(slip angle)'); slips.forEach(function (r) { lines.push([r.pair, r.hid ? '' : r.mus, r.slip, r.hid ? '' : Math.tan(r.slip * Math.PI / 180).toFixed(4)].join('\t')); }); }
     var text = lines.join('\n'), b = $('copy');
     function done(ok) { var o = b.textContent; b.textContent = ok ? 'Copied!' : 'Copy failed'; setTimeout(function () { b.textContent = o; }, 1500); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });

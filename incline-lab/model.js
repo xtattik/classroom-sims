@@ -26,7 +26,11 @@
     { id: 'ice-ice', object: 'Ice block', surface: 'ice', mus: 0.10, muk: 0.03 },
     { id: 'teflon', object: 'Teflon block', surface: 'Teflon ramp', mus: 0.04, muk: 0.04 },
     { id: 'trolley', object: 'Dynamics trolley', surface: 'track (rolling, almost no friction)', mus: 0.01, muk: 0.01 },
-    { id: 'none', object: 'Block', surface: 'frictionless ramp', mus: 0, muk: 0 }
+    { id: 'none', object: 'Block', surface: 'frictionless ramp', mus: 0, muk: 0 },
+    // mystery surfaces: the page never shows their μ values (students find them from the slip angle)
+    { id: 'mystery-a', object: 'Wooden block', surface: 'mystery surface A', mus: 0.25, muk: 0.18, mystery: true },
+    { id: 'mystery-b', object: 'Wooden block', surface: 'mystery surface B', mus: 0.42, muk: 0.32, mystery: true },
+    { id: 'mystery-c', object: 'Wooden block', surface: 'mystery surface C', mus: 0.70, muk: 0.55, mystery: true }
   ];
 
   function rad(deg) { return deg * Math.PI / 180; }
