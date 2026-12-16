@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inclined Plane Lab: friction and forces</title>
+<meta name="description" content="Year 11 Physics: forces on an inclined plane with static and kinetic friction. Resolve the weight, find the slip angle and measure the acceleration." />
+<style>
+:root { --ink:#1f2933; --muted:#52606d; --line:#d9e2ec; --bg:#eef2f6; --brand:#1d4e89; --brand2:#2f6fb3;
+  --weight:#1f2933; --normal:#2563eb; --fric:#c2410c; --app:#7c3aed; --comp:#64748b; --net:#047857; }
+* { box-sizing: border-box; }
+html { font-size: 15px; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
+header { background: linear-gradient(120deg, var(--brand), var(--brand2)); color:#fff; padding:14px 20px; }
+header h1 { margin:0; font-size:1.55rem; }
+header p { margin:2px 0 0; opacity:.92; }
+main { padding:14px; max-width:1500px; margin:0 auto; }
+.panel { background:#fff; border-radius:12px; padding:14px 16px; box-shadow:0 1px 3px rgba(15,23,42,.08); margin-bottom:14px; }
+.panel h2 { margin:0 0 10px; font-size:1.1rem; color:var(--brand); }
+.panel h4 { margin:0 0 4px; font-size:.92rem; }
+.hint { color:var(--muted); font-size:.88rem; margin:6px 0; }
+.layout { display:grid; grid-template-columns: 260px minmax(380px,1fr) 320px; gap:14px; align-items:start; }
+.layout > .panel, .lower > .panel { margin-bottom:0; }
+.lower { display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin:14px 0; }
+@media (max-width:1200px) { .layout { grid-template-columns: 250px 1fr; } .layout .data { grid-column: 1 / -1; } }
+@media (max-width:780px) { .layout, .lower { grid-template-columns: 1fr; } }
+.field { display:block; margin:0 0 12px; }
+.field > span { display:block; font-size:.9rem; margin-bottom:4px; }
+input[type=range] { width:100%; accent-color: var(--brand2); }
+select { width:100%; font:inherit; padding:6px; border-radius:8px; border:1px solid #bcccdc; background:#fff; }
+.row { display:flex; gap:6px; align-items:center; }
+.row input[type=number] { width:76px; font:inherit; padding:4px 6px; border:1px solid #bcccdc; border-radius:6px; }
+.check { display:flex; gap:6px; align-items:flex-start; font-size:.9rem; margin:6px 0; cursor:pointer; }
+.mu-box { background:#f0f4f8; border-radius:8px; padding:6px 10px; font-size:.9rem; margin-top:6px; }
+.btn { border:1px solid #bcccdc; background:#fff; color:var(--ink); border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; }
+.btn:hover { background:#f0f4f8; }
+.btn.primary { background:var(--brand2); color:#fff; border-color:var(--brand2); font-weight:600; }
+.btn.primary:hover { background:var(--brand); }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.btn:focus-visible, select:focus-visible { outline:3px solid #f59e0b; outline-offset:1px; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.status { margin:10px 0 0; padding:8px 10px; border-radius:8px; font-weight:600; font-size:.95rem; }
+.status.static { background:#eff6ff; color:#1e40af; }
+.status.moving { background:#ecfdf5; color:#065f46; }
+.status.idle { background:#f8fafc; color:var(--muted); font-weight:500; }
+svg { display:block; }
+#scene { width:100%; height:auto; max-height:62vh; background:#f8fafc; border-radius:8px; }
+.ramp { fill:#c8a27a; stroke:#7c5a36; stroke-width:2; }
+.ramp.steel { fill:#cbd2d9; stroke:#52606d; }
+.ramp.ice { fill:#dbeafe; stroke:#60a5fa; }
+.ramp.concrete { fill:#d1d5db; stroke:#6b7280; }
+.ramp.snow { fill:#f8fafc; stroke:#94a3b8; }
+.ramp.glass { fill:#e0f2fe; stroke:#38bdf8; }
+.ramp.teflon { fill:#f1f5f9; stroke:#94a3b8; }
+.ramp.track { fill:#e5e7eb; stroke:#4b5563; }
+.support { fill:#9aa5b1; stroke:#52606d; stroke-width:1.5; }
+.floor { fill:#d9cbb8; }
+.block { stroke:#3e2a14; stroke-width:2; }
+.arrow { stroke-width:3.5; fill:none; }
+.arrow.comp { stroke-dasharray:6 4; stroke-width:2.5; }
+.alabel { font-size:12px; font-weight:700; paint-order:stroke; stroke:#f8fafc; stroke-width:3px; stroke-linejoin:round; }
+.angle-arc { fill:none; stroke:#3e4c59; stroke-width:1.5; }
+.small { font-size:11px; fill:#3e4c59; }
+table.vals { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
+table.vals td { padding:3px 4px; border-bottom:1px dotted var(--line); }
+table.vals td:last-child { text-align:right; font-weight:600; }
+table.vals tr.head td { font-weight:700; color:var(--brand); border-bottom:1px solid var(--line); padding-top:8px; }
+.sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+.eq { border-left:3px solid var(--brand2); padding:2px 10px; margin-bottom:10px; }
+.eq .formula { margin:0; font-family: Georgia, "Times New Roman", serif; font-size:1.02rem; }
+.eq .sub { margin:0; font-variant-numeric:tabular-nums; color:#243b53; }
+.table-wrap { overflow-x:auto; }
+table.trials { border-collapse:collapse; width:100%; font-size:.86rem; font-variant-numeric:tabular-nums; }
+table.trials th, table.trials td { border:1px solid var(--line); padding:5px 7px; text-align:center; }
+table.trials th { background:#f0f4f8; }
+table.trials td.empty { color:var(--muted); font-style:italic; }
+.panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.panel-head h2 { margin:0; }
+.graph text { font-size:11px; fill:#616e7c; }
+.graph .grid { stroke:#e4e7eb; }
+.graph .axis-title { fill:#3e4c59; font-size:11.5px; }
+.try ol { margin:0; padding-left:1.3em; }
+.try li { margin-bottom:4px; }
+footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Inclined Plane Lab: friction and forces</h1>
+  <p>Year 11 Physics, Fundamentals of mechanics: resolve the weight, compare static and kinetic friction, and measure the acceleration.</p>
+</header>
+<main>
+  <div class="layout">
+    <section class="panel" aria-label="Set-up">
+      <h2>Set up</h2>
+      <label class="field"><span>Object and surface</span><select id="pair"></select></label>
+      <div class="mu-box" id="muBox"></div>
+      <div id="customBox" hidden>
+        <label class="field"><span>&mu;<sub>s</sub> (static): <strong id="musVal"></strong></span><input id="mus" type="range" min="0" max="1.2" step="0.01" /></label>
+        <label class="field"><span>&mu;<sub>k</sub> (kinetic): <strong id="mukVal"></strong></span><input id="muk" type="range" min="0" max="1.2" step="0.01" /></label>
+      </div>
+      <label class="field" style="margin-top:12px"><span>Angle of the ramp &theta;</span>
+        <div class="row"><input id="angle" type="range" min="0" max="60" step="0.5" /><input id="angleNum" type="number" min="0" max="60" step="0.5" aria-label="Angle in degrees" />&deg;</div></label>
+      <label class="field"><span>Mass: <strong id="massVal"></strong> kg</span><input id="mass" type="range" min="0.5" max="20" step="0.5" /></label>
+      <label class="field"><span>Applied force along the slope: <strong id="appVal"></strong> N</span><input id="app" type="range" min="-100" max="300" step="1" />
+        <small class="hint">+ pushes up the slope, &minus; pushes down the slope</small></label>
+      <label class="field"><span>Starting speed: <strong id="v0Val"></strong> m/s</span><input id="v0" type="range" min="-4" max="4" step="0.1" />
+        <small class="hint">+ down the slope, &minus; up the slope (starts near the bottom)</small></label>
+      <label class="check"><input type="checkbox" id="showComp" checked /> Show the weight's components</label>
+      <label class="check"><input type="checkbox" id="showVals" checked /> Show force values on the diagram</label>
+    </section>
+
+    <section class="panel" aria-label="Ramp">
+      <svg id="scene" viewBox="0 0 560 450" role="img" aria-labelledby="sceneTitle"><title id="sceneTitle">Block on a ramp</title><g id="sceneG"></g></svg>
+      <div class="actions">
+        <button class="btn primary" id="go">Release</button>
+        <button class="btn" id="pause">Pause</button>
+        <button class="btn" id="slip">Find the slip angle</button>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+      <p class="status idle" id="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel data" aria-label="Live data">
+      <h2>Live data</h2>
+      <table class="vals" id="vals"></table>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="panel"><h2>Velocity&ndash;time graph</h2><div id="vt"></div><p class="hint">Down the slope is positive. A straight sloping line means constant acceleration; a flat line means constant velocity.</p></section>
+    <section class="panel"><h2>Equations</h2><div id="eqs"></div></section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Results</h2>
+      <div class="actions" style="margin:0"><button class="btn primary" id="record">Record this run</button><button class="btn" id="copy">Copy table</button><button class="btn" id="clear">Clear</button></div></div>
+    <p class="hint">Release from rest with no applied force, let it reach the bottom, then record. The measured acceleration uses a = 2s/t&sup2;, like the practical. Slip angles are added automatically.</p>
+    <div class="table-wrap" id="trials"></div>
+  </section>
+
+  <div class="lower">
+    <section class="panel"><h2>Graph of your results: a against sin&theta;</h2><div id="aGraph"></div><p class="hint" id="aGraphNote"></p></section>
+    <section class="panel try"><h2>Try this</h2><ol>
+      <li>Wooden block, mass 2 kg. Raise the angle slowly. Watch the friction force grow with the parallel component until the block slips. Why does friction change while the block stays still?</li>
+      <li>Use "Find the slip angle" for three different pairs. Check that tan(slip angle) = &mu;<sub>s</sub> each time.</li>
+      <li>Release the block above its slip angle. Is the acceleration g sin&theta; &minus; &mu;<sub>k</sub>g cos&theta;? Why does a block that has just started moving speed up, even at the slip angle?</li>
+      <li>Change the mass. What happens to the forces? What happens to the acceleration? Why?</li>
+      <li>Dynamics trolley: record runs at five angles and look at the a against sin&theta; graph. What is the gradient? Compare it with g.</li>
+      <li>Find the applied force that moves a 20 kg wooden block up a 20&deg; ramp at constant velocity (give it a starting speed of &minus;0.5 m/s). Compare with mg sin&theta; + &mu;<sub>k</sub>mg cos&theta;.</li>
+      <li>Explain, using the components of the weight, why moving heavy stone downhill takes less applied force than across flat ground.</li>
+    </ol></section>
+  </div>
+</main>
+<footer>Uses g = 9.8 m/s&sup2;. Friction coefficients are typical textbook values; real ones vary with how clean, dry and smooth the surfaces are.</footer>
+
+<script src="model.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.InclineModel, G = M.G;
+  var L_PX = 380, FOOT = { x: 500, y: 400 }, RUN = 1.6, START = 0.15, SCALE = L_PX / 2.0; // ramp 2.0 m drawn 380 px
+  var COL = { weight: '#1f2933', normal: '#2563eb', fric: '#c2410c', app: '#7c3aed', comp: '#64748b', net: '#047857' };
+  var st = { pair: 'wood-wood', mus: 0.5, muk: 0.3, angle: 20, mass: 2, app: 0, v0: 0, showComp: true, showVals: true };
+  var run = { x: 0, v: 0, t: 0, running: false, started: false, slipMode: false, slipAngle: null, samples: [], done: false, startX: 0 };
+  var raf = null, last = 0, trials = [];
+  function $(id) { return document.getElementById(id); }
+  function f(v, dp) { return isFinite(v) ? Number(v).toLocaleString('en-AU', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : '-'; }
+  function pairObj() { return M.PAIRS.filter(function (p) { return p.id === st.pair; })[0]; }
+  function opts() { return { angle: st.angle, mass: st.mass, mus: st.mus, muk: st.muk, applied: st.app }; }
+
+  /* ---------- controls ---------- */
+  var sel = $('pair');
+  M.PAIRS.forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.object + ' on ' + p.surface; sel.appendChild(o); });
+  var oc = document.createElement('option'); oc.value = 'custom'; oc.textContent = 'Custom (choose μ values)'; sel.appendChild(oc);
+  sel.value = st.pair;
+  sel.addEventListener('change', function () {
+    st.pair = sel.value;
+    if (st.pair !== 'custom') { var p = pairObj(); st.mus = p.mus; st.muk = p.muk; $('mus').value = st.mus; $('muk').value = st.muk; }
+    reset();
+  });
+  function bind(id, key, after) {
+    var e = $(id); e.value = st[key];
+    e.addEventListener('input', function () { st[key] = Number(e.value); if (after) after(); reset(); });
+  }
+  bind('mus', 'mus', function () { if (st.muk > st.mus) { st.muk = st.mus; $('muk').value = st.muk; } });
+  bind('muk', 'muk', function () { if (st.muk > st.mus) { st.mus = st.muk; $('mus').value = st.mus; } });
+  bind('angle', 'angle', function () { $('angleNum').value = st.angle; });
+  $('angleNum').value = st.angle;
+  $('angleNum').addEventListener('change', function () {
+    var v = Math.max(0, Math.min(60, Number(this.value) || 0)); st.angle = v; this.value = v; $('angle').value = v; reset();
+  });
+  bind('mass', 'mass'); bind('app', 'app'); bind('v0', 'v0');
+  $('showComp').addEventListener('change', function () { st.showComp = this.checked; draw(); });
+  $('showVals').addEventListener('change', function () { st.showVals = this.checked; draw(); });
+
+  $('go').addEventListener('click', function () {
+    if (run.done || run.started && !run.running && run.hitEnd) reset();
+    if (!run.started) { run.started = true; run.v = st.v0; }
+    run.running = true; run.slipMode = false; loop();
+  });
+  $('pause').addEventListener('click', function () { run.running = false; run.slipMode = false; update(); });
+  $('reset').addEventListener('click', reset);
+  $('slip').addEventListener('click', function () {
+    st.app = 0; $('app').value = 0; st.v0 = 0; $('v0').value = 0;
+    st.angle = 0; $('angle').value = 0; $('angleNum').value = 0;
+    reset();
+    run.started = true; run.running = true; run.slipMode = true; loop();
+  });
+  $('record').addEventListener('click', record);
+  $('copy').addEventListener('click', copyTable);
+  $('clear').addEventListener('click', function () { trials = []; renderTrials(); });
+
+  function reset() {
+    run.running = false; run.slipMode = false; run.started = false; run.done = false; run.hitEnd = null;
+    run.x = st.v0 < 0 ? RUN : 0; run.startX = run.x; run.v = 0; run.t = 0; run.samples = []; run.slipAngle = null;
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    update();
+  }
+
+  function loop() {
+    if (raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    raf = null;
+    if (!run.running) { update(); return; }
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (run.slipMode) {
+      // tilt slowly until static friction can no longer hold the block
+      var fr = M.forces(opts(), 0);
+      if (fr.state === 'static') {
+        st.angle = Math.min(60, Math.round((st.angle + 3 * dt) * 100) / 100);
+        $('angle').value = st.angle; $('angleNum').value = f(st.angle, 1).replace(/,/g, '');
+        if (st.angle >= 60) { run.running = false; run.slipMode = false; update(); return; }
+        update(); raf = requestAnimationFrame(tick); return;
+      }
+      run.slipAngle = st.angle; run.slipMode = false;
+      trials.push({ kind: 'slip', pair: pairLabel(), mus: st.mus, slip: st.angle });
+      renderTrials();
+      run.t = 0; run.samples = [];
+    }
+    var n = Math.max(1, Math.round(dt / 0.001)), h = dt / n;
+    var s = { x: run.x, v: run.v, t: run.t };
+    for (var i = 0; i < n; i++) {
+      var before = s.v;
+      s = M.step(opts(), s, h, RUN);
+      if (s.hitEnd) { s.v = before; break; } // show the speed it reached the end with
+    }
+    run.x = s.x; run.v = s.v; run.t = s.t;
+    run.samples.push({ t: run.t, v: run.v });
+    if (s.hitEnd) { run.running = false; run.hitEnd = s.hitEnd; run.done = true; }
+    else if (run.t > 12) { run.running = false; run.done = true; }
+    update();
+    if (run.running) raf = requestAnimationFrame(tick);
+  }
+
+  function pairLabel() { if (st.pair === 'custom') return 'Custom'; var p = pairObj(); return p.object + ' on ' + p.surface; }
+
+  /* ---------- update ---------- */
+  function update() {
+    $('musVal').textContent = f(st.mus, 2); $('mukVal').textContent = f(st.muk, 2);
+    $('massVal').textContent = f(st.mass, 1); $('appVal').textContent = f(st.app, 0); $('v0Val').textContent = f(st.v0, 1);
+    $('customBox').hidden = st.pair !== 'custom';
+    $('muBox').innerHTML = '&mu;<sub>s</sub> = <b>' + f(st.mus, 2) + '</b>, &nbsp;&mu;<sub>k</sub> = <b>' + f(st.muk, 2) + '</b><br><span class="hint">Slips when &theta; &gt; tan<sup>&minus;1</sup>(&mu;<sub>s</sub>) = ' + f(M.slipAngle(st.mus), 1) + '&deg; (no applied force)</span>';
+    $('pause').disabled = !run.running;
+    $('go').textContent = run.started && !run.done ? (run.running ? 'Running…' : 'Resume') : 'Release';
+    $('go').disabled = run.running;
+    var fr = M.forces(opts(), run.started ? run.v : 0);
+    status(fr);
+    draw(fr);
+    vals(fr);
+    eqs(fr);
+    vtGraph();
+  }
+
+  function status(fr) {
+    var el = $('status'), msg, cls;
+    if (run.slipMode) { cls = 'static'; msg = 'Tilting slowly… θ = ' + f(st.angle, 1) + '°. Static friction is holding the block: f = ' + f(-fr.friction, 1) + ' N (max ' + f(fr.fsMax, 1) + ' N).'; }
+    else if (!run.started) { cls = 'idle'; msg = fr.state === 'static' ? 'Press Release. With these settings static friction will hold the block (' + f(Math.abs(fr.friction), 1) + ' N needed, ' + f(fr.fsMax, 1) + ' N available).' : 'Press Release. Static friction (max ' + f(fr.fsMax, 1) + ' N) is not enough, so the block will slide.'; }
+    else if (fr.state === 'static' && Math.abs(run.v) < 1e-9) { cls = 'static'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '° and stopped. ' : '') + 'At rest: static friction ' + f(Math.abs(fr.friction), 1) + ' N balances the other forces (max ' + f(fr.fsMax, 1) + ' N).'; }
+    else { cls = 'moving'; msg = (run.slipAngle != null ? 'Slipped at ' + f(run.slipAngle, 1) + '° (tan = ' + f(Math.tan(run.slipAngle * Math.PI / 180), 3) + '). ' : '') + 'Sliding ' + (fr.state === 'up' ? 'up' : 'down') + ' the slope: kinetic friction ' + f(fr.fk, 1) + ' N, a = ' + f(fr.a, 2) + ' m/s²' + (fr.state === 'up' ? ' (negative = towards the top... check the sign)' : '') + '.'; }
+    if (run.done && run.hitEnd === 'bottom') msg += ' Reached the bottom after ' + f(run.t, 2) + ' s.';
+    if (run.done && run.hitEnd === 'top') msg += ' Reached the top.';
+    el.className = 'status ' + cls; el.textContent = msg.replace(' (negative = towards the top... check the sign)', '');
+  }
+
+  function row(label, value, color) { return '<tr><td>' + (color ? '<span class="sw" style="background:' + color + '"></span>' : '') + label + '</td><td>' + value + '</td></tr>'; }
+  function vals(fr) {
+    var th = st.angle * Math.PI / 180;
+    var h = '<tr class="head"><td colspan="2">Angle</td></tr>' +
+      row('&theta;', f(st.angle, 1) + '&deg;') + row('sin &theta;', f(Math.sin(th), 3)) + row('cos &theta;', f(Math.cos(th), 3)) +
+      '<tr class="head"><td colspan="2">Forces (N)</td></tr>' +
+      row('Weight mg', f(fr.W, 1), COL.weight) +
+      row('Parallel F<sub>&#8741;</sub> = mg sin&theta;', f(fr.par, 1), COL.comp) +
+      row('Perpendicular F<sub>&perp;</sub> = mg cos&theta;', f(fr.perp, 1), COL.comp) +
+      row('Normal F<sub>N</sub>', f(fr.N, 1), COL.normal) +
+      row('Max static friction &mu;<sub>s</sub>F<sub>N</sub>', f(fr.fsMax, 1)) +
+      row('Kinetic friction &mu;<sub>k</sub>F<sub>N</sub>', f(fr.fk, 1)) +
+      row('Friction now (' + (fr.state === 'static' ? 'static' : 'kinetic') + ')', f(Math.abs(fr.friction), 1) + (Math.abs(fr.friction) > 1e-9 ? (fr.friction < 0 ? ' up' : ' down') : ''), COL.fric) +
+      (st.app ? row('Applied force', f(Math.abs(st.app), 1) + (st.app > 0 ? ' up' : ' down'), COL.app) : '') +
+      row('Net force along the slope', f(fr.net, 1), COL.net) +
+      '<tr class="head"><td colspan="2">Motion (down the slope +)</td></tr>' +
+      row('Time t', f(run.t, 2) + ' s') + row('Distance moved s', f(Math.abs(run.x - run.startX), 3) + ' m') +
+      row('Velocity v', f(run.v, 2) + ' m/s') + row('Acceleration a', f(fr.a, 2) + ' m/s&sup2;');
+    $('vals').innerHTML = h;
+  }
+
+  function eqs(fr) {
+    var th = st.angle;
+    var out = '';
+    function e(t, fo, s) { out += '<div class="eq"><h4>' + t + '</h4><p class="formula">' + fo + '</p><p class="sub">' + s + '</p></div>'; }
+    e('Components of the weight', 'F<sub>&#8741;</sub> = mg sin&theta;, &nbsp;F<sub>&perp;</sub> = mg cos&theta;',
+      f(st.mass, 1) + ' &times; 9.8 &times; sin ' + f(th, 1) + '&deg; = <b>' + f(fr.par, 1) + ' N</b>, &nbsp;' + f(st.mass, 1) + ' &times; 9.8 &times; cos ' + f(th, 1) + '&deg; = <b>' + f(fr.perp, 1) + ' N</b>');
+    e('Normal force', 'F<sub>N</sub> = F<sub>&perp;</sub> = mg cos&theta;', 'F<sub>N</sub> = <b>' + f(fr.N, 1) + ' N</b>');
+    e('Will it slide?', 'slides if F<sub>&#8741;</sub> ' + (st.app ? '&minus; F<sub>applied</sub> ' : '') + '&gt; &mu;<sub>s</sub>F<sub>N</sub>',
+      f(Math.abs(fr.drive), 1) + ' N ' + (Math.abs(fr.drive) > fr.fsMax ? '&gt;' : '&le;') + ' ' + f(st.mus, 2) + ' &times; ' + f(fr.N, 1) + ' = ' + f(fr.fsMax, 1) + ' N, so it <b>' + (Math.abs(fr.drive) > fr.fsMax ? 'slides' : 'stays still (from rest)') + '</b>');
+    e('Slip angle (no applied force)', 'tan&theta; = &mu;<sub>s</sub> &nbsp;&rArr;&nbsp; &theta; = tan<sup>&minus;1</sup>&mu;<sub>s</sub>', '&theta; = tan<sup>&minus;1</sup>(' + f(st.mus, 2) + ') = <b>' + f(M.slipAngle(st.mus), 1) + '&deg;</b>');
+    var a = M.slideAcceleration(st.angle, st.muk);
+    e('Acceleration sliding down (no applied force)', 'a = g sin&theta; &minus; &mu;<sub>k</sub>g cos&theta;',
+      'a = 9.8 &times; sin ' + f(th, 1) + '&deg; &minus; ' + f(st.muk, 2) + ' &times; 9.8 &times; cos ' + f(th, 1) + '&deg; = <b>' + f(a, 2) + ' m/s&sup2;</b>' + (a <= 0 ? ' (negative: once moving it would slow down and stop)' : ''));
+    if (st.app) e('With the applied force', 'F<sub>net</sub> = mg sin&theta; &minus; F<sub>applied</sub> &plusmn; friction', 'F<sub>net</sub> = <b>' + f(fr.net, 1) + ' N</b>, a = F<sub>net</sub> &divide; m = <b>' + f(fr.a, 2) + ' m/s&sup2;</b>');
+    $('eqs').innerHTML = out + '<p class="hint">Mass cancels in the acceleration: try changing it.</p>';
+  }
+
+  /* ---------- drawing ---------- */
+  function arrow(x1, y1, x2, y2, color, cls, label, lx, ly, anchor) {
+    var len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 2) return '';
+    var ux = (x2 - x1) / len, uy = (y2 - y1) / len, hx = x2 - ux * 9, hy = y2 - uy * 9;
+    var s = '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" class="arrow ' + (cls || '') + '" stroke="' + color + '"/>';
+    s += '<path d="M' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' L' + (hx - uy * 5).toFixed(1) + ',' + (hy + ux * 5).toFixed(1) + ' L' + (hx + uy * 5).toFixed(1) + ',' + (hy - ux * 5).toFixed(1) + ' z" fill="' + color + '"/>';
+    if (label) s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" class="alabel" fill="' + color + '" text-anchor="' + (anchor || 'start') + '">' + label + '</text>';
+    return s;
+  }
+
+  function surfaceClass() {
+    var p = st.pair;
+    if (/steel/.test(p)) return 'steel'; if (/ice/.test(p)) return 'ice'; if (/concrete|wet/.test(p)) return 'concrete';
+    if (/snow/.test(p)) return 'snow'; if (/glass/.test(p)) return 'glass'; if (/teflon|none/.test(p)) return 'teflon'; if (/trolley/.test(p)) return 'track';
+    return '';
+  }
+  function blockColor() {
+    var p = st.pair;
+    if (/^steel/.test(p)) return '#9aa5b1'; if (/alu/.test(p)) return '#cfd8e3'; if (/copper/.test(p)) return '#c47a45';
+    if (/glass/.test(p)) return '#bae6fd'; if (/rubber/.test(p)) return '#374151'; if (/ski/.test(p)) return '#ef4444';
+    if (/ice/.test(p)) return '#e0f2fe'; if (/teflon|none/.test(p)) return '#f1f5f9'; if (/trolley/.test(p)) return '#2563eb';
+    return '#d69e5e';
+  }
+
+  function draw(fr) {
+    fr = fr || M.forces(opts(), run.started ? run.v : 0);
+    var th = st.angle * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+    var top = { x: FOOT.x - L_PX * c, y: FOOT.y - L_PX * s };
+    var d = { x: c, y: s }, n = { x: s, y: -c };   // down-slope and outward normal (screen)
+    var out = [];
+    out.push('<rect x="0" y="' + FOOT.y + '" width="560" height="50" class="floor"/>');
+    out.push('<path d="M' + top.x + ',' + top.y + ' L' + FOOT.x + ',' + FOOT.y + ' L' + top.x + ',' + FOOT.y + ' z" class="support"/>');
+    out.push('<path d="M' + (top.x - 6 * n.x) + ',' + (top.y - 6 * n.y) + ' L' + top.x + ',' + top.y + ' L' + FOOT.x + ',' + FOOT.y + ' L' + (FOOT.x - 6 * n.x) + ',' + (FOOT.y - 6 * n.y) + ' z" class="ramp ' + surfaceClass() + '"/>');
+    if (st.angle > 0.5) {
+      var r = 46;
+      out.push('<path d="M' + (FOOT.x - r) + ',' + FOOT.y + ' A' + r + ',' + r + ' 0 0 1 ' + (FOOT.x - r * c) + ',' + (FOOT.y - r * s) + '" class="angle-arc"/>');
+      out.push('<text x="' + (FOOT.x - r - 34) + '" y="' + (FOOT.y - 6) + '" class="small">&theta; = ' + f(st.angle, 1) + '&deg;</text>');
+    }
+    // block
+    var along = (START + run.x) * SCALE;
+    var P = { x: top.x + d.x * along, y: top.y + d.y * along };
+    var bw = 62, bh = 38, deg = st.angle;
+    var trolley = /trolley/.test(st.pair);
+    var g = '<g transform="translate(' + P.x.toFixed(1) + ',' + P.y.toFixed(1) + ') rotate(' + deg.toFixed(2) + ')">';
+    if (trolley) {
+      g += '<rect x="' + (-bw / 2) + '" y="' + (-bh + 4) + '" width="' + bw + '" height="' + (bh - 12) + '" rx="4" fill="' + blockColor() + '" class="block"/>';
+      g += '<circle cx="' + (-bw / 4) + '" cy="-5" r="5" fill="#111"/><circle cx="' + (bw / 4) + '" cy="-5" r="5" fill="#111"/>';
+    } else {
+      g += '<rect x="' + (-bw / 2) + '" y="' + (-bh) + '" width="' + bw + '" height="' + bh + '" rx="3" fill="' + blockColor() + '" class="block"/>';
+    }
+    g += '<text x="0" y="' + (-bh / 2 + 4) + '" class="small" text-anchor="middle" fill="' + (/rubber/.test(st.pair) ? '#fff' : '#1f2933') + '" style="fill:' + (/rubber/.test(st.pair) ? '#fff' : '#1f2933') + '">' + f(st.mass, 1) + ' kg</text></g>';
+    out.push(g);
+    // forces (from the block's centre)
+    var C = { x: P.x + n.x * bh / 2, y: P.y + n.y * bh / 2 };
+    var k = 95 / Math.max(fr.W, 1e-9);   // px per newton
+    var V = st.showVals;
+    function lab(name, val) { return V ? name + ' ' + f(val, 1) + ' N' : name; }
+    // weight
+    out.push(arrow(C.x, C.y, C.x, C.y + fr.W * k, COL.weight, '', lab('mg', fr.W), C.x + 6, C.y + fr.W * k + 2));
+    if (st.showComp && st.angle > 0.5) {
+      out.push(arrow(C.x, C.y, C.x + d.x * fr.par * k, C.y + d.y * fr.par * k, COL.comp, 'comp', lab('mg sinθ', fr.par), C.x + d.x * fr.par * k + 6, C.y + d.y * fr.par * k + 14));
+      out.push(arrow(C.x, C.y, C.x - n.x * fr.perp * k, C.y - n.y * fr.perp * k, COL.comp, 'comp', lab('mg cosθ', fr.perp), C.x - n.x * fr.perp * k - 6, C.y - n.y * fr.perp * k + 4, 'end'));
+    }
+    // normal, from the contact face outward
+    out.push(arrow(P.x, P.y, P.x + n.x * fr.N * k, P.y + n.y * fr.N * k, COL.normal, '', lab('Fₙ', fr.N), P.x + n.x * fr.N * k + 6, P.y + n.y * fr.N * k));
+    // friction along the contact face (positive = down the slope)
+    if (Math.abs(fr.friction) > 1e-6) {
+      var F0 = { x: P.x - d.x * bw / 2, y: P.y - d.y * bw / 2 };
+      if (fr.friction > 0) F0 = { x: P.x + d.x * bw / 2, y: P.y + d.y * bw / 2 };
+      var fx = F0.x + d.x * fr.friction * k, fy = F0.y + d.y * fr.friction * k;
+      out.push(arrow(F0.x, F0.y, fx, fy, COL.fric, '', lab(fr.state === 'static' ? 'static f' : 'kinetic f', Math.abs(fr.friction)), fx + (fr.friction < 0 ? -6 : 6), fy - 8, fr.friction < 0 ? 'end' : 'start'));
+    }
+    if (st.app) {
+      var A0 = st.app > 0 ? { x: P.x + d.x * bw / 2 + n.x * bh / 2, y: P.y + d.y * bw / 2 + n.y * bh / 2 } : { x: P.x - d.x * bw / 2 + n.x * bh / 2, y: P.y - d.y * bw / 2 + n.y * bh / 2 };
+      var ax = st.app > 0 ? A0.x + d.x * (st.app * k + 4) : A0.x - d.x * (-st.app * k + 4);
+      var ay = st.app > 0 ? A0.y + d.y * (st.app * k + 4) : A0.y - d.y * (-st.app * k + 4);
+      out.push(arrow(ax, ay, A0.x, A0.y, COL.app, '', lab('F applied', Math.abs(st.app)), ax + 4, ay + 16));
+    }
+    // velocity read-out
+    out.push('<text x="16" y="26" class="small" style="font-size:13px;font-weight:600">t = ' + f(run.t, 2) + ' s &nbsp; v = ' + f(run.v, 2) + ' m/s &nbsp; s = ' + f(Math.abs(run.x - run.startX), 2) + ' m</text>');
+    out.push('<text x="16" y="44" class="small">Arrows are drawn to scale. Dashed arrows are the components of mg: they replace it, they are not extra forces.</text>');
+    $('sceneG').innerHTML = out.join('');
+    $('sceneTitle').textContent = pairLabel() + ' on a ' + f(st.angle, 1) + ' degree ramp. Velocity ' + f(run.v, 2) + ' m/s.';
+  }
+
+  /* ---------- graphs ---------- */
+  function niceMax(v) { if (!(v > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))); var st2 = [1, 2, 2.5, 5, 10]; for (var i = 0; i < st2.length; i++) if (st2[i] * p >= v - 1e-9) return st2[i] * p; return 10 * p; }
+
+  function axisNum(v) { return String(parseFloat(v.toFixed(3))).replace('-', '\u2212'); }
+  function vtGraph() {
+    var W = 520, H = 240, Lm = 46, R = 12, T = 24, B = 34;
+    var sm = run.samples;
+    var tMax = niceMax(Math.max(2, run.t));
+    var vAbs = niceMax(Math.max(1, Math.max.apply(null, sm.map(function (p) { return Math.abs(p.v); }).concat([Math.abs(st.v0), 0.5]))));
+    var hasNeg = sm.some(function (p) { return p.v < -1e-6; }) || st.v0 < 0;
+    var vMin = hasNeg ? -vAbs : 0, vMax = vAbs;
+    function X(t) { return Lm + t / tMax * (W - Lm - R); }
+    function Y(v) { return T + (H - T - B) * (1 - (v - vMin) / (vMax - vMin)); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="graph" role="img" aria-label="Velocity against time">';
+    for (var i = 0; i <= 4; i++) {
+      var v = vMin + (vMax - vMin) * i / 4, y = Y(v);
+      svg += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" class="grid"/><text x="' + (Lm - 5) + '" y="' + (y + 4) + '" text-anchor="end">' + axisNum(v) + '</text>';
+      var tt = tMax * i / 4;
+      svg += '<text x="' + X(tt) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + axisNum(tt) + '</text>';
+    }
+    svg += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#9aa5b1"/>';
+    svg += '<text x="' + ((Lm + W) / 2) + '" y="' + (H - 3) + '" class="axis-title" text-anchor="middle">time (s)</text>';
+    svg += '<text x="4" y="10" class="axis-title">v (m/s)</text>';
+    if (sm.length > 1) svg += '<polyline fill="none" stroke="#257de0" stroke-width="2" points="' + sm.map(function (p) { return X(p.t).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ') + '"/>';
+    svg += '</svg>';
+    $('vt').innerHTML = svg;
+  }
+
+  /* ---------- results ---------- */
+  function record() {
+    if (!run.started || run.t <= 0) { $('status').textContent = 'Release the block first, then record the run.'; return; }
+    var dist = Math.abs(run.x - run.startX);
+    var fromRest = Math.abs(st.v0) < 1e-9;
+    var aMeas = fromRest && dist > 0 ? 2 * dist / (run.t * run.t) : (run.v - st.v0) / run.t;
+    trials.push({ kind: 'run', pair: pairLabel(), mus: st.mus, muk: st.muk, mass: st.mass, angle: st.angle, sin: Math.sin(st.angle * Math.PI / 180),
+      app: st.app, v0: st.v0, dist: dist, t: run.t, aMeas: aMeas, aPred: st.app === 0 && fromRest ? M.slideAcceleration(st.angle, st.muk) : null });
+    renderTrials();
+  }
+
+  function renderTrials() {
+    var runs = trials.filter(function (t) { return t.kind === 'run'; }), slips = trials.filter(function (t) { return t.kind === 'slip'; });
+    var h = '<table class="trials"><thead><tr><th>#</th><th>Object and surface</th><th>&mu;<sub>s</sub></th><th>&mu;<sub>k</sub></th><th>Mass (kg)</th><th>&theta; (&deg;)</th><th>sin&theta;</th><th>Applied (N)</th><th>Distance s (m)</th><th>Time t (s)</th><th>Measured a (m/s&sup2;)</th><th>g sin&theta; &minus; &mu;<sub>k</sub>g cos&theta;</th></tr></thead><tbody>';
+    h += runs.length ? runs.map(function (r, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + r.pair + '</td><td>' + f(r.mus, 2) + '</td><td>' + f(r.muk, 2) + '</td><td>' + f(r.mass, 1) + '</td><td>' + f(r.angle, 1) + '</td><td>' + f(r.sin, 3) + '</td><td>' + f(r.app, 0) + '</td><td>' + f(r.dist, 3) + '</td><td>' + f(r.t, 2) + '</td><td>' + f(r.aMeas, 2) + '</td><td>' + (r.aPred == null ? '-' : f(r.aPred, 2)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="12" class="empty">No runs yet.</td></tr>';
+    h += '</tbody></table>';
+    if (slips.length) {
+      h += '<h4 style="margin-top:12px">Slip angles</h4><table class="trials"><thead><tr><th>#</th><th>Object and surface</th><th>&mu;<sub>s</sub></th><th>Slip angle (&deg;)</th><th>tan(slip angle)</th></tr></thead><tbody>' +
+        slips.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + r.pair + '</td><td>' + f(r.mus, 2) + '</td><td>' + f(r.slip, 1) + '</td><td>' + f(Math.tan(r.slip * Math.PI / 180), 3) + '</td></tr>'; }).join('') + '</tbody></table>';
+    }
+    $('trials').innerHTML = h;
+    aGraph(runs);
+  }
+
+  function copyTable() {
+    var lines = ['Object and surface\tmu_s\tmu_k\tMass (kg)\tAngle (deg)\tsin(angle)\tApplied (N)\tDistance (m)\tTime (s)\tMeasured a (m/s^2)\tPredicted a (m/s^2)'];
+    trials.filter(function (t) { return t.kind === 'run'; }).forEach(function (r) {
+      lines.push([r.pair, r.mus, r.muk, r.mass, r.angle, r.sin.toFixed(4), r.app, r.dist.toFixed(3), r.t.toFixed(3), r.aMeas.toFixed(3), r.aPred == null ? '' : r.aPred.toFixed(3)].join('\t'));
+    });
+    var slips = trials.filter(function (t) { return t.kind === 'slip'; });
+    if (slips.length) { lines.push(''); lines.push('Object and surface\tmu_s\tSlip angle (deg)\ttan(slip angle)'); slips.forEach(function (r) { lines.push([r.pair, r.mus, r.slip, Math.tan(r.slip * Math.PI / 180).toFixed(4)].join('\t')); }); }
+    var text = lines.join('\n'), b = $('copy');
+    function done(ok) { var o = b.textContent; b.textContent = ok ? 'Copied!' : 'Copy failed'; setTimeout(function () { b.textContent = o; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  }
+
+  function aGraph(runs) {
+    var pts = runs.filter(function (r) { return r.app === 0 && Math.abs(r.v0) < 1e-9 && r.dist > 0; });
+    var W = 520, H = 260, Lm = 46, R = 12, T = 24, B = 36;
+    var xMax = niceMax(Math.max(0.5, Math.max.apply(null, pts.map(function (p) { return p.sin; }).concat([0]))));
+    var yMax = niceMax(Math.max(2, Math.max.apply(null, pts.map(function (p) { return p.aMeas; }).concat([0]))));
+    function X(x) { return Lm + x / xMax * (W - Lm - R); }
+    function Y(y) { return T + (H - T - B) * (1 - y / yMax); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="graph" role="img" aria-label="Measured acceleration against sine of the angle">';
+    for (var i = 0; i <= 4; i++) {
+      var y = Y(yMax * i / 4), x = X(xMax * i / 4);
+      svg += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" class="grid"/><text x="' + (Lm - 5) + '" y="' + (y + 4) + '" text-anchor="end">' + axisNum(yMax * i / 4) + '</text>';
+      svg += '<text x="' + x + '" y="' + (H - B + 15) + '" text-anchor="middle">' + axisNum(xMax * i / 4) + '</text>';
+    }
+    svg += '<text x="' + ((Lm + W) / 2) + '" y="' + (H - 3) + '" class="axis-title" text-anchor="middle">sin &theta;</text><text x="4" y="10" class="axis-title">a (m/s&sup2;)</text>';
+    var note = 'Record runs from rest with no applied force to plot them here.';
+    if (pts.length >= 2) {
+      var n = pts.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+      pts.forEach(function (p) { sx += p.sin; sy += p.aMeas; sxx += p.sin * p.sin; sxy += p.sin * p.aMeas; });
+      var den = n * sxx - sx * sx;
+      if (Math.abs(den) > 1e-12) {
+        var m = (n * sxy - sx * sy) / den, b = (sy - m * sx) / n;
+        var xa = b < 0 && m > 0 ? -b / m : 0, xb = xMax;
+        if (m > 0 && m * xb + b > yMax) xb = (yMax - b) / m;
+        svg += '<line x1="' + X(xa) + '" y1="' + Y(m * xa + b) + '" x2="' + X(xb) + '" y2="' + Y(m * xb + b) + '" stroke="#f47230" stroke-width="2" stroke-dasharray="6 4"/>';
+        var rough = pts.some(function (p) { return p.muk > 0.02; });
+        note = 'Line of best fit: a = ' + f(m, 2) + ' sinθ ' + (b < 0 ? '− ' : '+ ') + f(Math.abs(b), 2) + '. ' + (rough
+          ? 'With friction, a = g sinθ − μkg cosθ is not a straight line through the origin, so this gradient is not g. Use the dynamics trolley or the frictionless ramp to measure g from the gradient.'
+          : 'Gradient ' + f(m, 2) + ' m/s² compared with g = 9.8 m/s² (' + f(Math.abs(m - 9.8) / 9.8 * 100, 1) + '% difference).');
+      }
+    } else if (pts.length === 1) note = 'Record at least two runs to draw a line of best fit.';
+    pts.forEach(function (p) { svg += '<circle cx="' + X(p.sin) + '" cy="' + Y(p.aMeas) + '" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>'; });
+    svg += '</svg>';
+    $('aGraph').innerHTML = svg;
+    $('aGraphNote').textContent = note;
+  }
+
+  // keep the custom sliders in step with the chosen pair
+  $('mus').value = st.mus; $('muk').value = st.muk;
+  reset();
+  renderTrials();
+})();
+</script>
+</body>
+</html>

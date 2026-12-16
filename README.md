@@ -8,6 +8,7 @@ Smaller classroom simulations and games, one folder each, deployed together as o
 | `generator-lab/` | Generator Lab 3D (Physics, Stage 5/6): build a generator to hit a target voltage on a budget | `Generator-Sim/generator-3d.html` |
 | `disease-spread/` | Disease Spread Simulator (Biology, Stage 5) | `DiseaseSIM/DiseaseSIM1.HTML` |
 | `plant-life/` | Plant Needs Explorer (Biology, Stage 4): light, water, soil and temperature; fair tests with up to 3 pots | `Plant SImulator/PlantSIM3.html` |
+| `incline-lab/` | Inclined Plane Lab (Physics, Stage 6, Year 11 mechanics): static and kinetic friction for 12 object/surface pairs, slip angle (tan θ = μs), resolving mg, measured a against sin θ. Model in `model.js`, tests: `node incline-lab/tests/model.test.js` | new (16 Dec 2026) |
 | `chemistry-labs/` | Five Year 11-12 Chemistry virtual labs: titration, titration curves, back titration, solubility, combustion (see below) | moved from senior_science_website `labs/` (16 Dec 2026) |
 
 Each game is the `index.html` in its folder, so its address is `https://<site>/<folder>/`.
