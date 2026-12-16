@@ -5,6 +5,7 @@
     <title>Disease Spread Visual Simulator</title>
     <!-- Import Chart.js for visualization -->
     <script src="chart.umd.min.js"></script>
+    <script src="../shared/layers.js"></script>
     <style>
         body { font-family: sans-serif; max-width: 1100px; margin: 20px auto; background: #f4f4f9; display: flex; gap: 20px; flex-wrap: wrap;}
         .panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
@@ -30,6 +31,14 @@
         
         label { display: flex; justify-content: space-between; align-items: center; font-size: 0.9em; margin-bottom: 10px;}
         input[type="range"] { width: 50%; }
+        .hint { font-size: 0.8em; color: #555; margin: -6px 0 10px; }
+        .more-title { font-size: 0.85em; font-weight: bold; color: #333; margin: 12px 0 8px; border-top: 1px solid #ccd; padding-top: 10px; }
+        .real { background: #fffbe6; border: 1px solid #f0d878; border-radius: 6px; padding: 10px 14px; font-size: 0.88em; }
+        .real h4 { margin: 0 0 6px; font-size: 1em; }
+        .real table { border-collapse: collapse; width: 100%; }
+        .real th, .real td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #eee3b0; vertical-align: top; }
+        .real th { font-weight: 600; }
+        .real .note { margin: 6px 0 0; color: #555; font-size: 0.92em; }
     </style>
 </head>
 <body>
@@ -46,13 +55,19 @@
     </div>
 
     <h3 style="margin-bottom: 10px; font-size: 1.1em;">2. Parameters</h3>
+    <div class="layers" data-layers="more:More settings,graph:Graph,real:Real-world numbers"></div>
     <div class="controls">
-        <label>Population (<span id="popVal">500</span>): <input type="range" id="population" min="50" max="1000" value="500"></label>
-        <label>Infection Risk (<span id="infectVal">50</span>%): <input type="range" id="infectRisk" min="1" max="100" value="50"></label>
-        <label>Illness Time (<span id="recovVal">200</span> ticks): <input type="range" id="recovTime" min="50" max="1000" value="200"></label>
-        <label>Lethality (<span id="lethalVal">2</span>%): <input type="range" id="lethality" min="0" max="50" step="0.5" value="2"></label>
-        <label>Immunity Loss (<span id="reinfectVal">0</span>): <input type="range" id="reinfection" min="0" max="2000" step="50" value="0"></label>
-        <label>Hospital Beds (<span id="hospVal">100</span>): <input type="range" id="capacity" min="10" max="500" value="100"></label>
+        <label><span>Population (<span id="popVal">500</span>)</span> <input type="range" id="population" min="50" max="1000" value="500"></label>
+        <label><span>Catch chance per close contact (<span id="infectVal">3</span>%)</span> <input type="range" id="infectRisk" min="0.5" max="100" step="0.5" value="3"></label>
+        <p class="hint">The chance a healthy person catches it each moment they are touching a sick person.</p>
+        <div data-layer="more">
+            <div class="more-title">More settings</div>
+            <label><span>Infectious time (<span id="recovVal">7</span> days)</span> <input type="range" id="recovTime" min="1" max="20" step="0.5" value="7"></label>
+            <label><span>Death rate (<span id="lethalVal">1</span>%)</span> <input type="range" id="lethality" min="0" max="90" step="0.1" value="1"></label>
+            <label><span>Immunity lasts (<span id="reinfectVal">forever</span>)</span> <input type="range" id="reinfection" min="0" max="60" step="1" value="0"></label>
+            <label><span>Hospital beds (<span id="hospVal">100</span>)</span> <input type="range" id="capacity" min="10" max="500" value="100"></label>
+            <p class="hint">When more people are sick than there are beds, the death rate doubles.</p>
+        </div>
         
         <div style="display:flex; gap:10px; margin-top: 15px;">
             <button onclick="initSim()" style="flex:1;">Restart</button>
@@ -84,11 +99,17 @@
         <span><span class="dot" style="background:#ff0000"></span>Infected</span>
         <span><span class="dot" style="background:#0000ff"></span>Recovered</span>
         <span><span class="dot" style="background:#444444"></span>Dead</span>
-        <span><span style="border-top: 2px dashed #ff0000; width: 15px; display:inline-block; margin-right:5px; vertical-align: middle;"></span>Hospital Limit</span>
+        <span data-layer="graph"><span style="border-top: 2px dashed #ff0000; width: 15px; display:inline-block; margin-right:5px; vertical-align: middle;"></span>Hospital beds</span>
     </div>
 
-    <div class="chart-wrapper">
+    <div class="chart-wrapper" data-layer="graph">
         <canvas id="myChart"></canvas>
+    </div>
+
+    <div class="real" data-layer="real" id="realBox">
+        <h4>Real-world numbers: <span id="realName">custom settings</span></h4>
+        <div id="realTable"></div>
+        <p class="note">Spread number (R&#8320;): how many people one sick person infects when everyone around them can catch it. <strong>This run: <span id="measuredR">the first sick person is still sick</span></strong>. Run it a few times: the number changes each run, because it depends on who they bump into.</p>
     </div>
 </div>
 
@@ -104,6 +125,8 @@
     let simRunning = false;
     let tickCount = 0;
     let totalHistoricalInfected = 1;
+    let earlyCases = []; // infections caused by each of the first finished cases, to estimate R0
+    const EARLY_CASES = 1; // only the first sick person is kept: R0 is measured where everyone else can catch it
 
     // Chart Configuration
     let chart;
@@ -132,13 +155,61 @@
         distancing: false
     };
 
-    // Presets configuration
+    // One simulated day is 60 animation ticks (about one second).
+    const TICKS_PER_DAY = 60;
+
+    // Presets. The catch chance is not a real-world number: it was tuned (by running the model many times
+    // with 500 people) so that one sick person infects about the real R0 on average.
+    // Infectious time and death rate are real-world values. Immunity loss is sped up so waves can be seen.
     const PRESETS = {
-        covid: { infectRisk: 60, recovTime: 400, lethality: 1.5, reinfection: 1000 },
-        measles: { infectRisk: 95, recovTime: 600, lethality: 0.5, reinfection: 0 },
-        ebola: { infectRisk: 25, recovTime: 300, lethality: 40, reinfection: 0 },
-        cold: { infectRisk: 40, recovTime: 200, lethality: 0, reinfection: 600 }
+        covid: { infectRisk: 3, recovTime: 7, lethality: 1, reinfection: 40,
+            name: 'COVID-19 (2020, before vaccines)',
+            real: [['Spread number (R\u2080)', 'about 2.5 to 3 (original strain; later variants spread faster)', 'about 3'],
+                   ['Infectious time', 'about a week', '7 days'],
+                   ['Death rate', 'about 1% before vaccines (much lower now)', '1%'],
+                   ['Immunity lasts', 'some months', '40 days (sped up)']] },
+        measles: { infectRisk: 20, recovTime: 8, lethality: 0.2, reinfection: 0,
+            name: 'Measles',
+            real: [['Spread number (R\u2080)', '12 to 18: one of the most contagious diseases', 'about 14'],
+                   ['Infectious time', 'about 8 days (4 days before to 4 days after the rash)', '8 days'],
+                   ['Death rate', 'about 1 to 3 in 1000 in countries like Australia; much higher where health care is poor', '0.2%'],
+                   ['Immunity lasts', 'for life', 'forever']] },
+        ebola: { infectRisk: 1.5, recovTime: 10, lethality: 50, reinfection: 0,
+            name: 'Ebola',
+            real: [['Spread number (R\u2080)', 'about 1.5 to 2 (spreads through body fluids, not the air)', 'about 2'],
+                   ['Infectious time', 'about 10 days (while sick)', '10 days'],
+                   ['Death rate', 'about 50% on average (25% to 90% in different outbreaks)', '50%'],
+                   ['Immunity lasts', 'many years', 'forever']] },
+        cold: { infectRisk: 3, recovTime: 5, lethality: 0, reinfection: 20,
+            name: 'Common cold',
+            real: [['Spread number (R\u2080)', 'about 2 (estimates vary)', 'about 2'],
+                   ['Infectious time', 'a few days to a week', '5 days'],
+                   ['Death rate', 'almost none', '0%'],
+                   ['Immunity lasts', 'short: over 200 different viruses cause colds, so you keep catching new ones', '20 days (sped up)']] }
     };
+
+    function showRealWorld(key) {
+        const p = key ? PRESETS[key] : null;
+        document.getElementById('realName').innerText = p ? p.name : 'custom settings';
+        const box = document.getElementById('realTable');
+        box.innerHTML = '';
+        if (!p) {
+            box.innerHTML = '<p class="note" style="margin-top:0">Pick a scenario above to compare with a real disease.</p>';
+            return;
+        }
+        const table = document.createElement('table');
+        table.innerHTML = '<tr><th></th><th>Real world</th><th>This simulation</th></tr>';
+        p.real.forEach(([what, real, sim]) => {
+            const tr = document.createElement('tr');
+            [what, real, sim].forEach((text, i) => {
+                const cell = document.createElement(i === 0 ? 'th' : 'td');
+                cell.innerText = text;
+                tr.appendChild(cell);
+            });
+            table.appendChild(tr);
+        });
+        box.appendChild(table);
+    }
 
     // Update Slider Labels
     const updateDOM = () => {
@@ -147,7 +218,7 @@
         UI.recovV.innerText = UI.recovTime.value;
         UI.lethalV.innerText = UI.lethality.value;
         let ri = UI.reinfect.value;
-        UI.reinfectV.innerText = ri == 0 ? "0 (Never)" : ri;
+        UI.reinfectV.innerText = ri == 0 ? "forever" : ri + (ri == 1 ? " day" : " days");
         UI.capacityV.innerText = UI.capacity.value;
     };
     Object.values(UI).forEach(el => {
@@ -156,6 +227,7 @@
 
     const clearPresets = () => {
         document.querySelectorAll('.presets button').forEach(btn => btn.classList.remove('active'));
+        showRealWorld(null);
     };
 
     function loadPreset(key) {
@@ -166,8 +238,9 @@
         UI.infectRisk.value = p.infectRisk;
         UI.recovTime.value = p.recovTime;
         UI.lethality.value = p.lethality;
-        UI.reinfection.value = p.reinfection;
+        UI.reinfect.value = p.reinfection;
         updateDOM();
+        showRealWorld(key);
         
         // Changing presets cleanly resets the simulation to apply population physics
         initSim(); 
@@ -231,6 +304,7 @@
             this.state = 'S'; // S, I, R, D
             this.radius = 3.5;
             this.timer = 0; // Tracks duration of illness or immunity
+            this.caused = 0; // People this agent infected during its current illness
         }
 
         update() {
@@ -302,6 +376,8 @@
         agents = [];
         tickCount = 0;
         totalHistoricalInfected = 1;
+        earlyCases = [];
+        document.getElementById('measuredR').innerText = 'the first sick person is still sick';
         
         // Reset Stats UI
         document.getElementById('statDay').innerText = '0';
@@ -353,8 +429,8 @@
         // Fetch user-defined math configs
         const capacity = parseInt(UI.capacity.value);
         let baseLethality = parseFloat(UI.lethality.value) / 100;
-        const recovTime = parseInt(UI.recovTime.value);
-        const reinfectTime = parseInt(UI.reinfect.value);
+        const recovTime = parseFloat(UI.recovTime.value) * TICKS_PER_DAY;
+        const reinfectTime = parseFloat(UI.reinfect.value) * TICKS_PER_DAY;
         const infectRisk = parseFloat(UI.infectRisk.value) / 100;
 
         // Gather count
@@ -385,6 +461,8 @@
                  // Check if they resolve the illness
                 if (a.state === 'I') {
                     if (a.timer > recovTime) {
+                        if (earlyCases.length < EARLY_CASES) earlyCases.push(a.caused);
+                        a.caused = 0;
                         if (Math.random() < baseLethality) {
                             a.state = 'D';
                             a.vx = 0; a.vy = 0;
@@ -407,6 +485,7 @@
                                     if (Math.random() < curRisk) {
                                         b.state = 'I';
                                         b.timer = 0;
+                                        a.caused++;
                                         totalHistoricalInfected++;
                                     }
                                 }
@@ -415,8 +494,9 @@
                     }
                 } 
                 else if (a.state === 'S') {
-                     // S colliding with I (since above loop checks j=i+1, we must also check previous IDs)
-                     for (let j=0; j < i; j++) {
+                     // S meeting an I that comes later in the list. (Pairs where the I comes first were
+                     // checked in the I branch above, so every sick-healthy pair is checked once per tick.)
+                     for (let j=i+1; j < agents.length; j++) {
                         let b = agents[j];
                         if (b.state === 'I') {
                              let dx = a.x - b.x;
@@ -425,6 +505,7 @@
                                  if (Math.random() < curRisk) {
                                      a.state = 'I';
                                      a.timer = 0;
+                                     b.caused++;
                                      totalHistoricalInfected++;
                                      break;
                                  }
@@ -460,9 +541,14 @@
             chart.update();
             
             // Update Dashboard metrics (60 ticks ~ 1 simulated day)
-            document.getElementById('statDay').innerText = Math.floor(tickCount / 60);
+            document.getElementById('statDay').innerText = Math.floor(tickCount / TICKS_PER_DAY);
             document.getElementById('statInfected').innerText = totalHistoricalInfected;
             document.getElementById('statDead').innerText = D;
+            if (earlyCases.length >= 1) {
+                const n = earlyCases[0];
+                document.getElementById('measuredR').innerText =
+                    `the first sick person infected ${n} ${n === 1 ? 'other' : 'others'}`;
+            }
         }
 
         tickCount++;
@@ -487,8 +573,11 @@
     // Bind slider events
     UI.pop.addEventListener('input', initSim);
 
-    // Boot
-    initSim();
+    // The graph was hidden while it ran: redraw it at its real size when it is shown.
+    window.addEventListener('layerchange', e => { if (e.detail.name === 'graph' && chart) chart.resize(); });
+
+    // Boot with a real disease, so the first run looks like the real world.
+    loadPreset('covid');
 </script>
 
 </body>

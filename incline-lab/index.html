@@ -116,8 +116,8 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
       <div class="field"><span id="v0Lbl">Starting speed</span>
         <div class="row"><input id="v0" type="range" min="-4" max="4" step="0.1" aria-labelledby="v0Lbl" /><button type="button" class="step" data-k="v0" data-d="-1" aria-label="Decrease">&minus;</button><input id="v0Num" type="number" min="-4" max="4" step="0.1" aria-labelledby="v0Lbl" /><button type="button" class="step" data-k="v0" data-d="1" aria-label="Increase">+</button>m/s</div>
         <small class="hint">+ down the slope, &minus; up the slope (starts near the bottom)</small></div>
-      <label class="check"><input type="checkbox" id="showComp" checked /> Show the weight's components</label>
-      <label class="check"><input type="checkbox" id="showVals" checked /> Show force values on the diagram</label>
+      <label class="check"><input type="checkbox" id="showComp" /> Show the weight's components</label>
+      <label class="check"><input type="checkbox" id="showVals" /> Show force values on the diagram</label>
       <button type="button" class="btn" id="resetAll" style="margin-top:10px;width:100%">Reset settings</button>
     </section>
 
@@ -172,7 +172,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:6px 0 
   var M = window.InclineModel, G = M.G;
   var L_PX = 380, FOOT = { x: 500, y: 400 }, RUN = 1.6, START = 0.15, SCALE = L_PX / 2.0; // ramp 2.0 m drawn 380 px
   var COL = { weight: '#1f2933', normal: '#2563eb', fric: '#c2410c', app: '#7c3aed', comp: '#64748b', net: '#047857' };
-  var st = { pair: 'wood-wood', mus: 0.5, muk: 0.3, angle: 20, mass: 2, app: 0, v0: 0, showComp: true, showVals: true };
+  var st = { pair: 'wood-wood', mus: 0.5, muk: 0.3, angle: 20, mass: 2, app: 0, v0: 0, showComp: false, showVals: false };
   var run = { x: 0, v: 0, t: 0, running: false, started: false, slipMode: false, slipAngle: null, samples: [], done: false, startX: 0 };
   var raf = null, last = 0, trials = [];
   // Lab mode (?lab in the address): μ values and friction values that give them away are hidden,

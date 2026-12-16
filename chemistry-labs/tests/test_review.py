@@ -147,3 +147,19 @@ def test_the_review_screen_shows_the_readings_and_the_working_for_printing(titra
     assert 'my working' in page.locator('.working').inner_text()
     page.get_by_label('Your name (optional)').fill('Sam')
     assert 'Name: Sam' in page.locator('#report-id').inner_text() and 'perform-test' in page.locator('#report-id').inner_text()
+
+
+def test_check_your_working_appears_only_after_submitting(titration_file, page):
+    whole_run(page, base(titration_file) + '#perform', mistakes=False, keyboard=False)
+    assert 'Check your working' not in page.inner_text('body')
+    page.get_by_role('button', name='Submit my answers').click()
+    check = page.locator('details.working-check')
+    assert check.count() == 1
+    assert check.get_attribute('open') is None          # folded away until the student opens it
+    check.locator('summary').click()
+    values = [float(re.search(r'([\d.]+) mol/L', t).group(1)) for t in check.locator('strong').all_inner_texts() if 'mol/L' in t]
+    assert len(values) == 2                              # hydrochloric acid, then sodium hydroxide
+    truth = page.evaluate("TitrationModel.unknowns('perform-test')")     # a careful run's readings land close to it
+    assert abs(values[0] - truth['hclC']) / truth['hclC'] < 0.02, (values, truth)
+    assert abs(values[1] - truth['naohC']) / truth['naohC'] < 0.03, (values, truth)
+    assert page.problems == []

@@ -1258,6 +1258,38 @@ table.readings th, table.readings td { border: 1px solid var(--line); padding: 0
   }
 
   // ---- the review ----------------------------------------------------------------------------------------------
+  // "Check your working": the calculation from the student's OWN readings, for each sample, shown only after they
+  // submit and folded away until they open it.
+  function workingCheck(g, runs) {
+    const usable = runs.filter(r => r.titre !== null && r.titre > 0);
+    if (usable.length === 0) return null;
+    const p4 = x => x.toPrecision(4);
+    const M = Chem.molarMass('CaCO3');
+    const percents = [];
+    const blocks = usable.map((r, i) => {
+      const nTotal = g.hclC * 0.05000;
+      const nLeft = g.naohC * r.titre / 1000;
+      const nReacted = nTotal - nLeft;
+      const nCarb = nReacted / 2;
+      const mass = nCarb * M;
+      const percent = mass / Number(r.massG) * 100;
+      percents.push(percent);
+      return el('div', {}, el('h4', {}, `Sample ${runs.indexOf(r) + 1} (${r.massG} g, titre ${r.titre.toFixed(2)} mL)`), el('ol', { class: 'steps-list' },
+        el('li', {}, `HCl added: n = ${g.hclC} × 0.05000 = ${p4(nTotal)} mol`),
+        el('li', {}, `HCl left over = NaOH used (1 : 1): n = ${g.naohC} × ${(r.titre / 1000).toFixed(5)} = ${p4(nLeft)} mol`),
+        el('li', {}, `HCl that reacted with the eggshell: ${p4(nTotal)} − ${p4(nLeft)} = ${p4(nReacted)} mol`),
+        el('li', {}, `CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂, so n(CaCO₃) = ${p4(nReacted)} ÷ 2 = ${p4(nCarb)} mol`),
+        el('li', {}, `Mass of CaCO₃: m = n × M = ${p4(nCarb)} × ${M.toFixed(2)} = ${p4(mass)} g`),
+        el('li', {}, `Percentage: ${p4(mass)} ÷ ${r.massG} × 100 = `, el('strong', {}, `${percent.toFixed(1)}%`))));
+    });
+    const mean = percents.reduce((a, b) => a + b, 0) / percents.length;
+    return el('details', { class: 'review-step working-check' },
+      el('summary', {}, el('strong', {}, 'Check your working: the calculation from your own readings')),
+      el('p', { class: 'aside' }, 'This uses the numbers you recorded, so it shows what your readings give, not the true value. If your answer is different, compare each line with your working.'),
+      blocks,
+      percents.length > 1 ? el('p', {}, `Average of your samples: `, el('strong', {}, `${mean.toFixed(1)}%`)) : null);
+  }
+
   function reviewView() {
     const choices = buildChoices(state);
     const finished = state.samples.filter(s => s.finished);
@@ -1290,6 +1322,7 @@ table.readings th, table.readings td { border: 1px solid var(--line); padding: 0
           el('td', {}, result.perSample[i] === null || result.perSample[i] === undefined ? '' : result.perSample[i].toFixed(1))))))),
       result.titreNote ? el('p', { class: 'carried titre-note' }, result.titreNote) : null,
       state.notes ? el('section', { class: 'review-step' }, el('h3', {}, 'Your working'), el('p', { class: 'working' }, state.notes)) : null,
+      workingCheck(g, runs),
       el('section', { class: 'review-step' }, el('h3', {}, 'Your decisions'),
         el('ol', { class: 'timeline' }, result.items.map(item => el('li', { class: `decision kind-${item.kind}` },
           el('p', {}, el('strong', {}, item.decision), ' (you chose: ', item.chose, ') ', el('span', { class: 'badge' }, KIND_WORDS[item.kind])),
