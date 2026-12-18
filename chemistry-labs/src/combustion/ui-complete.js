@@ -5,7 +5,7 @@
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:complete');
   const ORDER = ['hydrogen', 'methane', 'propane', 'butane', 'octane', 'methanol', 'ethanol', 'propanol'];
-  const fresh = () => ({ fuel: 'methane', results: {}, last: '', balance: false, typed: {}, paused: false });
+  const fresh = () => ({ fuel: 'methane', results: {}, last: '', balance: false, typed: {}, paused: false, daylight: false, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.COMPLETE_FUELS[state.fuel]) state = fresh();
   const save = () => store.set('state', state);
@@ -50,6 +50,7 @@
     row[test] = seen;
     state.results[key] = row;
     state.last = seen;
+    state.activeTest = test;
     save(); draw();
   }
 
@@ -67,11 +68,20 @@
   ];
 
   function draw() {
-    const { flameDrawing, mdBold, reduceMotion, formula } = CombustionDraw;
+    const { mdBold, reduceMotion, formula } = CombustionDraw;
     const key = state.fuel, f = M.COMPLETE_FUELS[key], e = M.fuelEnergy(key);
+    const hasC = M.completeCoefficients(f.formula)[2] > 0;
     const active = document.activeElement, focusId = active && active.id, scroll = window.scrollY;
-    const drawing = flameDrawing({ key: f.burner, look: f.look, shares: { incomplete: 0 }, words: f.words, paused: state.paused,
-                                   label: `${f.name} burning: ${f.words}` });
+    const drawing = CombustionFX.createFlameStage({
+      flame: { key: f.burner, look: f.look, shares: { incomplete: 0 }, words: f.words },
+      paused: Boolean(state.paused),
+      daylight: Boolean(state.daylight),
+      labels: Boolean(state.labels),
+      activeTest: state.activeTest || '',
+      hasCarbon: hasC,
+      deltaT: fmt(e.kJg * 1000 / (500 * 4.18), 1),
+      label: `${f.name} burning: ${f.words}`,
+    });
     const rows = Object.entries(state.results).sort((a, b) => a[1].order - b[1].order);
     root.replaceChildren(
       el('div', { class: 'topbar' }, el('button', { type: 'button', onclick: () => { location.hash = ''; } }, 'Back to start')),
@@ -80,10 +90,16 @@
       el('p', { class: 'lead' }, 'With plenty of oxygen, a fuel burns completely: all its carbon becomes carbon dioxide and all its hydrogen becomes water. Compare the products and the energy released.'),
       el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a fuel'),
         ORDER.map(k => el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'fuel', value: k, checked: key === k,
-          onchange: () => { state.fuel = k; state.last = ''; save(); draw(); } }), ' ', M.COMPLETE_FUELS[k].name, ' (', formula(M.COMPLETE_FUELS[k].formula), ')'))),
+          onchange: () => { state.fuel = k; state.last = ''; state.activeTest = ''; save(); draw(); } }), ' ', M.COMPLETE_FUELS[k].name, ' (', formula(M.COMPLETE_FUELS[k].formula), ')'))),
       el('div', { class: 'bench-row' },
         el('div', { class: 'flame-box' }, drawing,
-          reduceMotion ? null : el('button', { type: 'button', id: 'pause', onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play the animation' : 'Pause the animation')),
+          el('div', { class: 'stage-toolbar' },
+            reduceMotion ? null : el('button', { type: 'button', id: 'pause', 'aria-pressed': String(Boolean(state.paused)),
+              onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play' : 'Pause'),
+            el('button', { type: 'button', id: 'light-toggle', 'aria-pressed': String(Boolean(state.daylight)),
+              onclick: () => { state.daylight = !state.daylight; save(); draw(); } }, state.daylight ? 'Room light: Daylight' : 'Room light: Dim'),
+            el('button', { type: 'button', id: 'labels-toggle', 'aria-pressed': String(Boolean(state.labels)),
+              onclick: () => { state.labels = !state.labels; save(); draw(); } }, state.labels ? 'Labels: On' : 'Labels: Off'))),
         el('div', { class: 'controls' },
           el('h2', {}, `${f.name[0].toUpperCase()}${f.name.slice(1)} (${f.family === 'Other' ? 'element' : f.family.toLowerCase().replace(/s$/, '')})`),
           el('p', { id: 'flame-words' }, f.words),
@@ -113,7 +129,7 @@
           ['Fuel', 'White tile', 'Cold beaker', 'Limewater', 'Heating 500 g of water'], ...rows.map(([k, r]) => [M.COMPLETE_FUELS[k].name, r.tile || '', r.beaker || '', r.limewater || '', r.heat || ''])]), 'text/csv') },
           'Download results (CSV)'),
         el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF'),
-        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')));
+        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.activeTest = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')));
     if (focusId) { const t = document.getElementById(focusId); if (t) t.focus({ preventScroll: true }); }
     window.scrollTo(0, scroll);
   }

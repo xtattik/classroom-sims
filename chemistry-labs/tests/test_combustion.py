@@ -81,11 +81,43 @@ def test_reduced_motion_draws_a_still_flame(combustion_file, browser):
     context = browser.new_context(reduced_motion='reduce')
     page = context.new_page()
     page.goto(combustion_file.resolve().as_uri() + '#incomplete')
-    first = page.locator('.flame-drawing').inner_html()
+    canvas = "document.querySelector('.flame-stage canvas').toDataURL()"
+    page.wait_for_timeout(100)
+    first = page.evaluate(canvas)
     page.wait_for_timeout(300)
-    assert page.locator('.flame-drawing').inner_html() == first
+    assert page.evaluate(canvas) == first
     assert page.locator('#pause').count() == 0
     context.close()
+
+
+def test_dragging_the_air_hole_then_testing_uses_the_new_flame(combustion_file, page):
+    # Dragging fires only input events until the slider is let go; a test clicked then must use the flame on screen.
+    page.goto(combustion_file.resolve().as_uri() + '#incomplete')
+    page.locator('#air').fill('0'); page.locator('#air').dispatch_event('change')
+    page.locator('#air').evaluate("a => { a.value = '100'; a.dispatchEvent(new Event('input', { bubbles: true })); }")
+    assert 'roaring blue' in page.locator('#flame-words').inner_text()
+    page.click('#test-tile')
+    assert page.locator('#seen').inner_text().startswith('No black mark')
+    assert 'fully open' in page.locator('#results').inner_text()
+
+
+def test_room_light_and_labels_toggle(combustion_file, page):
+    page.goto(combustion_file.resolve().as_uri() + '#complete')
+    assert 'light' not in page.locator('.flame-stage').get_attribute('class').split()
+    page.click('#light-toggle')
+    assert 'light' in page.locator('.flame-stage').get_attribute('class').split()
+    assert page.locator('#light-toggle').get_attribute('aria-pressed') == 'true'
+    page.click('#labels-toggle')
+    assert page.locator('#labels-toggle').get_attribute('aria-pressed') == 'true'
+    assert page.problems == []
+
+
+def test_printing_uses_the_light_stage(combustion_file, page):
+    page.goto(combustion_file.resolve().as_uri() + '#metals')
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert 'light' in page.locator('.flame-stage').get_attribute('class').split()
+    page.evaluate("dispatchEvent(new Event('afterprint'))")
+    assert 'light' not in page.locator('.flame-stage').get_attribute('class').split()
 
 
 def test_no_sideways_scrolling_on_a_phone(combustion_file, browser):

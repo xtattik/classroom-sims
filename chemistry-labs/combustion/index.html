@@ -147,17 +147,48 @@ table.readings th, table.readings td { border: 1px solid var(--line); padding: 0
 .offline-footer .aside, .offline-banner .aside { display: inline; margin-left: 0.4rem; }
 @media print { .offline-footer, .offline-banner { display: none; } }
 
+/* LabFX stage (shared/fx.js): a dark "fume hood" with a fixed SVG scene and a canvas for glows and motion.
+   .light is the room-light version, also used when printing. */
+.fx-stage { position: relative; width: 100%; overflow: hidden; border: 1px solid #2b3545; border-radius: 0.65rem;
+  background: linear-gradient(180deg, #0b1019 0%, #141c29 78%, #1e2838 100%);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.14); }
+.fx-stage.light { border-color: var(--line); background: linear-gradient(180deg, #dce6f2 0%, #edf2f8 78%, #d7e0eb 100%);
+  box-shadow: inset 0 0 18px rgba(25, 45, 75, 0.08); }
+.fx-stage > .fx-scene, .fx-stage > .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fx-stage > .fx-canvas { pointer-events: none; }
+.stage-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.stage-toolbar button { font-size: 0.88rem; padding: 0.35rem 0.7rem; min-height: 2.25rem; }
+.stage-toolbar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+@media print {
+  .fx-stage { background: #eef3f8 !important; border-color: #000000 !important; box-shadow: none !important; }
+  .stage-toolbar { display: none !important; }
+}
+
 /* combustion.css */
-/* The combustion lab: the flame drawing, test buttons, the carbon bar and the equations. */
+/* The combustion lab: the fume-hood flame stage, test overlays, the carbon bar and the equations. */
 .sources { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
 .sources legend { width: 100%; }
 .bench-row { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; margin: 1rem 0; }
-.flame-box { flex: 0 1 20rem; }
-.flame-drawing { width: 100%; max-width: 20rem; height: auto; display: block; border: 1px solid var(--line); border-radius: 0.5rem; }
+.flame-box { flex: 0 1 21.5rem; width: 100%; max-width: 21.5rem; }
+.flame-stage { aspect-ratio: 320 / 360; }
+.flame-stage.metals-stage { aspect-ratio: 320 / 300; }
 .controls { flex: 1 1 18rem; }
 .controls h2 { margin-top: 0; }
 .test-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
 .observation { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; min-height: 1.5rem; }
+.visual-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--page);
+}
+.visual-readout .ph-beaker { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.visual-readout .ph-swatch { width: 1.6rem; height: 1.6rem; border-radius: 0.35rem; border: 1px solid var(--line); display: inline-block; }
 input[type=range] { width: 100%; max-width: 20rem; display: block; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.8rem 1rem; margin: 1rem 0; }
 .share-bar { display: flex; height: 1.6rem; border: 1px solid var(--line); border-radius: 0.3rem; overflow: hidden; max-width: 36rem; }
@@ -751,6 +782,856 @@ details summary { cursor: pointer; color: var(--accent); }
   globalThis.Calc = { parseNumber };
 })();
 
+/* fx.js */
+// LabFX: the shared "lab stage" for labs where something visibly happens (flames, sparks, liquids, colour changes).
+// A stage is a fixed SVG scene (the apparatus, drawn once) with a transparent <canvas> on top for anything that
+// moves or glows. It is dark by default so glows and colours read clearly, with a light "room light" version that
+// is also used when the page is printed. Reduced motion gets one still frame showing the end state.
+// The build adds this file to a lab only when the lab's own code mentions LabFX.
+(function () {
+  const { el } = LabKit;
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+  const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const [tl, tr, br, bl] = (Array.isArray(r) ? r : [r, r, r, r]).map(v => Math.min(v, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + tl, y);
+    ctx.lineTo(x + w - tr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+    ctx.lineTo(x + w, y + h - br); ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+    ctx.lineTo(x + bl, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+    ctx.lineTo(x, y + tl); ctx.quadraticCurveTo(x, y, x + tl, y);
+    ctx.closePath();
+  }
+
+  // A soft round glow, e.g. light from a flame or a hot sample. rgb is 'r, g, b'.
+  function glow(ctx, x, y, r, rgb, alpha, additive) {
+    if (alpha <= 0 || r <= 0) return;
+    ctx.save();
+    if (additive) ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+    g.addColorStop(0.55, `rgba(${rgb}, ${alpha * 0.35})`);
+    g.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // A label with a pointer line, drawn on the canvas. Always optional: the same facts are in the page's text.
+  function callout(ctx, stage, x, y, tx, ty, text, light) {
+    ctx.save();
+    ctx.font = '600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif';
+    const padX = 6, boxH = 18, boxW = ctx.measureText(text).width + padX * 2;
+    const bx = clamp(tx - boxW / 2, 6, stage.w - 6 - boxW), by = clamp(ty - boxH / 2, 6, stage.h - 6 - boxH);
+    const line = light ? '#1e3554' : '#8fd3ff';
+    ctx.strokeStyle = line; ctx.fillStyle = line; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(bx + boxW / 2, by + boxH / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = light ? 'rgba(255, 255, 255, 0.94)' : 'rgba(13, 19, 31, 0.9)';
+    ctx.strokeStyle = light ? '#4f6d92' : '#4a85b5'; ctx.lineWidth = 1;
+    roundRect(ctx, bx, by, boxW, boxH, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = light ? '#142030' : '#eaf4ff'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + padX, by + boxH / 2 + 0.5);
+    ctx.restore();
+  }
+
+  // A pool of short-lived particles (smoke, sparks, bubbles, drops). Each has x, y, vx, vy, life, maxLife and
+  // whatever else the lab adds. g pulls it down (sparks, drops); grow makes it swell (smoke).
+  function particles(max) {
+    const list = [];
+    return {
+      list,
+      add(p) { if (list.length < max) list.push({ life: 0, vx: 0, vy: 0, g: 0, grow: 0, ...p }); },
+      clear() { list.length = 0; },
+      step(dt, drift) {
+        for (let i = list.length - 1; i >= 0; i--) {
+          const p = list[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) { list.splice(i, 1); continue; }
+          p.vy += p.g * dt;
+          p.x += p.vx * dt + (drift ? drift(p) * dt : 0);
+          p.y += p.vy * dt;
+          p.r += p.grow * dt;
+        }
+      },
+    };
+  }
+
+  // Random-count helper: on average `rate` per second, as a whole number for this frame.
+  const spawnCount = (rate, dt) => { const n = rate * dt; return Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); };
+
+  const live = new Set();
+  let printing = false;
+  if (typeof addEventListener === 'function') {
+    addEventListener('beforeprint', () => { printing = true; live.forEach(s => s.isConnected ? s.refresh() : live.delete(s)); });
+    addEventListener('afterprint', () => { printing = false; live.forEach(s => s.isConnected ? s.refresh() : live.delete(s)); });
+  }
+
+  // stage({ w, h, label, light, className, scene(light) -> <svg>, paint(ctx, frame), moving() -> bool })
+  // frame = { t, dt, still, light, stage }: still is true for a reduced-motion, paused or printed frame.
+  // Returns the stage element, with:
+  //   .set(patch)   change options (light, label, moving...) and redraw as needed
+  //   .rescene()    rebuild the SVG scene (when the apparatus changes)
+  //   .refresh()    redraw now, restarting or stopping the animation to match moving()
+  function stage(options) {
+    const opts = { w: 320, h: 360, label: '', light: false, className: '', moving: () => true, ...options };
+    const canvas = el('canvas', { class: 'fx-canvas', 'aria-hidden': 'true' });
+    const root = el('div', { role: 'img', 'aria-label': opts.label }, canvas);
+    let scene = null, sceneLight = null, frame = null, last = 0, elapsed = 0, visible = true;
+    root.w = opts.w; root.h = opts.h;
+
+    const isLight = () => Boolean(opts.light || printing);
+    function ctx2d() {
+      const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(opts.w * dpr)) { canvas.width = Math.round(opts.w * dpr); canvas.height = Math.round(opts.h * dpr); }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, opts.w, opts.h);
+      return ctx;
+    }
+    function paint(dt, still) {
+      opts.paint(ctx2d(), { t: elapsed, dt, still, light: isLight(), stage: root });
+    }
+    function rescene() {
+      const next = opts.scene(isLight());
+      next.setAttribute('class', 'fx-scene');
+      next.setAttribute('aria-hidden', 'true');
+      if (scene) scene.replaceWith(next); else root.insertBefore(next, canvas);
+      scene = next; sceneLight = isLight();
+      root.scene = scene;
+    }
+    function stop() { if (frame) cancelAnimationFrame(frame); frame = null; }
+    function refresh() {
+      root.className = ['fx-stage', opts.className, isLight() ? 'light' : ''].filter(Boolean).join(' ');
+      if (sceneLight !== isLight()) rescene();
+      stop();
+      if (printing || reduceMotion() || !opts.moving()) { paint(0, true); return; }
+      last = performance.now();
+      const tick = now => {
+        frame = null;
+        if (!root.isConnected) { live.delete(root); return; }
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now; elapsed += dt;
+        paint(dt, false);
+        if (visible) frame = requestAnimationFrame(tick);
+      };
+      paint(0, false);
+      if (visible) frame = requestAnimationFrame(tick);
+    }
+
+    root.set = patch => {
+      const sceneChanged = 'light' in patch && Boolean(patch.light) !== Boolean(opts.light);
+      Object.assign(opts, patch);
+      if ('label' in patch) root.setAttribute('aria-label', opts.label);
+      if (sceneChanged) rescene();
+      refresh();
+    };
+    root.rescene = rescene;
+    root.refresh = refresh;
+
+    // Stop drawing while the stage is scrolled out of sight (saves battery on Chromebooks and phones).
+    if (typeof IntersectionObserver === 'function') {
+      new IntersectionObserver(entries => {
+        const now = entries[entries.length - 1].isIntersecting;
+        if (now === visible) return;
+        visible = now;
+        if (visible && root.isConnected) refresh(); else stop();
+      }).observe(root);
+    }
+    live.add(root);
+    rescene();
+    refresh();
+    return root;
+  }
+
+  globalThis.LabFX = { stage, particles, spawnCount, glow, callout, roundRect, reduceMotion, clamp, lerp, ease };
+})();
+
+/* fx-combustion.js */
+// The combustion lab's stage: flames, soot and smoke, metal sparks and the tests shown on the bench, drawn with the
+// shared LabFX stage (a fixed SVG apparatus with a glowing canvas on top). Dark "fume hood" by default; the room
+// light toggle (and printing) gives the daylight version, where pale flames almost vanish as they do in a real lab.
+(function () {
+  const { svg } = LabKit;
+  const { clamp, lerp, reduceMotion, roundRect: roundRectPath } = LabFX;
+  const drawCallout = (ctx, x, y, tx, ty, text, light) => LabFX.callout(ctx, { w: 320, h: 350 }, x, y, tx, ty, text, light);
+
+  function flameParams(f) {
+    const soot = (f.shares && f.shares.incomplete) || 0;
+    if (f.key === 'bunsen') {
+      const a = clamp(f.air || 0, 0, 1);
+      const yellow = clamp(1 - a * 1.32, 0, 1);
+      const blue = clamp(0.18 + a * 0.82, 0, 1);
+      return {
+        yellow,
+        blue,
+        innerCone: clamp((a - 0.18) / 0.65, 0, 1),
+        pale: false,
+        ember: false,
+        soot,
+        glowRgb: yellow > 0.45 ? '255, 178, 56' : '72, 148, 255',
+      };
+    }
+    if (f.look === 'orange') {
+      return { yellow: 1, blue: 0, innerCone: 0, pale: false, ember: true, soot: Math.max(soot, 0.1), glowRgb: '255, 132, 42' };
+    }
+    if (f.look === 'yellow') {
+      return { yellow: 0.94, blue: 0.32, innerCone: 0, pale: false, ember: false, soot, glowRgb: '255, 186, 64' };
+    }
+    if (f.look === 'pale-blue') {
+      return { yellow: 0, blue: 0.62, innerCone: 0.35, pale: true, ember: false, soot: 0, glowRgb: '126, 178, 255' };
+    }
+    return { yellow: 0, blue: 1, innerCone: 0.92, pale: false, ember: false, soot: 0, glowRgb: '68, 148, 255' };
+  }
+
+  function flameSpots(f) {
+    if (f.key === 'bunsen') {
+      const a = clamp(f.air || 0, 0, 1);
+      return [[160, 198, lerp(34, 28, a), lerp(146, 94, a)]];
+    }
+    if (f.key === 'cooktop') return [-58, -35, -12, 12, 35, 58].map(dx => [160 + dx, 267 - Math.abs(dx) * 0.06, 12, 27]);
+    if (f.key === 'camping') return [-40, -20, 0, 20, 40].map(dx => [160 + dx, 214, 14, 34]);
+    if (f.key === 'spirit') return [[160, 228, 19, 54]];
+    if (f.key === 'jet') return [[160, 210, 24, 92]];
+    if (f.key === 'candle') return [[160, 184, 22, 72]];
+    return [[128, 266, 44, 114], [164, 264, 52, 144], [202, 268, 42, 108]];
+  }
+
+  function benchAndApparatusSvg(f, daylight, w, h) {
+    const line = daylight ? '#495668' : '#2c3749';
+    const benchTop = daylight ? '#c6d1de' : '#202938';
+    const benchEdge = daylight ? '#aebbc9' : '#161d28';
+    const tileStroke = daylight ? 'rgba(70,85,110,0.16)' : 'rgba(180,205,240,0.07)';
+    const metal = '#9aa5b4', metalDark = '#4a5565', metalHi = '#cfd8e3';
+    const items = [
+      svg('g', { 'aria-hidden': 'true' },
+        // Fume-hood back tile grid lines
+        ...[60, 120, 180, 240].map(y => svg('line', { x1: 0, x2: w, y1: y, y2: y, stroke: tileStroke, 'stroke-width': 1 })),
+        ...[80, 160, 240].map(x => svg('line', { x1: x, x2: x, y1: 0, y2: h - 38, stroke: tileStroke, 'stroke-width': 1 })),
+        // Benchtop
+        svg('rect', { x: 0, y: h - 38, width: w, height: 38, fill: benchTop }),
+        svg('line', { x1: 0, x2: w, y1: h - 38, y2: h - 38, stroke: line, 'stroke-width': 1.5 }),
+        svg('rect', { x: 0, y: h - 10, width: w, height: 10, fill: benchEdge })),
+    ];
+
+    switch (f.key) {
+      case 'bunsen': {
+        const open = 3 + 17 * (f.air || 0);
+        items.push(
+          svg('path', { d: 'M106,334 L214,334 L206,320 L114,320 Z', fill: metal, stroke: metalDark }),
+          svg('rect', { x: 210, y: 322, width: 78, height: 7, rx: 3, fill: '#e69f00', stroke: '#9b6700' }),
+          svg('rect', { x: 147, y: 198, width: 26, height: 123, fill: metal, stroke: metalDark }),
+          svg('rect', { x: 151, y: 199, width: 6, height: 121, fill: metalHi, opacity: 0.55 }),
+          svg('rect', { x: 143, y: 277, width: 34, height: 22, rx: 2, fill: '#8893a2', stroke: metalDark }),
+          svg('rect', { id: 'bunsen-air-slot', x: 160 - open / 2, y: 282, width: open, height: 12, rx: 5, fill: '#121720', stroke: '#3a4454' }),
+          svg('rect', { x: 145, y: 195, width: 30, height: 5, rx: 1, fill: '#6c7787', stroke: metalDark })
+        );
+        break;
+      }
+      case 'cooktop':
+        items.push(
+          svg('rect', { x: 26, y: 282, width: 268, height: 24, rx: 5, fill: '#222833', stroke: '#10141c' }),
+          svg('rect', { x: 38, y: 285, width: 244, height: 4, rx: 2, fill: '#394354' }),
+          svg('ellipse', { cx: 160, cy: 272, rx: 74, ry: 13, fill: '#57606e', stroke: '#202630' }),
+          svg('ellipse', { cx: 160, cy: 269, rx: 46, ry: 7, fill: '#373e48' })
+        );
+        break;
+      case 'camping':
+        items.push(
+          svg('rect', { x: 118, y: 242, width: 84, height: 92, rx: 14, fill: '#c63b2d', stroke: '#701e16' }),
+          svg('rect', { x: 126, y: 252, width: 14, height: 72, rx: 6, fill: '#df5b4d', opacity: 0.45 }),
+          svg('rect', { x: 150, y: 224, width: 20, height: 20, fill: '#b89442', stroke: '#6c5218' }),
+          svg('ellipse', { cx: 160, cy: 216, rx: 54, ry: 9, fill: '#7e8896', stroke: metalDark }),
+          svg('path', { d: 'M116,216 L108,204 M204,216 L212,204', stroke: '#9aa5b4', 'stroke-width': 3, 'stroke-linecap': 'round' })
+        );
+        break;
+      case 'spirit':
+        items.push(
+          svg('path', { d: 'M118,332 L118,264 Q118,248 140,246 L180,246 Q202,248 202,264 L202,332 Z', fill: 'rgba(216,236,252,0.28)', stroke: '#8eaac4', 'stroke-width': 1.5 }),
+          svg('path', { d: 'M121,330 L121,284 L199,284 L199,330 Z', fill: 'rgba(130, 194, 244, 0.42)' }),
+          svg('ellipse', { cx: 160, cy: 284, rx: 39, ry: 4, fill: 'rgba(175, 222, 255, 0.5)' }),
+          svg('rect', { x: 149, y: 235, width: 22, height: 13, rx: 2, fill: metal, stroke: metalDark }),
+          svg('line', { x1: 160, y1: 235, x2: 160, y2: 226, stroke: '#d8ceb2', 'stroke-width': 3.5, 'stroke-linecap': 'round' })
+        );
+        break;
+      case 'jet':
+        items.push(
+          svg('path', { d: 'M116,334 L204,334 L196,320 L124,320 Z', fill: metal, stroke: metalDark }),
+          svg('rect', { x: 200, y: 322, width: 84, height: 6, rx: 3, fill: '#e69f00', stroke: '#9b6700' }),
+          svg('rect', { x: 151, y: 210, width: 18, height: 112, fill: metal, stroke: metalDark }),
+          svg('rect', { x: 149, y: 207, width: 22, height: 6, rx: 1, fill: '#c8a24b', stroke: '#6c5218' })
+        );
+        break;
+      case 'candle':
+        items.push(
+          svg('rect', { x: 132, y: 326, width: 56, height: 8, rx: 3, fill: '#8893a2', stroke: metalDark }),
+          svg('rect', { x: 139, y: 194, width: 42, height: 134, rx: 4, fill: '#f3ebd0', stroke: '#b9aa79' }),
+          svg('ellipse', { cx: 160, cy: 195, rx: 21, ry: 4.5, fill: '#fff8e2', stroke: '#cabd8e' }),
+          svg('path', { d: 'M160,195 Q162,188 160,182', stroke: '#2c241b', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' })
+        );
+        break;
+      default:
+        items.push(
+          svg('ellipse', { cx: 160, cy: 326, rx: 94, ry: 11, fill: '#352e2a', opacity: 0.8 }),
+          svg('rect', { x: 68, y: 292, width: 184, height: 24, rx: 11, fill: '#6c3f1d', stroke: '#321c0c', transform: 'rotate(-11 160 304)' }),
+          svg('rect', { x: 68, y: 292, width: 184, height: 24, rx: 11, fill: '#7f4c24', stroke: '#321c0c', transform: 'rotate(11 160 304)' }),
+          svg('rect', { x: 100, y: 300, width: 120, height: 18, rx: 9, fill: '#552f14', stroke: '#2a1608' }),
+          svg('ellipse', { cx: 160, cy: 315, rx: 72, ry: 9, fill: '#ff521b', opacity: 0.5 })
+        );
+        break;
+    }
+    return svg('svg', { viewBox: `0 0 ${w} ${h}`, class: 'stage-svg', 'aria-hidden': 'true' }, ...items);
+  }
+
+  function traceFlamePath(ctx, cx, baseY, w, h, t, seed, tipOnly) {
+    const sway = Math.sin(t * 5.8 + seed) * w * 0.16 + Math.sin(t * 12.7 + seed * 2.1) * w * 0.05;
+    const hh = h * (1 + Math.sin(t * 8.4 + seed * 3.2) * 0.055);
+    const tipX = cx + sway;
+    const tipY = baseY - hh;
+    const y0 = tipOnly ? baseY - hh * 0.58 : baseY;
+    const half = tipOnly ? w * 0.27 : w * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - half, y0);
+    ctx.bezierCurveTo(cx - half * 1.05, y0 - hh * 0.34, tipX - w * 0.14, tipY + hh * 0.22, tipX, tipY);
+    ctx.bezierCurveTo(tipX + w * 0.14, tipY + hh * 0.22, cx + half * 1.05, y0 - hh * 0.34, cx + half, y0);
+    ctx.closePath();
+  }
+
+  function drawFlameSpot(ctx, spot, params, t, seed, daylight) {
+    const [cx, baseY, w, h] = spot;
+    const visScale = daylight && params.pale ? 0.24 : daylight ? 0.78 : 1;
+    ctx.save();
+    ctx.globalCompositeOperation = daylight ? 'source-over' : 'lighter';
+
+    // 1. Soft atmospheric glow
+    const glowR = Math.max(w, h) * (params.pale ? 0.75 : 1.05);
+    const glow = ctx.createRadialGradient(cx, baseY - h * 0.45, 2, cx, baseY - h * 0.45, glowR);
+    glow.addColorStop(0, `rgba(${params.glowRgb}, ${(params.pale ? 0.22 : 0.34) * visScale})`);
+    glow.addColorStop(0.55, `rgba(${params.glowRgb}, ${(params.pale ? 0.06 : 0.12) * visScale})`);
+    glow.addColorStop(1, `rgba(${params.glowRgb}, 0)`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, baseY - h * 0.45, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Outer blue / violet mantle
+    if (params.blue > 0.02) {
+      const blueH = h * (params.yellow > 0.65 ? 0.24 : 1);
+      const blueW = w * (params.yellow > 0.65 ? 0.72 : 1);
+      const gBlue = ctx.createLinearGradient(cx, baseY, cx, baseY - blueH);
+      const alpha = (params.pale ? 0.38 : 0.72) * params.blue * visScale;
+      gBlue.addColorStop(0, `rgba(45, 115, 255, ${alpha})`);
+      gBlue.addColorStop(0.55, `rgba(92, 165, 255, ${alpha * 0.85})`);
+      gBlue.addColorStop(1, `rgba(165, 200, 255, ${alpha * 0.15})`);
+      ctx.fillStyle = gBlue;
+      traceFlamePath(ctx, cx, baseY, blueW, blueH, t, seed + 0.5, false);
+      ctx.fill();
+    }
+
+    // 3. Premixed bright cyan inner cone
+    if (params.innerCone > 0.05) {
+      const cH = h * (0.44 + params.innerCone * 0.06);
+      const cW = w * 0.52;
+      const tipX = cx + Math.sin(t * 9 + seed) * 0.8;
+      const gCone = ctx.createLinearGradient(cx, baseY, cx, baseY - cH);
+      const alpha = (params.pale ? 0.42 : 0.92) * params.innerCone * visScale;
+      gCone.addColorStop(0, `rgba(34, 110, 255, ${alpha * 0.85})`);
+      gCone.addColorStop(0.75, `rgba(110, 224, 255, ${alpha})`);
+      gCone.addColorStop(1, `rgba(210, 250, 255, ${alpha})`);
+      ctx.fillStyle = gCone;
+      ctx.beginPath();
+      ctx.moveTo(cx - cW / 2, baseY);
+      ctx.quadraticCurveTo(cx - cW * 0.2, baseY - cH * 0.65, tipX, baseY - cH);
+      ctx.quadraticCurveTo(cx + cW * 0.2, baseY - cH * 0.65, cx + cW / 2, baseY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 4. Luminous incandescent yellow / orange soot zone
+    if (params.yellow > 0.02) {
+      const tipOnly = params.yellow < 0.65;
+      const yH = h * (0.65 + params.yellow * 0.35);
+      const yW = w * (0.6 + params.yellow * 0.4);
+      const gYel = ctx.createLinearGradient(cx, baseY, cx, baseY - yH);
+      const yAlpha = Math.min(1, params.yellow * 1.15) * (daylight ? 0.95 : 1);
+      gYel.addColorStop(0, `rgba(255, 115, 22, ${yAlpha * 0.72})`);
+      gYel.addColorStop(0.38, `rgba(255, 188, 42, ${yAlpha * 0.92})`);
+      gYel.addColorStop(0.78, `rgba(255, 236, 138, ${yAlpha})`);
+      gYel.addColorStop(1, `rgba(255, 150, 28, ${yAlpha * 0.55})`);
+      ctx.fillStyle = gYel;
+      traceFlamePath(ctx, cx, baseY, yW, yH, t, seed, tipOnly);
+      ctx.fill();
+
+      // Hot luminous core
+      if (params.yellow > 0.4) {
+        const gCore = ctx.createLinearGradient(cx, baseY - yH * 0.15, cx, baseY - yH * 0.75);
+        gCore.addColorStop(0, `rgba(255, 250, 220, ${0.75 * params.yellow})`);
+        gCore.addColorStop(1, 'rgba(255, 210, 90, 0)');
+        ctx.fillStyle = gCore;
+        traceFlamePath(ctx, cx, baseY - yH * 0.12, yW * 0.45, yH * 0.62, t, seed + 1.3, false);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawTestOverlay(ctx, f, opts, t, daylight) {
+    const test = opts.activeTest;
+    if (!test) return;
+    const spots = flameSpots(f);
+    const main = spots[Math.floor(spots.length / 2)];
+    const [cx, baseY, , h] = main;
+    const soot = (f.shares && f.shares.incomplete) || 0;
+    ctx.save();
+
+    if (test === 'tile') {
+      const ty = Math.max(46, baseY - h * 0.78);
+      // Tongs + angled white porcelain tile
+      ctx.strokeStyle = '#6d7888';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + 38, ty - 14);
+      ctx.lineTo(314, ty - 34);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, ty);
+      ctx.rotate(-0.14);
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#8b97a8';
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, -42, -9, 84, 16, 2);
+      ctx.fill();
+      ctx.stroke();
+      // Soot smudge on underside
+      if (soot > 0) {
+        const sAlpha = clamp(0.25 + soot * 9.5, 0.25, 0.96);
+        const sGrad = ctx.createRadialGradient(0, 6, 2, 0, 6, 28);
+        sGrad.addColorStop(0, `rgba(12, 12, 14, ${sAlpha})`);
+        sGrad.addColorStop(0.55, `rgba(28, 28, 32, ${sAlpha * 0.75})`);
+        sGrad.addColorStop(1, 'rgba(30, 30, 34, 0)');
+        ctx.fillStyle = sGrad;
+        ctx.fillRect(-36, -3, 72, 11);
+      } else {
+        // Faint moisture sheen
+        ctx.fillStyle = 'rgba(180, 220, 255, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 5, 16, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      drawCallout(ctx, cx, ty - 10, 74, 24, soot > 0 ? 'Soot on cold tile' : 'Clean tile (no soot)', daylight);
+    } else if (test === 'beaker') {
+      const by = Math.max(24, baseY - h - 72);
+      // Inverted cold glass beaker
+      ctx.fillStyle = 'rgba(205, 232, 255, 0.16)';
+      ctx.strokeStyle = daylight ? '#3b5270' : '#9ac4eb';
+      ctx.lineWidth = 1.8;
+      roundRectPath(ctx, cx - 34, by, 68, 66, [8, 8, 2, 2]);
+      ctx.fill();
+      ctx.stroke();
+      // Rim
+      ctx.beginPath();
+      ctx.moveTo(cx - 38, by + 66);
+      ctx.lineTo(cx + 38, by + 66);
+      ctx.stroke();
+      // Water condensation droplets
+      ctx.fillStyle = 'rgba(215, 242, 255, 0.72)';
+      for (let i = 0; i < 14; i++) {
+        const dx = cx - 24 + ((i * 19) % 48);
+        const dy = by + 12 + ((i * 23) % 42);
+        ctx.beginPath();
+        ctx.arc(dx, dy, 1.5 + (i % 3) * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Cobalt chloride strip turning blue -> pink
+      ctx.fillStyle = '#3d7be6';
+      ctx.fillRect(cx + 16, by + 14, 7, 16);
+      ctx.fillStyle = '#f28bb8';
+      ctx.fillRect(cx + 16, by + 30, 7, 18);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(cx + 16, by + 14, 7, 34);
+      drawCallout(ctx, cx + 20, by + 38, 72, 24, 'Water droplets (pink CoCl₂)', daylight);
+    } else if (test === 'limewater') {
+      // Delivery tube + limewater test tube on the right
+      const tx = 264, ty = 136;
+      const milky = opts.hasCarbon !== false;
+      ctx.strokeStyle = daylight ? '#566b85' : '#9cc0e2';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, Math.max(40, baseY - h - 18));
+      ctx.quadraticCurveTo(tx, 34, tx, ty + 48);
+      ctx.stroke();
+      if (f.key === 'wood') {
+        ctx.strokeStyle = 'rgba(135, 86, 40, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + 30, Math.max(40, baseY - h - 22));
+        ctx.quadraticCurveTo(cx + 80, 42, tx - 8, 60);
+        ctx.stroke();
+      }
+      // Test tube
+      ctx.fillStyle = 'rgba(215, 236, 255, 0.14)';
+      ctx.strokeStyle = daylight ? '#3b5270' : '#9ac4eb';
+      ctx.lineWidth = 1.6;
+      roundRectPath(ctx, tx - 18, ty - 28, 36, 102, [2, 2, 18, 18]);
+      ctx.fill();
+      ctx.stroke();
+      // Liquid
+      ctx.fillStyle = milky ? 'rgba(244, 248, 252, 0.84)' : 'rgba(182, 224, 255, 0.35)';
+      roundRectPath(ctx, tx - 16, ty + 8, 32, 64, [0, 0, 16, 16]);
+      ctx.fill();
+      // Rising bubbles
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      for (let i = 0; i < 4; i++) {
+        const bLife = (t * 0.9 + i * 0.25) % 1;
+        ctx.beginPath();
+        ctx.arc(tx + Math.sin(t * 4 + i) * 3, ty + 52 - bLife * 40, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawCallout(ctx, tx - 14, ty + 36, 118, 28, milky ? 'Limewater turns milky (CO₂)' : 'Limewater stays clear (no CO₂)', daylight);
+    } else if (test === 'co') {
+      const ppm = opts.coPpm || 0;
+      const badgeColor = ppm >= 35 ? '#e04f3d' : ppm >= 10 ? '#e69f00' : '#2fb373';
+      ctx.fillStyle = 'rgba(13, 18, 28, 0.92)';
+      ctx.strokeStyle = badgeColor;
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, 194, 14, 114, 52, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#b8c7dc';
+      ctx.font = '600 9.5px system-ui, sans-serif';
+      ctx.fillText('CO METER (30 cm)', 204, 29);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 15px ui-monospace, Consolas, monospace';
+      ctx.fillText(`${ppm} ppm`, 204, 48);
+      ctx.fillStyle = '#253145';
+      ctx.fillRect(204, 55, 94, 5);
+      ctx.fillStyle = badgeColor;
+      ctx.fillRect(204, 55, clamp((ppm / 95) * 94, 4, 94), 5);
+    } else if (test === 'heat') {
+      const bx = cx - 42, by = Math.max(24, baseY - h - 78);
+      ctx.fillStyle = 'rgba(205, 232, 255, 0.16)';
+      ctx.strokeStyle = daylight ? '#3b5270' : '#9ac4eb';
+      ctx.lineWidth = 1.6;
+      roundRectPath(ctx, bx, by, 84, 62, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(120, 198, 255, 0.45)';
+      ctx.fillRect(bx + 2, by + 18, 80, 42);
+      // Thermometer
+      ctx.fillStyle = '#edf4fc';
+      ctx.fillRect(cx + 12, by - 10, 6, 56);
+      ctx.fillStyle = '#e04f3d';
+      ctx.fillRect(cx + 13.5, by + 10, 3, 36);
+      ctx.beginPath();
+      ctx.arc(cx + 15, by + 48, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      drawCallout(ctx, cx + 15, by + 12, 92, 24, `500 g water (+${opts.deltaT || ''} °C)`, daylight);
+    }
+    ctx.restore();
+  }
+
+  // Smoke colour: soot smoke is dark grey and wood smoke paler, but on the dark fume hood both are drawn lighter
+  // than the background (as smoke looks when lit from the front), so students can see it.
+  function smokeShade(f, light) {
+    if (f.key === 'wood') return light ? '105, 110, 118' : '178, 184, 194';
+    return light ? '30, 30, 36' : '128, 132, 142';
+  }
+
+  function createFlameStage(initialOpts) {
+    let opts = { ...initialOpts };
+    const W = 320, H = 360;
+    const pool = LabFX.particles(140);
+    const particles = pool.list;
+    let seededFor = null;
+
+    function spawnParticles(f, params, dt) {
+      if (params.soot <= 0.005 && !params.ember) return;
+      const spots = flameSpots(f);
+      const count = LabFX.spawnCount(params.ember ? 28 : 8 + params.soot * 240, dt);
+      for (let i = 0; i < count; i++) {
+        const [cx, baseY, w, h] = spots[Math.floor(Math.random() * spots.length)];
+        const isEmber = params.ember && Math.random() < 0.25;
+        pool.add({
+          kind: isEmber ? 'ember' : 'smoke',
+          x: cx + (Math.random() - 0.5) * w * 0.45,
+          y: isEmber ? baseY - Math.random() * h * 0.4 : baseY - h * (0.78 + Math.random() * 0.2),
+          vx: (Math.random() - 0.5) * (isEmber ? 28 : 12),
+          vy: -(isEmber ? 55 + Math.random() * 60 : 32 + Math.random() * 34),
+          maxLife: isEmber ? 0.9 + Math.random() * 0.8 : 1.5 + Math.random() * 1.4,
+          r: isEmber ? 1.5 + Math.random() * 1.5 : (f.key === 'wood' ? 8 : 5) + Math.random() * 6,
+          grow: isEmber ? 0 : 7,
+          dark: f.key === 'wood' ? 0.55 : clamp(0.4 + params.soot * 5, 0.4, 0.85),
+        });
+      }
+    }
+
+    // A still frame (reduced motion, paused, printed): a frozen plume.
+    function seedStill(f, params) {
+      pool.clear();
+      if (params.soot <= 0.005 && !params.ember) return;
+      const spots = flameSpots(f);
+      const count = f.key === 'wood' ? 22 : Math.round(6 + params.soot * 120);
+      for (let i = 0; i < count; i++) {
+        const [cx, baseY, , h] = spots[i % spots.length];
+        const frac = (i + 0.5) / count;
+        particles.push({
+          kind: params.ember && i % 4 === 0 ? 'ember' : 'smoke',
+          x: cx + Math.sin(i * 2.1) * (8 + frac * 14),
+          y: baseY - h * 0.88 - frac * (baseY - h * 0.88 - 18),
+          life: frac, maxLife: 1,
+          r: (f.key === 'wood' ? 8 : 5) + frac * (f.key === 'wood' ? 16 : 10),
+          dark: f.key === 'wood' ? 0.55 : clamp(0.55 + params.soot * 6, 0.55, 0.95),
+        });
+      }
+    }
+
+    function paint(ctx, { t, dt, still, light }) {
+      const f = opts.flame;
+      const params = flameParams(f);
+      if (still) { seedStill(f, params); seededFor = f; }
+      else {
+        if (seededFor) { pool.clear(); seededFor = null; }
+        spawnParticles(f, params, dt);
+        pool.step(dt, p => Math.sin(t * 2.5 + p.y * 0.04) * 9);
+      }
+
+      // Light from the flame on the bench
+      const spots = flameSpots(f);
+      const main = spots[Math.floor(spots.length / 2)];
+      const benchGlow = ctx.createRadialGradient(main[0], H - 38, 4, main[0], H - 38, 120);
+      const bAlpha = (light ? 0.07 : 0.24) * (params.pale ? 0.4 : 1);
+      benchGlow.addColorStop(0, `rgba(${params.glowRgb}, ${bAlpha})`);
+      benchGlow.addColorStop(1, `rgba(${params.glowRgb}, 0)`);
+      ctx.fillStyle = benchGlow;
+      ctx.fillRect(0, H - 150, W, 150);
+
+      // Smoke, soot and embers above the flame
+      const shade = smokeShade(f, light);
+      particles.forEach(p => {
+        const u = p.life / p.maxLife;
+        if (p.kind === 'ember') {
+          ctx.save();
+          ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+          ctx.fillStyle = `rgba(255, 165, 45, ${(1 - u) * 0.9})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          const alpha = (1 - u) * p.dark * 0.6;
+          const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(${shade}, ${alpha})`);
+          g.addColorStop(0.6, `rgba(${shade}, ${alpha * 0.6})`);
+          g.addColorStop(1, `rgba(${shade}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      spots.forEach((spot, i) => drawFlameSpot(ctx, spot, params, t, i * 1.9, light));
+      drawTestOverlay(ctx, f, opts, t, light);
+
+      if (opts.labels) {
+        if (params.innerCone > 0.35) drawCallout(ctx, main[0], main[1] - main[3] * 0.46, 232, main[1] - main[3] * 0.46, 'Inner cone (hottest)', light);
+        if (params.yellow > 0.35) drawCallout(ctx, main[0], main[1] - main[3] * 0.72, 74, main[1] - main[3] * 0.72, 'Glowing soot (C)', light);
+        if (params.soot >= 0.03) drawCallout(ctx, main[0] + 6, Math.max(36, main[1] - main[3] - 26), 240, 88, 'Soot & smoke plume', light);
+        if (f.key === 'bunsen') drawCallout(ctx, 160, 288, 72, 288, `Air hole: ${CombustionModel.airWords(f.air)}`, light);
+        if (params.pale) drawCallout(ctx, main[0], main[1] - main[3] * 0.55, 240, main[1] - 42, 'Pale flame (low visibility)', light);
+      }
+    }
+
+    const stage = LabFX.stage({
+      w: W, h: H, className: 'flame-stage', label: opts.label || '', light: Boolean(opts.daylight),
+      scene: light => benchAndApparatusSvg(opts.flame, light, W, H),
+      paint,
+      moving: () => !opts.paused,
+    });
+
+    // Live changes while the air-hole slider is dragged: move the collar and morph the flame without a rebuild.
+    stage.update = nextOpts => {
+      const prev = opts;
+      opts = { ...opts, ...nextOpts };
+      if (prev.flame.key !== opts.flame.key) { pool.clear(); stage.rescene(); }
+      else if (opts.flame.key === 'bunsen') {
+        const slot = stage.scene.querySelector('#bunsen-air-slot');
+        const open = 3 + 17 * (opts.flame.air || 0);
+        if (slot) { slot.setAttribute('x', 160 - open / 2); slot.setAttribute('width', open); }
+      }
+      stage.set({ label: opts.label || '', light: Boolean(opts.daylight) });
+    };
+    return stage;
+  }
+
+  function metalScene(light) {
+    const W = 320, H = 300;
+    const benchTop = light ? '#c6d1de' : '#202938', benchEdge = light ? '#aebbc9' : '#161d28';
+    const tile = light ? 'rgba(70, 85, 110, 0.16)' : 'rgba(180, 205, 240, 0.07)', line = light ? '#495668' : '#2c3749';
+    const tongs = light ? '#5d6878' : '#7b8798';
+    return svg('svg', { viewBox: `0 0 ${W} ${H}` },
+      ...[60, 120, 180, 240].map(y => svg('line', { x1: 0, x2: W, y1: y, y2: y, stroke: tile, 'stroke-width': 1 })),
+      ...[80, 160, 240].map(x => svg('line', { x1: x, x2: x, y1: 0, y2: H - 34, stroke: tile, 'stroke-width': 1 })),
+      svg('rect', { x: 0, y: H - 34, width: W, height: 34, fill: benchTop }),
+      svg('line', { x1: 0, x2: W, y1: H - 34, y2: H - 34, stroke: line, 'stroke-width': 1.5 }),
+      svg('rect', { x: 0, y: H - 9, width: W, height: 9, fill: benchEdge }),
+      // Bunsen burner
+      svg('path', { d: 'M56,280 L150,280 L142,268 L64,268 Z', fill: '#9aa5b4', stroke: '#4a5565' }),
+      svg('rect', { x: 92, y: 170, width: 22, height: 99, fill: '#9aa5b4', stroke: '#4a5565' }),
+      svg('rect', { x: 95, y: 171, width: 5, height: 97, fill: '#cfd8e3', opacity: 0.55 }),
+      svg('rect', { x: 89, y: 238, width: 28, height: 18, rx: 2, fill: '#8893a2', stroke: '#4a5565' }),
+      svg('rect', { x: 95, y: 242, width: 16, height: 10, rx: 4, fill: '#121720' }),
+      // Tongs
+      svg('line', { x1: 112, y1: 120, x2: 292, y2: 58, stroke: tongs, 'stroke-width': 4, 'stroke-linecap': 'round' }),
+      svg('line', { x1: 112, y1: 127, x2: 292, y2: 71, stroke: tongs, 'stroke-width': 4, 'stroke-linecap': 'round' }),
+      svg('circle', { cx: 215, cy: 90, r: 4.5, fill: '#5d6878', stroke: '#2a3340' }));
+  }
+
+  function createMetalStage(initialOpts) {
+    const opts = { ...initialOpts };
+    const pool = LabFX.particles(180);
+    const particles = pool.list;
+
+    function spawnMetalParticles(m, key, dt) {
+      const count = LabFX.spawnCount(key === 'iron' ? 75 : key === 'aluminium' ? 65 : key === 'magnesium' ? 35 : key === 'zinc' ? 40 : 28, dt);
+      for (let i = 0; i < count; i++) {
+        if (key === 'iron') {
+          const ang = Math.random() * Math.PI * 2, spd = 65 + Math.random() * 140;
+          pool.add({ kind: 'spark', x: 103 + (Math.random() - 0.5) * 14, y: 123 + (Math.random() - 0.5) * 10,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 25, maxLife: 0.45 + Math.random() * 0.5, r: 1.8, color: '#ffae38', g: 210 });
+        } else if (key === 'aluminium' || key === 'zinc') {
+          const ang = Math.random() * Math.PI * 2, spd = 40 + Math.random() * 100;
+          pool.add({ kind: 'spark', x: 103 + (Math.random() - 0.5) * 14, y: 120 + (Math.random() - 0.5) * 12,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45, maxLife: 0.35 + Math.random() * 0.45,
+            r: 2, color: key === 'aluminium' ? '#fffbe6' : '#8ef7d4', g: 130 });
+          if (Math.random() < 0.3) {
+            pool.add({ kind: 'ash', x: 103 + (Math.random() - 0.5) * 10, y: 112, vx: (Math.random() - 0.5) * 14, vy: -35 - Math.random() * 25,
+              maxLife: 1.2, r: 5 + Math.random() * 6, grow: 8, color: key === 'zinc' ? '238, 236, 198' : '240, 244, 248' });
+          }
+        } else if (key === 'magnesium') {
+          pool.add({ kind: 'ash', x: 103 + (Math.random() - 0.5) * 12, y: 112, vx: (Math.random() - 0.5) * 18, vy: -42 - Math.random() * 28,
+            maxLife: 1.35, r: 6 + Math.random() * 8, grow: 8, color: '245, 248, 255' });
+        } else if ((key === 'sodium' || key === 'calcium') && m.flameHex) {
+          pool.add({ kind: 'spark', x: 103 + (Math.random() - 0.5) * 8, y: 118, vx: (Math.random() - 0.5) * 45, vy: -40 - Math.random() * 55,
+            maxLife: 0.35 + Math.random() * 0.25, r: 1.8, color: m.flameHex, g: 80 });
+        }
+      }
+    }
+
+    function paint(ctx, { t, dt, still, light }) {
+      const m = opts.metal, key = opts.metalKey, burning = opts.phase === 'burning', done = opts.phase === 'done';
+      if (!burning) pool.clear();
+      else if (still) {
+        pool.clear();
+        spawnMetalParticles(m, key, 0.25);
+        particles.forEach(p => { p.x += p.vx * 0.14; p.y += p.vy * 0.14; p.life = 0.25 * p.maxLife; });
+      } else {
+        spawnMetalParticles(m, key, dt);
+        pool.step(dt);
+      }
+
+      drawFlameSpot(ctx, [103, 170, 24, 78], { yellow: 0, blue: 1, innerCone: 0.9, pale: false, ember: false, soot: 0, glowRgb: '68, 148, 255' }, t, 0.2, light);
+
+      // The sample
+      ctx.save();
+      if (key === 'iron') {
+        ctx.strokeStyle = burning ? '#ff8b2b' : done ? '#35383e' : '#9ca5b2';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 12; i++) {
+          const dy = (i - 5.5) * 2;
+          ctx.beginPath();
+          ctx.moveTo(92, 123 + dy);
+          ctx.quadraticCurveTo(103, 114 + ((i * 7) % 18), 115, 123 - dy * 0.7);
+          ctx.stroke();
+        }
+      } else if (key === 'aluminium' || key === 'zinc') {
+        if (burning) {
+          ctx.fillStyle = key === 'aluminium' ? '#d8e0ea' : '#b7c4cf';
+          for (let i = 0; i < 14; i++) {
+            const fall = (t * 1.8 + i * 0.17) % 1;
+            ctx.beginPath(); ctx.arc(98 + ((i * 11) % 12), 70 + fall * 58, 1.6, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = done ? m.productHex : '#b4bcc7';
+          ctx.beginPath(); ctx.ellipse(103, 123, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = burning ? (m.flameHex ? '#ffffff' : '#ff4d1c') : done ? m.productHex : '#b6bec9';
+        ctx.strokeStyle = '#556070'; ctx.lineWidth = 1.2;
+        roundRectPath(ctx, 92, 118, 22, 11, 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Light given out while it burns
+      if (burning) {
+        ctx.save();
+        ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+        if (m.flameHex) {
+          const r = key === 'magnesium' ? 88 : 52;
+          const g = ctx.createRadialGradient(103, 123, 2, 103, 123, r);
+          g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, m.flameHex); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(103, 123, r, 0, Math.PI * 2); ctx.fill();
+          if (key === 'magnesium') {
+            ctx.strokeStyle = light ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.78)'; ctx.lineWidth = 2;
+            [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach((ang, idx) => {
+              const len = idx < 2 ? 78 : 48;
+              ctx.beginPath();
+              ctx.moveTo(103 - Math.cos(ang) * len, 123 - Math.sin(ang) * len);
+              ctx.lineTo(103 + Math.cos(ang) * len, 123 + Math.sin(ang) * len);
+              ctx.stroke();
+            });
+          } else if (key === 'sodium' || key === 'calcium' || key === 'zinc') {
+            const rgb = key === 'sodium' ? '255, 176, 32' : key === 'calcium' ? '226, 87, 43' : '110, 240, 195';
+            const fg = ctx.createLinearGradient(103, 130, 103, 55);
+            fg.addColorStop(0, `rgba(${rgb}, 0.95)`); fg.addColorStop(0.65, `rgba(${rgb}, 0.75)`); fg.addColorStop(1, `rgba(${rgb}, 0)`);
+            ctx.fillStyle = fg;
+            traceFlamePath(ctx, 103, 130, 34, 72, t, 1.1, false);
+            ctx.fill();
+          }
+        } else {
+          LabFX.glow(ctx, 103, 123, 30, '255, 70, 20', 0.85, false);   // copper: glows red-hot, no flame
+        }
+        ctx.restore();
+      }
+
+      // Sparks and oxide smoke
+      particles.forEach(p => {
+        const u = p.life / p.maxLife;
+        if (p.kind === 'spark') {
+          ctx.save();
+          ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+          ctx.strokeStyle = p.color; ctx.globalAlpha = 1 - u; ctx.lineWidth = p.r;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke();
+          ctx.restore();
+        } else {
+          const colour = light ? '150, 156, 166' : p.color;   // white oxide smoke would vanish on a light background
+          const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(${colour}, ${(1 - u) * 0.45})`); g.addColorStop(1, `rgba(${colour}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      if (opts.labels) {
+        drawCallout(ctx, 103, 123, 224, 148, done ? `${m.oxide} product` : `${m.name} sample`, light);
+        drawCallout(ctx, 103, 152, 224, 210, 'Blue Bunsen flame', light);
+        drawCallout(ctx, 215, 90, 224, 34, 'Crucible tongs', light);
+      }
+    }
+
+    // The Bunsen flame always flickers; it stops only for reduced motion and printing.
+    return LabFX.stage({
+      w: 320, h: 300, className: 'flame-stage metals-stage', label: opts.label || '', light: Boolean(opts.daylight),
+      scene: metalScene, paint,
+    });
+  }
+
+  globalThis.CombustionFX = { createFlameStage, createMetalStage, reduceMotion };
+})();
+
 /* model.js */
 // The combustion lab's chemistry: the fuels and their three equations (complete, partial, incomplete), the six
 // flames, and what each test shows.
@@ -991,7 +1872,7 @@ details summary { cursor: pointer; color: var(--accent); }
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:complete');
   const ORDER = ['hydrogen', 'methane', 'propane', 'butane', 'octane', 'methanol', 'ethanol', 'propanol'];
-  const fresh = () => ({ fuel: 'methane', results: {}, last: '', balance: false, typed: {}, paused: false });
+  const fresh = () => ({ fuel: 'methane', results: {}, last: '', balance: false, typed: {}, paused: false, daylight: false, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.COMPLETE_FUELS[state.fuel]) state = fresh();
   const save = () => store.set('state', state);
@@ -1036,6 +1917,7 @@ details summary { cursor: pointer; color: var(--accent); }
     row[test] = seen;
     state.results[key] = row;
     state.last = seen;
+    state.activeTest = test;
     save(); draw();
   }
 
@@ -1053,11 +1935,20 @@ details summary { cursor: pointer; color: var(--accent); }
   ];
 
   function draw() {
-    const { flameDrawing, mdBold, reduceMotion, formula } = CombustionDraw;
+    const { mdBold, reduceMotion, formula } = CombustionDraw;
     const key = state.fuel, f = M.COMPLETE_FUELS[key], e = M.fuelEnergy(key);
+    const hasC = M.completeCoefficients(f.formula)[2] > 0;
     const active = document.activeElement, focusId = active && active.id, scroll = window.scrollY;
-    const drawing = flameDrawing({ key: f.burner, look: f.look, shares: { incomplete: 0 }, words: f.words, paused: state.paused,
-                                   label: `${f.name} burning: ${f.words}` });
+    const drawing = CombustionFX.createFlameStage({
+      flame: { key: f.burner, look: f.look, shares: { incomplete: 0 }, words: f.words },
+      paused: Boolean(state.paused),
+      daylight: Boolean(state.daylight),
+      labels: Boolean(state.labels),
+      activeTest: state.activeTest || '',
+      hasCarbon: hasC,
+      deltaT: fmt(e.kJg * 1000 / (500 * 4.18), 1),
+      label: `${f.name} burning: ${f.words}`,
+    });
     const rows = Object.entries(state.results).sort((a, b) => a[1].order - b[1].order);
     root.replaceChildren(
       el('div', { class: 'topbar' }, el('button', { type: 'button', onclick: () => { location.hash = ''; } }, 'Back to start')),
@@ -1066,10 +1957,16 @@ details summary { cursor: pointer; color: var(--accent); }
       el('p', { class: 'lead' }, 'With plenty of oxygen, a fuel burns completely: all its carbon becomes carbon dioxide and all its hydrogen becomes water. Compare the products and the energy released.'),
       el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a fuel'),
         ORDER.map(k => el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'fuel', value: k, checked: key === k,
-          onchange: () => { state.fuel = k; state.last = ''; save(); draw(); } }), ' ', M.COMPLETE_FUELS[k].name, ' (', formula(M.COMPLETE_FUELS[k].formula), ')'))),
+          onchange: () => { state.fuel = k; state.last = ''; state.activeTest = ''; save(); draw(); } }), ' ', M.COMPLETE_FUELS[k].name, ' (', formula(M.COMPLETE_FUELS[k].formula), ')'))),
       el('div', { class: 'bench-row' },
         el('div', { class: 'flame-box' }, drawing,
-          reduceMotion ? null : el('button', { type: 'button', id: 'pause', onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play the animation' : 'Pause the animation')),
+          el('div', { class: 'stage-toolbar' },
+            reduceMotion ? null : el('button', { type: 'button', id: 'pause', 'aria-pressed': String(Boolean(state.paused)),
+              onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play' : 'Pause'),
+            el('button', { type: 'button', id: 'light-toggle', 'aria-pressed': String(Boolean(state.daylight)),
+              onclick: () => { state.daylight = !state.daylight; save(); draw(); } }, state.daylight ? 'Room light: Daylight' : 'Room light: Dim'),
+            el('button', { type: 'button', id: 'labels-toggle', 'aria-pressed': String(Boolean(state.labels)),
+              onclick: () => { state.labels = !state.labels; save(); draw(); } }, state.labels ? 'Labels: On' : 'Labels: Off'))),
         el('div', { class: 'controls' },
           el('h2', {}, `${f.name[0].toUpperCase()}${f.name.slice(1)} (${f.family === 'Other' ? 'element' : f.family.toLowerCase().replace(/s$/, '')})`),
           el('p', { id: 'flame-words' }, f.words),
@@ -1099,7 +1996,7 @@ details summary { cursor: pointer; color: var(--accent); }
           ['Fuel', 'White tile', 'Cold beaker', 'Limewater', 'Heating 500 g of water'], ...rows.map(([k, r]) => [M.COMPLETE_FUELS[k].name, r.tile || '', r.beaker || '', r.limewater || '', r.heat || ''])]), 'text/csv') },
           'Download results (CSV)'),
         el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF'),
-        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')));
+        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.activeTest = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')));
     if (focusId) { const t = document.getElementById(focusId); if (t) t.focus({ preventScroll: true }); }
     window.scrollTo(0, scroll);
   }
@@ -1111,10 +2008,10 @@ details summary { cursor: pointer; color: var(--accent); }
 
 /* ui-incomplete.js */
 // The combustion lab's incomplete-combustion part (#incomplete): choose a flame, watch it, test its products, see where
-// the carbon goes, and work with the complete, partial and incomplete equations for its fuel. Also shares the flame
-// drawing with the other parts (CombustionDraw).
+// the carbon goes, and work with the complete, partial and incomplete equations for its fuel. Also shares formulas
+// and markdown helpers via CombustionDraw.
 (function () {
-  const { el, svg } = LabKit;
+  const { el } = LabKit;
   const M = CombustionModel;
   const SITE = 'https://senior-science-website.pages.dev/chemistry/year-12/organic-chemistry/alcohols/#combustion-complete-and-incomplete'; // site-link
   const store = LabKit.safeStore('combustion');
@@ -1125,7 +2022,7 @@ details summary { cursor: pointer; color: var(--accent); }
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let state = store.get('state');
-  if (!state || typeof state !== 'object' || !M.SOURCES[state.source]) state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {} };
+  if (!state || typeof state !== 'object' || !M.SOURCES[state.source]) state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {}, daylight: false, labels: false, activeTest: '' };
   const save = () => store.set('state', state);
   const current = () => M.flame(state.source, state.air);
   const rowKey = f => f.adjustable ? `bunsen-${M.airWords(f.air)}` : f.key;
@@ -1138,110 +2035,14 @@ details summary { cursor: pointer; color: var(--accent); }
     return span;
   }
 
-  // ---- the flame drawing ---------------------------------------------------------------------------------------
-  const W = 320, H = 360;
-  const FLAME_LOOK = {
-    yellow: [{ fill: '#ffcf3a', opacity: 0.95, w: 1, h: 1 }, { fill: '#ff9a1f', opacity: 0.55, w: 0.55, h: 0.6 }, { fill: '#3d6df2', opacity: 0.7, w: 0.45, h: 0.14 }],
-    'blue-tipped': [{ fill: '#6fa3ff', opacity: 0.55, w: 1, h: 1 }, { fill: '#ffcf3a', opacity: 0.85, w: 0.55, h: 1, tip: true }, { fill: '#2b55d6', opacity: 0.85, w: 0.55, h: 0.45 }],
-    blue: [{ fill: '#7fb0ff', opacity: 0.5, w: 1, h: 1 }, { fill: '#2b55d6', opacity: 0.9, w: 0.55, h: 0.45 }],
-    'pale-blue': [{ fill: '#a9c8ff', opacity: 0.45, w: 1, h: 1 }, { fill: '#5d86e8', opacity: 0.6, w: 0.5, h: 0.4 }],
-    orange: [{ fill: '#ff8a1f', opacity: 0.9, w: 1, h: 1 }, { fill: '#ffc93a', opacity: 0.85, w: 0.6, h: 0.65 }],
-  };
-
-  function tongue(cx, baseY, w, h, t, seed, tipOnly) {
-    const sway = Math.sin(t * 6 + seed) * w * 0.18 + Math.sin(t * 13 + seed * 2) * w * 0.06;
-    const hh = h * (1 + Math.sin(t * 9 + seed * 3) * 0.06);
-    const tipX = cx + sway, tipY = baseY - hh;
-    const y0 = tipOnly ? baseY - hh * 0.62 : baseY, half = tipOnly ? w * 0.22 : w / 2;
-    return `M${cx - half},${y0} C${cx - half},${y0 - hh * 0.35} ${tipX - w * 0.12},${tipY + hh * 0.2} ${tipX},${tipY} `
-         + `C${tipX + w * 0.12},${tipY + hh * 0.2} ${cx + half},${y0 - hh * 0.35} ${cx + half},${y0} Z`;
-  }
-
-  // Where each flame sits, and how big, for each source.
-  function flameSpots(f) {
-    if (f.key === 'bunsen') return f.look === 'yellow' ? [[160, 200, 34, 150]] : f.look === 'blue-tipped' ? [[160, 200, 30, 115]] : [[160, 200, 28, 95]];
-    if (f.key === 'cooktop') return [-60, -36, -12, 12, 36, 60].map(dx => [160 + dx, 268 - Math.abs(dx) * 0.08, 12, 26]);
-    if (f.key === 'camping') return [-40, -20, 0, 20, 40].map(dx => [160 + dx, 214, 14, 34]);
-    if (f.key === 'spirit') return [[160, 232, 18, 52]];
-    if (f.key === 'jet') return [[160, 214, 24, 92]];
-    if (f.key === 'candle') return [[160, 186, 22, 70]];
-    return [[130, 262, 46, 120], [168, 262, 52, 150], [205, 262, 44, 110]];
-  }
-
-  function apparatus(f) {
-    const grey = '#8c96a3', dark = '#4a525c';
-    switch (f.key) {
-      case 'bunsen': {
-        const open = 4 + 16 * f.air;
-        return [svg('rect', { x: 110, y: 320, width: 100, height: 14, rx: 3, fill: grey, stroke: dark }),
-          svg('rect', { x: 148, y: 200, width: 24, height: 122, fill: '#b8c0ca', stroke: dark }),
-          svg('rect', { x: 144, y: 278, width: 32, height: 22, fill: '#9aa4b0', stroke: dark }),
-          svg('rect', { x: 160 - open / 2, y: 283, width: open, height: 12, fill: '#20262d' }),
-          svg('rect', { x: 210, y: 322, width: 70, height: 6, fill: '#e69f00' })];
-      }
-      case 'cooktop':
-        return [svg('rect', { x: 30, y: 280, width: 260, height: 24, rx: 4, fill: '#2d333b' }),
-          svg('ellipse', { cx: 160, cy: 270, rx: 72, ry: 14, fill: '#5a626d', stroke: '#20262d' }),
-          svg('ellipse', { cx: 160, cy: 268, rx: 40, ry: 7, fill: '#3b424b' })];
-      case 'camping':
-        return [svg('rect', { x: 120, y: 240, width: 80, height: 92, rx: 14, fill: '#c0392b', stroke: '#6e1f17' }),
-          svg('rect', { x: 150, y: 224, width: 20, height: 18, fill: grey, stroke: dark }),
-          svg('ellipse', { cx: 160, cy: 216, rx: 52, ry: 9, fill: '#7a838e', stroke: dark })];
-      case 'spirit':
-        return [svg('path', { d: 'M120,330 L120,262 Q120,250 140,248 L180,248 Q200,250 200,262 L200,330 Z', fill: '#dfeefa', stroke: dark, opacity: 0.9 }),
-          svg('rect', { x: 122, y: 280, width: 76, height: 48, fill: '#b9dcf3', opacity: 0.8 }),
-          svg('rect', { x: 150, y: 236, width: 20, height: 14, fill: grey, stroke: dark }),
-          svg('line', { x1: 160, y1: 236, x2: 160, y2: 228, stroke: '#333', 'stroke-width': 3 })];
-      case 'jet':
-        return [svg('rect', { x: 120, y: 320, width: 80, height: 14, rx: 3, fill: grey, stroke: dark }),
-          svg('rect', { x: 152, y: 214, width: 16, height: 108, fill: '#b8c0ca', stroke: dark }),
-          svg('rect', { x: 200, y: 322, width: 80, height: 6, fill: '#e69f00' })];
-      case 'candle':
-        return [svg('rect', { x: 140, y: 196, width: 40, height: 136, rx: 4, fill: '#f6efd8', stroke: '#b3a678' }),
-          svg('line', { x1: 160, y1: 196, x2: 160, y2: 184, stroke: '#222', 'stroke-width': 2.5 })];
-      default:
-        return [svg('rect', { x: 70, y: 290, width: 180, height: 26, rx: 12, fill: '#7a4a24', stroke: '#3d2410', transform: 'rotate(-12 160 303)' }),
-          svg('rect', { x: 70, y: 290, width: 180, height: 26, rx: 12, fill: '#8b5a2b', stroke: '#3d2410', transform: 'rotate(12 160 303)' }),
-          svg('ellipse', { cx: 160, cy: 312, rx: 70, ry: 10, fill: '#c0392b', opacity: 0.7 })];
-    }
-  }
-
-  let frame = null;
-  function flameDrawing(f) {
-    const look = FLAME_LOOK[f.look];
-    const layers = look.map(() => svg('g', {}));
-    const smoke = svg('g', {});
-    const label = f.label || `${rowName(f)}: ${f.words}`;
-    const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'flame-drawing', role: 'img', 'aria-label': label },
-      svg('rect', { width: W, height: H, fill: '#eef3f8', rx: 8 }), smoke, apparatus(f), layers);
-    const spots = flameSpots(f);
-    const smoky = f.shares.incomplete >= 0.03 || f.key === 'wood';
-    const puffs = smoky ? Array.from({ length: f.key === 'wood' ? 14 : 5 }, (_, i) => ({ seed: i * 1.7, spot: spots[i % spots.length] })) : [];
-    function paint(t) {
-      look.forEach((layer, li) => layers[li].replaceChildren(...spots.map(([cx, y, w, h], si) =>
-        svg('path', { d: tongue(cx, y, w * layer.w, h * layer.h, t, si * 2.1 + li, layer.tip), fill: layer.fill, opacity: layer.opacity }))));
-      smoke.replaceChildren(...puffs.map(p => {
-        const life = ((t * 0.35 + p.seed * 0.13) % 1);
-        const [cx, y, , h] = p.spot;
-        return svg('circle', { cx: cx + Math.sin(t * 2 + p.seed) * 10 + life * 14, cy: y - h - life * (y - h - 10), r: 3 + life * (f.key === 'wood' ? 16 : 6),
-                               fill: f.key === 'wood' ? '#8a8f96' : '#3a3a3a', opacity: (1 - life) * (f.key === 'wood' ? 0.45 : 0.35) });
-      }));
-    }
-    if (frame) cancelAnimationFrame(frame);
-    if (reduceMotion || (f.paused !== undefined ? f.paused : state.paused)) paint(0.4);
-    else {
-      const start = performance.now();
-      const step = now => { if (!root.isConnected) return; paint((now - start) / 1000); frame = requestAnimationFrame(step); };
-      paint(0); frame = requestAnimationFrame(step);
-    }
-    return root;
-  }
+  let activeStage = null;
 
   // ---- panels --------------------------------------------------------------------------------------------------
   function sourcePicker() {
     return el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a flame'),
       ORDER.map(k => el('label', { class: 'choice' },
-        el('input', { type: 'radio', name: 'source', value: k, checked: state.source === k, onchange: () => { state.source = k; state.last = ''; save(); draw(); } }),
+        el('input', { type: 'radio', name: 'source', value: k, checked: state.source === k,
+          onchange: () => { state.source = k; state.last = ''; state.activeTest = ''; save(); draw(); } }),
         ' ', M.SOURCES[k].name)));
   }
 
@@ -1250,8 +2051,29 @@ details summary { cursor: pointer; color: var(--accent); }
     const value = el('output', { id: 'air-words', for: 'air' }, M.airWords(f.air));
     return el('div', { class: 'field' }, el('label', { for: 'air' }, 'Air hole (turn the collar)'),
       el('input', { id: 'air', type: 'range', min: 0, max: 100, step: 5, value: Math.round(f.air * 100),
-        oninput: event => { state.air = Number(event.target.value) / 100; value.textContent = M.airWords(state.air); },
-        onchange: () => { state.last = ''; save(); draw(); } }), value);
+        oninput: event => {
+          state.air = Number(event.target.value) / 100;
+          state.activeTest = '';
+          const nf = current();
+          value.textContent = M.airWords(state.air);
+          const heading = document.getElementById('flame-title');
+          if (heading) heading.textContent = rowName(nf);
+          const words = document.getElementById('flame-words');
+          if (words) words.textContent = `${nf.words} About ${nf.tempC.toLocaleString('en-AU')} °C at its hottest.`;
+          const seen = document.getElementById('seen');
+          if (seen && state.last) { state.last = ''; seen.textContent = 'Choose a test to see what happens.'; }
+          const barWrap = document.getElementById('carbon-panel');
+          if (barWrap) barWrap.replaceWith(carbonBar(nf));
+          if (activeStage) {
+            activeStage.update({
+              flame: nf,
+              activeTest: '',
+              coPpm: M.coPpm(nf),
+              label: `${rowName(nf)}: ${nf.words}`,
+            });
+          }
+        },
+        onchange: () => { save(); draw(); } }), value);   // a full redraw on release keeps every part in step
   }
 
   function runTest(f, test) {
@@ -1260,13 +2082,14 @@ details summary { cursor: pointer; color: var(--accent); }
     const k = rowKey(f);
     state.results[k] = { ...(state.results[k] || { name: rowName(f), flame: f.words }), [test]: seen, order: state.results[k] ? state.results[k].order : Object.keys(state.results).length };
     state.last = seen;
+    state.activeTest = test;
     save(); draw();
   }
 
   function carbonBar(f) {
     const e = M.flameEnergy(f);
     const fuel = M.FUELS[f.fuel];
-    return el('section', { class: 'panel' }, el('h2', {}, 'Where the carbon goes'),
+    return el('section', { class: 'panel', id: 'carbon-panel' }, el('h2', {}, 'Where the carbon goes'),
       el('div', { class: 'share-bar', role: 'img', 'aria-label': 'Out of every 100 carbon atoms: ' + M.KINDS.map(k => `${Math.round(f.shares[k] * 100)} to ${{ complete: 'carbon dioxide', partial: 'carbon monoxide', incomplete: 'soot' }[k]}`).join(', ') },
         M.KINDS.map(k => f.shares[k] > 0 ? el('span', { style: `width:${f.shares[k] * 100}%;background:${SHARE_PAINT[k]}` }) : null)),
       el('ul', { class: 'share-key' }, M.KINDS.map(k => el('li', { 'data-kind': k },
@@ -1364,6 +2187,16 @@ details summary { cursor: pointer; color: var(--accent); }
   function draw() {
     const active = document.activeElement, focusId = active && active.id, scroll = window.scrollY;
     const f = current();
+    activeStage = CombustionFX.createFlameStage({
+      flame: f,
+      paused: Boolean(state.paused),
+      daylight: Boolean(state.daylight),
+      labels: Boolean(state.labels),
+      activeTest: state.activeTest || '',
+      hasCarbon: true,
+      coPpm: M.coPpm(f),
+      label: `${rowName(f)}: ${f.words}`,
+    });
     root.replaceChildren(
       el('div', { class: 'topbar' }, el('button', { type: 'button', onclick: () => { location.hash = ''; } }, 'Back to start')),
       el('h1', {}, 'Incomplete combustion: comparing flames'),
@@ -1371,13 +2204,19 @@ details summary { cursor: pointer; color: var(--accent); }
       el('p', { class: 'lead' }, 'Compare flames, test what they make, and link what you see to the equations for complete, partial and incomplete combustion.'),
       sourcePicker(),
       el('div', { class: 'bench-row' },
-        el('div', { class: 'flame-box' }, flameDrawing(f),
-          reduceMotion ? null : el('button', { type: 'button', id: 'pause', onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play the animation' : 'Pause the animation')),
+        el('div', { class: 'flame-box' }, activeStage,
+          el('div', { class: 'stage-toolbar' },
+            reduceMotion ? null : el('button', { type: 'button', id: 'pause', 'aria-pressed': String(Boolean(state.paused)),
+              onclick: () => { state.paused = !state.paused; save(); draw(); } }, state.paused ? 'Play' : 'Pause'),
+            el('button', { type: 'button', id: 'light-toggle', 'aria-pressed': String(Boolean(state.daylight)),
+              onclick: () => { state.daylight = !state.daylight; save(); draw(); } }, state.daylight ? 'Room light: Daylight' : 'Room light: Dim'),
+            el('button', { type: 'button', id: 'labels-toggle', 'aria-pressed': String(Boolean(state.labels)),
+              onclick: () => { state.labels = !state.labels; save(); draw(); } }, state.labels ? 'Labels: On' : 'Labels: Off'))),
         el('div', { class: 'controls' },
-          el('h2', {}, rowName(f)),
+          el('h2', { id: 'flame-title' }, rowName(f)),
           airControl(f),
           el('p', { id: 'flame-words' }, f.words, ` About ${f.tempC.toLocaleString('en-AU')} °C at its hottest.`),
-          el('div', { class: 'test-buttons' }, TESTS.map(([k, label]) => el('button', { type: 'button', id: `test-${k}`, onclick: () => runTest(f, k) }, label))),
+          el('div', { class: 'test-buttons' }, TESTS.map(([k, label]) => el('button', { type: 'button', id: `test-${k}`, onclick: () => runTest(current(), k) }, label))),
           el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose a test to see what happens.'))),
       carbonBar(f),
       equations(f),
@@ -1386,17 +2225,17 @@ details summary { cursor: pointer; color: var(--accent); }
       el('div', { class: 'buttons' },
         el('button', { type: 'button', onclick: () => LabKit.download('combustion-results.csv', LabKit.toCSV(csvRows()), 'text/csv') }, 'Download results (CSV)'),
         el('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF'),
-        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')),
+        el('button', { type: 'button', id: 'clear', onclick: () => { state.results = {}; state.last = ''; state.activeTest = ''; state.typed = {}; save(); draw(); } }, 'Clear my results')),
       el('p', { class: 'aside' }, el('a', { href: SITE, target: '_blank', rel: 'noopener' }, 'Back to complete and incomplete combustion on the Stage 6 Science Companion site')));
     if (focusId) { const t = document.getElementById(focusId); if (t) t.focus({ preventScroll: true }); }
     window.scrollTo(0, scroll);
   }
 
-  globalThis.CombustionDraw = { formula, flameDrawing, mdBold, reduceMotion };
+  globalThis.CombustionDraw = { formula, mdBold, reduceMotion };
   globalThis.CombustionScreens = Object.assign(globalThis.CombustionScreens || {}, {
     incomplete(app) {
       root = app;
-      try { draw(); } catch (error) { store.remove('state'); state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {} }; draw(); }
+      try { draw(); } catch (error) { store.remove('state'); state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {}, daylight: false, labels: false, activeTest: '' }; draw(); }
     },
   });
 })();
@@ -1405,51 +2244,25 @@ details summary { cursor: pointer; color: var(--accent); }
 // The combustion lab's metals part (#metals): heat a metal in a Bunsen flame, watch it burn (or not), and test the
 // oxide it makes: its mass, and what it does in water with universal indicator.
 (function () {
-  const { el, svg } = LabKit;
+  const { el } = LabKit;
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:metals');
-  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', balance: false, typed: {} });
+  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', balance: false, typed: {}, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.METALS[state.metal]) state = fresh();
   if (state.phase === 'burning') state.phase = 'done';
   const save = () => store.set('state', state);
-  let root = null, frame = null, timer = null;
+  let root = null, timer = null;
   const INDICATOR = { 7: 'green (about pH 7)', 10: 'blue (about pH 10)', 12: 'purple (about pH 12)', 13: 'purple (about pH 13)' };
   const INDICATOR_HEX = { 7: '#3c9a48', 10: '#3b6fd1', 12: '#6c3c9c', 13: '#5b2a8c' };
   // Only the surface of a piece of copper foil reacts: about a tenth of it.
   const massAfter = key => 1 + (M.oxideMass(key, 1) - 1) * (key === 'copper' ? 0.1 : 1);
 
-  function picture(m) {
-    const { reduceMotion } = CombustionDraw;
-    const sparks = svg('g', {});
-    const sampleColour = state.phase === 'done' ? m.productHex : '#a9b0b8';
-    const burning = state.phase === 'burning';
-    const glowColour = m.flameHex || '#ff5a1f';
-    const root = svg('svg', { viewBox: '0 0 320 300', class: 'flame-drawing', role: 'img',
-      'aria-label': burning ? `The ${m.name} is burning: ${m.burn}` : state.phase === 'done' ? `Left in the tongs: ${m.productLook}.` : `A sample of ${m.name} held in tongs above a Bunsen burner.` },
-      svg('rect', { width: 320, height: 300, fill: '#eef3f8', rx: 8 }),
-      svg('rect', { x: 60, y: 270, width: 90, height: 12, rx: 3, fill: '#8c96a3', stroke: '#4a525c' }),
-      svg('rect', { x: 94, y: 170, width: 22, height: 102, fill: '#b8c0ca', stroke: '#4a525c' }),
-      svg('path', { d: 'M93,170 C93,140 105,110 105,92 C105,110 117,140 117,170 Z', fill: '#7fb0ff', opacity: 0.6 }),
-      svg('path', { d: 'M99,170 C99,155 105,140 105,132 C105,140 111,155 111,170 Z', fill: '#2b55d6', opacity: 0.85 }),
-      svg('line', { x1: 112, y1: 122, x2: 290, y2: 60, stroke: '#555', 'stroke-width': 4, 'stroke-linecap': 'round' }),
-      svg('line', { x1: 112, y1: 128, x2: 290, y2: 72, stroke: '#555', 'stroke-width': 4, 'stroke-linecap': 'round' }),
-      burning ? svg('circle', { cx: 106, cy: 124, r: 34, fill: glowColour, opacity: 0.55 }) : null,
-      burning ? svg('circle', { cx: 106, cy: 124, r: 16, fill: glowColour, opacity: 0.95 }) : null,
-      svg('rect', { x: 94, y: 118, width: 22, height: 12, rx: 2, fill: burning ? (m.flameHex ? '#ffffff' : '#ff6a2a') : sampleColour, stroke: '#555' }),
-      sparks);
-    const paint = t => {
-      if (!burning || !m.flameHex) { sparks.replaceChildren(); return; }
-      sparks.replaceChildren(...Array.from({ length: 22 }, (_, i) => {
-        const a = i * 2.39 + t * 3, r = 20 + ((t * 90 + i * 17) % 60);
-        return svg('line', { x1: 106 + Math.cos(a) * (r - 8), y1: 124 + Math.sin(a) * (r - 8), x2: 106 + Math.cos(a) * r, y2: 124 + Math.sin(a) * r,
-                             stroke: glowColour, 'stroke-width': 2, opacity: 0.9 });
-      }));
-    };
-    if (frame) cancelAnimationFrame(frame);
-    if (reduceMotion || !burning) paint(0.3);
-    else { const start = performance.now(); const step = now => { if (!root.isConnected) return; paint((now - start) / 1000); frame = requestAnimationFrame(step); }; frame = requestAnimationFrame(step); }
-    return root;
+  function picture(m, key) {
+    const label = state.phase === 'burning' ? `The ${m.name} is burning: ${m.burn}`
+      : state.phase === 'done' ? `Left in the tongs: ${m.productLook}.`
+      : `A sample of ${m.name} held in tongs above a Bunsen burner.`;
+    return CombustionFX.createMetalStage({ metal: m, metalKey: key, phase: state.phase, labels: Boolean(state.labels), daylight: Boolean(state.daylight), label });
   }
 
   function equation(key) {
@@ -1481,6 +2294,7 @@ details summary { cursor: pointer; color: var(--accent); }
   function heat() {
     const key = state.metal, m = M.METALS[key];
     state.phase = 'burning';
+    state.activeTest = '';
     record(key, 'burn', m.burn);
     save(); draw();
     clearTimeout(timer);
@@ -1490,7 +2304,7 @@ details summary { cursor: pointer; color: var(--accent); }
       record(key, 'product', `Left behind: ${m.productLook}.`);
       save();
       if (location.hash.toLowerCase() === '#metals') draw();     // the student may have left this part
-    }, CombustionDraw.reduceMotion ? 50 : 2200);
+    }, CombustionDraw.reduceMotion ? 50 : 2400);
   }
 
   const QUESTIONS = [
@@ -1506,6 +2320,25 @@ details summary { cursor: pointer; color: var(--accent); }
      'Burning is fast, needs a flame, and makes mostly black Fe₃O₄ (3Fe + 2O₂ → Fe₃O₄). Rusting is slow, needs water as well as oxygen, and makes orange-brown hydrated iron(III) oxide, Fe₂O₃. Both are oxidation of iron, and both increase the mass.'],
   ];
 
+  function visualReadout(key, m, done) {
+    if (!done) return null;
+    if (state.activeTest === 'mass') {
+      return el('div', { class: 'visual-readout', 'aria-hidden': 'true' },
+        el('span', { class: 'balance' }, `Before: 1.00 g`),
+        el('span', {}, '→'),
+        el('span', { class: 'balance' }, `After: ${massAfter(key).toFixed(2)} g`));
+    }
+    if (state.activeTest === 'water') {
+      const { svg } = LabKit;
+      const beaker = svg('svg', { viewBox: '0 0 36 42', width: 28, height: 32 },
+        svg('path', { d: 'M6 4 L30 4 L30 34 Q30 38 26 38 L10 38 Q6 38 6 34 Z', fill: '#e8f1f8', stroke: '#4a5565', 'stroke-width': 2 }),
+        svg('path', { d: 'M7.5 16 L28.5 16 L28.5 34 Q28.5 36.5 26 36.5 L10 36.5 Q7.5 36.5 7.5 34 Z', fill: INDICATOR_HEX[m.pH] }));
+      return el('div', { class: 'visual-readout', 'aria-hidden': 'true' },
+        el('span', { class: 'ph-beaker' }, beaker, `Universal indicator: ${INDICATOR[m.pH]}`));
+    }
+    return null;
+  }
+
   function draw() {
     const { mdBold, formula } = CombustionDraw;
     const key = state.metal, m = M.METALS[key];
@@ -1519,19 +2352,24 @@ details summary { cursor: pointer; color: var(--accent); }
       el('p', { class: 'lead' }, 'Metals burn in oxygen to form metal oxides. Heat each one in a Bunsen flame, watch what happens, and test the oxide it makes. The metals are listed in activity series order, most reactive first.'),
       el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a metal'),
         M.METAL_ORDER.map(k => el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'metal', value: k, checked: key === k,
-          onchange: () => { clearTimeout(timer); state.metal = k; state.phase = 'ready'; state.last = ''; save(); draw(); } }), ' ', M.METALS[k].name))),
+          onchange: () => { clearTimeout(timer); state.metal = k; state.phase = 'ready'; state.last = ''; state.activeTest = ''; save(); draw(); } }), ' ', M.METALS[k].name))),
       el('div', { class: 'bench-row' },
-        el('div', { class: 'flame-box' }, picture(m)),
+        el('div', { class: 'flame-box' }, picture(m, key),
+          el('div', { class: 'stage-toolbar' },
+            el('button', { type: 'button', id: 'light-toggle', 'aria-pressed': String(Boolean(state.daylight)),
+              onclick: () => { state.daylight = !state.daylight; save(); draw(); } }, state.daylight ? 'Room light: Daylight' : 'Room light: Dim'),
+            el('button', { type: 'button', id: 'labels-toggle', 'aria-pressed': String(Boolean(state.labels)),
+              onclick: () => { state.labels = !state.labels; save(); draw(); } }, state.labels ? 'Labels: On' : 'Labels: Off'))),
         el('div', { class: 'controls' },
           el('h2', {}, `${m.name[0].toUpperCase()}${m.name.slice(1)}`, m.demo ? el('span', { class: 'badge demo' }, 'Teacher demonstration only') : null),
           el('p', {}, `The sample: ${m.sample}.`),
           el('div', { class: 'test-buttons' },
             el('button', { type: 'button', id: 'heat', disabled: state.phase === 'burning', onclick: heat }, done ? 'Heat a fresh sample' : 'Heat it in the flame'),
-            el('button', { type: 'button', id: 'test-mass', disabled: !done, onclick: () => { record(key, 'mass', `1.00 g of ${m.name} before; ${massAfter(key).toFixed(2)} g after.`); save(); draw(); } }, 'Weigh before and after'),
-            el('button', { type: 'button', id: 'test-water', disabled: !done, onclick: () => { record(key, 'water', `${m.water} Universal indicator: ${INDICATOR[m.pH]}.`); save(); draw(); } },
+            el('button', { type: 'button', id: 'test-mass', disabled: !done, onclick: () => { state.activeTest = 'mass'; record(key, 'mass', `1.00 g of ${m.name} before; ${massAfter(key).toFixed(2)} g after.`); save(); draw(); } }, 'Weigh before and after'),
+            el('button', { type: 'button', id: 'test-water', disabled: !done, onclick: () => { state.activeTest = 'water'; record(key, 'water', `${m.water} Universal indicator: ${INDICATOR[m.pH]}.`); save(); draw(); } },
               'Add the product to water with universal indicator')),
           el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose Heat it in the flame.'),
-          done && state.last.includes('Universal indicator') ? el('p', { class: 'aside' }, el('span', { class: 'swatch', style: `background:${INDICATOR_HEX[m.pH]}` }), ' the indicator colour') : null,
+          visualReadout(key, m, done),
           m.note ? el('p', { class: 'aside' }, m.note) : null)),
       el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
         el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),

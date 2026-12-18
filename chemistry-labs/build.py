@@ -2,7 +2,7 @@
 
     python chemistry-labs/build.py titration
 
-Reads shared/kit.js, shared/chem.js, bench.js and calc.js (if present), src/<lab>/*.js (in name order), shared/lab.css,
+Reads shared/kit.js, shared/chem.js, bench.js and calc.js (if present), shared/fx.js (if the lab uses LabFX), src/<lab>/*.js (in name order), shared/lab.css,
 src/<lab>/*.css and src/<lab>/template.html (all inside chemistry-labs/), and writes chemistry-labs/<lab>/index.html,
 which the classroom-sims site serves at /chemistry-labs/<lab>/.
 
@@ -44,7 +44,10 @@ def build_lab(name, root=None):
     if not template_path.is_file():
         raise BuildError(f'no lab called "{name}": {template_path} is missing')
 
-    js = [shared / 'kit.js'] + [p for p in (shared / 'chem.js', shared / 'bench.js', shared / 'calc.js') if p.is_file()] + sorted(source.glob('*.js'))
+    own_js = sorted(source.glob('*.js'))
+    uses_fx = any('LabFX' in p.read_text(encoding='utf-8') for p in own_js)   # the shared lab stage, only where it's used
+    js = ([shared / 'kit.js'] + [p for p in (shared / 'chem.js', shared / 'bench.js', shared / 'calc.js') if p.is_file()]
+          + ([shared / 'fx.js'] if uses_fx else []) + own_js)
     css = [shared / 'lab.css'] + sorted(source.glob('*.css'))
     parts = {'js': [], 'css': []}
     for kind, files in (('js', js), ('css', css)):

@@ -138,3 +138,20 @@ table.readings th, table.readings td { border: 1px solid var(--line); padding: 0
 .offline-banner { max-width: 64rem; margin: 0.5rem auto 0; }
 .offline-footer .aside, .offline-banner .aside { display: inline; margin-left: 0.4rem; }
 @media print { .offline-footer, .offline-banner { display: none; } }
+
+/* LabFX stage (shared/fx.js): a dark "fume hood" with a fixed SVG scene and a canvas for glows and motion.
+   .light is the room-light version, also used when printing. */
+.fx-stage { position: relative; width: 100%; overflow: hidden; border: 1px solid #2b3545; border-radius: 0.65rem;
+  background: linear-gradient(180deg, #0b1019 0%, #141c29 78%, #1e2838 100%);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.14); }
+.fx-stage.light { border-color: var(--line); background: linear-gradient(180deg, #dce6f2 0%, #edf2f8 78%, #d7e0eb 100%);
+  box-shadow: inset 0 0 18px rgba(25, 45, 75, 0.08); }
+.fx-stage > .fx-scene, .fx-stage > .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fx-stage > .fx-canvas { pointer-events: none; }
+.stage-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.stage-toolbar button { font-size: 0.88rem; padding: 0.35rem 0.7rem; min-height: 2.25rem; }
+.stage-toolbar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+@media print {
+  .fx-stage { background: #eef3f8 !important; border-color: #000000 !important; box-shadow: none !important; }
+  .stage-toolbar { display: none !important; }
+}
