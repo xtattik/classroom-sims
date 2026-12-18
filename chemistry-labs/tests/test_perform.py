@@ -449,3 +449,52 @@ def test_the_flask_never_reaches_the_mark_with_big_pours_alone(titration_file, p
     assert level() < 249.9
     d.click('Start the flask again')
     assert abs(level() - start) < 1e-9
+
+
+def test_the_plan_is_built_from_the_students_own_choices_and_never_checked(titration_file, page):
+    begin(page, url_of(titration_file))
+    acid = page.locator('.plan[data-plan]').get_attribute('data-plan')
+    formula = {'hcl': 'HCl', 'hno3': 'HNO₃', 'h2so4': 'H₂SO₄'}[acid]
+    page.get_by_role('group', name='Substance for the standard solution').get_by_label('Sodium hydroxide pellets', exact=True).check()
+    text = page.locator('.plan-calc').inner_text()
+    assert f'n({formula}) : n(NaOH)' in text and 'MM(NaOH)' in text
+    assert page.get_by_label(f'Coefficient of {formula}', exact=True).is_visible()
+    page.locator('#plan-mass').fill('2.5')
+    assert page.locator('#mass').input_value() == '2.5'
+    assert page.locator('.coach').count() == 0                        # nothing is marked before submitting
+    page.get_by_role('group', name='Substance for the standard solution').get_by_label('Concentrated hydrochloric acid', exact=True).check()
+    assert page.locator('.plan-calc .equation').inner_text().endswith('?')
+    page.get_by_label('Values only: just the key numbers, no steps (advanced)').check()
+    assert page.locator('.plan-calc input').count() == 2
+    assert page.locator('#plan-c').is_visible() and page.locator('#plan-mass').input_value() == '2.5'
+    pad = page.locator('details.scratch-pad')
+    pad.locator('summary').click()
+    page.locator('#scratch').fill('n = CV = 0.1 x 0.025')
+    page.reload()
+    assert page.locator('#scratch').input_value() == 'n = CV = 0.1 x 0.025'
+    assert 'spreadsheet' in pad.inner_text()
+    assert page.problems == []
+
+
+def test_the_review_compares_the_plan_with_the_right_one_for_the_students_choices(titration_file, page):
+    begin(page, url_of(titration_file))
+    acid = page.locator('.plan[data-plan]').get_attribute('data-plan')
+    page.get_by_role('group', name='Substance for the standard solution').get_by_label('Anhydrous sodium carbonate', exact=True).check()
+    right_mass = {'hcl': 1.32, 'hno3': 1.32, 'h2so4': 2.65}[acid]
+    page.locator('#plan-nAcid').fill('0.0025')
+    page.locator('#plan-mm').fill('105.99')
+    page.locator('#plan-mass').fill(str(right_mass))
+    page.locator('#scratch').fill('my working') if page.locator('#scratch').is_visible() else None
+    state_key = page.evaluate("Object.keys(localStorage).find(k => k.endsWith(':state'))")
+    page.evaluate("""key => { const s = JSON.parse(localStorage.getItem(key)); s.submitted = true; s.stage = 4; localStorage.setItem(key, JSON.stringify(s)); }""", state_key)
+    page.reload()
+    section = page.locator('.plan-review')
+    text = section.inner_text()
+    assert 'Your plan for the standard solution' in text
+    assert ('Na₂CO₃ + H₂SO₄ → Na₂SO₄ + H₂O + CO₂' if acid == 'h2so4' else 'Na₂CO₃ + 2') in text
+    rows = section.locator('tbody tr')
+    assert rows.count() == 6
+    assert 'matches' in rows.nth(0).inner_text() and 'matches' in rows.nth(5).inner_text()
+    assert 'left blank' in rows.nth(1).inner_text()
+    assert 'mL of 0.1 mol/L acid' in text
+    assert page.problems == []

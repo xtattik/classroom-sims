@@ -23,3 +23,33 @@
 .fx-stage:not(.light) .apparatus [stroke="#b3002d"] { stroke: #ff6b86; }
 .fx-stage:not(.light) .apparatus.volumetric g rect[fill="#ffffff"] { fill: #0d1420; }
 .fx-stage:not(.light) .apparatus [fill="#888"] { fill: #8d99aa; }
+/* Planning the standard solution (src/titration/plan.js). */
+.plan-calc { display: grid; gap: 0.6rem; }
+.plan-line { display: grid; gap: 0.25rem; }
+.plan-line > label, .plan-line > .label-text { font-weight: 600; }
+.plan-input { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.plan-input input { width: 9rem; }
+.plan-input.ratio input, input.coef { width: 2.6rem; text-align: center; }
+.equation input.coef { height: 2.2rem; padding: 0.1rem; }
+.plan-input .unit { color: var(--muted); }
+.equation { margin: 0; font-size: 1.1rem; line-height: 1.6; row-gap: 0.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
+.equation .formula { margin-right: 0.15rem; }
+.equation .arrow { padding: 0 0.3rem; }
+.ratio-callout { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.6rem 0.8rem; border: 1px dashed var(--accent); border-radius: 0.5rem; background: var(--page); }
+.ratio-callout[hidden] { display: none; }
+.ratio-side { display: flex; align-items: center; gap: 0.35rem; }
+.ratio-dot { display: inline-grid; place-items: center; min-width: 3.4rem; height: 2.2rem; padding: 0 0.4rem; border-radius: 1.1rem; font-weight: 700; font-size: 0.9rem; }
+.ratio-dot.std { background: #cfe6f5; color: #0b3a5b; }
+.ratio-dot.acid { background: #f6d6c8; color: #6b2310; }
+.ratio-word { font-weight: 700; margin-left: 0.2rem; }
+.ratio-sum { flex-basis: 100%; margin: 0; font-weight: 600; }
+.scaffold { margin: 0.75rem 0; max-width: 42rem; }
+.scratch-pad { margin: 1rem 0; max-width: 42rem; background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem 0.9rem; }
+.scratch-pad summary { cursor: pointer; font-weight: 600; }
+.scratch-pad textarea { width: 100%; margin-top: 0.5rem; font-family: ui-monospace, Consolas, monospace; }
+.scratch-pad label.aside { display: block; }
+table.so-far { max-width: 32rem; margin: 0.75rem 0; }
+@media print { .scratch-pad:not([open]) { display: none; } }
+table.plan-table { border-collapse: collapse; width: 100%; background: var(--card); }
+table.plan-table th, table.plan-table td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; }
+table.plan-table caption { text-align: left; font-weight: 600; padding: 0.3rem 0; }

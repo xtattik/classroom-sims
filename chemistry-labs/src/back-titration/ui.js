@@ -241,7 +241,7 @@
         el('li', {}, `HCl left over = NaOH used (1 : 1): n = ${g.naohC} × ${(r.titre / 1000).toFixed(5)} = ${p4(nLeft)} mol`),
         el('li', {}, `HCl that reacted with the eggshell: ${p4(nTotal)} − ${p4(nLeft)} = ${p4(nReacted)} mol`),
         el('li', {}, `CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂, so n(CaCO₃) = ${p4(nReacted)} ÷ 2 = ${p4(nCarb)} mol`),
-        el('li', {}, `Mass of CaCO₃: m = n × M = ${p4(nCarb)} × ${M.toFixed(2)} = ${p4(mass)} g`),
+        el('li', {}, `Mass of CaCO₃: m = n × MM = ${p4(nCarb)} × ${M.toFixed(2)} = ${p4(mass)} g`),
         el('li', {}, `Percentage: ${p4(mass)} ÷ ${r.massG} × 100 = `, el('strong', {}, `${percent.toFixed(1)}%`))));
     });
     const mean = percents.reduce((a, b) => a + b, 0) / percents.length;
