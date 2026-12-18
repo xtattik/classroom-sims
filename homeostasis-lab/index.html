@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeostasis Lab: keep the body in balance</title>
+<meta name="description" content="Homeostasis Lab: be the body's control centre. Keep temperature, blood glucose, water and carbon dioxide in balance through a tutorial and three harder stages. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<script src="body.js"></script>
+<style>
+  :root { --green:#2d6a4f; --green-soft:#e3f1ea; --ink:#1d2b24; --muted:#5b6b63; --line:#d5ddd8; --bg:#f3f6f4;
+          --hot:#d9480f; --cold:#1971c2; --amber:#e8a33d; --stage:#0b1322; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 14px 20px 0; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 10px; opacity: .92; }
+  nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav.tabs a { color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.14); font-weight: 600; }
+  nav.tabs a[aria-current="page"] { background: var(--bg); color: var(--green); }
+  main { max-width: 1240px; margin: 0 auto; padding: 14px 16px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .card + .card { margin-top: 14px; }
+  .card h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--green); }
+  .hint { color: var(--muted); font-size: .88rem; margin: 6px 0; }
+
+  /* ---------- stage (the picture) ---------- */
+  .stagewrap { position: relative; background: var(--stage); border-radius: 12px; overflow: hidden; }
+  .stagewrap canvas.body { display: block; width: 100%; height: auto; aspect-ratio: 760 / 540; }
+  .eventbar { display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: #0f1a2e; color: #e6eefb; min-height: 52px; }
+  .eventbar .clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.15rem; min-width: 84px; }
+  .eventbar .what { flex: 1; font-size: .95rem; line-height: 1.3; }
+  .eventbar .what b { color: #ffd88a; }
+  .eventbar .next { font-size: .8rem; color: #9fb4cc; white-space: nowrap; }
+  @media (max-width: 640px) { .eventbar .next { display: none; } }
+  .timeline { position: relative; height: 22px; background: #0f1a2e; border-top: 1px solid #1d2b45; }
+  .timeline .ev { position: absolute; top: 4px; height: 14px; border-radius: 4px; font-size: 10px; line-height: 14px; color: #0b1322; padding: 0 4px; overflow: hidden; white-space: nowrap; font-weight: 700; }
+  .timeline .ev.hot { background: #ffb366; } .timeline .ev.swim, .timeline .ev.cold, .timeline .ev.wind { background: #8ec5ff; }
+  .timeline .ev.exercise, .timeline .ev.race { background: #8ff0c0; } .timeline .ev.meal { background: #ffd88a; }
+  .timeline .head { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 6px #fff; }
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 10, 20, .72); padding: 18px; }
+  .overlay .panel { background: #fff; color: var(--ink); border-radius: 14px; max-width: 520px; width: 100%; padding: 20px 22px; box-shadow: 0 10px 40px rgba(0,0,0,.4); max-height: 100%; overflow: auto; }
+  .overlay h2 { margin: 0 0 8px; color: var(--green); font-size: 1.3rem; }
+  .overlay ul { margin: 8px 0 12px 18px; padding: 0; }
+  .overlay li { margin: 4px 0; }
+  .overlay .stars { font-size: 1.6rem; letter-spacing: 4px; color: #e8a33d; }
+  .overlay table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: .92rem; }
+  .overlay td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  .overlay td:last-child { text-align: right; font-weight: 700; }
+  .overlay .bad { color: #b3261e; }
+  .wonder { background: #f2f7ff; border-left: 4px solid #4a85b5; padding: 10px 12px; border-radius: 6px; margin: 10px 0; font-size: .93rem; }
+  .coach { position: absolute; left: 10px; top: 10px; max-width: 265px; background: rgba(255,255,255,.97); color: var(--ink); border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: .88rem; line-height: 1.35; }
+  .coach .step { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .coach p { margin: 6px 0; }
+  .coach .warn { color: #b3261e; font-weight: 600; }
+  .autobadge { position: absolute; right: 12px; top: 12px; background: rgba(143, 240, 192, .95); color: #0b3a26; font-weight: 700; padding: 6px 12px; border-radius: 999px; font-size: .85rem; }
+  .symptom { position: absolute; left: 50%; bottom: 14px; transform: translateX(-60%); background: rgba(255, 236, 210, .96); color: #6b3500; padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: .9rem; max-width: 80%; text-align: center; }
+  .runbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 0; }
+  .btn { border: 0; background: var(--green); color: #fff; font: inherit; font-weight: 700; padding: 9px 16px; border-radius: 8px; cursor: pointer; }
+  .btn.ghost { background: #fff; color: var(--green); border: 1px solid var(--green); }
+  .btn.big { font-size: 1.05rem; padding: 12px 22px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .check { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }
+
+  /* ---------- feedback loop strip ---------- */
+  .loop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  @media (max-width: 640px) { .loop { grid-template-columns: 1fr; } }
+  .loop div { background: #f7faf8; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font-size: .82rem; position: relative; transition: background .4s, border-color .4s; }
+  .loop div b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .loop div.lit { background: #fff6e0; border-color: var(--amber); }
+  .loop div.ok { background: var(--green-soft); border-color: var(--green); }
+  .loop div:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 800; }
+  @media (max-width: 640px) { .loop div:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -13px; transform: none; } }
+  .loopvia { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- conditions and controls ---------- */
+  .cond { border-top: 1px solid var(--line); padding: 10px 0 8px; }
+  .cond:first-of-type { border-top: 0; padding-top: 2px; }
+  .cond .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .cond .name { font-weight: 700; }
+  .cond .state { font-weight: 700; font-size: .9rem; }
+  .cond .val { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--muted); }
+  .cond .state.ok { color: var(--green); } .cond .state.high { color: var(--hot); } .cond .state.low { color: var(--cold); }
+  .gauge { position: relative; height: 18px; border-radius: 9px; background: linear-gradient(90deg, #cfe2ff, #eef2f6 30%, #eef2f6 70%, #ffd9c2); margin: 6px 0 2px; border: 1px solid #cdd6df; }
+  .gauge .band { position: absolute; top: 0; bottom: 0; background: rgba(45, 106, 79, .28); border-left: 2px solid var(--green); border-right: 2px solid var(--green); }
+  .gauge .mark { position: absolute; top: -4px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px #fff; transition: left .12s linear; }
+  .gscale { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); }
+  .strain { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--muted); margin-top: 3px; }
+  .strain .bar { flex: 1; height: 6px; border-radius: 3px; background: #eef1f4; overflow: hidden; }
+  .strain .bar i { display: block; height: 100%; width: 0; background: var(--amber); transition: width .15s linear, background .4s; }
+  .ctrls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tog { border: 1px solid #b8bdc7; background: #fff; color: var(--ink); font: inherit; font-size: .88rem; padding: 7px 10px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .tog[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+  .tog:disabled { cursor: default; opacity: .75; }
+  .tog .lvl { display: inline-block; width: 34px; height: 6px; border-radius: 3px; background: rgba(0,0,0,.12); overflow: hidden; }
+  .tog .lvl i { display: block; height: 100%; background: #f6c85f; }
+  .tog[aria-pressed="true"] .lvl { background: rgba(255,255,255,.3); }
+  .seglabel { font-size: .82rem; color: var(--muted); width: 100%; margin-top: 2px; }
+  .seg { display: inline-flex; border: 1px solid #b8bdc7; border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; font: inherit; font-size: .85rem; padding: 7px 9px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid #d5d9e0; }
+  .seg button[aria-pressed="true"] { background: var(--green); color: #fff; font-weight: 700; }
+  .seg button:disabled { cursor: default; }
+  .tog.flashy { box-shadow: 0 0 0 3px rgba(232, 163, 61, .6); }
+  .extra { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+  #graph { width: 100%; height: auto; display: block; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 4px 16px 24px; color: var(--muted); font-size: .82rem; }
+  details.teacher { margin-top: 8px; }
+  details.teacher summary { cursor: pointer; font-weight: 600; color: var(--green); }
+  [hidden] { display: none !important; }
+  @media print { .stagewrap { background: #fff; } .overlay, .coach { display: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Homeostasis Lab</h1>
+  <p>You are the body's control centre. Can you keep everything in balance?</p>
+  <nav class="tabs" aria-label="Part">
+    <a href="#tutorial" data-mode="tutorial">Tutorial</a>
+    <a href="#stage1" data-mode="stage1">1 · Beach day</a>
+    <a href="#stage2" data-mode="stage2">2 · School day</a>
+    <a href="#stage3" data-mode="stage3">3 · Race day</a>
+  </nav>
+</header>
+
+<main class="grid">
+  <div>
+    <div class="stagewrap">
+      <div class="eventbar"><div class="clock" id="clock">8:00 am</div><div class="what" id="what" aria-live="polite"></div><div class="next" id="next"></div></div>
+      <div class="timeline" id="timeline" aria-hidden="true"></div>
+      <div style="position:relative">
+        <canvas class="body" id="body" role="img" aria-label="A see-through body showing the brain, nerves, heart, lungs, liver, pancreas, kidneys and blood, with a close-up of one body cell"></canvas>
+        <div class="coach" id="coach" hidden></div>
+        <div class="autobadge" id="autobadge" hidden>Autopilot: your body's own feedback</div>
+        <div class="symptom" id="symptom" hidden aria-live="polite"></div>
+        <div class="overlay" id="overlay" hidden><div class="panel" id="panel"></div></div>
+      </div>
+    </div>
+    <div class="runbar">
+      <button type="button" class="btn" id="pause" disabled>❚❚ Pause</button>
+      <button type="button" class="btn ghost" id="restart">↺ Restart</button>
+      <label class="check"><input type="checkbox" id="relaxed"> Relaxed pace (slower)</label>
+      <div class="layers" data-layers="labels:Labels,numbers:Numbers,loop:Feedback loop,graph:Graph" style="margin:0 0 0 auto"></div>
+    </div>
+    <div class="card" data-layer="loop" style="margin-top:12px">
+      <h2>The feedback loop right now</h2>
+      <div class="loop" id="loop">
+        <div id="lpStim"><b>Stimulus</b><span></span></div>
+        <div id="lpRec"><b>Receptor</b><span></span></div>
+        <div id="lpCon"><b>Control centre</b><span></span></div>
+        <div id="lpEff"><b>Effector</b><span></span></div>
+        <div id="lpRes"><b>Response</b><span></span></div>
+      </div>
+      <div class="loopvia" id="loopVia"></div>
+    </div>
+    <div class="card" data-layer="graph" style="margin-top:12px">
+      <h2>Your conditions over the day</h2>
+      <canvas id="graph"></canvas>
+      <p class="hint">The green band on each line is the safe range. See how each condition moves away from normal, and how your responses bring it back (negative feedback).</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" id="condCard">
+      <h2>Your body's conditions</h2>
+      <div id="conds"></div>
+    </div>
+    <div class="card">
+      <h2>How to play</h2>
+      <p class="hint" style="margin-top:0">Watch the gauges. When one moves out of the green band, switch on an effector to bring it back. <b>Switch it off again</b> when the condition is back to normal, or you'll overshoot. That's negative feedback.</p>
+      <p class="hint">If a condition stays outside the green band, the strain bar fills. When it's full, your body malfunctions.</p>
+      <details class="teacher">
+        <summary>For teachers</summary>
+        <p class="hint">Syllabus: Stage 5 Disease, coordination and homeostasis: stable internal conditions, response to stimuli, feedback loops, nervous and endocrine systems compared and working together.</p>
+        <p class="hint">The tutorial takes about 3 minutes and each stage about 2 minutes (longer on Relaxed pace). The stages get harder by adding conditions and shortening the time before the body malfunctions. Nervous responses act instantly; the hormones (insulin, glucagon) build up and fade over a few seconds, so students feel the difference between the two systems. After each stage, <b>Watch your body do it</b> replays the same day with the body's own negative feedback in control.</p>
+        <p class="hint">Show and hide extra information with the chips (Labels, Numbers, Feedback loop, Graph). Link a preset with <code>?show=loop,graph</code> or <code>?show=all</code>, and a stage with <code>#stage2</code>.</p>
+      </details>
+    </div>
+  </div>
+</main>
+
+<footer>
+  A simple model to show patterns, not a medical simulation. The safe ranges are real (body temperature about 36.5 to 37.5 °C, blood glucose about 4 to 8 mmol/L, body water within about 2% of normal, blood carbon dioxide 35 to 45 mmHg), but the speeds are made up so a day fits into two minutes. Your real body makes these adjustments continuously and automatically, and controls many more conditions (blood pressure, salt, pH, calcium and more) at the same time.
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
