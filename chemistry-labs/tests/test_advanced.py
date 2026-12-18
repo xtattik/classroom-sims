@@ -51,8 +51,7 @@ def advanced_run(page, titration_file, vinegar_indicator='Phenolphthalein', volu
     assert page.get_by_role('button', name='Set up the titration').is_disabled()
     d.radio('Rinse the pipette for the vinegar with', 'Vinegar')
     d.radio('Rinse the volumetric flask with', volumetric)
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark('dilLevel')
     d.click('Stopper and mix')
     d.glassware(*GOOD_GLASS, vinegar_indicator, 'bench 4')
     d.titrations('answers screen')

@@ -50,8 +50,7 @@ def standard_done(d):
     d.fill('Mass to weigh (g)', '1.325')
     d.click('Weigh')
     d.radio('Rinse the beaker into the flask?', 'Yes')
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     d.click('Continue')
 
@@ -102,9 +101,7 @@ def test_flask_rinsing_is_fine_either_way_and_the_flask_made_to_the_mark(titrati
     d.radio('Substance for the standard solution', 'Anhydrous sodium carbonate')
     d.fill('Mass to weigh (g)', '1.325')
     d.click('Weigh')
-    for _ in range(3):
-        d.click('Add 5 mL')
-    d.click('Add 1 mL')
+    d.fill_to_mark(over_ml=1)
     assert 'over' in page.locator('.coach[data-for="fill"]').inner_text().lower()
     d.click('Start the flask again')
     assert 'over' not in page.locator('.coach[data-for="fill"]').inner_text().lower()
@@ -174,8 +171,7 @@ def test_continue_waits_until_every_choice_is_right(titration_file, page):
     d.fill('Mass to weigh (g)', '1.325')
     d.click('Weigh')
     d.radio('Rinse the beaker into the flask?', 'No')              # the one wrong choice
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     assert page.get_by_role('button', name='Continue').is_disabled()
     d.radio('Rinse the beaker into the flask?', 'Yes')
@@ -199,8 +195,7 @@ def test_a_mass_that_would_give_a_poor_titre_is_flagged_and_blocks_continue(titr
     d.radio('Rinse the beaker into the flask?', 'Yes')
     d.fill('Mass to weigh (g)', '0.2')
     d.click('Weigh')
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     assert 'Not quite' in page.locator('.coach[data-for="mass"]').inner_text()
     assert page.get_by_role('button', name='Continue').is_disabled()

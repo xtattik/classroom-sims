@@ -78,6 +78,28 @@ class Driver:
         assert not BAD_NUMBER_WORDS.search(snap['text'])
         return snap
 
+    def fill_to_mark(self, key='level', over_ml=0):
+        """Add water the way a careful student does: big pours, then 1 mL, 0.2 mL and drops as the mark gets near.
+        The flask starts at a different level for each lab code, so the saved state says how far there is to go."""
+        read = lambda: self.page.evaluate("""key => {
+          for (const k of Object.keys(localStorage)) {
+            if (!k.endsWith(':state')) continue;
+            const s = JSON.parse(localStorage.getItem(k));
+            if (s && typeof s[key] === 'number') return s[key];
+          }
+          return null;
+        }""", key)
+        level = read()
+        if level is None:                                   # nothing saved yet: starting the flask saves the state
+            self.click('Start the flask again')
+            level = read()
+        assert level is not None
+        left = round((250 + over_ml - level) * 100)          # in hundredths of a millilitre
+        for step, name in ((500, 'Add 5 mL'), (100, 'Add 1 mL'), (20, 'Add 0.2 mL'), (5, 'Add 1 drop')):
+            while left >= step:
+                self.click(name)
+                left -= step
+
     def boundary(self, name):
         self.boundaries[name] = self.look()
 
@@ -98,10 +120,7 @@ class Driver:
         self.fill('Mass to weigh (g)', mass)
         self.click('Weigh')
         self.radio('Rinse the beaker into the flask?', rinse)
-        for _ in range(3):
-            self.click('Add 5 mL')
-        for _ in range(extra_ml):
-            self.click('Add 1 mL')
+        self.fill_to_mark(over_ml=extra_ml)
         self.click('Stopper and mix')
         self.click('Continue')
         self.boundary('glassware 2')
@@ -394,8 +413,7 @@ def test_the_volumetric_flask_has_a_zoomed_neck_and_is_stoppered_when_mixed(titr
     assert 'Zoomed in' in flask.text_content()
     assert 'stoppered' not in flask.get_attribute('aria-label')
     d = Driver(page)
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     assert 'stoppered' in page.locator('svg.volumetric').get_attribute('aria-label')
     d.click('Start the flask again')
@@ -417,3 +435,17 @@ def test_the_stage_pictures_draw_and_the_room_light_is_remembered(titration_file
     assert 'light' in page.locator('.glass-stage').get_attribute('class').split()
     assert all(k.startswith('virtuallab:titration:') for k in page.evaluate('Object.keys(localStorage)'))
     assert page.problems == []
+
+
+def test_the_flask_never_reaches_the_mark_with_big_pours_alone(titration_file, page):
+    """The start level depends on the lab code, and 5 mL pours always stop short of the mark or overshoot it."""
+    begin(page, url_of(titration_file))
+    d = Driver(page)
+    level = lambda: page.evaluate("JSON.parse(localStorage.getItem('virtuallab:titration:perform:state')).level")
+    d.click('Start the flask again')                        # saves the fresh state
+    start = level()
+    assert 235.3 < start < 238.6 and (250 - start) % 5 > 0.04
+    d.click('Add 5 mL'); d.click('Add 5 mL')
+    assert level() < 249.9
+    d.click('Start the flask again')
+    assert abs(level() - start) < 1e-9

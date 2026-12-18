@@ -64,14 +64,13 @@ def test_air_hole_changes_the_flame_and_the_products(combustion_file, page):
 
 def test_balance_them_yourself(combustion_file, page):
     page.goto(combustion_file.resolve().as_uri() + '#incomplete')
-    page.check('#balance')
     for i, v in enumerate(['1', '2', '1', '2']):
         page.fill(f'#methane-complete-{i}', v)
-    page.locator('li[data-kind="complete"]').get_by_role('button', name='Check').click()
+    page.locator('li[data-kind="complete"]').get_by_role('button', name='Check my attempt').click()
     assert page.locator('#methane-complete-check').get_attribute('data-result') == 'ok'
     for i, v in enumerate(['1', '1', '1', '2']):
         page.fill(f'#methane-partial-{i}', v)
-    page.locator('li[data-kind="partial"]').get_by_role('button', name='Check').click()
+    page.locator('li[data-kind="partial"]').get_by_role('button', name='Check my attempt').click()
     assert page.locator('#methane-partial-check').get_attribute('data-result') == 'unbalanced'
     page.reload()                                                      # typed coefficients are kept
     assert page.locator('#methane-complete-1').input_value() == '2'
@@ -156,10 +155,9 @@ def test_metals_burn_weigh_and_indicator(combustion_file, page):
     assert 'green (about pH 7)' in page.locator('#seen').inner_text()
     page.get_by_label('sodium', exact=True).check()
     assert page.locator('.badge.demo').inner_text() == 'Teacher demonstration only'
-    page.check('#balance')
     for i, v in enumerate(['4', '1', '2']):
         page.fill(f'#metal-sodium-{i}', v)
-    page.get_by_role('button', name='Check').click()
+    page.get_by_role('button', name='Check my attempt').click()
     assert page.locator('#metal-sodium-check').get_attribute('data-result') == 'ok'
     assert page.locator('#results tbody tr').count() == 2
 
@@ -170,14 +168,15 @@ def test_complete_fuels_products_and_energy(combustion_file, page):
     page.click('#test-limewater')
     assert 'stays clear' in page.locator('#seen').inner_text()
     page.locator('input[name=fuel][value=octane]').check()
+    page.click('#reveal')
     assert ' '.join(page.locator('#complete-eq').inner_text().split()) == '2 C8H18 + 25 O2 → 16 CO2 + 18 H2O'
+    page.click('#reveal')
     page.click('#test-heat')
     assert '22.9 °C' in page.locator('#seen').inner_text()
     assert '47.9 kJ/g' in page.locator('#energy-table').inner_text()
-    page.check('#balance')
     for i, v in enumerate(['2', '25', '16', '18']):
         page.fill(f'#complete-octane-{i}', v)
-    page.get_by_role('button', name='Check').click()
+    page.get_by_role('button', name='Check my attempt').click()
     assert page.locator('#complete-octane-check').get_attribute('data-result') == 'ok'
 
 
@@ -187,3 +186,16 @@ def test_leaving_metals_while_burning_doesnt_redraw_another_part(combustion_file
     page.get_by_role('button', name='Back to start').click()
     page.wait_for_timeout(2600)
     assert page.get_by_role('heading', name='Virtual combustion lab').is_visible()
+
+
+def test_equations_start_as_practice_and_the_answer_is_one_click_away(combustion_file, page):
+    for part, eq_id in (('#complete', '#complete-eq'), ('#metals', '#metal-eq')):
+        page.goto(combustion_file.resolve().as_uri() + part)
+        assert page.locator(eq_id).count() == 0                  # nothing given away before they try
+        assert page.locator('input.coef').count() > 0
+        assert page.locator('#reveal').inner_text() == 'Show the correct equation'
+        page.click('#reveal')
+        assert page.locator(eq_id).count() == 1
+        assert page.locator('#reveal').get_attribute('aria-pressed') == 'true'
+    page.goto(combustion_file.resolve().as_uri() + '#incomplete')
+    assert page.locator('li.equation input.coef').count() == 12

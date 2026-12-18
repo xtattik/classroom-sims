@@ -5,7 +5,7 @@
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:complete');
   const ORDER = ['hydrogen', 'methane', 'propane', 'butane', 'octane', 'methanol', 'ethanol', 'propanol'];
-  const fresh = () => ({ fuel: 'methane', results: {}, last: '', balance: false, typed: {}, paused: false, daylight: false, labels: false, activeTest: '' });
+  const fresh = () => ({ fuel: 'methane', results: {}, last: '', reveal: false, typed: {}, paused: false, daylight: false, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.COMPLETE_FUELS[state.fuel]) state = fresh();
   const save = () => store.set('state', state);
@@ -23,7 +23,7 @@
   function equation(key) {
     const f = M.COMPLETE_FUELS[key];
     const { formula } = CombustionDraw;
-    if (!state.balance) return el('p', { id: 'complete-eq' }, eqSpan(f.formula, M.completeCoefficients(f.formula)));
+    if (state.reveal) return el('p', { id: 'complete-eq' }, eqSpan(f.formula, M.completeCoefficients(f.formula)));
     const typed = state.typed[key] || ['', '', '', ''];
     const box = i => el('input', { type: 'text', inputmode: 'numeric', class: 'coef', id: `complete-${key}-${i}`, 'aria-label': `Coefficient ${i + 1}`,
       value: typed[i], oninput: event => { typed[i] = event.target.value; state.typed[key] = typed; save(); } });
@@ -35,7 +35,7 @@
       out.dataset.result = r;
     };
     return el('p', {}, el('span', { class: 'eq' }, box(0), formula(f.formula), ' + ', box(1), formula('O2'), ' → ', box(2), formula('CO2'), ' + ', box(3), formula('H2O')),
-      el('button', { type: 'button', onclick: check }, 'Check'), out);
+      el('button', { type: 'button', onclick: check }, 'Check my attempt'), out);
   }
 
   function run(key, test) {
@@ -109,7 +109,8 @@
               .map(([t, label]) => el('button', { type: 'button', id: `test-${t}`, onclick: () => run(key, t) }, label))),
           el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose a test to see what happens.'))),
       el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
-        el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),
+        el('p', { class: 'reveal-row' }, el('button', { type: 'button', id: 'reveal', 'aria-pressed': String(Boolean(state.reveal)), onclick: () => { state.reveal = !state.reveal; save(); draw(); } },
+          state.reveal ? 'Hide the answer and balance it myself' : 'Show the correct equation')),
         equation(key),
         el('table', { class: 'summary', id: 'energy-table' }, el('tbody', {},
           el('tr', {}, el('th', { scope: 'row' }, 'Enthalpy of combustion, ΔHc'), el('td', {}, `−${fmt(e.kJmol, 0)} kJ/mol`)),

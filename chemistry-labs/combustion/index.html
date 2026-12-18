@@ -1873,7 +1873,7 @@ details summary { cursor: pointer; color: var(--accent); }
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:complete');
   const ORDER = ['hydrogen', 'methane', 'propane', 'butane', 'octane', 'methanol', 'ethanol', 'propanol'];
-  const fresh = () => ({ fuel: 'methane', results: {}, last: '', balance: false, typed: {}, paused: false, daylight: false, labels: false, activeTest: '' });
+  const fresh = () => ({ fuel: 'methane', results: {}, last: '', reveal: false, typed: {}, paused: false, daylight: false, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.COMPLETE_FUELS[state.fuel]) state = fresh();
   const save = () => store.set('state', state);
@@ -1891,7 +1891,7 @@ details summary { cursor: pointer; color: var(--accent); }
   function equation(key) {
     const f = M.COMPLETE_FUELS[key];
     const { formula } = CombustionDraw;
-    if (!state.balance) return el('p', { id: 'complete-eq' }, eqSpan(f.formula, M.completeCoefficients(f.formula)));
+    if (state.reveal) return el('p', { id: 'complete-eq' }, eqSpan(f.formula, M.completeCoefficients(f.formula)));
     const typed = state.typed[key] || ['', '', '', ''];
     const box = i => el('input', { type: 'text', inputmode: 'numeric', class: 'coef', id: `complete-${key}-${i}`, 'aria-label': `Coefficient ${i + 1}`,
       value: typed[i], oninput: event => { typed[i] = event.target.value; state.typed[key] = typed; save(); } });
@@ -1903,7 +1903,7 @@ details summary { cursor: pointer; color: var(--accent); }
       out.dataset.result = r;
     };
     return el('p', {}, el('span', { class: 'eq' }, box(0), formula(f.formula), ' + ', box(1), formula('O2'), ' → ', box(2), formula('CO2'), ' + ', box(3), formula('H2O')),
-      el('button', { type: 'button', onclick: check }, 'Check'), out);
+      el('button', { type: 'button', onclick: check }, 'Check my attempt'), out);
   }
 
   function run(key, test) {
@@ -1977,7 +1977,8 @@ details summary { cursor: pointer; color: var(--accent); }
               .map(([t, label]) => el('button', { type: 'button', id: `test-${t}`, onclick: () => run(key, t) }, label))),
           el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose a test to see what happens.'))),
       el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
-        el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),
+        el('p', { class: 'reveal-row' }, el('button', { type: 'button', id: 'reveal', 'aria-pressed': String(Boolean(state.reveal)), onclick: () => { state.reveal = !state.reveal; save(); draw(); } },
+          state.reveal ? 'Hide the answer and balance it myself' : 'Show the correct equation')),
         equation(key),
         el('table', { class: 'summary', id: 'energy-table' }, el('tbody', {},
           el('tr', {}, el('th', { scope: 'row' }, 'Enthalpy of combustion, ΔHc'), el('td', {}, `−${fmt(e.kJmol, 0)} kJ/mol`)),
@@ -2023,7 +2024,7 @@ details summary { cursor: pointer; color: var(--accent); }
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let state = store.get('state');
-  if (!state || typeof state !== 'object' || !M.SOURCES[state.source]) state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {}, daylight: false, labels: false, activeTest: '' };
+  if (!state || typeof state !== 'object' || !M.SOURCES[state.source]) state = { source: 'bunsen', air: 0, results: {}, last: '', reveal: false, typed: {}, daylight: false, labels: false, activeTest: '' };
   const save = () => store.set('state', state);
   const current = () => M.flame(state.source, state.air);
   const rowKey = f => f.adjustable ? `bunsen-${M.airWords(f.air)}` : f.key;
@@ -2107,7 +2108,7 @@ details summary { cursor: pointer; color: var(--accent); }
     const fuel = M.FUELS[fuelKey].formula, product = M.PRODUCT[kind];
     const kJ = M.energyPerMole(fuelKey, kind);
     const perMole = el('span', { class: 'aside' }, ` Releases about ${Math.round(kJ).toLocaleString('en-AU')} kJ per mole of fuel.`);
-    if (!state.balance) {
+    if (state.reveal) {
       const coef = n => n === 1 ? '' : `${n} `;
       return el('li', { class: 'equation', 'data-kind': kind }, el('strong', {}, M.KIND_WORDS[kind] + ': '),
         el('span', { class: 'eq' }, coef(a), formula(fuel), b ? [' + ', coef(b), formula('O2')] : null, ' → ', coef(c), formula(product), ' + ', coef(d), formula('H2O')),
@@ -2127,15 +2128,15 @@ details summary { cursor: pointer; color: var(--accent); }
     };
     return el('li', { class: 'equation', 'data-kind': kind }, el('strong', {}, M.KIND_WORDS[kind] + ': '),
       el('span', { class: 'eq' }, box(0), formula(fuel), ' + ', box(1), formula('O2'), ' → ', box(2), formula(product), ' + ', box(3), formula('H2O')),
-      el('button', { type: 'button', onclick: check }, 'Check'), out);
+      el('button', { type: 'button', onclick: check }, 'Check my attempt'), out, perMole);
   }
 
   function equations(f) {
     const fuel = M.FUELS[f.fuel];
     return el('section', { class: 'panel' }, el('h2', {}, `The equations for ${fuel.name}`),
       el('p', { class: 'aside' }, `Fuel: ${fuel.note}.`),
-      el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: event => { state.balance = event.target.checked; save(); draw(); } }),
-        ' Balance them yourself'),
+      el('p', { class: 'reveal-row' }, el('button', { type: 'button', id: 'reveal', 'aria-pressed': String(Boolean(state.reveal)), onclick: () => { state.reveal = !state.reveal; save(); draw(); } },
+          state.reveal ? 'Hide the answer and balance it myself' : 'Show the correct equation')),
       el('ol', { class: 'equations' }, M.KINDS.map(k => equationRow(f.fuel, k))),
       el('div', { class: 'blend-note', id: 'blend-note' }, el('h3', {}, 'A sliding scale, not three separate reactions'),
         el('p', {}, 'Each equation above shows one "pure" route on its own, so you can see its products. A real flame is a blend: apart from a clean, complete flame, it rarely makes only carbon monoxide or only soot. It usually makes two or three carbon products at once, and the exact blend depends on conditions that are hard to predict (how well the fuel and air mix, the temperature, draughts). Even the same fuel can give quite different results. For example, methane with less and less oxygen:'),
@@ -2236,7 +2237,7 @@ details summary { cursor: pointer; color: var(--accent); }
   globalThis.CombustionScreens = Object.assign(globalThis.CombustionScreens || {}, {
     incomplete(app) {
       root = app;
-      try { draw(); } catch (error) { store.remove('state'); state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {}, daylight: false, labels: false, activeTest: '' }; draw(); }
+      try { draw(); } catch (error) { store.remove('state'); state = { source: 'bunsen', air: 0, results: {}, last: '', reveal: false, typed: {}, daylight: false, labels: false, activeTest: '' }; draw(); }
     },
   });
 })();
@@ -2248,7 +2249,7 @@ details summary { cursor: pointer; color: var(--accent); }
   const { el } = LabKit;
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:metals');
-  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', balance: false, typed: {}, labels: false, activeTest: '' });
+  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', reveal: false, typed: {}, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.METALS[state.metal]) state = fresh();
   if (state.phase === 'burning') state.phase = 'done';
@@ -2270,7 +2271,7 @@ details summary { cursor: pointer; color: var(--accent); }
     const { formula } = CombustionDraw;
     const m = M.METALS[key], [a, b, c] = m.eq;
     const k = n => (n === 1 ? '' : `${n} `);
-    if (!state.balance) return el('p', { id: 'metal-eq' }, el('span', { class: 'eq' }, k(a), formula(m.symbol), ' + ', k(b), formula('O2'), ' → ', k(c), formula(m.oxide)));
+    if (state.reveal) return el('p', { id: 'metal-eq' }, el('span', { class: 'eq' }, k(a), formula(m.symbol), ' + ', k(b), formula('O2'), ' → ', k(c), formula(m.oxide)));
     const typed = state.typed[key] || ['', '', ''];
     const box = i => el('input', { type: 'text', inputmode: 'numeric', class: 'coef', id: `metal-${key}-${i}`, 'aria-label': `Coefficient ${i + 1}`,
       value: typed[i], oninput: event => { typed[i] = event.target.value; state.typed[key] = typed; save(); } });
@@ -2282,7 +2283,7 @@ details summary { cursor: pointer; color: var(--accent); }
       out.dataset.result = r;
     };
     return el('p', {}, el('span', { class: 'eq' }, box(0), formula(m.symbol), ' + ', box(1), formula('O2'), ' → ', box(2), formula(m.oxide)),
-      el('button', { type: 'button', onclick: check }, 'Check'), out);
+      el('button', { type: 'button', onclick: check }, 'Check my attempt'), out);
   }
 
   function record(key, field, text) {
@@ -2373,7 +2374,8 @@ details summary { cursor: pointer; color: var(--accent); }
           visualReadout(key, m, done),
           m.note ? el('p', { class: 'aside' }, m.note) : null)),
       el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
-        el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),
+        el('p', { class: 'reveal-row' }, el('button', { type: 'button', id: 'reveal', 'aria-pressed': String(Boolean(state.reveal)), onclick: () => { state.reveal = !state.reveal; save(); draw(); } },
+          state.reveal ? 'Hide the answer and balance it myself' : 'Show the correct equation')),
         equation(key),
         el('p', { class: 'aside' }, 'The product is ', m.oxideName, ' (', formula(m.oxide), '). The metal is oxidised: it loses electrons to oxygen.')),
       el('section', { class: 'panel' }, el('h2', {}, 'Your results'),

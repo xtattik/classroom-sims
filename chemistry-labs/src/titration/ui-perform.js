@@ -13,7 +13,9 @@
   const storeOf = state => storeFor(state.variant);
   const BURETTE_ML = 50;
   const MARK_ML = 250;
-  const START_LEVEL_ML = 235;
+  // Each lab code starts the volumetric flask a little differently (235.35 to 238.50 mL, in drops), so big pours never
+  // land exactly on the mark: near the end, a student has to switch to 1 mL, 0.2 mL and single drops.
+  const startLevel = (code, key) => 235.35 + Math.floor(LabKit.seededRandom(`${code}|${key}`)() * 64) * 0.05;
   const MAX_RUNS = 6;
   // The unknown acid and base for this run (Perform: picked from the lab code; Learn: HCl and NaOH).
   const names = state => TitrationModel.reagentsOf(state.reagents);
@@ -49,12 +51,12 @@
   function newState(code, reagents, variant) {
     const state = {
       code, reagents: variant === 'vinegar' ? { acid: 'hcl', base: 'naoh' } : reagents || TitrationModel.pickReagents(code),
-      stage: 1, picks: emptyPicks(variant), weighedG: '', weighed: null, weighTried: false, weighCount: 0, level: START_LEVEL_ML, filled: false,
+      stage: 1, picks: emptyPicks(variant), weighedG: '', weighed: null, weighTried: false, weighCount: 0, level: startLevel(code, 'level'), filled: false,
       runs: { 2: [], 3: [] }, delivered: { 2: 0, 3: 0 }, ranOut: { 2: false, 3: false }, glassDone: { 2: false, 3: false },
       answers: { standard: '', hcl: '', naoh: '' }, notes: '', submitted: false,
     };
     if (variant === 'vinegar') {
-      Object.assign(state, { variant, dilLevel: START_LEVEL_ML, dilFilled: false });
+      Object.assign(state, { variant, dilLevel: startLevel(code, 'dilLevel'), dilFilled: false });
       Object.assign(state.runs, { 4: [] }); Object.assign(state.delivered, { 4: 0 });
       Object.assign(state.ranOut, { 4: false }); Object.assign(state.glassDone, { 4: false });
       state.answers.vinegar = '';
@@ -161,7 +163,7 @@
       TitrationFX.volumetric(state, levelKey, filledKey),
       el('div', { class: 'buttons' },
         add(5, 'Add 5 mL'), add(1, 'Add 1 mL'), add(0.2, 'Add 0.2 mL'), add(0.05, 'Add 1 drop'),
-        el('button', { type: 'button', onclick: () => { state[levelKey] = START_LEVEL_ML; state[filledKey] = false; hooks.save(); hooks.redraw(); } }, 'Start the flask again'),
+        el('button', { type: 'button', onclick: () => { state[levelKey] = startLevel(state.code, levelKey); state[filledKey] = false; hooks.save(); hooks.redraw(); } }, 'Start the flask again'),
         el('button', { type: 'button', disabled: state[filledKey], onclick: () => { state[filledKey] = true; hooks.save(); hooks.redraw(); } }, 'Stopper and mix')),
       coachNote(state, hooks, 'fill'));
   }
