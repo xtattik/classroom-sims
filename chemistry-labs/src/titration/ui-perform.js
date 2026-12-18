@@ -13,7 +13,9 @@
   const storeOf = state => storeFor(state.variant);
   const BURETTE_ML = 50;
   const MARK_ML = 250;
-  const START_LEVEL_ML = 235;
+  // Each lab code starts the volumetric flask a little differently (235.35 to 238.50 mL, in drops), so big pours never
+  // land exactly on the mark: near the end, a student has to switch to 1 mL, 0.2 mL and single drops.
+  const startLevel = (code, key) => 235.35 + Math.floor(LabKit.seededRandom(`${code}|${key}`)() * 64) * 0.05;
   const MAX_RUNS = 6;
   // The unknown acid and base for this run (Perform: picked from the lab code; Learn: HCl and NaOH).
   const names = state => TitrationModel.reagentsOf(state.reagents);
@@ -49,12 +51,13 @@
   function newState(code, reagents, variant) {
     const state = {
       code, reagents: variant === 'vinegar' ? { acid: 'hcl', base: 'naoh' } : reagents || TitrationModel.pickReagents(code),
-      stage: 1, picks: emptyPicks(variant), weighedG: '', weighed: null, weighTried: false, weighCount: 0, level: START_LEVEL_ML, filled: false,
+      stage: 1, picks: emptyPicks(variant), weighedG: '', weighed: null, weighTried: false, weighCount: 0, level: startLevel(code, 'level'), filled: false,
       runs: { 2: [], 3: [] }, delivered: { 2: 0, 3: 0 }, ranOut: { 2: false, 3: false }, glassDone: { 2: false, 3: false },
       answers: { standard: '', hcl: '', naoh: '' }, notes: '', submitted: false,
+      plan: TitrationPlan.emptyPlan(), scaffold: 'steps',
     };
     if (variant === 'vinegar') {
-      Object.assign(state, { variant, dilLevel: START_LEVEL_ML, dilFilled: false });
+      Object.assign(state, { variant, dilLevel: startLevel(code, 'dilLevel'), dilFilled: false });
       Object.assign(state.runs, { 4: [] }); Object.assign(state.delivered, { 4: 0 });
       Object.assign(state.ranOut, { 4: false }); Object.assign(state.glassDone, { 4: false });
       state.answers.vinegar = '';
@@ -158,17 +161,24 @@
     const add = (ml, label) => el('button', { type: 'button', disabled: state[filledKey], onclick: () => {
       state[levelKey] = Math.min(state[levelKey] + ml, MARK_ML + 10); hooks.save(); hooks.redraw(); } }, label);
     return el('div', { class: 'flask-fill' },
-      Bench.volumetricView(state[levelKey], state[filledKey]),
+      TitrationFX.volumetric(state, levelKey, filledKey),
       el('div', { class: 'buttons' },
         add(5, 'Add 5 mL'), add(1, 'Add 1 mL'), add(0.2, 'Add 0.2 mL'), add(0.05, 'Add 1 drop'),
-        el('button', { type: 'button', onclick: () => { state[levelKey] = START_LEVEL_ML; state[filledKey] = false; hooks.save(); hooks.redraw(); } }, 'Start the flask again'),
+        el('button', { type: 'button', onclick: () => { state[levelKey] = startLevel(state.code, levelKey); state[filledKey] = false; hooks.save(); hooks.redraw(); } }, 'Start the flask again'),
         el('button', { type: 'button', disabled: state[filledKey], onclick: () => { state[filledKey] = true; hooks.save(); hooks.redraw(); } }, 'Stopper and mix')),
       coachNote(state, hooks, 'fill'));
   }
 
   // ---- stage 1: the standard solution ----------------------------------------------------------------------------
   function standardStage(state, hooks) {
-    const mass = el('input', { id: 'mass', type: 'text', inputmode: 'decimal', value: state.weighedG, autocomplete: 'off' });
+    TitrationPlan.ensure(state);
+    // The mass box starts with the mass the student planned, until they weigh something.
+    const planned = () => String(state.plan.mass || '').trim();
+    const mass = el('input', { id: 'mass', type: 'text', inputmode: 'decimal', value: state.weighedG || planned(), autocomplete: 'off' });
+    let prefilled = state.weighedG ? null : planned();
+    hooks.refresh(() => {
+      if (!state.weighedG && prefilled !== null && mass.value === prefilled) { mass.value = planned(); prefilled = planned(); }
+    });
     const massMessage = message('mass', state.weighTried && state.weighed === null
       ? 'Nothing weighed on the balance. Enter a mass above zero, such as 1.300.' : '');
     const balance = el('output', { class: 'balance', 'data-observed': 'balance' }, state.weighed === null ? '0.000 g' : `${state.weighed.toFixed(3)} g`);
@@ -193,13 +203,18 @@
         `Your unknown acid is ${names(state).acid.name} (${names(state).acid.formula}), about 0.1 mol L⁻¹. `,
         'You will titrate 25.00 mL portions of your standard solution with it, and you want each titre to be between 20 and 30 mL. ',
         'Choose a substance for your standard, and work out the mass to weigh for 250.0 mL.'),
-      radioGroup(state, hooks, { legend: 'Substance for the standard solution', key: 'substance', options: OPTIONS.substance }),
-      radioGroup(state, hooks, { legend: 'Dry the solid first?', key: 'dry', options: OPTIONS.yesNo }),
-      el('div', { class: 'field' }, el('label', { for: 'mass' }, 'Mass to weigh (g)'), mass,
-        el('div', { class: 'row' }, el('button', { type: 'button', onclick: weigh }, 'Weigh'), balance), massMessage,
-        el('p', { class: 'aside' }, 'You can’t weigh out an exact mass by hand, so the balance shows how much you actually weighed. Record the balance reading, and use it in your calculations.'),
-        coachNote(state, hooks, 'mass')),
-      radioGroup(state, hooks, { legend: 'Rinse the beaker into the flask?', key: 'rinseBeaker', options: OPTIONS.yesNo }),
+      hooks.coach ? null : TitrationPlan.scaffoldChoice(state, hooks),
+      el('div', { class: 'bench picture-bench' },
+        el('div', { class: 'picture-col' }, TitrationFX.standardPreview(state)),
+        el('div', { class: 'stage' },
+          radioGroup(state, hooks, { legend: 'Substance for the standard solution', key: 'substance', options: OPTIONS.substance }),
+          radioGroup(state, hooks, { legend: 'Dry the solid first?', key: 'dry', options: OPTIONS.yesNo }),
+          TitrationPlan.block(state, hooks),
+          el('div', { class: 'field' }, el('label', { for: 'mass' }, 'Mass to weigh (g)'), mass,
+            el('div', { class: 'row' }, el('button', { type: 'button', onclick: weigh }, 'Weigh'), balance), massMessage,
+            el('p', { class: 'aside' }, 'You can’t weigh out an exact mass by hand, so the balance shows how much you actually weighed. Record the balance reading, and use it in your calculations.'),
+            coachNote(state, hooks, 'mass')),
+          radioGroup(state, hooks, { legend: 'Rinse the beaker into the flask?', key: 'rinseBeaker', options: OPTIONS.yesNo }))),
       flaskFiller(state, hooks, 'level', 'filled'),
       el('div', { class: 'nav' }, proceed));
   }
@@ -233,12 +248,15 @@
     return el('section', { class: 'stage' },
       n === 4 ? dilutionPart(state, hooks) : null,
       el('p', { class: 'lead' }, `In the burette: ${contents(state, n).burette}. In the flask: ${contents(state, n).flask}.`),
-      radioGroup(state, hooks, { legend: 'Rinse the burette with', key: `s${n}.burette`, options: OPTIONS.burette }),
-      radioGroup(state, hooks, { legend: 'After filling the burette, remove the funnel?', key: `s${n}.funnel`, options: OPTIONS.yesNo }),
-      radioGroup(state, hooks, { legend: 'Run titrant through the nozzle to remove air?', key: `s${n}.air`, options: OPTIONS.yesNo }),
-      radioGroup(state, hooks, { legend: 'Rinse the pipette with', key: `s${n}.pipette`, options: OPTIONS.pipette }),
-      radioGroup(state, hooks, { legend: 'Rinse the conical flask with', key: `s${n}.flask`, options: OPTIONS.flask }),
-      radioGroup(state, hooks, { legend: 'Indicator', key: `s${n}.indicator`, options: OPTIONS.indicator }),
+      el('div', { class: 'bench picture-bench' },
+        el('div', { class: 'picture-col' }, TitrationFX.glasswarePreview(state, n)),
+        el('div', { class: 'stage' },
+          radioGroup(state, hooks, { legend: 'Rinse the burette with', key: `s${n}.burette`, options: OPTIONS.burette }),
+          radioGroup(state, hooks, { legend: 'After filling the burette, remove the funnel?', key: `s${n}.funnel`, options: OPTIONS.yesNo }),
+          radioGroup(state, hooks, { legend: 'Run titrant through the nozzle to remove air?', key: `s${n}.air`, options: OPTIONS.yesNo }),
+          radioGroup(state, hooks, { legend: 'Rinse the pipette with', key: `s${n}.pipette`, options: OPTIONS.pipette }),
+          radioGroup(state, hooks, { legend: 'Rinse the conical flask with', key: `s${n}.flask`, options: OPTIONS.flask }),
+          radioGroup(state, hooks, { legend: 'Indicator', key: `s${n}.indicator`, options: OPTIONS.indicator }))),
       el('div', { class: 'nav' }, el('button', { type: 'button', onclick: () => { state.stage = n - 1; hooks.save(); hooks.redraw(); } }, 'Back'), go));
   }
 
@@ -302,7 +320,9 @@
     return el('section', { class: 'stage' },
       el('p', { class: 'lead' }, `In the burette: ${contents(state, n).burette}. In the flask: ${contents(state, n).flask}.`),
       el('div', { class: 'bench' },
-        el('div', { class: 'apparatus-row' }, Bench.buretteView(reading, colour.css), Bench.flaskView(colour.css, true)),
+        el('div', { class: 'picture-col' },
+          el('div', { class: 'apparatus-row' }, ...TitrationFX.bench(state, n, reading, colour, model, glasswareOf(state, n, 0, 0).burette)),
+          TitrationFX.toolbar()),
         el('div', { class: 'controls' },
           el('p', {}, 'Burette reading: ', el('strong', { id: 'burette-reading', 'data-observed': 'reading' }, `${fixed2(reading)} mL`)),
           el('p', { id: 'flask-colour', 'aria-live': 'polite', 'data-observed': 'colour', 'data-colour': colour.words },
@@ -317,6 +337,28 @@
           el('tbody', {}, rows))),
       el('div', { class: 'buttons' }, finish, another),
       el('div', { class: 'nav' }, el('button', { type: 'button', onclick: () => { state.glassDone[n] = false; hooks.save(); hooks.redraw(); } }, 'Back'), proceed));
+  }
+
+  // What the student has to work with: their own plan, balance reading and titres, gathered in one place.
+  // Every value is the student's own, so each is marked data-observed.
+  function numbersSoFar(state) {
+    TitrationPlan.ensure(state);
+    const substance = OPTIONS.substance.find(([key]) => key === state.picks.substance);
+    const row = (label, value) => el('tr', {}, el('th', { scope: 'row' }, label), el('td', { 'data-observed': 'so-far' }, value));
+    const titreRows = stepsOf(state).map(n => {
+      const titres = state.runs[n].filter(run => run.finished).map(run => {
+        const initial = readingText(run.initial), final = readingText(run.final);
+        return initial.value !== undefined && final.value !== undefined ? `${fixed2(final.value - initial.value)} mL` : '?';
+      });
+      return row(`Titres, step ${n}`, titres.join(', ') || 'none recorded');
+    });
+    return el('div', { class: 'table-wrap' }, el('table', { class: 'plan-table so-far' },
+      el('caption', {}, 'Your numbers so far'),
+      el('tbody', {},
+        row('Standard', substance ? substance[1] : 'not chosen'),
+        row('Concentration you planned (mol/L)', String(state.plan.c || '').trim() || 'not entered'),
+        row('Mass on the balance (g)', state.weighed === null ? 'nothing weighed' : state.weighed.toFixed(3)),
+        titreRows)));
   }
 
   // ---- stage 4: the answers ------------------------------------------------------------------------------------------------
@@ -339,13 +381,15 @@
     });
     return el('section', { class: 'stage' },
       el('p', { class: 'lead' }, `Write your working in the box, then enter your ${fields.length === 4 ? 'four' : 'three'} concentrations. Give each as a number.`),
+      numbersSoFar(state),
       fields.map(([key, label]) => el('div', { class: 'field' },
         el('label', { for: `answer-${key}` }, label),
         el('input', { id: `answer-${key}`, type: 'text', inputmode: 'decimal', value: state.answers[key], autocomplete: 'off',
           oninput: event => { state.answers[key] = event.target.value; hooks.save(); hooks.refreshAll(); } }),
         message(key))),
       el('div', { class: 'field wide' }, el('label', { for: 'working' }, 'Working'),
-        el('textarea', { id: 'working', rows: 6, oninput: event => { state.notes = event.target.value; hooks.save(); } }, state.notes)),
+        el('textarea', { id: 'working', rows: 6, oninput: event => { state.notes = event.target.value; hooks.save(); } }, state.notes),
+        el('p', { class: 'aside' }, 'Anything you typed in the scratch pad is here too. It is kept with your results, but not marked.')),
       el('div', { class: 'nav' }, el('button', { type: 'button', onclick: () => { state.stage = lastStage(state) - 1; hooks.save(); hooks.redraw(); } }, 'Back'), submit));
   }
 
@@ -355,9 +399,10 @@
   const useRoot = root => { appElement = root; };       // Learn draws these same stages into its own screen
 
   function stageNode(state, hooks) {
-    if (state.stage === 1) return standardStage(state, hooks);
+    if (state.stage === 1) return [standardStage(state, hooks), TitrationPlan.scratchPad(state, hooks)];
     if (stepsOf(state).includes(state.stage)) {
-      return state.glassDone[state.stage] ? benchStage(state, state.stage, hooks) : glasswareStage(state, state.stage, hooks);
+      return [state.glassDone[state.stage] ? benchStage(state, state.stage, hooks) : glasswareStage(state, state.stage, hooks),
+        TitrationPlan.scratchPad(state, hooks)];
     }
     return answersStage(state, hooks);
   }
@@ -370,6 +415,7 @@
     const saved = store.get('state');
     const state = usable(saved, savedCode, 1, variant) ? saved : fresh();
     if (!state.reagents) state.reagents = TitrationModel.pickReagents(savedCode);
+    TitrationPlan.ensure(state);
     const refreshers = [];
     const hooks = {
       save: () => store.set('state', state),

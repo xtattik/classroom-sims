@@ -78,6 +78,28 @@ class Driver:
         assert not BAD_NUMBER_WORDS.search(snap['text'])
         return snap
 
+    def fill_to_mark(self, key='level', over_ml=0):
+        """Add water the way a careful student does: big pours, then 1 mL, 0.2 mL and drops as the mark gets near.
+        The flask starts at a different level for each lab code, so the saved state says how far there is to go."""
+        read = lambda: self.page.evaluate("""key => {
+          for (const k of Object.keys(localStorage)) {
+            if (!k.endsWith(':state')) continue;
+            const s = JSON.parse(localStorage.getItem(k));
+            if (s && typeof s[key] === 'number') return s[key];
+          }
+          return null;
+        }""", key)
+        level = read()
+        if level is None:                                   # nothing saved yet: starting the flask saves the state
+            self.click('Start the flask again')
+            level = read()
+        assert level is not None
+        left = round((250 + over_ml - level) * 100)          # in hundredths of a millilitre
+        for step, name in ((500, 'Add 5 mL'), (100, 'Add 1 mL'), (20, 'Add 0.2 mL'), (5, 'Add 1 drop')):
+            while left >= step:
+                self.click(name)
+                left -= step
+
     def boundary(self, name):
         self.boundaries[name] = self.look()
 
@@ -98,10 +120,7 @@ class Driver:
         self.fill('Mass to weigh (g)', mass)
         self.click('Weigh')
         self.radio('Rinse the beaker into the flask?', rinse)
-        for _ in range(3):
-            self.click('Add 5 mL')
-        for _ in range(extra_ml):
-            self.click('Add 1 mL')
+        self.fill_to_mark(over_ml=extra_ml)
         self.click('Stopper and mix')
         self.click('Continue')
         self.boundary('glassware 2')
@@ -394,9 +413,88 @@ def test_the_volumetric_flask_has_a_zoomed_neck_and_is_stoppered_when_mixed(titr
     assert 'Zoomed in' in flask.text_content()
     assert 'stoppered' not in flask.get_attribute('aria-label')
     d = Driver(page)
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     assert 'stoppered' in page.locator('svg.volumetric').get_attribute('aria-label')
     d.click('Start the flask again')
     assert 'stoppered' not in page.locator('svg.volumetric').get_attribute('aria-label')
+
+
+def test_the_stage_pictures_draw_and_the_room_light_is_remembered(titration_file, page):
+    begin(page, url_of(titration_file))
+    d = Driver(page)
+    d.make_standard(**CAREFUL)
+    assert page.locator('.glass-stage canvas').count() == 1
+    assert 'An empty burette' in page.locator('.glass-stage').get_attribute('aria-label')
+    d.radio('Rinse the burette with', 'Distilled water')
+    assert 'streaks' in page.locator('.glass-stage').get_attribute('aria-label')
+    page.get_by_role('button', name='Replay the set-up').click()
+    page.get_by_role('button', name='Room light: Dim').click()
+    assert 'light' in page.locator('.glass-stage').get_attribute('class').split()
+    page.reload()
+    assert 'light' in page.locator('.glass-stage').get_attribute('class').split()
+    assert all(k.startswith('virtuallab:titration:') for k in page.evaluate('Object.keys(localStorage)'))
+    assert page.problems == []
+
+
+def test_the_flask_never_reaches_the_mark_with_big_pours_alone(titration_file, page):
+    """The start level depends on the lab code, and 5 mL pours always stop short of the mark or overshoot it."""
+    begin(page, url_of(titration_file))
+    d = Driver(page)
+    level = lambda: page.evaluate("JSON.parse(localStorage.getItem('virtuallab:titration:perform:state')).level")
+    d.click('Start the flask again')                        # saves the fresh state
+    start = level()
+    assert 235.3 < start < 238.6 and (250 - start) % 5 > 0.04
+    d.click('Add 5 mL'); d.click('Add 5 mL')
+    assert level() < 249.9
+    d.click('Start the flask again')
+    assert abs(level() - start) < 1e-9
+
+
+def test_the_plan_is_built_from_the_students_own_choices_and_never_checked(titration_file, page):
+    begin(page, url_of(titration_file))
+    acid = page.locator('.plan[data-plan]').get_attribute('data-plan')
+    formula = {'hcl': 'HCl', 'hno3': 'HNO₃', 'h2so4': 'H₂SO₄'}[acid]
+    page.get_by_role('group', name='Substance for the standard solution').get_by_label('Sodium hydroxide pellets', exact=True).check()
+    text = page.locator('.plan-calc').inner_text()
+    assert f'n({formula}) : n(NaOH)' in text and 'MM(NaOH)' in text
+    assert page.get_by_label(f'Coefficient of {formula}', exact=True).is_visible()
+    page.locator('#plan-mass').fill('2.5')
+    assert page.locator('#mass').input_value() == '2.5'
+    assert page.locator('.coach').count() == 0                        # nothing is marked before submitting
+    page.get_by_role('group', name='Substance for the standard solution').get_by_label('Concentrated hydrochloric acid', exact=True).check()
+    assert page.locator('.plan-calc .equation').inner_text().endswith('?')
+    page.get_by_label('Values only: just the key numbers, no steps (advanced)').check()
+    assert page.locator('.plan-calc input').count() == 2
+    assert page.locator('#plan-c').is_visible() and page.locator('#plan-mass').input_value() == '2.5'
+    pad = page.locator('details.scratch-pad')
+    pad.locator('summary').click()
+    page.locator('#scratch').fill('n = CV = 0.1 x 0.025')
+    page.reload()
+    assert page.locator('#scratch').input_value() == 'n = CV = 0.1 x 0.025'
+    assert 'spreadsheet' in pad.inner_text()
+    assert page.problems == []
+
+
+def test_the_review_compares_the_plan_with_the_right_one_for_the_students_choices(titration_file, page):
+    begin(page, url_of(titration_file))
+    acid = page.locator('.plan[data-plan]').get_attribute('data-plan')
+    page.get_by_role('group', name='Substance for the standard solution').get_by_label('Anhydrous sodium carbonate', exact=True).check()
+    right_mass = {'hcl': 1.32, 'hno3': 1.32, 'h2so4': 2.65}[acid]
+    page.locator('#plan-nAcid').fill('0.0025')
+    page.locator('#plan-mm').fill('105.99')
+    page.locator('#plan-mass').fill(str(right_mass))
+    page.locator('#scratch').fill('my working') if page.locator('#scratch').is_visible() else None
+    state_key = page.evaluate("Object.keys(localStorage).find(k => k.endsWith(':state'))")
+    page.evaluate("""key => { const s = JSON.parse(localStorage.getItem(key)); s.submitted = true; s.stage = 4; localStorage.setItem(key, JSON.stringify(s)); }""", state_key)
+    page.reload()
+    section = page.locator('.plan-review')
+    text = section.inner_text()
+    assert 'Your plan for the standard solution' in text
+    assert ('Na₂CO₃ + H₂SO₄ → Na₂SO₄ + H₂O + CO₂' if acid == 'h2so4' else 'Na₂CO₃ + 2') in text
+    rows = section.locator('tbody tr')
+    assert rows.count() == 6
+    assert 'matches' in rows.nth(0).inner_text() and 'matches' in rows.nth(5).inner_text()
+    assert 'left blank' in rows.nth(1).inner_text()
+    assert 'mL of 0.1 mol/L acid' in text
+    assert page.problems == []

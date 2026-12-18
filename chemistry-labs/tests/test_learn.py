@@ -44,14 +44,27 @@ def group_text(page, name):
     return page.get_by_role('group', name=name).inner_text()
 
 
+PLAN = {'nAcid': '0.0025', 'nStd': '0.00125', 'c': '0.050', 'nTotal': '0.0125', 'mm': '105.99', 'mass': '1.32'}
+
+
+def plan_done(page):
+    """Balance the equation, give the ratio and work down to the mass, as the walkthrough asks."""
+    page.get_by_label('Coefficient of HCl', exact=True).fill('2')
+    page.get_by_label('Coefficient of NaCl (product)', exact=True).fill('2')
+    page.get_by_label('Mole ratio: HCl part', exact=True).fill('2')
+    page.get_by_label('Mole ratio: Na₂CO₃ part', exact=True).fill('1')
+    for key, value in PLAN.items():
+        page.locator(f'#plan-{key}').fill(value)
+
+
 def standard_done(d):
     d.radio('Substance for the standard solution', 'Anhydrous sodium carbonate')
     d.radio('Dry the solid first?', 'Yes')
+    plan_done(d.page)
     d.fill('Mass to weigh (g)', '1.325')
     d.click('Weigh')
     d.radio('Rinse the beaker into the flask?', 'Yes')
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     d.click('Continue')
 
@@ -102,9 +115,7 @@ def test_flask_rinsing_is_fine_either_way_and_the_flask_made_to_the_mark(titrati
     d.radio('Substance for the standard solution', 'Anhydrous sodium carbonate')
     d.fill('Mass to weigh (g)', '1.325')
     d.click('Weigh')
-    for _ in range(3):
-        d.click('Add 5 mL')
-    d.click('Add 1 mL')
+    d.fill_to_mark(over_ml=1)
     assert 'over' in page.locator('.coach[data-for="fill"]').inner_text().lower()
     d.click('Start the flask again')
     assert 'over' not in page.locator('.coach[data-for="fill"]').inner_text().lower()
@@ -171,11 +182,11 @@ def test_continue_waits_until_every_choice_is_right(titration_file, page):
     d = begin_learn(page, titration_file)
     d.radio('Substance for the standard solution', 'Anhydrous sodium carbonate')
     d.radio('Dry the solid first?', 'Yes')
+    plan_done(page)
     d.fill('Mass to weigh (g)', '1.325')
     d.click('Weigh')
     d.radio('Rinse the beaker into the flask?', 'No')              # the one wrong choice
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     assert page.get_by_role('button', name='Continue').is_disabled()
     d.radio('Rinse the beaker into the flask?', 'Yes')
@@ -199,8 +210,7 @@ def test_a_mass_that_would_give_a_poor_titre_is_flagged_and_blocks_continue(titr
     d.radio('Rinse the beaker into the flask?', 'Yes')
     d.fill('Mass to weigh (g)', '0.2')
     d.click('Weigh')
-    for _ in range(3):
-        d.click('Add 5 mL')
+    d.fill_to_mark()
     d.click('Stopper and mix')
     assert 'Not quite' in page.locator('.coach[data-for="mass"]').inner_text()
     assert page.get_by_role('button', name='Continue').is_disabled()
@@ -229,3 +239,32 @@ def test_the_check_quotes_the_same_number_as_the_working(titration_file, page):
     shown = re.search(r'[\d.]+', page.locator('#calc-result').inner_text())[0]
     d.fill('Concentration of the hydrochloric acid (mol/L)', shown)
     assert shown in page.locator('.coach[data-for="answer"]').inner_text()
+
+
+def test_the_plan_is_checked_line_by_line_and_must_be_right_to_continue(titration_file, page):
+    d = begin_learn(page, titration_file)
+    assert page.locator('.plan-calc').count() == 0                  # nothing to plan until the right standard is chosen
+    d.radio('Substance for the standard solution', 'Anhydrous sodium carbonate')
+    d.radio('Dry the solid first?', 'Yes')
+    d.radio('Rinse the beaker into the flask?', 'Yes')
+    assert not page.locator('.ratio-callout').is_visible()
+    page.get_by_label('Coefficient of HCl', exact=True).fill('2')
+    assert 'Not quite' in page.locator('[data-for="plan-equation"]').inner_text()
+    page.get_by_label('Coefficient of NaCl (product)', exact=True).fill('2')
+    assert 'Good' in page.locator('[data-for="plan-equation"]').inner_text()
+    assert page.locator('.ratio-callout').is_visible()
+    assert 'n(Na₂CO₃) = n(HCl) ÷ 2' in page.locator('.ratio-callout').inner_text()
+    page.locator('#plan-nStd').fill('0.0025')                       # forgot to halve
+    assert 'divide' in page.locator('[data-for="plan-nStd"]').inner_text()
+    plan_done(page)
+    for key in ('ratio', 'nAcid', 'nStd', 'c', 'nTotal', 'mm', 'mass'):
+        assert page.locator(f'[data-for="plan-{key}"]').inner_text().startswith('Good'), key
+    assert page.locator('#mass').input_value() == '1.32'             # the planned mass is ready on the balance
+    d.click('Weigh')
+    d.fill_to_mark()
+    d.click('Stopper and mix')
+    assert page.get_by_role('button', name='Continue').is_enabled()
+    page.locator('#plan-mm').fill('106.0')                           # rounding is fine
+    assert page.get_by_role('button', name='Continue').is_enabled()
+    page.locator('#plan-mm').fill('83.0')
+    assert page.get_by_role('button', name='Continue').is_disabled()

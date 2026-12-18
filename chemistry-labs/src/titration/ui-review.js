@@ -149,7 +149,7 @@
           el('a', { href: SITE_BASE + item.link, target: '_blank', rel: 'noopener' }, 'Read more on the site')) : null))));
 
     const extras = () => ({ name: state.name, runs: state.runs, notes: state.notes });
-    const rows = () => TitrationReview.reportRows(state.code, choices, state.answers, result, extras());
+    const rows = () => TitrationReview.reportRows(state.code, choices, state.answers, result, extras()).concat(TitrationPlan.reportRows(state, choices));
     const fileName = () => `titration-results-${slug(state.name) || slug(state.code) || 'lab'}.csv`;
     return [
       el('h2', {}, 'Your review'),
@@ -159,6 +159,7 @@
         el('p', { class: 'aside' }, 'It goes on the printed report and in the spreadsheet, and nowhere else. It stays on this device.')),
       el('div', { class: 'table-wrap' }, summary),
       LabPerform.stepsOf(state).map(readings),
+      TitrationPlan.reviewSection(state, choices),
       state.notes ? el('section', { class: 'review-step' }, el('h3', {}, 'Your working'), el('p', { class: 'working' }, state.notes)) : null,
       workingCheck(state, choices),
       result.steps.map(timeline),

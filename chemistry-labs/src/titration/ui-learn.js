@@ -59,9 +59,8 @@
     const picks = state.picks;
     if (key === 'mass') {
       if (state.weighed === null) return '';
-      const why = ' Working: a 25 mL titre of 0.1 mol/L HCl is 0.0025 mol, which reacts with 0.00125 mol of Na₂CO₃. '
-        + 'That is in each 25.00 mL portion, so 250.0 mL needs 0.0125 mol, which is 0.0125 × 105.99 = 1.32 g. '
-        + 'The balance shows a little more or less than you aimed for, because you can’t weigh out an exact mass by hand: record what it shows.';
+      const why = ' Your plan above shows where the 1.32 g comes from. The balance shows a little more or less than you aimed for, '
+        + 'because you can’t weigh out an exact mass by hand: record what it shows.';
       return weighedOk(state) ? GOOD + 'about 1.3 g of carbonate in 250 mL needs a titre near 23 mL, a sensible amount of acid.' + why
         : NOT + 'with this mass the titre would be too small or too large. About 1.3 g gives a titre near 23 mL.' + why;
     }
@@ -100,7 +99,9 @@
 
   function allow(state, stage) {
     const p = state.picks;
-    if (stage === 'standard') return p.substance === 'na2co3' && p.dry === 'yes' && p.rinseBeaker === 'yes' && weighedOk(state) && onTheMark(state);
+    if (stage === 'standard') {
+      return p.substance === 'na2co3' && p.dry === 'yes' && p.rinseBeaker === 'yes' && TitrationPlan.isCorrect(state) && weighedOk(state) && onTheMark(state);
+    }
     if (stage === 'glassware') {
       return p['s2.burette'] === 'titrant' && p['s2.funnel'] === 'yes' && p['s2.air'] === 'yes' && p['s2.pipette'] === 'solution'
         && ['water', 'nothing'].includes(p['s2.flask']) && p['s2.indicator'] === 'methylOrange';
@@ -174,7 +175,7 @@
     return el('section', { class: 'stage' },
       el('p', { class: 'lead' }, 'Turn your titre into a concentration, in the same four steps as the worked example on the site.'),
       used === null ? el('p', {}, 'Finish a titration first.') : el('ol', { class: 'steps-list' },
-        el('li', {}, 'Write the balanced equation: Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂'),
+        el('li', {}, 'Use the equation you balanced in your plan: 1 Na₂CO₃ reacts with 2 HCl.'),
         el('li', {}, `Moles of standard in the 25.00 mL aliquot: n = C × V = ${std.assumedC.toPrecision(4)} × 0.02500 = ${nStandard.toPrecision(4)} mol`),
         el('li', {}, `Mole ratio: n(HCl) = 2 × ${nStandard.toPrecision(4)} = ${nHcl.toPrecision(4)} mol`),
         el('li', {}, `Concentration of the HCl: C = n ÷ V, using the titre ${used.titre.toFixed(2)} mL${used.concordant ? ' (the average of two concordant titres)' : ''}: `,
@@ -193,7 +194,7 @@
 
   const INTRO = {
     1: 'A titration finds an unknown concentration by reacting it with a solution of known concentration. Everything depends on knowing one concentration exactly, so that solution is made from a primary standard: a substance pure and stable enough that its mass tells you exactly how many moles you have.',
-    2: 'Each choice is checked as you make it, and you can only continue when they are all right.',
+    2: 'Each choice is checked as you make it, and you can only continue when they are all right. Plan the mass before you weigh: balance the equation, find the mole ratio, then work down to the mass.',
     3: 'Glassware must hold only what you want it to. Choose how to prepare each piece.',
     4: 'Do a rough titration first, then accurate ones. Near the colour change, add single drops.',
     5: '',
@@ -203,7 +204,7 @@
     P().useRoot(root);
     const savedCode = store.get('code') || '';
     const saved = store.get('state');
-    const state = P().usable(saved, savedCode, 0) ? saved : Object.assign(P().newState(savedCode, { acid: 'hcl', base: 'naoh' }), { stage: 0 });
+    const state = TitrationPlan.ensure(P().usable(saved, savedCode, 0) ? saved : Object.assign(P().newState(savedCode, { acid: 'hcl', base: 'naoh' }), { stage: 0 }));
     const refreshers = [];
     const hooks = {
       save: () => store.set('state', state),

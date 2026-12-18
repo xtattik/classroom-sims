@@ -13,7 +13,7 @@
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let state = store.get('state');
-  if (!state || typeof state !== 'object' || !M.SOURCES[state.source]) state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {}, daylight: false, labels: false, activeTest: '' };
+  if (!state || typeof state !== 'object' || !M.SOURCES[state.source]) state = { source: 'bunsen', air: 0, results: {}, last: '', reveal: false, typed: {}, daylight: false, labels: false, activeTest: '' };
   const save = () => store.set('state', state);
   const current = () => M.flame(state.source, state.air);
   const rowKey = f => f.adjustable ? `bunsen-${M.airWords(f.air)}` : f.key;
@@ -97,7 +97,7 @@
     const fuel = M.FUELS[fuelKey].formula, product = M.PRODUCT[kind];
     const kJ = M.energyPerMole(fuelKey, kind);
     const perMole = el('span', { class: 'aside' }, ` Releases about ${Math.round(kJ).toLocaleString('en-AU')} kJ per mole of fuel.`);
-    if (!state.balance) {
+    if (state.reveal) {
       const coef = n => n === 1 ? '' : `${n} `;
       return el('li', { class: 'equation', 'data-kind': kind }, el('strong', {}, M.KIND_WORDS[kind] + ': '),
         el('span', { class: 'eq' }, coef(a), formula(fuel), b ? [' + ', coef(b), formula('O2')] : null, ' → ', coef(c), formula(product), ' + ', coef(d), formula('H2O')),
@@ -117,15 +117,15 @@
     };
     return el('li', { class: 'equation', 'data-kind': kind }, el('strong', {}, M.KIND_WORDS[kind] + ': '),
       el('span', { class: 'eq' }, box(0), formula(fuel), ' + ', box(1), formula('O2'), ' → ', box(2), formula(product), ' + ', box(3), formula('H2O')),
-      el('button', { type: 'button', onclick: check }, 'Check'), out);
+      el('button', { type: 'button', onclick: check }, 'Check my attempt'), out, perMole);
   }
 
   function equations(f) {
     const fuel = M.FUELS[f.fuel];
     return el('section', { class: 'panel' }, el('h2', {}, `The equations for ${fuel.name}`),
       el('p', { class: 'aside' }, `Fuel: ${fuel.note}.`),
-      el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: event => { state.balance = event.target.checked; save(); draw(); } }),
-        ' Balance them yourself'),
+      el('p', { class: 'reveal-row' }, el('button', { type: 'button', id: 'reveal', 'aria-pressed': String(Boolean(state.reveal)), onclick: () => { state.reveal = !state.reveal; save(); draw(); } },
+          state.reveal ? 'Hide the answer and balance it myself' : 'Show the correct equation')),
       el('ol', { class: 'equations' }, M.KINDS.map(k => equationRow(f.fuel, k))),
       el('div', { class: 'blend-note', id: 'blend-note' }, el('h3', {}, 'A sliding scale, not three separate reactions'),
         el('p', {}, 'Each equation above shows one "pure" route on its own, so you can see its products. A real flame is a blend: apart from a clean, complete flame, it rarely makes only carbon monoxide or only soot. It usually makes two or three carbon products at once, and the exact blend depends on conditions that are hard to predict (how well the fuel and air mix, the temperature, draughts). Even the same fuel can give quite different results. For example, methane with less and less oxygen:'),
@@ -226,7 +226,7 @@
   globalThis.CombustionScreens = Object.assign(globalThis.CombustionScreens || {}, {
     incomplete(app) {
       root = app;
-      try { draw(); } catch (error) { store.remove('state'); state = { source: 'bunsen', air: 0, results: {}, last: '', balance: false, typed: {}, daylight: false, labels: false, activeTest: '' }; draw(); }
+      try { draw(); } catch (error) { store.remove('state'); state = { source: 'bunsen', air: 0, results: {}, last: '', reveal: false, typed: {}, daylight: false, labels: false, activeTest: '' }; draw(); }
     },
   });
 })();

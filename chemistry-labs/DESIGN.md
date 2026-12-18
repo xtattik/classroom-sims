@@ -246,3 +246,25 @@ Agreed with Nathan, 18 December 2026, after the combustion lab's visual redesign
 - **Calm, not flashy.** Gentle motion; nothing strobes or flashes harshly. `prefers-reduced-motion` gets one still frame that shows the end state (the bead, the bubble, the residue). A Pause button where there is continuous motion.
 - **Colour is never the only cue.** Shapes, motion and optional **Labels: On/Off** callouts name what matters; every result is also written in the page's text and results table. The stage has an `aria-label` describing what is shown.
 - **Shared, not copied.** Reusable pieces (stage, particles, glow, callouts, print and reduced-motion handling, pausing when scrolled out of sight) live in `shared/fx.js`. The build adds it only to labs whose code mentions `LabFX`. Each lab keeps its own drawing code in `src/<lab>/fx-*.js`. Always edit `src/` and rebuild: the built `<lab>/index.html` is overwritten by `build.py`.
+
+## 18. Planning calculations before the practical (titration, src/titration/plan.js)
+
+Students plan the mass of standard before they weigh, in the Stage 6 site's notation (n = CV, C = n/V, n = m/MM, m = n × MM; MM, never M).
+
+- **Learn:** balance the equation (coefficient boxes; blank counts as 1), a 1 : 2 ratio callout once it balances, then one checked line each for n(acid), n(standard) per aliquot, C, n in 250.0 mL, MM and m. Continue waits until the plan is right (2% tolerance). The planned mass pre-fills the balance.
+- **Perform and Advanced:** the same lines, built from the substance the student chose and their random acid, never checked before submit (the neutrality test still applies). HCl as a standard shows "HCl + acid → ?".
+- **Values only** (a "Calculation help" choice at the top of step 1): just the target concentration and the planned mass.
+- **Scratch pad** on every step (not marked; same text as the final Working box), with a note that a spreadsheet is a handy calculator.
+- **Review:** each line against the right value for the student's own choices, and against what their own earlier line gives (error carried forward), plus the titre their planned and weighed masses would need. The plan also goes in the CSV.
+- Later steps (the dilution, expected titres) can reuse the same pattern: a line list with `of()` for carried-forward values.
+
+## 19. Equations: students write them first (nathan, 2026-12-18)
+
+Wherever a student could write or balance an equation themselves, that is the default. The balanced equation stays hidden until they ask for it:
+
+- Show the formulas with blank coefficient boxes (or the reactants and "?" when there is nothing to balance), and offer "Check my attempt" and "Show the correct equation" buttons (Learn may check as they type).
+- Perform never shows or checks the equation before submit; the review shows the right one beside theirs.
+- Once the student has balanced it, later steps may quote it ("the equation you balanced").
+- Equations in post-submit "Check your working" sections are fine: the student has already done the work.
+
+Applied so far: combustion (all three parts), titration (plan.js). Audit 2026-12-18: back titration shows its equation only after submit; solubility and titration curves show none.

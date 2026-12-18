@@ -4,7 +4,7 @@
   const { el } = LabKit;
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:metals');
-  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', balance: false, typed: {}, labels: false, activeTest: '' });
+  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', reveal: false, typed: {}, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.METALS[state.metal]) state = fresh();
   if (state.phase === 'burning') state.phase = 'done';
@@ -26,7 +26,7 @@
     const { formula } = CombustionDraw;
     const m = M.METALS[key], [a, b, c] = m.eq;
     const k = n => (n === 1 ? '' : `${n} `);
-    if (!state.balance) return el('p', { id: 'metal-eq' }, el('span', { class: 'eq' }, k(a), formula(m.symbol), ' + ', k(b), formula('O2'), ' → ', k(c), formula(m.oxide)));
+    if (state.reveal) return el('p', { id: 'metal-eq' }, el('span', { class: 'eq' }, k(a), formula(m.symbol), ' + ', k(b), formula('O2'), ' → ', k(c), formula(m.oxide)));
     const typed = state.typed[key] || ['', '', ''];
     const box = i => el('input', { type: 'text', inputmode: 'numeric', class: 'coef', id: `metal-${key}-${i}`, 'aria-label': `Coefficient ${i + 1}`,
       value: typed[i], oninput: event => { typed[i] = event.target.value; state.typed[key] = typed; save(); } });
@@ -38,7 +38,7 @@
       out.dataset.result = r;
     };
     return el('p', {}, el('span', { class: 'eq' }, box(0), formula(m.symbol), ' + ', box(1), formula('O2'), ' → ', box(2), formula(m.oxide)),
-      el('button', { type: 'button', onclick: check }, 'Check'), out);
+      el('button', { type: 'button', onclick: check }, 'Check my attempt'), out);
   }
 
   function record(key, field, text) {
@@ -129,7 +129,8 @@
           visualReadout(key, m, done),
           m.note ? el('p', { class: 'aside' }, m.note) : null)),
       el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
-        el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),
+        el('p', { class: 'reveal-row' }, el('button', { type: 'button', id: 'reveal', 'aria-pressed': String(Boolean(state.reveal)), onclick: () => { state.reveal = !state.reveal; save(); draw(); } },
+          state.reveal ? 'Hide the answer and balance it myself' : 'Show the correct equation')),
         equation(key),
         el('p', { class: 'aside' }, 'The product is ', m.oxideName, ' (', formula(m.oxide), '). The metal is oxidised: it loses electrons to oxygen.')),
       el('section', { class: 'panel' }, el('h2', {}, 'Your results'),
