@@ -1,13 +1,27 @@
-/* The combustion lab: the flame drawing, test buttons, the carbon bar and the equations. */
+/* The combustion lab: the fume-hood flame stage, test overlays, the carbon bar and the equations. */
 .sources { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
 .sources legend { width: 100%; }
 .bench-row { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; margin: 1rem 0; }
-.flame-box { flex: 0 1 20rem; }
-.flame-drawing { width: 100%; max-width: 20rem; height: auto; display: block; border: 1px solid var(--line); border-radius: 0.5rem; }
+.flame-box { flex: 0 1 21.5rem; width: 100%; max-width: 21.5rem; }
+.flame-stage { aspect-ratio: 320 / 360; }
+.flame-stage.metals-stage { aspect-ratio: 320 / 300; }
 .controls { flex: 1 1 18rem; }
 .controls h2 { margin-top: 0; }
 .test-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
 .observation { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 0.4rem; padding: 0.6rem 0.9rem; min-height: 1.5rem; }
+.visual-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--page);
+}
+.visual-readout .ph-beaker { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.visual-readout .ph-swatch { width: 1.6rem; height: 1.6rem; border-radius: 0.35rem; border: 1px solid var(--line); display: inline-block; }
 input[type=range] { width: 100%; max-width: 20rem; display: block; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.8rem 1rem; margin: 1rem 0; }
 .share-bar { display: flex; height: 1.6rem; border: 1px solid var(--line); border-radius: 0.3rem; overflow: hidden; max-width: 36rem; }

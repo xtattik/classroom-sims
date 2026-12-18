@@ -1,51 +1,25 @@
 // The combustion lab's metals part (#metals): heat a metal in a Bunsen flame, watch it burn (or not), and test the
 // oxide it makes: its mass, and what it does in water with universal indicator.
 (function () {
-  const { el, svg } = LabKit;
+  const { el } = LabKit;
   const M = CombustionModel;
   const store = LabKit.safeStore('combustion:metals');
-  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', balance: false, typed: {} });
+  const fresh = () => ({ metal: 'magnesium', phase: 'ready', results: {}, last: '', balance: false, typed: {}, labels: false, activeTest: '' });
   let state = store.get('state');
   if (!state || typeof state !== 'object' || !M.METALS[state.metal]) state = fresh();
   if (state.phase === 'burning') state.phase = 'done';
   const save = () => store.set('state', state);
-  let root = null, frame = null, timer = null;
+  let root = null, timer = null;
   const INDICATOR = { 7: 'green (about pH 7)', 10: 'blue (about pH 10)', 12: 'purple (about pH 12)', 13: 'purple (about pH 13)' };
   const INDICATOR_HEX = { 7: '#3c9a48', 10: '#3b6fd1', 12: '#6c3c9c', 13: '#5b2a8c' };
   // Only the surface of a piece of copper foil reacts: about a tenth of it.
   const massAfter = key => 1 + (M.oxideMass(key, 1) - 1) * (key === 'copper' ? 0.1 : 1);
 
-  function picture(m) {
-    const { reduceMotion } = CombustionDraw;
-    const sparks = svg('g', {});
-    const sampleColour = state.phase === 'done' ? m.productHex : '#a9b0b8';
-    const burning = state.phase === 'burning';
-    const glowColour = m.flameHex || '#ff5a1f';
-    const root = svg('svg', { viewBox: '0 0 320 300', class: 'flame-drawing', role: 'img',
-      'aria-label': burning ? `The ${m.name} is burning: ${m.burn}` : state.phase === 'done' ? `Left in the tongs: ${m.productLook}.` : `A sample of ${m.name} held in tongs above a Bunsen burner.` },
-      svg('rect', { width: 320, height: 300, fill: '#eef3f8', rx: 8 }),
-      svg('rect', { x: 60, y: 270, width: 90, height: 12, rx: 3, fill: '#8c96a3', stroke: '#4a525c' }),
-      svg('rect', { x: 94, y: 170, width: 22, height: 102, fill: '#b8c0ca', stroke: '#4a525c' }),
-      svg('path', { d: 'M93,170 C93,140 105,110 105,92 C105,110 117,140 117,170 Z', fill: '#7fb0ff', opacity: 0.6 }),
-      svg('path', { d: 'M99,170 C99,155 105,140 105,132 C105,140 111,155 111,170 Z', fill: '#2b55d6', opacity: 0.85 }),
-      svg('line', { x1: 112, y1: 122, x2: 290, y2: 60, stroke: '#555', 'stroke-width': 4, 'stroke-linecap': 'round' }),
-      svg('line', { x1: 112, y1: 128, x2: 290, y2: 72, stroke: '#555', 'stroke-width': 4, 'stroke-linecap': 'round' }),
-      burning ? svg('circle', { cx: 106, cy: 124, r: 34, fill: glowColour, opacity: 0.55 }) : null,
-      burning ? svg('circle', { cx: 106, cy: 124, r: 16, fill: glowColour, opacity: 0.95 }) : null,
-      svg('rect', { x: 94, y: 118, width: 22, height: 12, rx: 2, fill: burning ? (m.flameHex ? '#ffffff' : '#ff6a2a') : sampleColour, stroke: '#555' }),
-      sparks);
-    const paint = t => {
-      if (!burning || !m.flameHex) { sparks.replaceChildren(); return; }
-      sparks.replaceChildren(...Array.from({ length: 22 }, (_, i) => {
-        const a = i * 2.39 + t * 3, r = 20 + ((t * 90 + i * 17) % 60);
-        return svg('line', { x1: 106 + Math.cos(a) * (r - 8), y1: 124 + Math.sin(a) * (r - 8), x2: 106 + Math.cos(a) * r, y2: 124 + Math.sin(a) * r,
-                             stroke: glowColour, 'stroke-width': 2, opacity: 0.9 });
-      }));
-    };
-    if (frame) cancelAnimationFrame(frame);
-    if (reduceMotion || !burning) paint(0.3);
-    else { const start = performance.now(); const step = now => { if (!root.isConnected) return; paint((now - start) / 1000); frame = requestAnimationFrame(step); }; frame = requestAnimationFrame(step); }
-    return root;
+  function picture(m, key) {
+    const label = state.phase === 'burning' ? `The ${m.name} is burning: ${m.burn}`
+      : state.phase === 'done' ? `Left in the tongs: ${m.productLook}.`
+      : `A sample of ${m.name} held in tongs above a Bunsen burner.`;
+    return CombustionFX.createMetalStage({ metal: m, metalKey: key, phase: state.phase, labels: Boolean(state.labels), daylight: Boolean(state.daylight), label });
   }
 
   function equation(key) {
@@ -77,6 +51,7 @@
   function heat() {
     const key = state.metal, m = M.METALS[key];
     state.phase = 'burning';
+    state.activeTest = '';
     record(key, 'burn', m.burn);
     save(); draw();
     clearTimeout(timer);
@@ -86,7 +61,7 @@
       record(key, 'product', `Left behind: ${m.productLook}.`);
       save();
       if (location.hash.toLowerCase() === '#metals') draw();     // the student may have left this part
-    }, CombustionDraw.reduceMotion ? 50 : 2200);
+    }, CombustionDraw.reduceMotion ? 50 : 2400);
   }
 
   const QUESTIONS = [
@@ -102,6 +77,25 @@
      'Burning is fast, needs a flame, and makes mostly black Fe₃O₄ (3Fe + 2O₂ → Fe₃O₄). Rusting is slow, needs water as well as oxygen, and makes orange-brown hydrated iron(III) oxide, Fe₂O₃. Both are oxidation of iron, and both increase the mass.'],
   ];
 
+  function visualReadout(key, m, done) {
+    if (!done) return null;
+    if (state.activeTest === 'mass') {
+      return el('div', { class: 'visual-readout', 'aria-hidden': 'true' },
+        el('span', { class: 'balance' }, `Before: 1.00 g`),
+        el('span', {}, '→'),
+        el('span', { class: 'balance' }, `After: ${massAfter(key).toFixed(2)} g`));
+    }
+    if (state.activeTest === 'water') {
+      const { svg } = LabKit;
+      const beaker = svg('svg', { viewBox: '0 0 36 42', width: 28, height: 32 },
+        svg('path', { d: 'M6 4 L30 4 L30 34 Q30 38 26 38 L10 38 Q6 38 6 34 Z', fill: '#e8f1f8', stroke: '#4a5565', 'stroke-width': 2 }),
+        svg('path', { d: 'M7.5 16 L28.5 16 L28.5 34 Q28.5 36.5 26 36.5 L10 36.5 Q7.5 36.5 7.5 34 Z', fill: INDICATOR_HEX[m.pH] }));
+      return el('div', { class: 'visual-readout', 'aria-hidden': 'true' },
+        el('span', { class: 'ph-beaker' }, beaker, `Universal indicator: ${INDICATOR[m.pH]}`));
+    }
+    return null;
+  }
+
   function draw() {
     const { mdBold, formula } = CombustionDraw;
     const key = state.metal, m = M.METALS[key];
@@ -115,19 +109,24 @@
       el('p', { class: 'lead' }, 'Metals burn in oxygen to form metal oxides. Heat each one in a Bunsen flame, watch what happens, and test the oxide it makes. The metals are listed in activity series order, most reactive first.'),
       el('fieldset', { class: 'sources' }, el('legend', {}, 'Choose a metal'),
         M.METAL_ORDER.map(k => el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'metal', value: k, checked: key === k,
-          onchange: () => { clearTimeout(timer); state.metal = k; state.phase = 'ready'; state.last = ''; save(); draw(); } }), ' ', M.METALS[k].name))),
+          onchange: () => { clearTimeout(timer); state.metal = k; state.phase = 'ready'; state.last = ''; state.activeTest = ''; save(); draw(); } }), ' ', M.METALS[k].name))),
       el('div', { class: 'bench-row' },
-        el('div', { class: 'flame-box' }, picture(m)),
+        el('div', { class: 'flame-box' }, picture(m, key),
+          el('div', { class: 'stage-toolbar' },
+            el('button', { type: 'button', id: 'light-toggle', 'aria-pressed': String(Boolean(state.daylight)),
+              onclick: () => { state.daylight = !state.daylight; save(); draw(); } }, state.daylight ? 'Room light: Daylight' : 'Room light: Dim'),
+            el('button', { type: 'button', id: 'labels-toggle', 'aria-pressed': String(Boolean(state.labels)),
+              onclick: () => { state.labels = !state.labels; save(); draw(); } }, state.labels ? 'Labels: On' : 'Labels: Off'))),
         el('div', { class: 'controls' },
           el('h2', {}, `${m.name[0].toUpperCase()}${m.name.slice(1)}`, m.demo ? el('span', { class: 'badge demo' }, 'Teacher demonstration only') : null),
           el('p', {}, `The sample: ${m.sample}.`),
           el('div', { class: 'test-buttons' },
             el('button', { type: 'button', id: 'heat', disabled: state.phase === 'burning', onclick: heat }, done ? 'Heat a fresh sample' : 'Heat it in the flame'),
-            el('button', { type: 'button', id: 'test-mass', disabled: !done, onclick: () => { record(key, 'mass', `1.00 g of ${m.name} before; ${massAfter(key).toFixed(2)} g after.`); save(); draw(); } }, 'Weigh before and after'),
-            el('button', { type: 'button', id: 'test-water', disabled: !done, onclick: () => { record(key, 'water', `${m.water} Universal indicator: ${INDICATOR[m.pH]}.`); save(); draw(); } },
+            el('button', { type: 'button', id: 'test-mass', disabled: !done, onclick: () => { state.activeTest = 'mass'; record(key, 'mass', `1.00 g of ${m.name} before; ${massAfter(key).toFixed(2)} g after.`); save(); draw(); } }, 'Weigh before and after'),
+            el('button', { type: 'button', id: 'test-water', disabled: !done, onclick: () => { state.activeTest = 'water'; record(key, 'water', `${m.water} Universal indicator: ${INDICATOR[m.pH]}.`); save(); draw(); } },
               'Add the product to water with universal indicator')),
           el('p', { class: 'observation', role: 'status', id: 'seen' }, state.last || 'Choose Heat it in the flame.'),
-          done && state.last.includes('Universal indicator') ? el('p', { class: 'aside' }, el('span', { class: 'swatch', style: `background:${INDICATOR_HEX[m.pH]}` }), ' the indicator colour') : null,
+          visualReadout(key, m, done),
           m.note ? el('p', { class: 'aside' }, m.note) : null)),
       el('section', { class: 'panel' }, el('h2', {}, 'The equation'),
         el('label', { class: 'choice' }, el('input', { type: 'checkbox', id: 'balance', checked: state.balance, onchange: ev => { state.balance = ev.target.checked; save(); draw(); } }), ' Balance it yourself'),
