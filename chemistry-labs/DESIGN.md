@@ -257,3 +257,14 @@ Students plan the mass of standard before they weigh, in the Stage 6 site's nota
 - **Scratch pad** on every step (not marked; same text as the final Working box), with a note that a spreadsheet is a handy calculator.
 - **Review:** each line against the right value for the student's own choices, and against what their own earlier line gives (error carried forward), plus the titre their planned and weighed masses would need. The plan also goes in the CSV.
 - Later steps (the dilution, expected titres) can reuse the same pattern: a line list with `of()` for carried-forward values.
+
+## 19. Equations: students write them first (nathan, 2026-12-18)
+
+Wherever a student could write or balance an equation themselves, that is the default. The balanced equation stays hidden until they ask for it:
+
+- Show the formulas with blank coefficient boxes (or the reactants and "?" when there is nothing to balance), and offer "Check my attempt" and "Show the correct equation" buttons (Learn may check as they type).
+- Perform never shows or checks the equation before submit; the review shows the right one beside theirs.
+- Once the student has balanced it, later steps may quote it ("the equation you balanced").
+- Equations in post-submit "Check your working" sections are fine: the student has already done the work.
+
+Applied so far: combustion (all three parts), titration (plan.js). Audit 2026-12-18: back titration shows its equation only after submit; solubility and titration curves show none.

@@ -2901,7 +2901,7 @@ table.plan-table caption { text-align: left; font-weight: 600; padding: 0.3rem 0
     return el('section', { class: 'stage' },
       el('p', { class: 'lead' }, 'Turn your titre into a concentration, in the same four steps as the worked example on the site.'),
       used === null ? el('p', {}, 'Finish a titration first.') : el('ol', { class: 'steps-list' },
-        el('li', {}, 'Write the balanced equation: Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂'),
+        el('li', {}, 'Use the equation you balanced in your plan: 1 Na₂CO₃ reacts with 2 HCl.'),
         el('li', {}, `Moles of standard in the 25.00 mL aliquot: n = C × V = ${std.assumedC.toPrecision(4)} × 0.02500 = ${nStandard.toPrecision(4)} mol`),
         el('li', {}, `Mole ratio: n(HCl) = 2 × ${nStandard.toPrecision(4)} = ${nHcl.toPrecision(4)} mol`),
         el('li', {}, `Concentration of the HCl: C = n ÷ V, using the titre ${used.titre.toFixed(2)} mL${used.concordant ? ' (the average of two concordant titres)' : ''}: `,
