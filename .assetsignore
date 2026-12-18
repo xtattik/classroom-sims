@@ -27,3 +27,5 @@ chemistry-labs/*.md
 incline-lab/tests/
 # Climate Lab: publish only the page and its model
 climate-lab/tests/
+# Homeostasis Lab: publish only the page and its scripts
+homeostasis-lab/tests/
