@@ -400,3 +400,20 @@ def test_the_volumetric_flask_has_a_zoomed_neck_and_is_stoppered_when_mixed(titr
     assert 'stoppered' in page.locator('svg.volumetric').get_attribute('aria-label')
     d.click('Start the flask again')
     assert 'stoppered' not in page.locator('svg.volumetric').get_attribute('aria-label')
+
+
+def test_the_stage_pictures_draw_and_the_room_light_is_remembered(titration_file, page):
+    begin(page, url_of(titration_file))
+    d = Driver(page)
+    d.make_standard(**CAREFUL)
+    assert page.locator('.glass-stage canvas').count() == 1
+    assert 'An empty burette' in page.locator('.glass-stage').get_attribute('aria-label')
+    d.radio('Rinse the burette with', 'Distilled water')
+    assert 'streaks' in page.locator('.glass-stage').get_attribute('aria-label')
+    page.get_by_role('button', name='Replay the set-up').click()
+    page.get_by_role('button', name='Room light: Dim').click()
+    assert 'light' in page.locator('.glass-stage').get_attribute('class').split()
+    page.reload()
+    assert 'light' in page.locator('.glass-stage').get_attribute('class').split()
+    assert all(k.startswith('virtuallab:titration:') for k in page.evaluate('Object.keys(localStorage)'))
+    assert page.problems == []

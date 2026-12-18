@@ -87,6 +87,9 @@
 
   // stage({ w, h, label, light, className, scene(light) -> <svg>, paint(ctx, frame), moving() -> bool })
   // frame = { t, dt, still, light, stage }: still is true for a reduced-motion, paused or printed frame.
+  // paint may return false to say nothing is moving any more: the animation then stops until .refresh().
+  // With label: null the stage adds no role or label of its own, and the scene keeps its own (an existing
+  // apparatus drawing with its own aria-label, given a canvas on top).
   // Returns the stage element, with:
   //   .set(patch)   change options (light, label, moving...) and redraw as needed
   //   .rescene()    rebuild the SVG scene (when the apparatus changes)
@@ -94,7 +97,7 @@
   function stage(options) {
     const opts = { w: 320, h: 360, label: '', light: false, className: '', moving: () => true, ...options };
     const canvas = el('canvas', { class: 'fx-canvas', 'aria-hidden': 'true' });
-    const root = el('div', { role: 'img', 'aria-label': opts.label }, canvas);
+    const root = opts.label === null ? el('div', {}, canvas) : el('div', { role: 'img', 'aria-label': opts.label }, canvas);
     let scene = null, sceneLight = null, frame = null, last = 0, elapsed = 0, visible = true;
     root.w = opts.w; root.h = opts.h;
 
@@ -108,12 +111,12 @@
       return ctx;
     }
     function paint(dt, still) {
-      opts.paint(ctx2d(), { t: elapsed, dt, still, light: isLight(), stage: root });
+      return opts.paint(ctx2d(), { t: elapsed, dt, still, light: isLight(), stage: root });
     }
     function rescene() {
       const next = opts.scene(isLight());
-      next.setAttribute('class', 'fx-scene');
-      next.setAttribute('aria-hidden', 'true');
+      next.classList.add('fx-scene');
+      if (opts.label !== null) next.setAttribute('aria-hidden', 'true');
       if (scene) scene.replaceWith(next); else root.insertBefore(next, canvas);
       scene = next; sceneLight = isLight();
       root.scene = scene;
@@ -130,17 +133,15 @@
         if (!root.isConnected) { live.delete(root); return; }
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now; elapsed += dt;
-        paint(dt, false);
-        if (visible) frame = requestAnimationFrame(tick);
+        if (paint(dt, false) !== false && visible) frame = requestAnimationFrame(tick);
       };
-      paint(0, false);
-      if (visible) frame = requestAnimationFrame(tick);
+      if (paint(0, false) !== false && visible) frame = requestAnimationFrame(tick);
     }
 
     root.set = patch => {
       const sceneChanged = 'light' in patch && Boolean(patch.light) !== Boolean(opts.light);
       Object.assign(opts, patch);
-      if ('label' in patch) root.setAttribute('aria-label', opts.label);
+      if ('label' in patch && opts.label !== null) root.setAttribute('aria-label', opts.label);
       if (sceneChanged) rescene();
       refresh();
     };

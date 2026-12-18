@@ -1,0 +1,25 @@
+/* The titration lab's stage pictures (src/titration/fx-titration.js, on the shared LabFX stage). */
+.picture-bench { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
+.picture-col { position: sticky; top: 0.5rem; align-self: start; }
+.fx-stage.glass-stage { aspect-ratio: 360 / 260; }
+.fx-stage.standard-stage { aspect-ratio: 360 / 190; }
+.fx-stage.burette-stage { width: 7.5rem; aspect-ratio: 140 / 400; flex: none; }
+.fx-stage.flask-stage { width: 8.5rem; aspect-ratio: 140 / 212; flex: none; }
+.fx-stage.volumetric-stage { width: 18rem; max-width: 100%; aspect-ratio: 290 / 262; flex: none; }
+.fx-stage.burette-stage, .fx-stage.flask-stage, .fx-stage.volumetric-stage { border-radius: 0.5rem; }
+@media (max-width: 40rem) {
+  .picture-bench { grid-template-columns: 1fr; }
+  .picture-col { position: static; }
+  .fx-stage.burette-stage { width: 6rem; }
+  .fx-stage.flask-stage { width: 7rem; }
+}
+/* The shared apparatus drawings (shared/bench.js), recoloured for the dark stage. */
+.fx-stage:not(.light) .apparatus [stroke="#1a1a1a"] { stroke: #b9c8da; }
+.fx-stage:not(.light) .apparatus text[fill="#1a1a1a"] { fill: #d6e1ee; }
+.fx-stage:not(.light) .apparatus [fill="#e8f1f8"] { fill: rgba(190, 215, 240, 0.12); }
+.fx-stage:not(.light) .apparatus [fill="#cfe6f5"] { fill: rgba(110, 170, 255, 0.40); }
+.fx-stage:not(.light) .apparatus [stroke="#0072b2"] { stroke: #56b4e9; }
+.fx-stage:not(.light) .apparatus [fill="#0072b2"] { fill: #56b4e9; }
+.fx-stage:not(.light) .apparatus [stroke="#b3002d"] { stroke: #ff6b86; }
+.fx-stage:not(.light) .apparatus.volumetric g rect[fill="#ffffff"] { fill: #0d1420; }
+.fx-stage:not(.light) .apparatus [fill="#888"] { fill: #8d99aa; }
