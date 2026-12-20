@@ -598,11 +598,24 @@
       <text x="30" y="56" text-anchor="middle" font-size="${group.length > 1 ? 15 : 19}" font-weight="800" fill="#fff">${group}</text></svg>`;
   }
   function startBeyond(level) {
-    S = { kind: 'beyond', level: BEYOND[level] ? level : 'snap', i: 0, score: 0 };
+    S = { kind: 'beyond', level: BEYOND[level] ? level : 'snap', i: 0, score: 0, seen: [] };
     showView('play');
     nextBeyond();
   }
   function beyondLine() { return stepline(`${BEYOND[S.level]} · ${S.i + 1} of ${NB} · right first time: ${S.score}`); }
+  // Deal a round that differs from the ones already played: first try for a cross not
+  // seen yet this set, then for a new question on a seen cross, never the last one again.
+  function fresh(make, crossKey, fullKey) {
+    const seen = S.seen, last = seen[seen.length - 1];
+    const cross = new Set(seen.map(x => x.c)), full = new Set(seen.map(x => x.f));
+    let r = null;
+    const tries = [x => !cross.has(crossKey(x)), x => !full.has(fullKey(x)) && (!last || crossKey(x) !== last.c), x => !last || fullKey(x) !== last.f];
+    for (const ok of tries) { for (let n = 0; n < 120; n++) { const c = make(); if (ok(c)) { r = c; break; } } if (r) break; }
+    r = r || make();
+    seen.push({ c: crossKey(r), f: fullKey(r) });
+    return r;
+  }
+  const pairKey = r => [r.p1, r.p2].sort().join('x');
   function nextBeyond() {
     if (S.i >= NB) return beyondDone();
     S.slip = false;
@@ -685,7 +698,7 @@
       <p class="cap">R = red allele, W = white allele. <b>Neither is dominant</b>, so RW flowers are a blend: pink. This is called <b>incomplete dominance</b>.</p>${extra || ''}`);
   }
   function snapStep() {
-    S.R = M.snapRound();
+    S.R = fresh(() => M.snapRound(), pairKey, r => pairKey(r) + r.colour);
     const R = S.R;
     snapStage();
     card(`${beyondLine()}<h2>Fill in the Punnett square</h2>
@@ -708,7 +721,7 @@
       <p class="cap">One gene, <b>three alleles</b>: I<sup>A</sup> and I<sup>B</sup> are <b>co-dominant</b> (both show in group AB), and i is recessive to both. Group A = I<sup>A</sup>I<sup>A</sup> or I<sup>A</sup>i, group B = I<sup>B</sup>I<sup>B</sup> or I<sup>B</sup>i, group AB = I<sup>A</sup>I<sup>B</sup>, group O = ii.</p>${extra || ''}`);
   }
   function bloodStep() {
-    S.R = M.bloodRound(S.level === 'blood2' ? 2 : 1);
+    S.R = fresh(() => M.bloodRound(S.level === 'blood2' ? 2 : 1), pairKey, r => pairKey(r) + r.group);
     const R = S.R;
     S.known = R.level === 2 ? [false, false] : [true, true];
     bloodStage();
@@ -756,7 +769,7 @@
   }
   function alleleList(set) { const a = [...set].map(x => fmtB(x).replace(/(I<sup>.<\/sup>)(I<sup>.<\/sup>)?/, '$1')); return a.length > 1 ? a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1] : a[0]; }
   function parentStep() {
-    const P = M.parentPuzzle(); S.R = P;
+    const P = fresh(() => M.parentPuzzle(), r => r.mother + r.child, r => r.mother + r.child + r.men.join()); S.R = P;
     stage(`<h4>Who could be the father?</h4>
       <div class="parents"><div class="parent">${drop(P.mother, 'Mother', 90)}<div class="who">Mother: group ${P.mother}</div></div>
       <div class="parent">${drop(P.child, 'Child', 76)}<div class="who">Child: group ${P.child}</div></div></div>
