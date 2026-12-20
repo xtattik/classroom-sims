@@ -313,40 +313,50 @@ ${needle(cx, cy, rT + 18, 0, a0, ang(frac), '#111', 2.6)}
   }
 
   // ── Digital devices ─────────────────────────────────────────────
-  // Seven-segment digits drawn as shapes, so they look right with no special font.
+  // Seven-segment digits drawn as shapes, in the style of a digital clock: tall digits, thick
+  // segments with pointed ends and only a hair of a gap, so every number reads at a glance.
   const SEG = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': '' };
-  function sevenSeg(text, x, y, h, on, off) {
+  function sevenSeg(text, x, y, h, on) {
     // x,y = top-left; returns {svg, width}
-    const w = h * 0.52, t = h * 0.135, gap = h * 0.17;
+    const w = h * 0.56, t = h * 0.15, g = h * 0.022, gap = h * 0.2;
     let out = '', cx = x;
-    const seg = (name, ox) => {
-      const L = ox, R = ox + w, T = y, Mi = y + h / 2, B = y + h;
-      const hz = (yy) => `M${L + t * 0.9},${yy} l${t * 0.5},${-t / 2} h${w - t * 2.8} l${t * 0.5},${t / 2} l${-t * 0.5},${t / 2} h${-(w - t * 2.8)} Z`;
-      const vt = (xx, y0, y1) => `M${xx},${y0 + t * 0.9} l${t / 2},${t * 0.5} v${y1 - y0 - t * 2.8} l${-t / 2},${t * 0.5} l${-t / 2},${-t * 0.5} v${-(y1 - y0 - t * 2.8)} Z`;
-      return { a: hz(T + t / 2), g: hz(Mi), d: hz(B - t / 2), f: vt(L + t / 2, T, Mi), b: vt(R - t / 2, T, Mi), e: vt(L + t / 2, Mi, B), c: vt(R - t / 2, Mi, B) }[name];
+    const hz = (x0, x1, yy) => `M${x0},${yy} L${x0 + t / 2},${yy - t / 2} L${x1 - t / 2},${yy - t / 2} L${x1},${yy} L${x1 - t / 2},${yy + t / 2} L${x0 + t / 2},${yy + t / 2} Z`;
+    const vt = (xx, y0, y1) => `M${xx},${y0} L${xx + t / 2},${y0 + t / 2} L${xx + t / 2},${y1 - t / 2} L${xx},${y1} L${xx - t / 2},${y1 - t / 2} L${xx - t / 2},${y0 + t / 2} Z`;
+    const seg = (name, L) => {
+      const R = L + w, xl = L + t / 2, xr = R - t / 2, yt = y + t / 2, ym = y + h / 2, yb = y + h - t / 2;
+      return {
+        a: hz(xl + g, xr - g, yt), g: hz(xl + g, xr - g, ym), d: hz(xl + g, xr - g, yb),
+        f: vt(xl, yt + g, ym - g), b: vt(xr, yt + g, ym - g), e: vt(xl, ym + g, yb - g), c: vt(xr, ym + g, yb - g)
+      }[name];
     };
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
-      if (ch === '.') { out += `<circle cx="${cx - gap * 0.45}" cy="${y + h - t / 2}" r="${t * 0.62}" fill="${on}"/>`; continue; }
-      if (ch === ':') { out += `<circle cx="${cx + w * 0.2}" cy="${y + h * 0.3}" r="${t * 0.62}" fill="${on}"/><circle cx="${cx + w * 0.2}" cy="${y + h * 0.7}" r="${t * 0.62}" fill="${on}"/>`; cx += w * 0.4 + gap; continue; }
+      // The decimal point gets its own narrow slot, so it never touches the digits beside it.
+      if (ch === '.') { const dp = t * 1.05; out += `<rect x="${cx - gap * 0.45}" y="${y + h - dp}" width="${dp}" height="${dp}" fill="${on}"/>`; cx += dp + gap * 0.25; continue; }
+      if (ch === ':') { out += `<rect x="${cx}" y="${y + h * 0.27}" width="${t}" height="${t}" fill="${on}"/><rect x="${cx}" y="${y + h * 0.63}" width="${t}" height="${t}" fill="${on}"/>`; cx += t + gap; continue; }
       const lit = SEG[ch] !== undefined ? SEG[ch] : '';
-      'abcdefg'.split('').forEach(s => { out += `<path d="${seg(s, cx)}" fill="${lit.includes(s) ? on : off}"/>`; });
+      lit.split('').forEach(sg => { out += `<path d="${seg(sg, cx)}" fill="${on}"/>`; });
       cx += w + gap;
     }
-    return { svg: `<g transform="skewX(-5) translate(${y * Math.tan(5 * Math.PI / 180)},0)">${out}</g>`, width: cx - x - gap };
+    // A slight forward slant, like most real displays.
+    const skew = Math.tan(4 * Math.PI / 180);
+    return { svg: `<g transform="translate(${(y + h) * skew},0) skewX(-4)">${out}</g>`, width: cx - x - gap };
   }
   // An LCD panel showing text right-aligned, with a unit beside it.
   function lcd(x, y, w, h, text, unit, opts) {
     opts = opts || {};
-    const dh = h * 0.62, on = opts.on || '#1f2a1a', off = opts.off || 'rgba(31,42,26,.07)';
-    // Measure width first by drawing at 0.
-    const probe = sevenSeg(text, 0, 0, dh, on, off);
-    const unitW = unit ? 12 + unit.length * h * 0.2 : 8;
-    const tx = x + w - unitW - probe.width - 10;
-    const seg = sevenSeg(text, tx, y + (h - dh) / 2, dh, on, off);
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${opts.bg || '#b8c7a3'}" stroke="#0007" stroke-width="3"/>
-<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h * 0.3}" rx="6" fill="#fff" fill-opacity=".12"/>
-${seg.svg}${unit ? `<text x="${x + w - 10}" y="${y + h * 0.78}" text-anchor="end" font-size="${h * 0.3}" font-weight="700" fill="${on}">${esc(unit)}</text>` : ''}`;
+    const on = opts.on || '#111a10';
+    const unitW = unit ? 10 + unit.length * h * 0.17 : 6;
+    // Digits as tall as fit, but never wider than the panel.
+    let dh = h * 0.74;
+    let probe = sevenSeg(text, 0, 0, dh, on);
+    const room = w - unitW - 24;
+    if (probe.width > room) { dh *= room / probe.width; probe = sevenSeg(text, 0, 0, dh, on); }
+    const tx = x + w - unitW - probe.width - 14;
+    const seg = sevenSeg(text, tx, y + (h - dh) / 2, dh, on);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${opts.bg || '#c3cfb4'}" stroke="#0007" stroke-width="3"/>
+<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h * 0.26}" rx="6" fill="#fff" fill-opacity=".1"/>
+${seg.svg}${unit ? `<text x="${x + w - 9}" y="${y + h - (h - dh) / 2}" text-anchor="end" font-size="${h * 0.26}" font-weight="700" fill="${on}">${esc(unit)}</text>` : ''}`;
   }
   function digital(d) {
     const t = d.text, u = d.unit;
@@ -360,7 +370,7 @@ ${seg.svg}${unit ? `<text x="${x + w - 10}" y="${y + h * 0.78}" text-anchor="end
                : `<ellipse cx="320" cy="282" rx="150" ry="20" fill="url(#metal)"/><rect x="310" y="282" width="20" height="18" fill="#868e96"/>
 <path d="M262,276 L262,156 L378,156 L378,276 Z" fill="#cfe3ff" fill-opacity=".25" stroke="#d8e7ff" stroke-width="3"/>
 <path d="M264,272 L264,218 L376,218 L376,272 Z" fill="#3f8cff" fill-opacity=".45"/>`;
-      s += lcd(200, 312, 240, 54, t, u);
+      s += lcd(186, 306, 268, 64, t, u);
       s += `<rect x="100" y="326" width="70" height="28" rx="6" fill="#495057"/><text x="135" y="345" text-anchor="middle" font-size="13" font-weight="700" fill="#f1f3f5">TARE</text>
 <rect x="470" y="326" width="70" height="28" rx="6" fill="#495057"/><text x="505" y="345" text-anchor="middle" font-size="13" font-weight="700" fill="#f1f3f5">ON/OFF</text>`;
     } else if (d.device === 'thermo') {
