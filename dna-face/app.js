@@ -221,7 +221,7 @@
     const GENS = 6, STEP = 800, FADE = 700;
     const t0 = performance.now();
     function frame(now) {
-      const t = now - t0;
+      const t = Math.max(0, now - t0);   // the first frame time can be a little before t0
       ctx.fillStyle = '#0b1322'; ctx.fillRect(0, 0, W, H);
       const g = Math.min(GENS, Math.floor(t / STEP)), f = Math.min(1, (t - g * STEP) / STEP), e = f * f * (3 - 2 * f);
       const n = 2 ** g, from = layout(Math.max(1, n / 2)), to = layout(n), rFrom = rad(Math.max(1, n / 2)), rTo = rad(n);
