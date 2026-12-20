@@ -29,3 +29,5 @@ incline-lab/tests/
 climate-lab/tests/
 # Homeostasis Lab: publish only the page and its scripts
 homeostasis-lab/tests/
+# Reading Scales Lab: publish only the page and its scripts
+reading-scales/tests/
