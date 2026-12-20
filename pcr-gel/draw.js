@@ -300,15 +300,18 @@
     ctx.fillStyle = 'rgba(60,180,110,.85)'; ctx.beginPath(); ctx.ellipse(x, y, 11, 8, 0, 0, 7); ctx.fill(); noGlow(ctx);
   }
   function fastPanel(ctx, W, H, mv) {
-    // a grid of dots, one per copy, doubling up to 256 then shown as a number
-    const c = Math.min(8, mv.cycle || 0), dots = Math.pow(2, c);
+    // one dot per starting piece's worth of copies: shows how many times the DNA has multiplied (up to 256 dots)
+    const ratio = Math.max(1, mv.ratio || 1), dots = Math.min(256, Math.round(ratio));
     const cols = 32, size = Math.min(12, (W - 60) / cols);
-    for (let i = 0; i < Math.min(256, dots); i++) {
+    for (let i = 0; i < dots; i++) {
       const x = 30 + (i % cols) * size * 1.25, y = 50 + Math.floor(i / cols) * size * 1.25;
       glow(ctx, 'rgba(155,107,224,.8)', 6); ctx.fillStyle = '#b48cff'; ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size * 0.42, 0, 7); ctx.fill(); noGlow(ctx);
     }
     ctx.fillStyle = '#c9d6e6'; ctx.font = '13px system-ui'; ctx.textAlign = 'left';
-    ctx.fillText(mv.cycle <= 8 ? `Starting from one target: ${dots} copies after ${mv.cycle} cycles` : 'One dot per copy would fill the screen thousands of times over.', 30, H - 40);
+    const times = ratio < 1.05 ? 'Almost no new copies: the DNA is not being copied.'
+      : ratio < 256 ? `${Math.round(ratio)} times as much target DNA as at the start (one dot each)`
+      : `${mv.ratioText} times as much target DNA as at the start: far too many dots to draw.`;
+    ctx.fillText(times, 30, H - 40);
     if (mv.copiesText) { ctx.fillStyle = '#7CFC9A'; ctx.font = '700 15px system-ui'; ctx.fillText(mv.copiesText, 30, H - 18); }
   }
 

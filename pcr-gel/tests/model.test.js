@@ -101,4 +101,32 @@ test('case answers: forensic B and C match region 1, only B matches both; patern
   assert.strictEqual(M.couldBeFather('paternity', 'ma'), false);
 });
 
+test('random forensic cases: culprit matches both regions, brother only region 1, other excluded at region 1', () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const c = M.makeCase('forensic', seed);
+    assert.deepStrictEqual(M.matches(c, ['r1']).sort(), [c.culprit, c.brother].sort(), 'seed ' + seed);
+    assert.deepStrictEqual(M.matches(c, ['r1', 'r2']), [c.culprit], 'seed ' + seed);
+    assert(M.spreadOk('r1', c.samples.flatMap(s => s.alleles.r1)) && M.spreadOk('r2', c.samples.flatMap(s => s.alleles.r2)));
+    assert(c.samples[0].copies >= 600 && c.samples[0].copies <= 2000);
+  }
+});
+
+test('random paternity cases: answer is consistent, sometimes neither man', () => {
+  let neither = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const c = M.makeCase('paternity', seed);
+    const fits = ['ma', 'mb'].filter(m => M.couldBeFather(c, m));
+    assert.deepStrictEqual(fits, c.father ? [c.father] : [], 'seed ' + seed);
+    if (!c.father) neither++;
+    assert(M.spreadOk('r1', c.samples.flatMap(s => s.alleles.r1)));
+  }
+  assert(neither > 20 && neither < 120, neither);
+});
+
+test('the same seed always makes the same case; the walkthrough case is fixed', () => {
+  assert.deepStrictEqual(M.makeCase('forensic', 42), M.makeCase('forensic', 42));
+  assert.notDeepStrictEqual(M.makeCase('forensic', 42).samples, M.makeCase('forensic', 43).samples);
+  assert.deepStrictEqual(M.matches(M.walkthroughCase('forensic'), ['r1', 'r2']), ['sb']);
+});
+
 console.log(`\n${passed} tests passed`);

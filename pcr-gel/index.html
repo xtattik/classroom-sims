@@ -31,6 +31,11 @@
   [hidden] { display: none !important; }
   .note { background: #fff6e5; border-left: 4px solid var(--amber); padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
   .info { background: #f2f7ff; border-left: 4px solid #4a85b5; padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .guide { background: #eef8f1; border: 1px solid #b9e0c6; border-left: 5px solid #2b8a3e; padding: 10px 14px; border-radius: 8px; font-size: .95rem; margin: 10px 0; }
+  .guide .gtag { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #2b8a3e; margin-bottom: 4px; }
+  .guide ol, .guide ul { margin: 6px 0; padding-left: 22px; } .guide li { margin: 4px 0; }
+  .guide table { border-collapse: collapse; width: 100%; font-size: .93rem; } .guide td, .guide th { text-align: left; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid #cfe8d6; }
+  .chk { margin: 6px 0; } .chk li.ok::marker { content: '✓  '; color: #2b8a3e; } .chk li.no::marker { content: '✗  '; color: #b3261e; }
   .maths { background: #f6f3ff; border-left: 4px solid #6a3fb5; padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
   details { margin: 8px 0; }
@@ -119,11 +124,15 @@
       <h2>How it works</h2>
       <p style="margin-top:0"><b>PCR</b> (polymerase chain reaction) makes millions of copies of one small region of DNA, so there is enough to see. <b>Gel electrophoresis</b> then sorts the copies by size: an electric current pulls DNA through a jelly, and small pieces move further than big ones. Comparing the bands shows whose DNA matches.</p>
       <p>You will work through four stations: <b>design primers</b>, <b>run the PCR</b>, <b>run the gel</b>, then <b>read the results</b>.</p>
+      <ul class="tight">
+        <li><b>New to PCR? Start with the guided walkthrough.</b> The primers are ready-made, and a box at each station explains every choice and why it matters.</li>
+        <li><b>Do it yourself</b> when you are ready: you design the primers and choose every setting, and each case has new DNA results every time, so you have to read the gel rather than remember the answer.</li>
+      </ul>
       <div class="note"><b>This is a simplified model.</b> Real primers are 18 to 25 bases long (here they are 8), and the cycles and the gel run much faster than in a real lab. Forensic labs today copy short repeats (STRs) in about 20 regions and measure them with a machine (capillary electrophoresis). This model uses longer repeats so a school-style agarose gel can separate them.</div>
     </div>
     <div class="cases">
-      <div class="card case"><div class="tag">Case 1 · forensics</div><h3>Who was at the crime scene?</h3><p>Blood on a broken window and three suspects. Compare their DNA with the crime-scene sample, region by region.</p><div class="row"><button class="btn ghost" data-case="forensic" data-ready="1">Use ready-made primers</button><button class="btn" data-case="forensic">Start</button></div></div>
-      <div class="card case"><div class="tag">Case 2 · paternity</div><h3>Who is the father?</h3><p>A child, the mother and two men. Each person has two bands: one copy of the region from each parent.</p><div class="row"><button class="btn ghost" data-case="paternity" data-ready="1">Use ready-made primers</button><button class="btn" data-case="paternity">Start</button></div></div>
+      <div class="card case"><div class="tag">Case 1 · forensics</div><h3>Who was at the crime scene?</h3><p>Blood on a broken window and three suspects. Compare their DNA with the crime-scene sample, region by region.</p><div class="row"><button class="btn" data-case="forensic" data-guided="1">Guided walkthrough</button><button class="btn ghost" data-case="forensic">Do it yourself</button></div></div>
+      <div class="card case"><div class="tag">Case 2 · paternity</div><h3>Who is the father?</h3><p>A child, the mother and two men. Each person has two bands: one copy of the region from each parent.</p><div class="row"><button class="btn" data-case="paternity" data-guided="1">Guided walkthrough</button><button class="btn ghost" data-case="paternity">Do it yourself</button></div></div>
     </div>
   </section>
 

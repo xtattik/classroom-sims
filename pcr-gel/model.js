@@ -184,15 +184,76 @@
     return { slope, icept, size: d => Math.pow(10, icept + slope * d) };
   }
 
+  // ── Random cases (do-it-yourself mode) ─────────────────────
+  // Same story every time, new numbers: replayable without memorising band positions.
+  function seeded(seed) { let x = (seed >>> 0) % 2147483647 || 1; return () => { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; }; }
+  function pick(rnd, arr) { return arr[Math.floor(rnd() * arr.length)]; }
+  function shuffle(rnd, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const REPEATS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  // every different allele in a region must sit at least 2.2 mm from the others on a standard run
+  function spreadOk(regionId, values) {
+    const p = readyPrimers(regionId), run = 45 / dyeDistance(1);
+    const d = [...new Set(values)].map(n => distance(productSize(REGIONS[regionId], p, n), run)).sort((a, b) => a - b);
+    for (let i = 1; i < d.length; i++) if (d[i] - d[i - 1] < 2.2) return false;
+    return true;
+  }
+  function pair(rnd, avoid) {
+    for (;;) { const a = pick(rnd, REPEATS), b = pick(rnd, REPEATS); if (a !== b && !(avoid || []).some(x => x === a || x === b)) return [a, b]; }
+  }
+  function cloneCase(c) { return JSON.parse(JSON.stringify(c)); }
+  function makeCase(caseId, seed) {
+    const rnd = seeded(seed);
+    const c = cloneCase(CASES[caseId]);
+    c.seed = seed;
+    for (let tries = 0; tries < 500; tries++) {
+      if (caseId === 'forensic') {
+        const [x, y, z] = shuffle(rnd, ['sa', 'sb', 'sc']);   // culprit, culprit's brother, someone else
+        const r1 = pair(rnd), r2 = pair(rnd);
+        const zr1 = [pick(rnd, r1), pick(rnd, REPEATS.filter(n => !r1.includes(n)))];   // shares one allele at most
+        const yr2 = [pick(rnd, r2), pick(rnd, REPEATS.filter(n => !r2.includes(n)))];   // brother differs at region 2
+        const zr2 = pair(rnd);
+        const al = { scene: { r1, r2 }, [x]: { r1, r2 }, [y]: { r1, r2: yr2 }, [z]: { r1: zr1, r2: zr2 }, neg: { r1: [], r2: [] } };
+        if (zr2.slice().sort().join() === r2.slice().sort().join()) continue;
+        const v1 = Object.values(al).flatMap(a => a.r1), v2 = Object.values(al).flatMap(a => a.r2);
+        if (!spreadOk('r1', v1) || !spreadOk('r2', v2)) continue;
+        c.samples.forEach(s => { s.alleles = al[s.id]; });
+        c.samples[0].copies = 600 + Math.round(rnd() * 14) * 100;
+        c.culprit = x; c.brother = y; c.other = z;
+        return c;
+      } else {
+        const mum = pair(rnd), fromMum = pick(rnd, mum);
+        const p = pick(rnd, REPEATS.filter(n => !mum.includes(n)));
+        const neither = rnd() < 0.2;
+        const [f, o] = shuffle(rnd, ['ma', 'mb']);
+        const fa = neither ? pair(rnd, [p]) : [p, pick(rnd, REPEATS.filter(n => n !== p))];
+        const oa = pair(rnd, [p]);
+        const al = { child: { r1: shuffle(rnd, [fromMum, p]) }, mother: { r1: mum }, [f]: { r1: fa }, [o]: { r1: oa }, neg: { r1: [] } };
+        if (!spreadOk('r1', Object.values(al).flatMap(a => a.r1))) continue;
+        c.samples.forEach(s => { s.alleles = al[s.id]; });
+        c.father = neither ? null : f; c.paternal = p;
+        return c;
+      }
+    }
+    throw new Error('could not make a case');
+  }
+  // The fixed walkthrough cases, with their story roles filled in
+  function walkthroughCase(caseId) {
+    const c = cloneCase(CASES[caseId]); c.seed = 0;
+    if (caseId === 'forensic') { c.culprit = 'sb'; c.brother = 'sc'; c.other = 'sa'; }
+    else { c.father = 'mb'; c.paternal = 9; }
+    return c;
+  }
+
   // ── Answers ────────────────────────────────────────────────
+  function caseOf(c) { return typeof c === 'string' ? CASES[c] : c; }
   function allelesMatch(a, b) { return a.length === b.length && a.slice().sort().join() === b.slice().sort().join(); }
-  function matches(caseId, regionIds) {
-    const c = CASES[caseId], scene = c.samples[0];
+  function matches(c, regionIds) {
+    c = caseOf(c); const scene = c.samples[0];
     return c.samples.slice(1).filter(s => s.copies > 0 && regionIds.every(r => allelesMatch(s.alleles[r], scene.alleles[r]))).map(s => s.id);
   }
   // Paternity: the child's allele that did not come from the mother must be one of the man's.
-  function couldBeFather(caseId, manId) {
-    const c = CASES[caseId], get = id => c.samples.find(s => s.id === id).alleles.r1;
+  function couldBeFather(c, manId) {
+    c = caseOf(c); const get = id => c.samples.find(s => s.id === id).alleles.r1;
     const child = get('child'), mum = get('mother'), man = get(manId);
     return child.some((a, i) => mum.includes(a) && man.includes(child[1 - i]));
   }
@@ -200,6 +261,7 @@
   const api = { BASES, PAIR, PRIMER_LEN, FLANK, REGIONS, CASES, LADDER, NMAX, VOLUME, LOAD_FRACTION, GEL_MM, STRAY_BANDS,
     complement, gc, bestAnneal, clampStart, topWindow, primerNeeded, primer5to3, productSize, arrangement, readyPrimers,
     denatureFactor, extendFactor, annealFactor, cycleReport, amplify, ngOf,
-    mobility, distance, dyeDistance, DYE_MOBILITY, brightness, laneBands, ladderBands, fitLadder, matches, couldBeFather };
+    mobility, distance, dyeDistance, DYE_MOBILITY, brightness, laneBands, ladderBands, fitLadder, matches, couldBeFather,
+    makeCase, walkthroughCase, spreadOk, seeded };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PcrModel = api;
 })(this);

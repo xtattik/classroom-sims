@@ -41,6 +41,12 @@
     return { fwd: { ...p.fwd, bases: M.primerNeeded(r, 'fwd', p.fwd.side, p.fwd.start).split('') },
              rev: { ...p.rev, bases: M.primerNeeded(r, 'rev', p.rev.side, p.rev.start).split('') } };
   }
+  function guide(html) { return S.guided ? `<div class="guide"><div class="gtag">Walkthrough</div>${html}</div>` : ''; }
+  function nameOf(id) { return sampleById(id).name; }
+  function bestPair() {
+    const r = region(), p = S.primers;
+    return Math.min(M.bestAnneal(M.topWindow(r, p.fwd.side, p.fwd.start)), M.bestAnneal(M.topWindow(r, p.rev.side, p.rev.start)));
+  }
   function newGel() { return { wells: Array(D.GEL.wells).fill(null), loaded: Array(D.GEL.wells).fill(0), vmin: 0, voltage: 100, leadsOk: null, running: false, stained: false, view: 'room', selected: null, hover: -1, stopped: false }; }
 
   // ── menu and start ───────────────────────────────────────────
@@ -48,10 +54,16 @@
     stopAnim(); S = null;
     $('menuView').hidden = false; $('labView').hidden = true; window.scrollTo(0, 0);
   }
-  function start(caseId, ready) {
+  // opts: { guided, ready, seed }. Guided = fixed walkthrough case with ready-made primers and explanations.
+  // Otherwise a random case (seeded, so a teacher can share it with ?seed=).
+  function start(caseId, opts) {
     stopAnim();
-    const c = M.CASES[caseId];
-    S = { caseId, case: c, regionIdx: 0, regionId: c.regions[0], ready: !!ready,
+    opts = opts || {};
+    const guided = !!opts.guided;
+    const seed = guided ? 0 : (opts.seed || 1 + Math.floor(Math.random() * 99999));
+    const c = guided ? M.walkthroughCase(caseId) : M.makeCase(caseId, seed);
+    const ready = guided || !!opts.ready;
+    S = { caseId, case: c, guided, seed, regionIdx: 0, regionId: c.regions[0], ready,
           primers: { fwd: { side: 'L', start: null, bases: [] }, rev: { side: 'R', start: null, bases: [] } },
           active: 'fwd', hover: null, bad: null,
           settings: { denature: 90, anneal: 66, extend: 64, cycles: 20 },
@@ -73,7 +85,8 @@
     const regionTag = S.case.regions.length > 1 ? ` · ${region().name}` : '';
     $('steps').innerHTML = `<span class="done" style="cursor:pointer" id="toMenu">← Cases</span>` +
       STEPS.map((s, i) => `<span class="${i === idx ? 'now' : (i < idx || S.station === 'final') ? 'done' : ''}">${i + 1}. ${s[1]}</span>`).join('') +
-      `<span class="done">${esc(S.case.title)}${regionTag}</span>`;
+      `<span class="done">${esc(S.case.title)}${regionTag}</span>` +
+      (S.guided ? '<span class="done">Guided walkthrough</span>' : `<span class="done" title="Teachers: add ?case=${S.caseId}&amp;seed=${S.seed} to the address to give a class this same case">Case ${S.seed}</span>`);
     $('toMenu').addEventListener('click', showMenu);
   }
 
@@ -89,6 +102,7 @@
         : `<h2>Design two primers</h2>
           <p style="margin-top:0">${esc(S.case.intro)}</p>
           <p>The purple <b>target</b> is a stretch of DNA where a short sequence repeats. The number of repeats differs between people, so the copied piece is a different length in different people. To copy only this region, you need two <b>primers</b>: short single strands of DNA that stick next to the target and show the polymerase enzyme where to start copying. New DNA is always added in the direction of the green arrow.</p>`}
+        ${primerGuide()}
         ${ready ? '' : `
           <div class="ptabs" id="ptabs"></div>
           <p id="pstep" style="margin:4px 0"></p>
@@ -118,6 +132,21 @@
     }
     $('next').addEventListener('click', () => go('pcr'));
     updatePrimerUI();
+  }
+  function primerGuide() {
+    if (!S.guided) return '';
+    const r = region(), p = S.primers;
+    const f = M.topWindow(r, p.fwd.side, p.fwd.start), rv = M.topWindow(r, p.rev.side, p.rev.start);
+    const f53 = M.primer5to3(r, 'fwd', p.fwd.side, p.fwd.start), r53 = M.primer5to3(r, 'rev', p.rev.side, p.rev.start);
+    const gcN = s => s.split('').filter(b => b === 'G' || b === 'C').length;
+    return guide(`<b>Why these primers?</b> A lab would order them as forward <span class="mono">5′-${f53}-3′</span> and reverse <span class="mono">5′-${r53}-3′</span>.
+      <ol>
+        <li><b>They sit on either side of the target.</b> The polymerase only copies DNA that lies between the two primers, so the copied piece always includes the repeat. Its length then depends on how many repeats each person has.</li>
+        <li><b>They point towards each other.</b> New DNA is only added in the direction of each green arrow (onto the primer's 3′ end). Copying from the forward primer runs right, across the target, and copying from the reverse primer runs left. If either pointed away, the target would never be copied.</li>
+        <li><b>Each one pairs with one strand.</b> The forward primer pairs with the bottom strand and the reverse primer with the top strand, using A–T and C–G. A primer only sticks where its bases match.</li>
+        <li><b>Half their bases are G or C</b> (${gcN(f)} of 8 and ${gcN(rv)} of 8). A G–C pair has three hydrogen bonds and an A–T pair has two, so G and C make a primer hold on more tightly. These two both hold best at about ${M.bestAnneal(f)} °C, so one anneal temperature suits both. Remember this number for the next station.</li>
+        <li><b>Real primers are 18 to 25 bases long</b> so they match only one place in the 3 billion base pairs of human DNA. Here they are 8 bases so they fit on the screen.</li>
+      </ol>`);
   }
   function drawStrip() {
     if (!$('strip')) return;
@@ -212,6 +241,12 @@
           <li><b>Anneal:</b> cool so the primers can stick (by base pairing) to the single strands. Too hot and they cannot stay stuck; too cool and they also stick where the match is only partly right.</li>
           <li><b>Extend:</b> Taq polymerase adds nucleotides to the end of each primer, building a new strand. Taq works fastest at the temperature of its hot spring.</li>
         </ul>
+        ${pcrGuide()}
+        ${S.guided ? '' : `<details><summary>Stuck? Hints about the temperatures</summary><ul class="tight">
+          <li>The strands come apart properly above about 94 °C.</li>
+          <li>The anneal step should be a few degrees below the temperature your primers hold best at (switch on <i>Numbers</i> at the primer station to see it).</li>
+          <li>Taq comes from <i>Thermus aquaticus</i>, a bacterium in hot springs at about 70 °C.</li>
+          <li>Each cycle can double the copies. A tiny trace of DNA needs more doublings before there is enough to see.</li></ul></details>`}
         <div class="sliders">
           ${sl('denature', 'Denature', 80, 100, 'Separates the strands')}
           ${sl('anneal', 'Anneal', 40, 75, 'Primers stick')}
@@ -224,12 +259,14 @@
           <div class="readout" data-layer="numbers"><div class="k">DNA made (ng per µL)</div><div class="v" id="roConc">0</div><div class="conc"><div id="concBar"></div></div></div>
         </div>
         <div class="actions">
+          ${S.guided ? '<button class="btn ghost" id="checkSet">Check my settings</button>' : ''}
           <button class="btn" id="run">▶ Start PCR</button>
           <button class="btn ghost" id="skip" hidden>Skip to the end</button>
           <button class="btn" id="next" hidden>Next: run the gel →</button>
           <button class="btn ghost" id="back">← Primers</button>
         </div>
         <div id="fb" class="feedback" hidden></div>
+        <div id="setCheck"></div>
         <div data-layer="graph" class="mt"><h3>Copies after each cycle</h3><canvas id="amp" style="width:100%;max-width:620px;display:block"></canvas>
           <p class="muted" style="font-size:.88rem">The scale goes up in powers of ten. A straight rising line means the copies double every cycle; the curve flattens once the primers and nucleotides start to run out.</p>
           <h3>Temperature during two cycles</h3><canvas id="tgraph" style="width:100%;max-width:620px;display:block"></canvas></div>
@@ -242,10 +279,38 @@
     }));
     $('tube').addEventListener('change', e => { S.tube = e.target.value; drawPcrStill(); });
     $('run').addEventListener('click', runPcr);
+    if ($('checkSet')) $('checkSet').addEventListener('click', showSettingCheck);
     $('skip').addEventListener('click', () => { if (S.anim) S.anim.skip = true; });
     $('next').addEventListener('click', () => go('gel'));
     $('back').addEventListener('click', () => go('primers'));
     drawPcrStill();
+  }
+  function pcrGuide() {
+    if (!S.guided) return '';
+    const best = bestPair(), trace = S.caseId === 'forensic';
+    return guide(`<b>Suggested settings, and why</b>. Set the sliders yourself, then use <i>Check my settings</i> before you start.
+      <table>
+        <tr><th>Denature</th><td><b>94–96 °C</b></td><td>Heat breaks the hydrogen bonds between the base pairs, so the two strands come apart and each can be copied. Below about 90 °C many strands stay stuck together.</td></tr>
+        <tr><th>Anneal</th><td><b>about ${best - 5}–${best - 1} °C</b></td><td>Your primers hold best at about ${best} °C, so cool to a few degrees below that. Too hot (above about ${best + 3} °C) and the primers cannot stay stuck, so nothing is copied. Too cool (below about ${best - 8} °C) and they also stick where the match is only partly right, which copies the wrong pieces and adds extra bands.</td></tr>
+        <tr><th>Extend</th><td><b>72 °C</b></td><td>Taq polymerase comes from <i>Thermus aquaticus</i>, a bacterium that lives in hot springs. It works fastest at about 72 °C, and it survives the 95 °C steps that would destroy most enzymes. Far from 72 °C it builds new strands slowly.</td></tr>
+        <tr><th>Cycles</th><td><b>28–32</b></td><td>Each cycle doubles the copies: 30 cycles turns one piece into about a billion (2³⁰). ${trace ? 'The crime-scene drop starts with much less DNA than the cheek swabs, so it needs a few extra cycles to catch up (each 3 cycles is about 8 times more).' : 'A cheek swab gives plenty of DNA, but it still needs about 25 cycles before a band can be seen.'} More than about 35 cycles lets copying errors build up.</td></tr>
+      </table>`);
+  }
+  // Each setting against what its step needs. Used by the walkthrough check.
+  function settingProblems() {
+    const s = S.settings, best = bestPair(), out = [];
+    out.push(s.denature >= 94 && s.denature <= 98 ? [true, `Denature ${s.denature} °C: hot enough to separate the strands.`] : [false, s.denature < 94 ? `Denature ${s.denature} °C: too cool. Many strands stay stuck together, so they can't be copied.` : `Denature ${s.denature} °C: hotter than needed. Even Taq slowly wears out this hot.`]);
+    out.push(s.anneal > best + 2 ? [false, `Anneal ${s.anneal} °C: too hot for your primers (best about ${best} °C). They won't stay stuck, so little or nothing gets copied.`]
+      : s.anneal < best - 8 ? [false, `Anneal ${s.anneal} °C: too cool. Primers will also stick where the match is only partly right, giving extra bands.`]
+      : [true, `Anneal ${s.anneal} °C: cool enough for the primers to stick, but not so cool they stick in the wrong places.`]);
+    out.push(Math.abs(s.extend - 72) <= 3 ? [true, `Extend ${s.extend} °C: right for Taq polymerase.`] : [false, `Extend ${s.extend} °C: Taq works best at about 72 °C. At this temperature it builds new strands slowly.`]);
+    out.push(s.cycles < 27 ? [false, `${s.cycles} cycles: probably too few for every band to show, especially ${S.caseId === 'forensic' ? 'the small crime-scene sample' : 'any faint sample'}.`]
+      : s.cycles > 35 ? [false, `${s.cycles} cycles: more than needed. Copying errors build up once the primers run low.`] : [true, `${s.cycles} cycles: enough doublings for clear bands.`]);
+    return out;
+  }
+  function showSettingCheck() {
+    const list = settingProblems();
+    $('setCheck').innerHTML = `<div class="guide"><div class="gtag">Settings check</div><ul class="chk">${list.map(([ok, t]) => `<li class="${ok ? 'ok' : 'no'}">${esc(t)}</li>`).join('')}</ul>${list.every(x => x[0]) ? '<b>All good. Start the PCR.</b>' : (S.pcr ? 'Change the settings marked ✗, then run the PCR again.' : 'You can still run it to see what happens, then come back and fix it.')}</div>`;
   }
   function computePcr() {
     const results = {};
@@ -261,7 +326,8 @@
     const res = data ? data.results[S.tube] : null;
     const copies = res ? res.history[at] : 0;
     D.molecules($('mol'), { phase, p, cycle: Math.max(1, c), rep: M.cycleReport(region(), primersSnapshot(), S.settings), primers: primersSnapshot(), labels: show,
-      copiesText: res ? `${sampleById(S.tube).name}: ${fmtCopies(copies)} copies` : '' });
+      copiesText: res ? `${sampleById(S.tube).name}: ${fmtCopies(copies)} copies` : '',
+      ratio: res && res.history[0] > 0 ? copies / res.history[0] : 1, ratioText: res && res.history[0] > 0 ? fmtCopies(copies / res.history[0]) : '' });
     $('roCycle').textContent = c;
     $('roCopies').textContent = res ? fmtCopies(copies) : '–';
     const conc = res && res.total > 0 ? res.ngPerUl * copies / res.total : 0;
@@ -311,7 +377,10 @@
       stopAnim(); S.pcr = data; S.anim = null;
       drawPcrFrame(n, 'fast', 1, 4, 'hold', data, 0);
       $('run').disabled = false; $('run').textContent = '↻ Run again'; $('skip').hidden = true; $('next').hidden = false;
-      feedback(`PCR finished: ${n} cycles. The tubes are ready for the gel.`, true);
+      const weak = samples().filter(s => s.copies > 0 && Math.max(0, ...M.laneBands(data.results[s.id]).filter(b => !b.stray).map(b => M.brightness(b.ng))) < 0.1);
+      if (weak.length) feedback(`PCR finished, but ${weak.length === samples().filter(s => s.copies > 0).length ? 'none of the tubes' : 'some tubes (' + weak.map(s => s.name).join(', ') + ')'} made enough copies to see on a gel. Pick a tube in the drop-down to compare copies. ${S.guided ? 'Use <i>Check my settings</i> to find out why.' : 'Think about which step is not working: check each temperature against what that step needs (see the hints above), and the number of cycles.'}`, false);
+      else feedback(`PCR finished: ${n} cycles. Every tube has made enough copies for the gel.${S.guided && S.caseId === 'forensic' ? ' Use the drop-down to compare the crime-scene tube with a suspect\'s: it started with less DNA, so it has fewer copies.' : ''}`, true);
+      if (S.guided) showSettingCheck();
     };
     raf = requestAnimationFrame(frame);
   }
@@ -325,6 +394,12 @@
         <div class="stage"><canvas id="gel" class="gelcanvas"></canvas><div class="stagecap" id="gelCap"></div></div>
         <div class="card">
           <h2>Run the gel</h2>
+          ${guide(`<b>What to do, and why</b><ol>
+            <li><b>Load the ladder in the first well</b>, then one sample per well, with the negative control last. The ladder is a mix of DNA pieces of known sizes to measure against. The negative control has no DNA, so its lane should stay empty; a band there would mean something was contaminated.</li>
+            <li><b>Black (−) lead at the wells end.</b> DNA has a negative charge (from the phosphate groups in its backbone), so it moves towards the positive electrode. With the red (+) lead at the far end, the DNA runs down the gel. Labs remember it as "run to red".</li>
+            <li><b>100 V</b> is a good choice. A higher voltage is faster but heats the gel and makes bands fuzzy.</li>
+            <li><b>Stop when the blue dye is about three-quarters of the way down</b> (about 45 mm on the ruler you get with <i>Numbers</i>). Too short and the bands are bunched near the wells; too long and the smallest pieces run off the end.</li>
+            <li><b>Stain, then look under blue light.</b> DNA is colourless. The stain sticks to DNA and glows under blue light, so the bands appear.</li></ol>`)}
           <h3>1. Load the wells</h3>
           <p style="margin-top:0">Pick a tube, then click a well. The sample has a blue loading dye in it so you can see it go in. The <b>ladder</b> is a mix of DNA pieces of known sizes.</p>
           <div class="rack" id="rack">${rack.map(s => `<button data-id="${s.id}" aria-pressed="${g.selected === s.id}"><span class="cap" style="background:${capOf(s.id)}"></span>${esc(s.name)}</button>`).join('')}</div>
@@ -428,29 +503,35 @@
 
   // ── 4. Results ─────────────────────────────────────────────
   function questionsFor() {
-    const c = S.caseId, ri = S.regionIdx;
-    if (c === 'forensic' && ri === 0) return {
+    const c = S.case, ri = S.regionIdx, nm = nameOf;
+    const scene = c.samples[0];
+    if (S.caseId === 'forensic' && ri === 0) return {
       id: 'f1', q: 'Compare the crime-scene lane with each suspect\'s lane. What does Region 1 show?',
-      opts: [['sa', 'Only Suspect A matches the crime scene'], ['sb', 'Only Suspect B matches'], ['sc', 'Only Suspect C matches'], ['bc', 'Suspects B and C both match, so Region 1 cannot tell them apart'], ['none', 'Nobody matches']],
-      right: 'bc',
-      why: 'Suspect A\'s bands sit at different positions from the crime-scene bands, so A\'s DNA did not come from the scene. Suspects B and C both have the same two bands as the scene. Many people share the same pair of sizes in one region, so one region is not enough. The lab tests another region.',
-      sizeOf: 'scene', sizeWhich: 'lower', sizeText: 'the crime-scene sample\'s <b>lower</b> band (the smaller piece)',
+      opts: [['sa', 'Only Suspect A matches the crime scene'], ['sb', 'Only Suspect B matches'], ['sc', 'Only Suspect C matches'], ['two', 'Two suspects match, so Region 1 cannot tell them apart'], ['none', 'Nobody matches']],
+      right: 'two',
+      why: `${nm(c.other)}'s bands do not all line up with the crime-scene bands, so ${nm(c.other)}'s DNA did not come from the scene. ${nm(c.culprit)} and ${nm(c.brother)} both have the same two bands as the scene. Many people share the same pair of sizes in one region, so one region is not enough. The lab tests another region.`,
+      sizeOf: 'scene', sizeN: Math.min(...scene.alleles.r1), sizeText: 'the crime-scene sample\'s <b>lower</b> band (the smaller piece)',
       next: ['Next: test Region 2 →', () => nextRegion()],
     };
-    if (c === 'forensic') return {
-      id: 'f2', q: 'Using Region 1 and Region 2 together, whose DNA matches the crime-scene sample?',
-      opts: [['sa', 'Suspect A'], ['sb', 'Suspect B'], ['sc', 'Suspect C'], ['bc', 'Both B and C'], ['none', 'Nobody']],
-      right: 'sb',
-      why: 'In Region 2, Suspect B still matches both crime-scene bands. Suspect C shares only the upper band; C\'s other band is a bigger piece, so C is excluded. Only Suspect B matches in both regions.',
-      sizeOf: 'sc', sizeWhich: 'lower', sizeText: 'Suspect C\'s <b>lower</b> band in Region 2',
-      next: ['Finish: how sure can we be? →', () => go('final')],
-    };
+    if (S.caseId === 'forensic') {
+      const odd = c.samples.find(s => s.id === c.brother).alleles.r2.find(n => !scene.alleles.r2.includes(n));
+      return {
+        id: 'f2', q: 'Using Region 1 and Region 2 together, whose DNA matches the crime-scene sample?',
+        opts: [['sa', 'Suspect A'], ['sb', 'Suspect B'], ['sc', 'Suspect C'], ['two', 'Two of them'], ['none', 'Nobody']],
+        right: c.culprit,
+        why: `In Region 2, ${nm(c.culprit)} still matches both crime-scene bands. ${nm(c.brother)} shares only one band; the other is a different size, so ${nm(c.brother)} is excluded. Only ${nm(c.culprit)} matches in both regions.`,
+        sizeOf: c.brother, sizeN: odd, sizeText: `${esc(nm(c.brother))}'s band in Region 2 that does <b>not</b> match the crime scene`,
+        next: ['Finish: how sure can we be? →', () => go('final')],
+      };
+    }
+    const other = c.father === 'ma' ? 'mb' : 'ma';
     return {
       id: 'p1', q: 'Which man could be the child\'s biological father?',
       opts: [['ma', 'Man A'], ['mb', 'Man B'], ['both', 'Either man'], ['neither', 'Neither man']],
-      right: 'mb',
-      why: 'The child has two bands, one from each parent. The lower band matches one of the mother\'s bands, so it came from her. The upper band must have come from the father. Man B has a band at exactly that position. Man A has neither of the child\'s bands, so he is excluded.',
-      sizeOf: 'child', sizeWhich: 'upper', sizeText: 'the child\'s <b>upper</b> band (the one from the father)',
+      right: c.father || 'neither',
+      why: 'The child has two bands, one from each parent. One of them lines up with a band of the mother\'s, so it came from her. The other band must have come from the biological father. ' +
+        (c.father ? `${nm(c.father)} has a band at exactly that position. ${nm(other)} does not, so he is excluded.` : 'Neither man has a band at that position, so neither of them can be the biological father.'),
+      sizeOf: 'child', sizeN: c.paternal, sizeText: 'the child\'s band that came from the <b>father</b> (the one that is not the mother\'s)',
       next: ['Finish: how sure can we be? →', () => go('final')],
     };
   }
@@ -494,6 +575,12 @@
         <div class="stage"><canvas id="gel"></canvas><div class="stagecap">Your stained gel. Each lane is one well.</div></div>
         <div class="card">
           <h2>Read the results</h2>
+          ${guide(`<b>How to read a gel.</b><ul>
+            <li>Each lane is one sample. Each glowing band is millions of copies of one size of DNA. Smaller pieces slip through the gel faster, so they are further from the wells.</li>
+            <li>Everyone has two copies of each region, one from each parent, so most people show two bands. One band means both copies are the same size.</li>
+            <li>Two samples match only when <i>every</i> band lines up at the same height. One different band is enough to rule a person out.</li>
+            <li>Check the controls: the ladder gives known sizes, and the negative control lane should be empty.${S.caseId === 'paternity' ? '' : ''}</li>
+            ${S.caseId === 'paternity' ? '<li>For a family: each of the child\'s bands must be found in one parent. Find the band that came from the mother first; the other one came from the father.</li>' : ''}</ul>`)}
           <p style="margin-top:0"><b>${esc(Q.q)}</b></p>
           <div class="choices" id="choices">${Q.opts.map(([v, t]) => `<label><input type="radio" name="q" value="${v}" ${prev.choice === v ? 'checked' : ''}> <span>${esc(t)}</span></label>`).join('')}</div>
           <div class="actions" style="margin-top:4px"><button class="btn" id="check">Check my answer</button></div>
@@ -507,7 +594,7 @@
           <div data-layer="graph" class="mt"><h3>Ladder size chart</h3><canvas id="curve" style="width:100%;display:block"></canvas>
             <p class="muted" style="font-size:.88rem">Dots: the ladder bands on your gel. The red line marks where the band you are measuring stopped. Read across from where it meets the dashed line.</p></div>
           <div class="maths" data-layer="maths"><b>Why a log scale?</b> The distance a piece moves falls roughly in a straight line with the <i>logarithm</i> of its size: log₁₀(size) ≈ a − b × distance. So a piece 10 times bigger does not move 10 times less; it moves a fixed amount less. That is why the ladder bands bunch up near the wells.</div>
-          ${serious.length ? `<details id="diag" class="mt"><summary>My gel doesn't look right: help me check it</summary><ul class="tight">${problems.map(p => `<li>${esc(p[0])} <button class="linkbtn" data-fix="${p[1]}">Fix at the ${p[1] === 'primers' ? 'primers' : p[1] === 'pcr' ? 'PCR' : 'gel'} station</button></li>`).join('')}</ul></details>`
+          ${serious.length ? `<details id="diag" class="mt" open><summary>My gel doesn't look right: help me check it</summary><ul class="tight">${problems.map(p => `<li>${esc(p[0])} <button class="linkbtn" data-fix="${p[1]}">Fix at the ${p[1] === 'primers' ? 'primers' : p[1] === 'pcr' ? 'PCR' : 'gel'} station</button></li>`).join('')}</ul></details>`
             : problems.length ? `<div class="info">${esc(problems[0][0])}</div>` : ''}
           <div class="actions"><button class="btn" id="next" ${prev.checked ? '' : 'hidden'}>${esc(Q.next[0])}</button><button class="btn ghost" id="back">← Gel</button></div>
         </div>
@@ -530,9 +617,8 @@
   }
   function targetBand(Q) {
     if (!S.pcr) return null;
-    const bands = M.laneBands(S.pcr.results[Q.sizeOf]).filter(b => !b.stray).sort((a, b) => a.bp - b.bp);
-    if (!bands.length) return null;
-    return Q.sizeWhich === 'lower' ? bands[0] : bands[bands.length - 1];
+    const bp = M.productSize(region(), S.pcr.primers, Q.sizeN);
+    return M.laneBands(S.pcr.results[Q.sizeOf]).find(b => !b.stray && b.bp === bp) || null;
   }
   function checkSize(Q) {
     const b = targetBand(Q), v = +$('size').value, out = $('sizeFb');
@@ -559,7 +645,7 @@
     const f = S.caseId === 'forensic';
     $('station').innerHTML = `<div class="card" style="max-width:900px">
       <h2>${f ? 'Case closed? How sure can we be?' : 'How sure can we be?'}</h2>
-      ${f ? `<p style="margin-top:0"><b>A twist:</b> Suspects B and C are brothers. Brothers and sisters get their DNA from the same two parents, so they often share bands. That is why Region 1 could not tell them apart.</p>
+      ${f ? `<p style="margin-top:0"><b>A twist:</b> ${esc(nameOf(S.case.culprit))} and ${esc(nameOf(S.case.brother))} are brothers. Brothers and sisters get their DNA from the same two parents, so they often share bands. That is why Region 1 could not tell them apart.</p>
         <ul class="tight">
           <li>Real forensic labs test about 20 regions at once. The chance that two unrelated people match in all of them is tiny (usually less than one in a billion), but relatives match more often.</li>
           <li>A match shows the person's DNA was there. It does not show <i>when</i> or <i>how</i> it got there: DNA can be carried on objects or other people.</li>
@@ -583,14 +669,16 @@
           <li>The same techniques diagnose inherited diseases. How is a diagnostic test different from a paternity test?</li>
         </ul>`}
       <div class="note">Remember: this was a simplified model. Real primers are longer, real cycles take minutes, and forensic labs use short repeats measured by capillary electrophoresis rather than a gel.</div>
-      <div class="actions"><button class="btn" id="other">Try the ${f ? 'paternity' : 'forensic'} case</button><button class="btn ghost" id="menu">← All cases</button></div>
+      ${S.guided ? '<div class="info"><b>Ready for more?</b> Try <i>Do it yourself</i>: you design the primers, and every case has new results.</div>' : ''}
+      <div class="actions">${S.guided ? '' : `<button class="btn" id="again">New ${f ? 'crime scene' : 'family'} (new results)</button>`}<button class="btn${S.guided ? '' : ' ghost'}" id="other">Try the ${f ? 'paternity' : 'forensic'} case</button><button class="btn ghost" id="menu">← All cases</button></div>
     </div>`;
-    $('other').addEventListener('click', () => start(f ? 'paternity' : 'forensic', S.ready));
+    $('other').addEventListener('click', () => start(f ? 'paternity' : 'forensic', { guided: S.guided }));
     $('menu').addEventListener('click', showMenu);
+    if ($('again')) $('again').addEventListener('click', () => start(S.caseId, { ready: S.ready }));
   }
 
   // ── wiring ─────────────────────────────────────────────────
-  document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => start(b.dataset.case, !!b.dataset.ready)));
+  document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => start(b.dataset.case, { guided: !!b.dataset.guided })));
   document.addEventListener('keydown', e => {
     if (!S || S.station !== 'primers' || S.ready || S.regionIdx > 0) return;
     if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
@@ -607,7 +695,7 @@
   });
   window.addEventListener('resize', () => { if (S && S.station === 'pcr' && !raf) drawPcrStill(); });
 
-  // teacher links: ?case=forensic|paternity, add &ready to skip primer design
+  // teacher links: ?case=forensic|paternity, then &guided (walkthrough), &seed=1234 (a set random case), &ready (skip primer design)
   const q = new URLSearchParams(location.search);
-  if (M.CASES[q.get('case')]) start(q.get('case'), q.has('ready'));
+  if (M.CASES[q.get('case')]) start(q.get('case'), { guided: q.has('guided'), ready: q.has('ready'), seed: parseInt(q.get('seed'), 10) || 0 });
 })();
