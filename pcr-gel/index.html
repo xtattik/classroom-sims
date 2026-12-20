@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCR and Gel Lab: copy DNA and compare profiles</title>
+<meta name="description" content="PCR and Gel Lab: design primers, run the PCR cycles while the copies double, load and run an agarose gel, then compare bands against a ladder to solve a forensic or paternity case. Stage 6 Biology (a simplified model).">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<style>
+  :root { --teal:#1f5f74; --teal-dark:#15475a; --teal-soft:#e4f1f5; --ink:#1e2a30; --muted:#5c6b73; --line:#d6e2e7; --bg:#f3f7f8;
+          --good:#2b8a3e; --good-soft:#e6f4ea; --bad:#b3261e; --bad-soft:#fdecea; --amber:#e8a33d; --stage:#0b1322; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--teal); color: #fff; padding: 14px 20px 12px; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 0; opacity: .92; }
+  main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 30px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--teal); }
+  h3 { margin: 12px 0 6px; font-size: 1rem; }
+  .muted { color: var(--muted); }
+  .btn { border: 1px solid var(--teal); background: var(--teal); color: #fff; border-radius: 9px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--teal-dark); }
+  .btn.ghost { background: #fff; color: var(--teal); }
+  .btn.ghost:hover { background: var(--teal-soft); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.small { padding: 5px 11px; font-size: .9rem; }
+  .linkbtn { background: none; border: 0; color: var(--teal); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+  [hidden] { display: none !important; }
+  .note { background: #fff6e5; border-left: 4px solid var(--amber); padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .info { background: #f2f7ff; border-left: 4px solid #4a85b5; padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .maths { background: #f6f3ff; border-left: 4px solid #6a3fb5; padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  details { margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+
+  /* menu */
+  .cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+  .case { display: flex; flex-direction: column; gap: 6px; }
+  .case .tag { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .case h3 { margin: 0; font-size: 1.15rem; }
+  .case p { margin: 0; flex: 1; font-size: .93rem; color: var(--muted); }
+  .case .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+  /* steps bar */
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .steps span { padding: 5px 12px; border-radius: 999px; background: #e3ebee; color: var(--muted); font-size: .85rem; font-weight: 700; }
+  .steps span.now { background: var(--teal); color: #fff; }
+  .steps span.done { background: var(--teal-soft); color: var(--teal); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .stage { background: var(--stage); border-radius: 12px; overflow: hidden; }
+  .stage svg, .stage canvas { display: block; width: 100%; height: auto; }
+  .stagecap { color: #c9d6e6; font-size: .84rem; padding: 7px 12px; background: #0f1a2e; }
+  .twocol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .gelgrid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 900px) { .twocol, .gelgrid { grid-template-columns: minmax(0, 1fr); } }
+  .mt { margin-top: 12px; }
+  #strip { overflow-x: auto; }
+  @media (max-width: 760px) { #strip svg { min-width: 960px; } }
+
+  /* primer building */
+  .ptabs { display: flex; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
+  .ptabs button { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  .ptabs button[aria-pressed="true"] { border-color: #c79a2a; background: #fff6e0; }
+  .ptabs button .ok { color: var(--good); }
+  .bases { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  .bases button { width: 54px; height: 46px; border-radius: 10px; border: 2px solid #0002; font: inherit; font-size: 1.25rem; font-weight: 800; cursor: pointer; color: #fff; }
+  .feedback { border-radius: 10px; padding: 9px 12px; margin: 8px 0; font-size: .95rem; line-height: 1.4; }
+  .feedback.good { background: var(--good-soft); color: #1e5e2b; }
+  .feedback.bad { background: var(--bad-soft); color: #7d1a14; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .mono { font-family: ui-monospace, Consolas, monospace; letter-spacing: .08em; }
+
+  /* PCR controls */
+  .sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 18px; margin: 8px 0; }
+  .sl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .93rem; }
+  .sl label output { font-variant-numeric: tabular-nums; color: var(--teal); }
+  .sl input[type=range] { width: 100%; accent-color: var(--teal); }
+  .sl .hint { font-size: .82rem; color: var(--muted); }
+  .readouts { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .readout { background: #0f1a2e; color: #e8eef7; border-radius: 10px; padding: 8px 12px; min-width: 150px; }
+  .readout .k { font-size: .8rem; letter-spacing: .02em; color: #8fa3c2; }
+  .readout .v { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #7CFC9A; }
+  .conc { height: 10px; background: #1d2b44; border-radius: 5px; overflow: hidden; margin-top: 5px; }
+  .conc div { height: 100%; background: linear-gradient(90deg, #3aa86b, #7CFC9A); width: 0; }
+  select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); }
+
+  /* gel controls */
+  .rack { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .rack button { display: flex; align-items: center; gap: 7px; border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .rack button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); font-weight: 700; }
+  .cap { width: 14px; height: 14px; border-radius: 4px; border: 1px solid #0003; display: inline-block; }
+  .wells { font-size: .88rem; color: var(--muted); }
+  .gelcanvas { cursor: pointer; }
+
+  /* results */
+  .choices { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .choices label { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; background: #fff; }
+  .choices label.right { border-color: var(--good); background: var(--good-soft); }
+  .choices label.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  input[type=number] { font: inherit; width: 110px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  ul.tight { margin: 6px 0; padding-left: 20px; } ul.tight li { margin: 3px 0; }
+  @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+  @media print { header { background: #fff; color: #000; } .btn, .layers { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 PCR and Gel Lab</h1>
+  <p>Copy a piece of DNA billions of times, then sort the copies by size to compare people's DNA.</p>
+</header>
+<main>
+  <section id="menuView">
+    <div class="card" style="max-width:900px">
+      <h2>How it works</h2>
+      <p style="margin-top:0"><b>PCR</b> (polymerase chain reaction) makes millions of copies of one small region of DNA, so there is enough to see. <b>Gel electrophoresis</b> then sorts the copies by size: an electric current pulls DNA through a jelly, and small pieces move further than big ones. Comparing the bands shows whose DNA matches.</p>
+      <p>You will work through four stations: <b>design primers</b>, <b>run the PCR</b>, <b>run the gel</b>, then <b>read the results</b>.</p>
+      <div class="note"><b>This is a simplified model.</b> Real primers are 18 to 25 bases long (here they are 8), and the cycles and the gel run much faster than in a real lab. Forensic labs today copy short repeats (STRs) in about 20 regions and measure them with a machine (capillary electrophoresis). This model uses longer repeats so a school-style agarose gel can separate them.</div>
+    </div>
+    <div class="cases">
+      <div class="card case"><div class="tag">Case 1 · forensics</div><h3>Who was at the crime scene?</h3><p>Blood on a broken window and three suspects. Compare their DNA with the crime-scene sample, region by region.</p><div class="row"><button class="btn ghost" data-case="forensic" data-ready="1">Use ready-made primers</button><button class="btn" data-case="forensic">Start</button></div></div>
+      <div class="card case"><div class="tag">Case 2 · paternity</div><h3>Who is the father?</h3><p>A child, the mother and two men. Each person has two bands: one copy of the region from each parent.</p><div class="row"><button class="btn ghost" data-case="paternity" data-ready="1">Use ready-made primers</button><button class="btn" data-case="paternity">Start</button></div></div>
+    </div>
+  </section>
+
+  <section id="labView" hidden>
+    <div class="topbar">
+      <div class="steps" id="steps"></div>
+      <div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Graphs,maths:Maths" data-on="labels"></div>
+    </div>
+    <div id="station"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
