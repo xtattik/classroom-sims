@@ -268,7 +268,7 @@
         <div id="fb" class="feedback" hidden></div>
         <div id="setCheck"></div>
         <div data-layer="graph" class="mt"><h3>Copies after each cycle</h3><canvas id="amp" style="width:100%;max-width:620px;display:block"></canvas>
-          <p class="muted" style="font-size:.88rem">The scale goes up in powers of ten. A straight rising line means the copies double every cycle; the curve flattens once the primers and nucleotides start to run out.</p>
+          <p class="muted" style="font-size:.88rem">The coloured line is the tube picked in the drop-down above; the grey lines are the other tubes. The scale goes up in powers of ten. A straight rising line means the copies double every cycle; the curve flattens once the primers and nucleotides start to run out.</p>
           <h3>Temperature during two cycles</h3><canvas id="tgraph" style="width:100%;max-width:620px;display:block"></canvas></div>
         <div class="maths" data-layer="maths"><b>Doubling:</b> if every copy is copied in every cycle, copies after <i>n</i> cycles = starting copies × 2<sup><i>n</i></sup>. After 30 cycles one piece becomes 2<sup>30</sup> ≈ 1.07 × 10⁹ pieces. Real tubes are not perfect: copies = starting copies × (1 + <i>E</i>)<sup><i>n</i></sup>, where <i>E</i> is the fraction copied each cycle (about 0.9 to 0.95 in a good PCR) <span id="effLine"></span>.</div>
       </div>`;
@@ -335,7 +335,7 @@
     $('concBar').style.width = Math.min(100, conc / 50 * 100) + '%';
     if (lay('graph')) {
       const upto = data ? at : 0;
-      D.ampGraph($('amp'), data ? samples().filter(s => s.copies > 0).map(s => ({ label: s.name, colour: capOf(s.id), values: data.results[s.id].history.slice(0, upto + 1) })) : [], S.settings.cycles);
+      D.ampGraph($('amp'), data ? samples().map(s => ({ id: s.id, label: s.name, colour: capOf(s.id), values: data.results[s.id].history.slice(0, upto + 1) })) : [], S.settings.cycles, S.tube);
       D.tempGraph($('tgraph'), S.settings);
     }
     if (lay('maths') && $('effLine')) {

@@ -437,7 +437,9 @@
     ctx.save(); ctx.translate(13, (pad.t + H - pad.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yl, 0, 0); ctx.restore();
   }
   // series: [{label, colour, values:[copies per cycle]}]
-  function ampGraph(canvas, series, cycles) {
+  // series: [{id, label, colour, values:[copies per cycle]}]; sel = id of the tube picked in the drop-down.
+  // The picked tube is drawn in its colour; the others are faint grey for comparison.
+  function ampGraph(canvas, series, cycles, sel) {
     const W = 520, H = 230, ctx = fit(canvas, W, H), pad = { l: 56, r: 12, t: 12, b: 34 };
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     axes(ctx, W, H, pad, 'Cycle', 'Copies (log scale)');
@@ -446,11 +448,25 @@
     ctx.fillStyle = '#5b6878'; ctx.font = '10.5px system-ui'; ctx.textAlign = 'right';
     for (let e = 0; e <= 12; e += 3) { const y = Y(Math.pow(10, e)); ctx.fillText(e === 0 ? '1' : '10' + sup(e), pad.l - 5, y + 3); ctx.strokeStyle = '#eef1f5'; ctx.beginPath(); ctx.moveTo(pad.l + 1, y); ctx.lineTo(W - pad.r, y); ctx.stroke(); }
     ctx.textAlign = 'center'; for (let c = 0; c <= xmax; c += 5) ctx.fillText(c, X(c), H - pad.b + 14);
-    series.forEach((s, k) => {
-      ctx.strokeStyle = s.colour; ctx.lineWidth = 2; ctx.beginPath();
+    const line = (s, colour, width) => {
+      if (!s.values.length || s.values[0] <= 0) return;      // a tube with no DNA has no line on a log scale
+      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath();
       s.values.forEach((v, c) => { const x = X(c), y = Y(v); c ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
-      ctx.fillStyle = s.colour; ctx.textAlign = 'left'; ctx.fillText(s.label, pad.l + 8, pad.t + 12 + k * 14);
-    });
+    };
+    series.filter(s => s.id !== sel).forEach(s => line(s, '#c9d1dc', 1.5));
+    const picked = series.find(s => s.id === sel);
+    ctx.textAlign = 'left'; ctx.font = '12px system-ui';
+    if (picked) {
+      line(picked, picked.colour, 3);
+      ctx.fillStyle = picked.colour === '#b0b8c4' ? '#7c8696' : picked.colour; ctx.fillText('— ' + picked.label, pad.l + 8, pad.t + 12);
+      if (picked.values[0] <= 0) {
+        // zero copies sit on the bottom of the graph: draw a flat line along it
+        ctx.strokeStyle = picked.colour === '#b0b8c4' ? '#7c8696' : picked.colour; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(X(0), H - pad.b - 2); ctx.lineTo(X(picked.values.length - 1), H - pad.b - 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#5b6878'; ctx.fillText('No DNA in this tube, so there is nothing to copy: it stays at 0 copies.', pad.l + 8, pad.t + 28);
+      }
+    }
+    if (series.some(s => s.id !== sel && s.values[0] > 0)) { ctx.fillStyle = '#9aa6b5'; ctx.fillText('— other tubes', pad.l + 8, pad.t + (picked && picked.values[0] <= 0 ? 44 : 28)); }
   }
   function sup(n) { return String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join(''); }
   // Temperature trace for two cycles of the current settings
