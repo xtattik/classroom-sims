@@ -33,3 +33,5 @@ homeostasis-lab/tests/
 reading-scales/tests/
 # DNA Face Builder: publish only the page and its scripts
 dna-face/tests/
+# PCR and Gel Lab: publish only the page and its scripts
+pcr-gel/tests/
