@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Face Builder: build a face from a DNA code</title>
+<meta name="description" content="DNA Face Builder: choose features, add the matching base pairs to a DNA strand, unzip and copy it, then watch cells multiply and grow the face. Advanced modes: write the code for a face, match DNA to faces, and a timed mutation challenge. Stage 5 science (a simplified model).">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<script src="face.js"></script>
+<script src="dna.js"></script>
+<style>
+  :root { --berry:#7a2a5e; --berry-dark:#5a1d45; --berry-soft:#f6e8f1; --ink:#2a1f27; --muted:#6b5d66; --line:#e0d4dc; --bg:#f7f3f6;
+          --good:#2b8a3e; --good-soft:#e6f4ea; --bad:#b3261e; --bad-soft:#fdecea; --amber:#e8a33d; --stage:#0b1322; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--berry); color: #fff; padding: 14px 20px 12px; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 0; opacity: .92; }
+  main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 30px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--berry); }
+  .muted { color: var(--muted); }
+  .btn { border: 1px solid var(--berry); background: var(--berry); color: #fff; border-radius: 9px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--berry-dark); }
+  .btn.ghost { background: #fff; color: var(--berry); }
+  .btn.ghost:hover { background: var(--berry-soft); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .linkbtn { background: none; border: 0; color: var(--berry); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+  [hidden] { display: none !important; }
+  .note { background: #fff6e5; border-left: 4px solid var(--amber); padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .info { background: #f2f7ff; border-left: 4px solid #4a85b5; padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .cellcount { font-weight: 700; color: var(--berry, #7a2a5e); font-size: 1.05rem; }
+
+  /* menu */
+  .modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+  .mode { display: flex; flex-direction: column; gap: 6px; }
+  .mode .tag { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .mode h3 { margin: 0; font-size: 1.15rem; }
+  .mode p { margin: 0; flex: 1; font-size: .93rem; color: var(--muted); }
+  .mode .row { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+  /* play */
+  .play { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); grid-template-areas: "face dna" "face card"; gap: 14px; align-items: start; }
+  .facewrap { grid-area: face; background: var(--stage); border-radius: 12px; overflow: hidden; position: sticky; top: 10px; }
+  .facewrap svg, .facewrap canvas { display: block; width: 100%; height: auto; }
+  .facecap { color: #c9d6e6; font-size: .82rem; padding: 7px 10px; background: #0f1a2e; }
+  .dnawrap { grid-area: dna; background: var(--stage); border-radius: 12px; overflow: hidden; }
+  .dnawrap svg { display: block; width: 100%; height: auto; }
+  .playcard { grid-area: card; }
+  @media (max-width: 820px) {
+    .play { grid-template-columns: minmax(0, 1fr); grid-template-areas: "face" "dna" "card"; }
+    .facewrap { position: static; max-width: 300px; margin: 0 auto; width: 100%; }
+  }
+  @media (max-width: 560px) { .facewrap { max-width: 220px; } }
+  .stepline { display: flex; align-items: center; gap: 10px; font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .timer { flex: 1; height: 10px; background: #eee3ea; border-radius: 5px; overflow: hidden; }
+  .timer div { height: 100%; background: var(--amber); width: 100%; }
+  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
+  .opt { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+  .opt:hover { border-color: var(--berry); }
+  .opt[aria-pressed="true"] { border-color: var(--berry); background: var(--berry-soft); }
+  .opt .nm { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #0003; display: inline-block; }
+  .code { display: inline-flex; gap: 3px; }
+  .code b { display: inline-block; width: 22px; text-align: center; border-radius: 4px; font-size: .9rem; padding: 1px 0; }
+  .tray { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .tray button { background: #0f1a2e; border: 2px solid transparent; border-radius: 10px; padding: 4px 6px; cursor: pointer; line-height: 0; }
+  .tray button:hover { border-color: #ffd166; }
+  .tray button:focus-visible { outline: 3px solid var(--berry); }
+  .bases { display: flex; gap: 8px; margin: 8px 0; }
+  .bases button { width: 54px; height: 48px; border-radius: 10px; border: 2px solid #0002; font: inherit; font-size: 1.3rem; font-weight: 800; cursor: pointer; }
+  .feedback { border-radius: 10px; padding: 9px 12px; margin: 8px 0; font-size: .95rem; line-height: 1.4; }
+  .feedback.good { background: var(--good-soft); color: #1e5e2b; }
+  .feedback.bad { background: var(--bad-soft); color: #7d1a14; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .skins { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .skins button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #0003; cursor: pointer; }
+  .skins button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--berry); }
+  table.sum { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0; }
+  table.sum td, table.sum th { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+  .pill.ok { background: var(--good-soft); color: #1e5e2b; }
+  .pill.harmless { background: #e7f0fb; color: #1c4f8a; }
+  .pill.harmful { background: var(--bad-soft); color: #7d1a14; }
+  .pill.unwanted { background: #fff1d6; color: #7a4b00; }
+  .pill.silent { background: #eee; color: #444; }
+  .strands { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+  .strand { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; font: inherit; }
+  .strand:hover { border-color: var(--berry); }
+  .strand.right { border-color: var(--good); background: var(--good-soft); }
+  .strand.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .strand .code { flex-wrap: wrap; gap: 2px 8px; }
+  .strand .trip { display: inline-flex; gap: 2px; }
+  .strand .trip b { width: 18px; font-size: .82rem; }
+  .chart { font-size: .88rem; }
+  .chart td { padding: 3px 6px; border-bottom: 1px solid var(--line); }
+  .chart tr.now td { background: #fff6e5; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--berry); }
+  @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 DNA Face Builder</h1>
+  <p>Build a face from a DNA code, copy the DNA, then watch the cells grow your face.</p>
+</header>
+<main>
+  <section id="menuView">
+    <div class="card" style="max-width:880px">
+      <h2>How it works</h2>
+      <p style="margin-top:0">DNA is a code written with four bases: <b>A</b>, <b>T</b>, <b>C</b> and <b>G</b>. The two strands are joined by base pairs. <b>A always pairs with T</b>, and <b>C always pairs with G</b>. In this model, each feature of a face has its own short code of three bases.</p>
+      <div class="note"><b>This is a very simplified model.</b> In real life, features like eye colour and nose shape are controlled by many genes working together (plus the environment), and a real gene is thousands of bases long. Real DNA is read three bases at a time (a <b>codon</b>), and each codon stands for one amino acid in a protein. Here, one three-base code per feature shows the idea.</div>
+    </div>
+    <div class="modes">
+      <div class="card mode"><div class="tag">Start here</div><h3>Build a face</h3><p>Choose each feature, then add its base pairs to the DNA. Unzip and copy the DNA, and watch the cells grow your face.</p><div class="row"><button class="btn" data-mode="build">Start</button></div></div>
+      <div class="card mode"><div class="tag">Advanced</div><h3>Write the code</h3><p>You are given a face and a chart of codes. Build the DNA that would make that face.</p><div class="row"><button class="btn" data-mode="write">Start</button></div></div>
+      <div class="card mode"><div class="tag">Advanced</div><h3>Match the DNA</h3><p>Five faces. For each one, find the DNA strand that makes it out of three that look alike.</p><div class="row"><button class="btn" data-mode="match">Start</button></div></div>
+      <div class="card mode"><div class="tag">Advanced</div><h3>Mutation challenge</h3><p>Build a face against the clock. Mistakes are not stopped, so some become mutations. Find out what they do, and how your body deals with them.</p><div class="row"><button class="btn" data-mode="mutate">Start</button></div></div>
+    </div>
+  </section>
+
+  <section id="playView" hidden>
+    <div class="play">
+      <div class="facewrap"><div id="face"></div><div class="facecap" id="faceCap">Your face so far. Dashed lines show features still to build.</div></div>
+      <div class="dnawrap" id="dna"></div>
+      <div class="card playcard" id="card"></div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

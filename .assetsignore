@@ -31,3 +31,5 @@ climate-lab/tests/
 homeostasis-lab/tests/
 # Reading Scales Lab: publish only the page and its scripts
 reading-scales/tests/
+# DNA Face Builder: publish only the page and its scripts
+dna-face/tests/
