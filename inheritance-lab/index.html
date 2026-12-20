@@ -31,7 +31,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
   /* menu */
-  .modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 14px; margin-top: 14px; }
   .mode { display: flex; flex-direction: column; gap: 8px; }
   .mode h3 { margin: 0; font-size: 1.15rem; color: var(--teal); }
   .mode p { margin: 0; font-size: .93rem; color: var(--muted); }
@@ -94,6 +94,16 @@
   .personrow .why { flex-basis: 100%; font-size: .88rem; margin-left: 58px; }
   .personrow .why.good { color: #1d5f2c; } .personrow .why.bad { color: #8c1d17; }
 
+  .gamrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+  .gamrow .nm { min-width: 130px; font-weight: 700; font-size: .92rem; }
+  .gamrow .cell { width: 64px; height: 52px; font-size: 1.1rem; }
+  .grid4 { display: grid; grid-template-columns: 52px repeat(4, minmax(0, 62px)); grid-auto-rows: 46px; gap: 4px; margin: 10px 0; }
+  .grid4 .cell { font-size: .95rem; cursor: default; display: flex; align-items: center; justify-content: center; border-style: solid; }
+  .grid4 .cell.sm { border-color: #c9d6d6; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; margin: 2px 2px 0 0; font-size: .82rem; color: var(--ink); }
+  .cell.sel { outline: 3px solid var(--pick); outline-offset: 2px; }
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; }
+  .palette .choice { min-width: 56px; }
   /* pedigree */
   .hit { cursor: pointer; }
   .couple:hover { fill: rgba(95,208,230,.10); }
@@ -127,7 +137,7 @@
   <section id="menuView">
     <div class="card">
       <h2>How it works</h2>
-      <p style="margin:0">Every activity here uses <b>one gene with two alleles</b>: a <b>dominant</b> allele (capital letter) and a <b>recessive</b> allele (lower-case letter). Work each answer out first, then check it.</p>
+      <p style="margin:0">Most activities use <b>one gene with two alleles</b>: a <b>dominant</b> allele (capital letter) and a <b>recessive</b> allele (lower-case letter). The challenge levels add two genes at once, alleles that blend, and blood groups with three alleles. Work each answer out first, then check it.</p>
       <p class="note" style="margin-bottom:0"><b>Remember:</b> this is the simplest kind of inheritance. Most real traits, like height or eye colour, are controlled by <b>many genes</b> and the environment.</p>
     </div>
     <div class="modes">
@@ -139,6 +149,7 @@
           <button class="lvl" data-go="punnett" data-level="1"><b>Level 1: Fill the square</b><span>The parents' genotypes are given.</span></button>
           <button class="lvl" data-go="punnett" data-level="2"><b>Level 2: From words</b><span>Work out each parent's genotype from a description first.</span></button>
           <button class="lvl" data-go="punnett" data-level="3"><b>Level 3: Work backwards</b><span>Look at the offspring and pick the cross that made them.</span></button>
+          <button class="lvl" data-go="punnett" data-level="4"><b>Level 4: Two traits at once</b><span>Challenge: fur colour and hair length together, in a 16-box square.</span></button>
         </div>
       </div>
       <div class="card mode">
@@ -159,6 +170,17 @@
           <button class="lvl" data-go="breed" data-level="mystery"><b>The mystery guinea pig</b><span>Is Midnight BB or Bb? Use a test cross.</span></button>
           <button class="lvl" data-go="breed" data-level="white"><b>Bring back the white</b><span>Only black guinea pigs left. Can you breed a white pup?</span></button>
           <button class="lvl" data-go="breed" data-level="pure"><b>Pure-breeding peas</b><span>Find a purple plant that always breeds true.</span></button>
+        </div>
+      </div>
+      <div class="card mode">
+        <div class="pic" id="picBeyond"></div>
+        <h3>Beyond simple dominance</h3>
+        <p>Challenge: alleles that blend, and blood groups with co-dominance and three alleles.</p>
+        <div class="levels">
+          <button class="lvl" data-go="beyond" data-level="snap"><b>Blending: snapdragon colours</b><span>Red × white makes pink. Incomplete dominance.</span></button>
+          <button class="lvl" data-go="beyond" data-level="blood1"><b>Blood groups: fill the square</b><span>I<sup>A</sup>, I<sup>B</sup> and i. Co-dominance and three alleles.</span></button>
+          <button class="lvl" data-go="beyond" data-level="blood2"><b>Blood groups: from words</b><span>Work out genotypes from blood groups and family clues.</span></button>
+          <button class="lvl" data-go="beyond" data-level="blood3"><b>Blood groups: who could be the parent?</b><span>Use a child's blood group to rule people out.</span></button>
         </div>
       </div>
     </div>

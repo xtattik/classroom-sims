@@ -96,6 +96,53 @@ test('breeding challenges: hidden genotypes and clues fit the story', () => {
   assert.strictEqual(M.allDomChance(3), 0.125);
 });
 
+test('two traits at once: gametes, the 9:3:3:1 ratio and answers', () => {
+  assert.deepStrictEqual(M.gametes2('BbSs').sort(), ['BS', 'Bs', 'bS', 'bs'].sort());
+  assert.deepStrictEqual(M.stats2('BbSs', 'BbSs'), [9, 3, 3, 1]);
+  assert.deepStrictEqual(M.stats2('BbSs', 'bbss'), [4, 4, 4, 4]);
+  const rnd = M.seeded(8);
+  for (let i = 0; i < 200; i++) {
+    const R = M.dihybridRound(rnd);
+    assert.strictEqual(R.counts.reduce((a, b) => a + b), 16);
+    assert.strictEqual(R.answer, R.counts[R.k]);
+    assert(R.options.includes(R.answer) && new Set(R.options).size === 5);
+  }
+});
+
+test('snapdragons blend: RW is pink and RW x RW gives 1 red : 2 pink : 1 white', () => {
+  assert.strictEqual(M.snapColour('RW'), 'pink'); assert.strictEqual(M.normSnap('WR'), 'RW');
+  const b = M.squareWith('RW', 'RW', M.normSnap).boxes.flat().map(M.snapColour);
+  assert.deepStrictEqual(['red', 'pink', 'white'].map(c => b.filter(x => x === c).length), [1, 2, 1]);
+  const rnd = M.seeded(4);
+  for (let i = 0; i < 100; i++) { const R = M.snapRound(rnd); assert([0, 25, 50, 75, 100].includes(R.answerPct)); }
+});
+
+test('blood groups: co-dominance, three alleles and the descriptions', () => {
+  assert.strictEqual(M.bloodGroup('AB'), 'AB'); assert.strictEqual(M.bloodGroup('AO'), 'A'); assert.strictEqual(M.bloodGroup('OO'), 'O');
+  assert.deepStrictEqual(M.bloodStats('AO', 'BO'), { A: 1, B: 1, AB: 1, O: 1 });
+  const rnd = M.seeded(12);
+  for (let i = 0; i < 200; i++) {
+    const R = M.bloodRound(2, rnd);
+    assert.strictEqual(R.answerPct, R.stats[R.group] * 25);
+    [[R.p1, R.d1], [R.p2, R.d2]].forEach(([g, d]) => {
+      assert(d.includes('group ' + M.bloodGroup(g)), d);
+      if (/group O parent|group O child/.test(d)) assert(g.includes('O'));
+      if (/both of their parents are group AB/.test(d)) assert(!g.includes('O') && g[0] === g[1]);
+    });
+  }
+});
+
+test('who could be the father: exactly one man fits, checked by brute force', () => {
+  const rnd = M.seeded(19);
+  for (let i = 0; i < 200; i++) {
+    const P = M.parentPuzzle(rnd);
+    const fits = P.men.map(f => M.genotypesOf(P.mother).some(m => M.genotypesOf(f).some(fg =>
+      m.split('').some(a => fg.split('').some(b => M.bloodGroup(M.normBlood(a + b)) === P.child)))));
+    assert.strictEqual(fits.filter(Boolean).length, 1);
+    assert.strictEqual(fits.indexOf(true), P.answer);
+  }
+});
+
 test('pictures draw without bad numbers', () => {
   const rnd = M.seeded(2);
   for (let i = 0; i < 50; i++) {
@@ -103,7 +150,7 @@ test('pictures draw without bad numbers', () => {
     const svg = D.pedigree(ped, M.order(ped), { couples: true, pick: new Set([0]), genotypes: { 1: { text: 'Aa', good: true } } });
     assert(!/NaN|undefined/.test(svg));
   }
-  [D.pig(true), D.pig(false), D.pea(true), D.pea(false), D.legend()].forEach(s => assert(s.startsWith('<svg') && !/NaN|undefined/.test(s)));
+  [D.pig(true), D.pig(false), D.pig(true, { long: true }), D.pea(true), D.pea(false), D.snap('red'), D.snap('pink'), D.snap('white'), D.legend()].forEach(s => assert(s.startsWith('<svg') && !/NaN|undefined/.test(s)));
 });
 
 console.log(`\n${passed} tests passed`);

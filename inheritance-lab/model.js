@@ -280,9 +280,114 @@
   // If the mystery animal were Bb, the chance that n pups from a test cross (x bb) are all black.
   function allDomChance(n, mateG) { const per = mateG && domCount(mateG) === 1 ? 0.75 : mateG && domCount(mateG) === 2 ? 1 : 0.5; return Math.pow(per, n); }
 
+
+  // ── two traits at once (guinea pigs: fur colour B/b and hair length S/s) ────────
+  // A two-gene genotype is four letters: 'BbSs'. Each gamete gets one letter of each gene.
+  const TWO = { letters: ['B', 'S'], dom: ['black', 'short hair'], rec: ['white', 'long hair'] };
+  function norm2(g) { return norm(g.slice(0, 2)) + norm(g.slice(2, 4)); }
+  function gametes2(g) { const out = []; g.slice(0, 2).split('').forEach(x => g.slice(2, 4).split('').forEach(y => out.push(x + y))); return out; }
+  function square2(g1, g2) {
+    const top = gametes2(g1), side = gametes2(g2);
+    return { top, side, boxes: side.map(s => top.map(t => norm2(t[0] + s[0] + t[1] + s[1]))) };
+  }
+  function phen2(g) { return [showsDom(g.slice(0, 2)), showsDom(g.slice(2, 4))]; }
+  function phen2Name(p) { return `${p[0] ? TWO.dom[0] : TWO.rec[0]}, ${p[1] ? TWO.dom[1] : TWO.rec[1]}`; }
+  const CLASSES2 = [[true, true], [true, false], [false, true], [false, false]];
+  function stats2(g1, g2) {
+    const b = square2(g1, g2).boxes.flat();
+    return CLASSES2.map(c => b.filter(g => { const p = phen2(g); return p[0] === c[0] && p[1] === c[1]; }).length);
+  }
+  const CROSSES2 = [['BbSs', 'BbSs'], ['BbSs', 'BbSs'], ['BbSs', 'bbss'], ['BBSs', 'bbSs'], ['BbSS', 'Bbss'], ['BbSs', 'Bbss'], ['bbSs', 'BbSs'], ['BbSs', 'bbSS']];
+  const COUNT_OPTS = [0, 1, 2, 3, 4, 6, 8, 9, 12, 16];
+  function dihybridRound(rnd) {
+    rnd = rndOf(rnd);
+    const [p1, p2] = pick(CROSSES2, rnd);
+    const counts = stats2(p1, p2);
+    const present = CLASSES2.map((c, i) => i).filter(i => counts[i] > 0);
+    const k = rnd() < 0.85 ? pick(present, rnd) : pick([0, 1, 2, 3], rnd);
+    const answer = counts[k];
+    const options = [answer].concat(shuffle(COUNT_OPTS.filter(x => x !== answer), rnd).slice(0, 4)).sort((a, b) => a - b);
+    return { p1, p2, k, cls: CLASSES2[k], name: phen2Name(CLASSES2[k]), answer, options, counts };
+  }
+
+  // ── incomplete dominance (snapdragon flowers: R red, W white, RW pink) ─────────
+  function normSnap(g) { return g.split('').sort((a, b) => (a === 'R' ? 0 : 1) - (b === 'R' ? 0 : 1)).join(''); }
+  function snapColour(g) { const n = g.split('').filter(c => c === 'R').length; return n === 2 ? 'red' : n === 1 ? 'pink' : 'white'; }
+  const SNAP_CROSSES = [['RW', 'RW'], ['RW', 'RW'], ['RR', 'WW'], ['RW', 'WW'], ['RR', 'RW'], ['RW', 'RR'], ['WW', 'RW']];
+  function snapRound(rnd) {
+    rnd = rndOf(rnd);
+    const [p1, p2] = pick(SNAP_CROSSES, rnd);
+    const boxes = squareWith(p1, p2, normSnap).boxes.flat();
+    const colour = rnd() < 0.5 ? 'pink' : pick(['red', 'white'], rnd);
+    return { p1, p2, colour, answerPct: boxes.filter(g => snapColour(g) === colour).length * 25 };
+  }
+  function squareWith(g1, g2, nf) { const top = g1.split(''), side = g2.split(''); return { top, side, boxes: side.map(s => top.map(t => nf(t + s))) }; }
+
+  // ── blood groups (co-dominance and three alleles: A = IA, B = IB, O = i) ─────────
+  const BLOOD_G = ['AA', 'AO', 'BB', 'BO', 'AB', 'OO'];
+  function normBlood(g) { return g.split('').sort((a, b) => 'ABO'.indexOf(a) - 'ABO'.indexOf(b)).join(''); }
+  function bloodGroup(g) { const a = g.includes('A'), b = g.includes('B'); return a && b ? 'AB' : a ? 'A' : b ? 'B' : 'O'; }
+  function genotypesOf(group) { return BLOOD_G.filter(g => bloodGroup(g) === group); }
+  function bloodStats(g1, g2) {
+    const b = squareWith(g1, g2, normBlood).boxes.flat(), out = { A: 0, B: 0, AB: 0, O: 0 };
+    b.forEach(g => { out[bloodGroup(g)]++; });
+    return out;
+  }
+  function describeBlood(g, rnd) {
+    const grp = bloodGroup(g);
+    if (g === 'OO') return 'group O';
+    if (g === 'AB') return 'group AB';
+    const other = grp === 'A' ? 'B' : 'A';
+    if (g[1] === 'O') return pick([`group ${grp}, with a group O parent`, `group ${grp}, and has a group O child`], rnd);
+    return `group ${grp}, and both of their parents are group AB`;
+  }
+  function whyBlood(g) {
+    const grp = bloodGroup(g);
+    if (g === 'OO') return 'Group O only happens with two recessive i alleles: ii.';
+    if (g === 'AB') return 'Group AB needs both I<sup>A</sup> and I<sup>B</sup>, which are co-dominant, so both show.';
+    const L = grp === 'A' ? 'I<sup>A</sup>' : 'I<sup>B</sup>';
+    if (g[1] === 'O') return `Group ${grp} has at least one ${L}. A group O parent or child (ii) means an i was passed on, so this person is ${L}i.`;
+    return `Group AB parents can each pass on I<sup>A</sup> or I<sup>B</sup>, never i. This person is group ${grp}, not AB, so they got ${L} from both parents: ${L}${L}.`;
+  }
+  function bloodRound(level, rnd) {
+    rnd = rndOf(rnd);
+    let p1, p2;
+    do { p1 = pick(BLOOD_G, rnd); p2 = pick(BLOOD_G, rnd); } while (p1 === p2 && p1 !== 'AO' && p1 !== 'BO');
+    const st = bloodStats(p1, p2);
+    const present = Object.keys(st).filter(k => st[k] > 0);
+    const group = rnd() < 0.8 ? pick(present, rnd) : pick(['A', 'B', 'AB', 'O'], rnd);
+    const r = { level, p1, p2, group, answerPct: st[group] * 25, stats: st };
+    if (level === 2) { r.d1 = describeBlood(p1, rnd); r.d2 = describeBlood(p2, rnd); }
+    return r;
+  }
+  // Which alleles could a child have got from the father, given the mother's and child's groups?
+  function fatherAlleles(motherGroup, childGroup) {
+    const need = new Set();
+    genotypesOf(motherGroup).forEach(m => m.split('').forEach(ma => 'ABO'.split('').forEach(x => { if (bloodGroup(normBlood(ma + x)) === childGroup) need.add(x); })));
+    return need;
+  }
+  function couldBeFather(motherGroup, childGroup, fatherGroup) {
+    const need = fatherAlleles(motherGroup, childGroup);
+    return genotypesOf(fatherGroup).some(g => g.split('').some(a => need.has(a)));
+  }
+  function parentPuzzle(rnd) {
+    rnd = rndOf(rnd);
+    const G = ['A', 'B', 'AB', 'O'];
+    for (;;) {
+      const mother = pick(G, rnd), child = pick(G, rnd);
+      if (!fatherAlleles(mother, child).size) continue;
+      const men = shuffle(G, rnd).slice(0, 3);
+      const ok = men.map(m => couldBeFather(mother, child, m));
+      if (ok.filter(Boolean).length !== 1) continue;
+      return { mother, child, men, answer: ok.indexOf(true), need: [...fatherAlleles(mother, child)] };
+    }
+  }
+
   const api = { ORGS, QUESTIONS, CHALLENGES, gt, norm, domCount, showsDom, allThree, square, crossStats, child, offspring,
     punnettRound, describe, why, clearlyFrom, EXPECT_REC, makePedigree, order, couples, proofFamilies, deduce, deduceReason,
-    askPeople, predictQuestion, makeChallenge, breed, allDomChance, shuffle, seeded, relabel };
+    askPeople, predictQuestion, makeChallenge, breed, allDomChance, shuffle, seeded, relabel,
+    TWO, norm2, gametes2, square2, phen2, phen2Name, CLASSES2, stats2, dihybridRound,
+    normSnap, snapColour, snapRound, squareWith, BLOOD_G, normBlood, bloodGroup, genotypesOf, bloodStats, describeBlood, whyBlood, bloodRound, fatherAlleles, couldBeFather, parentPuzzle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.InheritModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

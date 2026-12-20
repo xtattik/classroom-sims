@@ -34,19 +34,21 @@
 
   // ══ Punnett squares ═══════════════════════════════════════════════
   function startPunnett(level) {
-    S = { kind: 'punnett', level, i: 0, score: 0 };
+    S = { kind: 'punnett', level, i: 0, score: 0, n: level === 4 ? 4 : 6 };
     showView('play');
     nextPunnett();
   }
   function nextPunnett() {
-    if (S.i >= ROUNDS.punnett) return punnettDone();
-    S.R = M.punnettRound(S.level); S.slip = false;
+    if (S.i >= S.n) return punnettDone();
+    S.slip = false;
+    if (S.level === 4) return dihyStep();
+    S.R = M.punnettRound(S.level);
     if (S.level === 3) return backStep();
     if (S.level === 2) { S.known = [false, false]; return parentsStep(); }
     S.known = [true, true];
     gridStep();
   }
-  function roundLine() { return stepline(`Level ${S.level} · cross ${S.i + 1} of ${ROUNDS.punnett} · right first time: ${S.score}`); }
+  function roundLine() { return stepline(`Level ${S.level} · cross ${S.i + 1} of ${S.n} · right first time: ${S.score}`); }
   function parentsStage(extra) {
     const R = S.R, o = R.org;
     const one = (g, k, d) => `<div class="parent">${pic(o, g, 110)}<div class="gt">${S.known[k] ? g : '?'}</div><div class="who">${S.level === 2 ? cap(d) : `Parent ${k + 1}: ${phen(o, g)}`}</div></div>`;
@@ -168,7 +170,7 @@
       if (!S.slip) S.score++;
       showBrood();
       const nx = document.createElement('div'); nx.className = 'actions';
-      nx.innerHTML = `<button class="btn" id="nextR">${S.i + 1 < ROUNDS.punnett ? 'Next cross →' : 'See my score'}</button>`;
+      nx.innerHTML = `<button class="btn" id="nextR">${S.i + 1 < S.n ? 'Next cross →' : 'See my score'}</button>`;
       $('fbQ').after(nx);
       $('nextR').addEventListener('click', () => { S.i++; nextPunnett(); });
     });
@@ -197,7 +199,7 @@
       <p style="margin-top:0">${o.letter} = ${o.dom} (dominant), ${o.letter.toLowerCase()} = ${o.rec} (recessive). Work out roughly what fraction are ${o.rec}, then pick the cross that gives that fraction.</p>
       <div class="choices" id="bq">${R.options.map((c, k) => `<button class="choice" data-k="${k}">${c[0]} × ${c[1]}</button>`).join('')}</div>
       <div class="feedback" id="fbB" hidden></div>
-      <div class="actions" id="bNext" hidden><button class="btn" id="nextR">${S.i + 1 < ROUNDS.punnett ? 'Next →' : 'See my score'}</button></div>
+      <div class="actions" id="bNext" hidden><button class="btn" id="nextR">${S.i + 1 < S.n ? 'Next →' : 'See my score'}</button></div>
       <div class="actions">${backBtn()}</div>`);
     on('#bq .choice', 'click', e => {
       if ($('bq').dataset.done) return; $('bq').dataset.done = 1;
@@ -213,10 +215,10 @@
   }
   function punnettDone() {
     stage(`<h4>Level ${S.level} complete</h4><div class="parents">${D.pea(true, { size: 110 })}${D.pig(true, { size: 120 })}${D.pea(false, { size: 110 })}</div>`);
-    const s = S.score, n = ROUNDS.punnett;
+    const s = S.score, n = S.n;
     card(`<h2>You got ${s} out of ${n} right first time</h2>
       <p style="margin-top:0">${s === n ? 'Excellent: every cross right first time.' : s >= n - 2 ? 'Well done. Try again to get them all first time.' : 'Keep practising. Fill the edges first, then combine one letter from the top with one from the side.'}</p>
-      <div class="actions"><button class="btn" id="again">Play again</button>${S.level < 3 ? `<button class="btn ghost" id="up">Try level ${S.level + 1}</button>` : ''}${backBtn()}</div>`);
+      <div class="actions"><button class="btn" id="again">Play again</button>${S.level < 4 ? `<button class="btn ghost" id="up">Try level ${S.level + 1}</button>` : ''}${backBtn()}</div>`);
     $('again').addEventListener('click', () => startPunnett(S.level));
     if ($('up')) $('up').addEventListener('click', () => startPunnett(S.level + 1));
     wireBack();
@@ -515,16 +517,295 @@
   }
 
   // ── menu pictures and start-up ────────────────────────────────────────
+  // ══ Punnett level 4: two traits at once ══════════════════════════════
+  const CLS_BG = ['#dbe8ff', '#ffe3c2', '#e1f3d8', '#f1dcf5'];
+  function pig2(g, size) { const p = M.phen2(g); return D.pig(p[0], { size, long: !p[1] }); }
+  function dihyStage(extra) {
+    const R = S.R;
+    const one = (g, k) => `<div class="parent">${pig2(g, 120)}<div class="gt">${g}</div><div class="who">Parent ${k + 1}: ${M.phen2Name(M.phen2(g))}</div></div>`;
+    stage(`<h4>Two traits at once: guinea pigs</h4><div class="parents">${one(R.p1, 0)}<div class="times">×</div>${one(R.p2, 1)}</div>
+      <p class="cap">B = black, b = white. S = short hair, s = long hair. The two genes are on different chromosomes, so they are passed on independently.</p>${extra || ''}`);
+  }
+  function dihyStep() {
+    S.R = M.dihybridRound();
+    const R = S.R, opts = [null, 'BS', 'Bs', 'bS', 'bs'];
+    dihyStage();
+    const row = k => `<div class="gamrow" data-par="${k}"><span class="nm">Parent ${k + 1} (${k ? R.p2 : R.p1})</span>${[0, 1, 2, 3].map(i => `<button class="cell gam" data-i="${i}" aria-label="Gamete ${i + 1}, empty">?</button>`).join('')}</div>`;
+    card(`${roundLine()}<h2>Step 1: each parent's gametes</h2>
+      <p style="margin-top:0">Each gamete (sperm or egg) gets <b>one</b> letter for colour and <b>one</b> for hair length. List the four combinations each parent can make. Click a box to change it.</p>
+      ${row(0)}${row(1)}
+      <div class="feedback" id="fbD" hidden></div>
+      <div class="actions"><button class="btn" id="checkD">Check gametes</button></div><div id="dihy2"></div><div class="actions">${backBtn()}</div>`);
+    const got = [[null, null, null, null], [null, null, null, null]];
+    on('.gam', 'click', e => {
+      const b = e.currentTarget, k = +b.parentElement.dataset.par, i = +b.dataset.i;
+      if (b.classList.contains('locked')) return;
+      got[k][i] = opts[(opts.indexOf(got[k][i]) + 1) % opts.length];
+      b.textContent = got[k][i] || '?'; b.classList.toggle('filled', !!got[k][i]); b.classList.remove('right', 'wrong');
+      b.setAttribute('aria-label', `Gamete ${i + 1}, ${got[k][i] || 'empty'}`);
+    });
+    $('checkD').addEventListener('click', () => {
+      const ok = [R.p1, R.p2].map((g, k) => got[k].every(x => x) && got[k].slice().sort().join() === M.gametes2(g).sort().join());
+      ok.forEach((v, k) => $('card').querySelectorAll(`[data-par="${k}"] .gam`).forEach(b => { b.classList.toggle('right', v); b.classList.toggle('wrong', !v); }));
+      if (ok[0] && ok[1]) {
+        $('card').querySelectorAll('.gam').forEach(b => b.classList.add('locked'));
+        feedback('fbD', 'Right. Now the square fills itself: each box joins one gamete from the top and one from the side.', 'good');
+        $('checkD').outerHTML = '';
+        return dihyGrid(got);
+      }
+      S.slip = true;
+      feedback('fbD', 'Not quite. Pair each colour letter with each hair letter: first colour letter with first hair letter, first with second, second with first, second with second. A parent like BBss makes the same gamete four times.', 'bad', $('card').querySelector('.gamrow'));
+    });
+    wireBack();
+  }
+  function dihyGrid(got) {
+    const R = S.R, top = got[0], side = got[1];
+    const box = (t, sd) => M.norm2(t[0] + sd[0] + t[1] + sd[1]);
+    const cls = g => { const p = M.phen2(g); return M.CLASSES2.findIndex(c => c[0] === p[0] && c[1] === p[1]); };
+    const cells = side.map(sd => top.map(t => box(t, sd)));
+    const legend = M.CLASSES2.map((c, i) => `<span class="chip" style="background:${CLS_BG[i]}">${M.phen2Name(c)}</span>`).join(' ');
+    $('dihy2').innerHTML = `<h2 style="margin-top:14px">Step 2: read the square</h2>
+      <div class="grid4">
+        <div class="corner">P1 →<br>P2 ↓</div>${top.map(t => `<div class="cell head">${t}</div>`).join('')}
+        ${side.map((sd, r) => `<div class="cell head">${sd}</div>${cells[r].map(g => `<div class="cell sm" style="background:${CLS_BG[cls(g)]}">${g}</div>`).join('')}`).join('')}
+      </div><p class="hintline">${legend}</p>
+      <h3>How many of the 16 boxes are <b>${R.name}</b>?</h3>
+      <div class="choices" id="dq">${R.options.map(n => `<button class="choice" data-n="${n}">${n}</button>`).join('')}</div>
+      <div class="feedback" id="fbQ" hidden></div><div class="actions" id="dNext" hidden><button class="btn" id="nextR">${S.i + 1 < S.n ? 'Next cross →' : 'See my score'}</button></div>`;
+    on('#dq .choice', 'click', e => {
+      if ($('dq').dataset.done) return; $('dq').dataset.done = 1;
+      const n = +e.currentTarget.dataset.n, ok = n === R.answer;
+      $('dq').querySelectorAll('.choice').forEach(x => { x.disabled = true; if (+x.dataset.n === R.answer) x.classList.add('right'); });
+      if (!ok) { e.currentTarget.classList.add('wrong'); S.slip = true; }
+      if (!S.slip) S.score++;
+      const c = R.counts, ratio = M.CLASSES2.map((cl, i) => `${c[i]} ${M.phen2Name(cl)}`).filter(x => !x.startsWith('0 ')).join(' : ');
+      feedback('fbQ', `${ok ? 'Right.' : `Not quite: it's ${R.answer}.`} The 16 boxes give <b>${ratio}</b>. ${R.p1 === 'BbSs' && R.p2 === 'BbSs' ? 'This 9 : 3 : 3 : 1 pattern is the famous ratio Mendel found with two traits.' : 'Each trait follows its own simple ratio, and the two ratios multiply together.'}`, ok ? 'good' : 'bad');
+      dihyStage(`<h4 style="margin-top:12px">The 16 boxes as pups</h4><div class="brood fadein">${cells.flat().map(g => `<span title="${g}">${pig2(g, 56)}</span>`).join('')}</div>`);
+      $('dNext').hidden = false;
+      $('nextR').addEventListener('click', () => { S.i++; nextPunnett(); });
+    });
+  }
+
+  // ══ Beyond simple dominance: snapdragons and blood groups ═════════════════════
+  const BEYOND = { snap: 'Blending: snapdragon colours', blood1: 'Blood groups: fill the square', blood2: 'Blood groups: from words', blood3: 'Blood groups: who could be the parent?' };
+  const NB = 5;
+  function fmtB(g) { return g.split('').map(a => a === 'O' ? 'i' : `I<sup>${a}</sup>`).join(''); }
+  function drop(group, label, size) {
+    const s = size || 70;
+    return `<svg viewBox="0 0 60 76" width="${s * 0.8}" height="${s}" role="img" aria-label="${label ? label + ': ' : ''}blood group ${group}">
+      <path d="M30,4 C40,22 52,34 52,48 A22,22 0 0 1 8,48 C8,34 20,22 30,4 Z" fill="#c0283b" stroke="#7d1422" stroke-width="2"/>
+      <path d="M18,44 a12,12 0 0 0 6,14" stroke="#ffffff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <text x="30" y="56" text-anchor="middle" font-size="${group.length > 1 ? 15 : 19}" font-weight="800" fill="#fff">${group}</text></svg>`;
+  }
+  function startBeyond(level) {
+    S = { kind: 'beyond', level: BEYOND[level] ? level : 'snap', i: 0, score: 0 };
+    showView('play');
+    nextBeyond();
+  }
+  function beyondLine() { return stepline(`${BEYOND[S.level]} · ${S.i + 1} of ${NB} · right first time: ${S.score}`); }
+  function nextBeyond() {
+    if (S.i >= NB) return beyondDone();
+    S.slip = false;
+    if (S.level === 'snap') return snapStep();
+    if (S.level === 'blood3') return parentStep();
+    bloodStep();
+  }
+  function nextBtn(id) { return `<button class="btn" id="${id}">${S.i + 1 < NB ? 'Next →' : 'See my score'}</button>`; }
+
+  // A Punnett square filled from a palette: click a box, then pick from the options below.
+  function paletteGrid(cfg) {
+    const C = { top: [null, null], side: [null, null], box: [[null, null], [null, null]] };
+    let sel = 'top:0';
+    const head = (k, i) => `<button class="cell head" data-cell="${k}:${i}">?</button>`;
+    const box = (r, c) => `<button class="cell" data-cell="box:${r}${c}">?</button>`;
+    cfg.el.innerHTML = `<div class="grid" id="grid">
+        <div class="corner">Parent 1 →<br>Parent 2 ↓</div>${head('top', 0)}${head('top', 1)}
+        ${head('side', 0)}${box(0, 0)}${box(0, 1)}${head('side', 1)}${box(1, 0)}${box(1, 1)}</div>
+      <div class="palette" id="pal"></div>
+      <p class="hintline">Click a box, then choose what goes in it. Edges: each parent's two alleles. Inner boxes: the allele above plus the allele beside it.</p>
+      <div class="feedback" id="fbG" hidden></div>
+      <div class="actions"><button class="btn" id="checkG">Check my square</button></div>`;
+    const ORDER = ['top:0', 'top:1', 'side:0', 'side:1', 'box:00', 'box:01', 'box:10', 'box:11'];
+    const get = key => { const [k, i] = key.split(':'); return k === 'box' ? C.box[i[0]][i[1]] : C[k][i]; };
+    const put = (key, v) => { const [k, i] = key.split(':'); if (k === 'box') C.box[i[0]][i[1]] = v; else C[k][i] = v; };
+    function draw() {
+      cfg.el.querySelectorAll('.cell[data-cell]').forEach(b => {
+        const v = get(b.dataset.cell); b.innerHTML = v ? cfg.fmt(v) : '?'; b.classList.toggle('filled', !!v);
+        b.classList.toggle('sel', b.dataset.cell === sel);
+      });
+      const isBox = sel && sel.startsWith('box');
+      $('pal').innerHTML = sel ? (isBox ? cfg.boxes : cfg.heads).map(v => `<button class="choice" data-v="${v}">${cfg.fmt(v)}</button>`).join('') : '';
+      $('pal').querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+        put(sel, b.dataset.v);
+        cfg.el.querySelector(`[data-cell="${sel}"]`).classList.remove('right', 'wrong');
+        const next = ORDER.slice(ORDER.indexOf(sel) + 1).concat(ORDER).find(k => !get(k));
+        sel = next || null; draw();
+      }));
+    }
+    cfg.el.querySelectorAll('.cell[data-cell]').forEach(b => b.addEventListener('click', () => { if (!b.classList.contains('locked')) { sel = b.dataset.cell; draw(); } }));
+    draw();
+    $('checkG').addEventListener('click', () => {
+      const same = (got, g) => got.every(x => x) && got.slice().sort().join('') === g.split('').sort().join('');
+      const topOk = same(C.top, cfg.p1), sideOk = same(C.side, cfg.p2);
+      let wrong = 0;
+      const mark = (key, ok) => { const el = cfg.el.querySelector(`[data-cell="${key}"]`); el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); if (!ok) wrong++; };
+      [0, 1].forEach(i => { mark('top:' + i, topOk); mark('side:' + i, sideOk); });
+      [0, 1].forEach(r => [0, 1].forEach(c => { const want = C.top[c] && C.side[r] ? cfg.norm(C.top[c] + C.side[r]) : null; mark(`box:${r}${c}`, !!want && C.box[r][c] === want); }));
+      if (!wrong) {
+        cfg.el.querySelectorAll('.cell').forEach(el => { el.classList.add('locked'); el.classList.remove('sel'); });
+        $('pal').innerHTML = ''; $('checkG').remove();
+        feedback('fbG', 'Your square is right.', 'good');
+        return cfg.done();
+      }
+      S.slip = true;
+      feedback('fbG', `${wrong} box${wrong > 1 ? 'es need' : ' needs'} another look. ` + (!topOk || !sideOk ? 'The edges hold each parent\'s two alleles.' : 'Each box takes the allele above it and the allele beside it.'), 'bad', $('grid'));
+    });
+  }
+  function pctQuestion(el, ask, answer, explain, after) {
+    const d = document.createElement('div');
+    d.innerHTML = `<h3>${ask}</h3>${pctChoices('bq')}<div class="feedback" id="fbQ" hidden></div><div class="actions" id="qNext" hidden>${nextBtn('nextB')}</div>`;
+    el.appendChild(d);
+    on('#bq .choice', 'click', e => {
+      if ($('bq').dataset.done) return; $('bq').dataset.done = 1;
+      const got = +e.currentTarget.dataset.pct, ok = got === answer;
+      $('bq').querySelectorAll('.choice').forEach(x => { x.disabled = true; if (+x.dataset.pct === answer) x.classList.add('right'); });
+      if (!ok) { e.currentTarget.classList.add('wrong'); S.slip = true; }
+      if (!S.slip) S.score++;
+      feedback('fbQ', (ok ? 'Right. ' : `Not quite: it's ${answer}%. `) + explain, ok ? 'good' : 'bad');
+      if (after) after();
+      $('qNext').hidden = false;
+      $('nextB').addEventListener('click', () => { S.i++; nextBeyond(); });
+    });
+  }
+
+  function snapStage(extra) {
+    const R = S.R;
+    const one = (g, k) => `<div class="parent">${D.snap(M.snapColour(g), { size: 120 })}<div class="gt">${g}</div><div class="who">Parent ${k + 1}: ${M.snapColour(g)}</div></div>`;
+    stage(`<h4>Snapdragon flower colour</h4><div class="parents">${one(R.p1, 0)}<div class="times">×</div>${one(R.p2, 1)}</div>
+      <p class="cap">R = red allele, W = white allele. <b>Neither is dominant</b>, so RW flowers are a blend: pink. This is called <b>incomplete dominance</b>.</p>${extra || ''}`);
+  }
+  function snapStep() {
+    S.R = M.snapRound();
+    const R = S.R;
+    snapStage();
+    card(`${beyondLine()}<h2>Fill in the Punnett square</h2>
+      <p style="margin-top:0">Parent 1 (<b>${R.p1}</b>) goes across the top and parent 2 (<b>${R.p2}</b>) down the side.</p>
+      <div id="pg"></div><div id="after"></div><div class="actions">${backBtn()}</div>`);
+    wireBack();
+    paletteGrid({ el: $('pg'), p1: R.p1, p2: R.p2, heads: ['R', 'W'], boxes: ['RR', 'RW', 'WW'], fmt: g => g, norm: M.normSnap, done: () => {
+      const boxes = M.squareWith(R.p1, R.p2, M.normSnap).boxes.flat();
+      const n = boxes.filter(g => M.snapColour(g) === R.colour).length;
+      pctQuestion($('after'), `What percentage of the offspring are expected to have <b>${R.colour}</b> flowers?`, R.answerPct,
+        `${n} of the 4 boxes are ${R.colour === 'red' ? 'RR' : R.colour === 'white' ? 'WW' : 'RW'} (${R.colour}), so ${n * 25}%.`,
+        () => snapStage(`<h4 style="margin-top:12px">The four boxes as offspring</h4><div class="brood fadein">${boxes.map(g => `<div class="kid">${D.snap(M.snapColour(g), { size: 76 })}<b>${g}</b>${M.snapColour(g)}</div>`).join('')}</div>`));
+    } });
+  }
+
+  function bloodStage(extra) {
+    const R = S.R, known = S.known;
+    const one = (g, k) => `<div class="parent">${drop(known[k] ? M.bloodGroup(g) : M.bloodGroup(g), 'Parent ' + (k + 1), 90)}<div class="gt">${known[k] ? fmtB(g) : '?'}</div><div class="who">${R.level === 2 ? cap(k ? R.d2 : R.d1) : `Parent ${k + 1}: group ${M.bloodGroup(g)}`}</div></div>`;
+    stage(`<h4>ABO blood groups</h4><div class="parents">${one(R.p1, 0)}<div class="times">×</div>${one(R.p2, 1)}</div>
+      <p class="cap">One gene, <b>three alleles</b>: I<sup>A</sup> and I<sup>B</sup> are <b>co-dominant</b> (both show in group AB), and i is recessive to both. Group A = I<sup>A</sup>I<sup>A</sup> or I<sup>A</sup>i, group B = I<sup>B</sup>I<sup>B</sup> or I<sup>B</sup>i, group AB = I<sup>A</sup>I<sup>B</sup>, group O = ii.</p>${extra || ''}`);
+  }
+  function bloodStep() {
+    S.R = M.bloodRound(S.level === 'blood2' ? 2 : 1);
+    const R = S.R;
+    S.known = R.level === 2 ? [false, false] : [true, true];
+    bloodStage();
+    if (R.level === 2) {
+      card(`${beyondLine()}<h2>What are the parents' genotypes?</h2>
+        ${[0, 1].map(k => `<h3>Parent ${k + 1} is ${k ? R.d2 : R.d1}.</h3><div class="choices" data-parent="${k}">${M.BLOOD_G.map(g => `<button class="choice" data-g="${g}" aria-pressed="false">${fmtB(g)}</button>`).join('')}</div><div class="feedback" id="fbP${k}" hidden></div>`).join('')}
+        <div class="actions"><button class="btn" id="checkP">Check</button></div><div id="sq"></div><div class="actions">${backBtn()}</div>`);
+      const picks = [null, null];
+      on('[data-parent] .choice', 'click', e => {
+        const b = e.currentTarget, k = +b.parentElement.dataset.parent;
+        if (S.known[k]) return;
+        picks[k] = b.dataset.g;
+        b.parentElement.querySelectorAll('.choice').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.remove('wrong'); });
+      });
+      $('checkP').addEventListener('click', () => {
+        const want = [R.p1, R.p2];
+        [0, 1].forEach(k => {
+          if (S.known[k] || !picks[k]) return;
+          const btn = $('card').querySelector(`[data-parent="${k}"] [data-g="${picks[k]}"]`);
+          if (picks[k] === want[k]) { S.known[k] = true; btn.classList.add('right'); btn.parentElement.querySelectorAll('.choice').forEach(x => { x.disabled = true; }); feedback('fbP' + k, 'Right. ' + M.whyBlood(want[k]), 'good'); }
+          else { S.slip = true; btn.classList.add('wrong'); feedback('fbP' + k, M.bloodGroup(picks[k]) !== M.bloodGroup(want[k]) ? `Not quite. That genotype would be group ${M.bloodGroup(picks[k])}.` : 'Not quite. That is the right blood group, but read the clue again: which alleles could their family pass on?', 'bad', btn); }
+        });
+        bloodStage();
+        if (S.known[0] && S.known[1]) { $('checkP').remove(); bloodSquare($('sq')); }
+      });
+      wireBack();
+      return;
+    }
+    card(`${beyondLine()}<h2>Fill in the Punnett square</h2>
+      <p style="margin-top:0">Parent 1 (<b>${fmtB(R.p1)}</b>) goes across the top and parent 2 (<b>${fmtB(R.p2)}</b>) down the side.</p>
+      <div id="sq"></div><div class="actions">${backBtn()}</div>`);
+    wireBack();
+    bloodSquare($('sq'));
+  }
+  function bloodSquare(el) {
+    const R = S.R;
+    const pg = document.createElement('div'), after = document.createElement('div');
+    el.appendChild(pg); el.appendChild(after);
+    paletteGrid({ el: pg, p1: R.p1, p2: R.p2, heads: ['A', 'B', 'O'], boxes: M.BLOOD_G, fmt: fmtB, norm: M.normBlood, done: () => {
+      const boxes = M.squareWith(R.p1, R.p2, M.normBlood).boxes.flat(), n = R.stats[R.group];
+      pctQuestion(after, `What percentage of their children are expected to be <b>group ${R.group}</b>?`, R.answerPct,
+        `${n} of the 4 boxes ${n === 1 ? 'is' : 'are'} group ${R.group}, so ${n * 25}%. The boxes give: ${Object.keys(R.stats).filter(k => R.stats[k]).map(k => `group ${k} ${R.stats[k] * 25}%`).join(', ')}.`,
+        () => bloodStage(`<h4 style="margin-top:12px">The four boxes as children</h4><div class="brood fadein">${boxes.map(g => `<div class="kid">${drop(M.bloodGroup(g), '', 62)}<b>${fmtB(g)}</b></div>`).join('')}</div>`));
+    } });
+  }
+  function alleleList(set) { const a = [...set].map(x => fmtB(x).replace(/(I<sup>.<\/sup>)(I<sup>.<\/sup>)?/, '$1')); return a.length > 1 ? a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1] : a[0]; }
+  function parentStep() {
+    const P = M.parentPuzzle(); S.R = P;
+    stage(`<h4>Who could be the father?</h4>
+      <div class="parents"><div class="parent">${drop(P.mother, 'Mother', 90)}<div class="who">Mother: group ${P.mother}</div></div>
+      <div class="parent">${drop(P.child, 'Child', 76)}<div class="who">Child: group ${P.child}</div></div></div>
+      <div class="parents" style="margin-top:12px">${P.men.map((m, i) => `<div class="parent">${drop(m, 'Man ' + (i + 1), 80)}<div class="who">Man ${i + 1}: group ${m}</div></div>`).join('')}</div>
+      <p class="cap">Group A = I<sup>A</sup>I<sup>A</sup> or I<sup>A</sup>i, group B = I<sup>B</sup>I<sup>B</sup> or I<sup>B</sup>i, group AB = I<sup>A</sup>I<sup>B</sup>, group O = ii.</p>`);
+    card(`${beyondLine()}<h2>Which man could be the father?</h2>
+      <p style="margin-top:0">A child is <b>group ${P.child}</b> and their mother is <b>group ${P.mother}</b>. Only one of these men could be the father. Work out which alleles the child must have got from the father.</p>
+      <div class="choices" id="mq">${P.men.map((m, i) => `<button class="choice" data-i="${i}">Man ${i + 1} (group ${m})</button>`).join('')}</div>
+      <div class="feedback" id="fbF" hidden></div><div class="actions" id="fNext" hidden>${nextBtn('nextB')}</div>
+      <div class="actions">${backBtn()}</div>`);
+    on('#mq .choice', 'click', e => {
+      if ($('mq').dataset.done) return; $('mq').dataset.done = 1;
+      const i = +e.currentTarget.dataset.i, ok = i === P.answer;
+      $('mq').querySelectorAll('.choice').forEach(x => { x.disabled = true; if (+x.dataset.i === P.answer) x.classList.add('right'); });
+      if (!ok) e.currentTarget.classList.add('wrong'); else S.score++;
+      const need = alleleList(new Set(P.need));
+      const lines = P.men.map((m, k) => {
+        const al = new Set(M.genotypesOf(m).join('').split(''));
+        return `Man ${k + 1} (group ${m}) can pass on ${alleleList(al)}: ${k === P.answer ? '<b>could be the father</b>' : 'ruled out'}.`;
+      }).join('<br>');
+      feedback('fbF', `${ok ? 'Right.' : 'Not quite.'} With a group ${P.mother} mother, a group ${P.child} child must have got <b>${need}</b> from their father.<br>${lines}<br><br>Blood groups can rule a man out, but can't prove he <i>is</i> the father. Today, DNA profiling is used instead.`, ok ? 'good' : 'bad');
+      $('fNext').hidden = false;
+      $('nextB').addEventListener('click', () => { S.i++; nextBeyond(); });
+    });
+    wireBack();
+  }
+  function beyondDone() {
+    stage(`<h4>Complete</h4><div class="parents">${D.snap('red', { size: 100 })}${D.snap('pink', { size: 100 })}${D.snap('white', { size: 100 })}${drop('AB', '', 90)}</div>`);
+    const keys = Object.keys(BEYOND), k = keys.indexOf(S.level);
+    card(`<h2>You got ${S.score} out of ${NB} right first time</h2>
+      <div class="info">Most traits are not this simple. <b>Eye colour</b>, height and skin colour are controlled by <b>many genes</b> working together, so a single Punnett square can't predict them.</div>
+      <div class="actions"><button class="btn" id="again">Play again</button>${k < keys.length - 1 ? `<button class="btn ghost" id="up">Next: ${BEYOND[keys[k + 1]]}</button>` : ''}${backBtn()}</div>`);
+    $('again').addEventListener('click', () => startBeyond(S.level));
+    if ($('up')) $('up').addEventListener('click', () => startBeyond(keys[k + 1]));
+    wireBack();
+  }
+
   function menuPics() {
     $('picPunnett').innerHTML = D.pea(true, { size: 84 }) + D.pea(false, { size: 84 }) + D.pig(true, { size: 96 });
     const ped = M.makePedigree('rec', M.seeded(11));
     $('picPedigree').innerHTML = D.pedigree(ped, M.order(ped), {});
     $('picBreed').innerHTML = D.pig(true, { size: 90 }) + D.pig(false, { size: 90 });
+    $('picBeyond').innerHTML = D.snap('red', { size: 84 }) + D.snap('pink', { size: 84 }) + D.snap('white', { size: 84 }) + drop('AB', '', 74);
   }
   function go(kind, level) {
     if (kind === 'punnett') startPunnett(+level || 1);
     else if (kind === 'pedigree') startPedigree(+level || 1);
     else if (kind === 'breed') startBreed(M.CHALLENGES[level] ? level : 'mystery');
+    else if (kind === 'beyond') startBeyond(level);
   }
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go, b.dataset.level)));
   menuPics();

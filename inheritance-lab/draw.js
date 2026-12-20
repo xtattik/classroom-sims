@@ -12,11 +12,13 @@
     opts = opts || {};
     const fur = dom ? COL.black : COL.white, edge = dom ? '#141210' : COL.whiteLine, hi = dom ? COL.blackHi : '#ffffff';
     const s = opts.size || 90;
-    return `<svg viewBox="0 0 120 90" width="${s}" height="${s * 0.75}" role="img" aria-label="${dom ? 'Black' : 'White'} guinea pig">
+    return `<svg viewBox="0 0 120 90" width="${s}" height="${s * 0.75}" role="img" aria-label="${dom ? 'Black' : 'White'} guinea pig${opts.long ? ' with long hair' : ''}">
       <ellipse cx="60" cy="80" rx="40" ry="5" fill="rgba(0,0,0,.25)"/>
       <ellipse cx="38" cy="78" rx="7" ry="4" fill="#e9a8a0"/><ellipse cx="80" cy="78" rx="7" ry="4" fill="#e9a8a0"/>
       <path d="M18,58 C16,34 40,22 66,24 C92,26 108,40 106,58 C104,74 86,80 60,80 C36,80 20,74 18,58 Z" fill="${fur}" stroke="${edge}" stroke-width="2"/>
       <path d="M40,32 C52,27 70,27 84,32" fill="none" stroke="${hi}" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+      ${opts.long ? `<path d="M14,62 C10,40 30,18 60,18 C92,18 112,36 110,62 C108,70 104,74 100,76 C96,70 92,80 86,76 C82,84 76,76 70,82 C64,76 58,84 52,78 C46,84 40,76 34,80 C28,72 22,78 18,70 C16,68 15,65 14,62 Z" fill="${fur}" stroke="${edge}" stroke-width="2"/>
+        <path d="M34,30 C30,44 34,56 28,70 M50,24 C46,40 52,58 44,76 M68,22 C64,40 70,60 62,78 M84,26 C82,42 88,58 80,76 M98,36 C96,48 100,60 94,72" fill="none" stroke="${hi}" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/>` : ''}
       <ellipse cx="88" cy="30" rx="8" ry="6" fill="#e9a8a0" stroke="${edge}" stroke-width="1.5"/>
       <circle cx="94" cy="46" r="4.2" fill="${dom ? '#0b0a09' : '#5a2d2d'}"/><circle cx="95.4" cy="44.6" r="1.3" fill="#fff"/>
       <ellipse cx="106" cy="58" rx="3.2" ry="2.6" fill="#d98c8c"/>
@@ -37,6 +39,18 @@
       <path d="M45,38 C30,36 24,22 34,14 C40,10 46,16 45,24 C46,14 56,8 62,14 C70,22 60,36 45,38 Z" fill="${petal}" stroke="${deep}" stroke-width="1.6"/>
       <path d="M45,36 C40,30 40,24 45,22 C50,24 50,30 45,36 Z" fill="${deep}" opacity=".7"/>
     </svg>`;
+  }
+  // A snapdragon flower spike in red, pink or white.
+  const SNAP = { red: ['#d8344a', '#8f1d2c'], pink: ['#f28db2', '#c4577f'], white: ['#f7f5fb', '#cfc8dd'] };
+  function snap(colour, opts) {
+    opts = opts || {};
+    const s = opts.size || 90, [c, d] = SNAP[colour];
+    const bell = (x, y, r) => `<path d="M${x - r},${y} C${x - r},${y - r * 1.4} ${x + r},${y - r * 1.4} ${x + r},${y} C${x + r * 0.6},${y + r * 0.9} ${x - r * 0.6},${y + r * 0.9} ${x - r},${y} Z" fill="${c}" stroke="${d}" stroke-width="1.4"/><path d="M${x - r * 0.5},${y + 1} q${r * 0.5},${r * 0.5} ${r},0" stroke="${d}" stroke-width="1.2" fill="none"/>`;
+    return `<svg viewBox="0 0 90 110" width="${s * 0.82}" height="${s}" role="img" aria-label="Snapdragon with ${colour} flowers">
+      <path d="M24,104 h42 l-5,-14 h-32 z" fill="#8a5a3b"/><rect x="22" y="86" width="46" height="6" rx="2" fill="#a06b48"/>
+      <path d="M45,88 C45,60 45,40 45,14" stroke="${COL.stem}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M45,76 C34,72 28,76 24,82 C34,84 40,81 45,76 Z" fill="${COL.leaf}"/><path d="M46,70 C56,64 62,68 66,74 C58,76 52,74 46,70 Z" fill="${COL.leaf}"/>
+      ${bell(37, 56, 9)}${bell(53, 46, 9)}${bell(38, 34, 8)}${bell(51, 24, 7)}${bell(45, 14, 6)}</svg>`;
   }
   function organism(org, dom, opts) { return org === 'pea' ? pea(dom, opts) : pig(dom, opts); }
 
@@ -117,7 +131,7 @@
       <line x1="314" y1="17" x2="340" y2="17" stroke="${COL.line}" stroke-width="2.4"/><text x="346" y="22" font-size="13" fill="${COL.text}">partners</text></svg>`;
   }
 
-  const api = { COL, pig, pea, organism, pedigree, legend, layout };
+  const api = { COL, pig, pea, snap, organism, pedigree, legend, layout };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.InheritDraw = api;
 })(typeof window !== 'undefined' ? window : globalThis);
