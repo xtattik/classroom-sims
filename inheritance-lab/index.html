@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inheritance Lab: Punnett squares, pedigrees and breeding</title>
+<meta name="description" content="Inheritance Lab: practise Punnett squares, read pedigree charts to decide whether a trait is dominant or recessive, and solve breeding challenges with guinea pigs and pea plants. Stage 5 science.">
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<style>
+  :root { --teal:#1d6b6b; --teal-dark:#134d4d; --teal-soft:#e4f2f1; --ink:#1f2a2a; --muted:#5d6b6b; --line:#d5e2e1; --bg:#f3f7f7;
+          --good:#2b8a3e; --good-soft:#e6f4ea; --bad:#b3261e; --bad-soft:#fdecea; --amber:#e8a33d; --stage:#0b1322; --pick:#5fd0e6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--teal); color: #fff; padding: 14px 20px 12px; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 0; opacity: .92; }
+  main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 30px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--teal); }
+  h3 { margin: 12px 0 6px; font-size: 1rem; }
+  .muted { color: var(--muted); }
+  .btn { border: 1px solid var(--teal); background: var(--teal); color: #fff; border-radius: 9px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--teal-dark); }
+  .btn.ghost { background: #fff; color: var(--teal); }
+  .btn.ghost:hover { background: var(--teal-soft); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  [hidden] { display: none !important; }
+  .note { background: #fff6e5; border-left: 4px solid var(--amber); padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .info { background: #f2f7ff; border-left: 4px solid #4a85b5; padding: 10px 12px; border-radius: 6px; font-size: .93rem; margin: 10px 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  /* menu */
+  .modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 14px; margin-top: 14px; }
+  .mode { display: flex; flex-direction: column; gap: 8px; }
+  .mode h3 { margin: 0; font-size: 1.15rem; color: var(--teal); }
+  .mode p { margin: 0; font-size: .93rem; color: var(--muted); }
+  .mode .pic { background: var(--stage); border-radius: 10px; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 8px; min-height: 96px; }
+  .mode .pic svg { max-height: 90px; width: auto; }
+  .levels { display: flex; flex-direction: column; gap: 6px; }
+  .lvl { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; cursor: pointer; }
+  .lvl:hover { border-color: var(--teal); background: var(--teal-soft); }
+  .lvl b { display: block; }
+  .lvl span { font-size: .87rem; color: var(--muted); }
+
+  /* play */
+  .play { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .stage { background: var(--stage); color: #dbe6f3; border-radius: 12px; padding: 12px; position: sticky; top: 10px; }
+  .stage svg { display: block; max-width: 100%; height: auto; }
+  .stage h4 { margin: 0 0 8px; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: #8ea3bd; }
+  .stage .cap { font-size: .86rem; color: #b9c8da; margin: 6px 0 0; }
+  @media (max-width: 900px) { .play { grid-template-columns: minmax(0, 1fr); } .stage { position: static; } }
+  .stepline { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+  .parents { display: flex; justify-content: space-around; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .parent { text-align: center; max-width: 46%; }
+  .parent .who { font-size: .9rem; margin-top: 4px; }
+  .parent .gt { font-size: 1.3rem; font-weight: 800; color: #fff; letter-spacing: .04em; }
+  .times { font-size: 1.6rem; color: #8ea3bd; align-self: center; }
+  .brood { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 10px; }
+  .brood .kid { text-align: center; font-size: .8rem; }
+  .brood .kid b { display: block; color: #fff; }
+  .fadein { animation: fadein .6s ease both; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fadein { animation: none; } }
+
+  /* Punnett grid */
+  .grid { display: grid; grid-template-columns: 74px 84px 84px; grid-template-rows: 54px 74px 74px; gap: 6px; margin: 10px 0; }
+  .grid .corner { font-size: .75rem; color: var(--muted); display: flex; align-items: flex-end; justify-content: flex-end; text-align: right; line-height: 1.15; padding: 2px; }
+  .cell { border: 2px dashed #9fb6b5; background: #fff; border-radius: 10px; font: inherit; font-size: 1.35rem; font-weight: 800; color: var(--ink); cursor: pointer; letter-spacing: .04em; }
+  .cell.head { background: var(--teal-soft); border-style: solid; border-color: #9cc7c4; }
+  .cell.filled { border-style: solid; }
+  .cell.right { border-color: var(--good); background: var(--good-soft); }
+  .cell.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .cell.rec { box-shadow: inset 0 0 0 4px #ece6f6; }
+  .cell:focus-visible { outline: 3px solid var(--pick); outline-offset: 2px; }
+  .hintline { font-size: .87rem; color: var(--muted); margin: 0; }
+
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .choice { border: 2px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  .choice:hover { border-color: var(--teal); }
+  .choice[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); }
+  .choice.right { border-color: var(--good); background: var(--good-soft); }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .choice:disabled { cursor: default; }
+  .feedback { border-radius: 8px; padding: 9px 12px; margin: 10px 0 0; font-size: .95rem; }
+  .feedback.good { background: var(--good-soft); color: #1d5f2c; }
+  .feedback.bad { background: var(--bad-soft); color: #8c1d17; }
+  .feedback.info { background: #f2f7ff; color: #23466b; }
+
+  .peoplelist { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+  .personrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .personrow .nm { min-width: 52px; font-weight: 800; }
+  .personrow .why { flex-basis: 100%; font-size: .88rem; margin-left: 58px; }
+  .personrow .why.good { color: #1d5f2c; } .personrow .why.bad { color: #8c1d17; }
+
+  .gamrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+  .gamrow .nm { min-width: 130px; font-weight: 700; font-size: .92rem; }
+  .gamrow .cell { width: 64px; height: 52px; font-size: 1.1rem; }
+  .grid4 { display: grid; grid-template-columns: 52px repeat(4, minmax(0, 62px)); grid-auto-rows: 46px; gap: 4px; margin: 10px 0; }
+  .grid4 .cell { font-size: .95rem; cursor: default; display: flex; align-items: center; justify-content: center; border-style: solid; }
+  .grid4 .cell.sm { border-color: #c9d6d6; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; margin: 2px 2px 0 0; font-size: .82rem; color: var(--ink); }
+  .cell.sel { outline: 3px solid var(--pick); outline-offset: 2px; }
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; }
+  .palette .choice { min-width: 56px; }
+  /* pedigree */
+  .hit { cursor: pointer; }
+  .couple:hover { fill: rgba(95,208,230,.10); }
+
+  /* breeding pen */
+  .pen { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .animal { background: #14223a; border: 2px solid #2a3c5c; border-radius: 10px; color: #dbe6f3; font: inherit; padding: 6px; cursor: pointer; text-align: center; }
+  .animal[aria-pressed="true"] { border-color: var(--pick); box-shadow: 0 0 0 3px rgba(95,208,230,.25); }
+  .animal .nm { font-weight: 800; color: #fff; }
+  .animal .sub { font-size: .78rem; color: #a9bad0; }
+  .animal .gtag { display: inline-block; margin-top: 2px; font-weight: 800; color: #9be7a1; }
+  .log { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+  .litter { background: #101c30; border-radius: 10px; padding: 6px 8px; }
+  .litter .hd { font-size: .82rem; color: #a9bad0; }
+  .litter .kids { display: flex; flex-wrap: wrap; gap: 2px; }
+  .counter { font-weight: 800; color: #fff; }
+  .score { font-size: 1.05rem; }
+  table.mini { border-collapse: collapse; margin: 6px 0; }
+  table.mini td, table.mini th { border: 1px solid var(--line); padding: 4px 10px; text-align: center; }
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 Inheritance Lab</h1>
+  <p>Punnett squares, pedigree charts and breeding challenges.</p>
+</header>
+<main>
+  <section id="menuView">
+    <div class="card">
+      <h2>How it works</h2>
+      <p style="margin:0">Most activities use <b>one gene with two alleles</b>: a <b>dominant</b> allele (capital letter) and a <b>recessive</b> allele (lower-case letter). The challenge levels add two genes at once, alleles that blend, and blood groups with three alleles. Work each answer out first, then check it.</p>
+      <p class="note" style="margin-bottom:0"><b>Remember:</b> this is the simplest kind of inheritance. Most real traits, like height or eye colour, are controlled by <b>many genes</b> and the environment.</p>
+    </div>
+    <div class="modes">
+      <div class="card mode">
+        <div class="pic" id="picPunnett"></div>
+        <h3>Punnett squares</h3>
+        <p>Fill in the square for a cross, then predict the offspring.</p>
+        <div class="levels">
+          <button class="lvl" data-go="punnett" data-level="1"><b>Level 1: Fill the square</b><span>The parents' genotypes are given.</span></button>
+          <button class="lvl" data-go="punnett" data-level="2"><b>Level 2: From words</b><span>Work out each parent's genotype from a description first.</span></button>
+          <button class="lvl" data-go="punnett" data-level="3"><b>Level 3: Work backwards</b><span>Look at the offspring and pick the cross that made them.</span></button>
+          <button class="lvl" data-go="punnett" data-level="4"><b>Level 4: Two traits at once</b><span>Challenge: fur colour and hair length together, in a 16-box square.</span></button>
+        </div>
+      </div>
+      <div class="card mode">
+        <div class="pic" id="picPedigree"></div>
+        <h3>Pedigree detective</h3>
+        <p>Read a family tree to find out how a trait is inherited.</p>
+        <div class="levels">
+          <button class="lvl" data-go="pedigree" data-level="1"><b>Level 1: Dominant or recessive?</b><span>Decide, then click the family that proves it.</span></button>
+          <button class="lvl" data-go="pedigree" data-level="2"><b>Level 2: Genotypes</b><span>Work out who is AA, Aa or aa, and who you can't be sure about.</span></button>
+          <button class="lvl" data-go="pedigree" data-level="3"><b>Level 3: Predict</b><span>Work out the chance that a future child has the trait.</span></button>
+        </div>
+      </div>
+      <div class="card mode">
+        <div class="pic" id="picBreed"></div>
+        <h3>Breeding challenges</h3>
+        <p>Choose which animals or plants to breed, look at the offspring, and solve the problem.</p>
+        <div class="levels">
+          <button class="lvl" data-go="breed" data-level="mystery"><b>The mystery guinea pig</b><span>Is Midnight BB or Bb? Use a test cross.</span></button>
+          <button class="lvl" data-go="breed" data-level="white"><b>Bring back the white</b><span>Only black guinea pigs left. Can you breed a white pup?</span></button>
+          <button class="lvl" data-go="breed" data-level="pure"><b>Pure-breeding peas</b><span>Find a purple plant that always breeds true.</span></button>
+        </div>
+      </div>
+      <div class="card mode">
+        <div class="pic" id="picBeyond"></div>
+        <h3>Beyond simple dominance</h3>
+        <p>Challenge: alleles that blend, and blood groups with co-dominance and three alleles.</p>
+        <div class="levels">
+          <button class="lvl" data-go="beyond" data-level="snap"><b>Blending: snapdragon colours</b><span>Red × white makes pink. Incomplete dominance.</span></button>
+          <button class="lvl" data-go="beyond" data-level="blood1"><b>Blood groups: fill the square</b><span>I<sup>A</sup>, I<sup>B</sup> and i. Co-dominance and three alleles.</span></button>
+          <button class="lvl" data-go="beyond" data-level="blood2"><b>Blood groups: from words</b><span>Work out genotypes from blood groups and family clues.</span></button>
+          <button class="lvl" data-go="beyond" data-level="blood3"><b>Blood groups: who could be the parent?</b><span>Use a child's blood group to rule people out.</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="playView" hidden>
+    <div class="play">
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <div class="card" id="card"></div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

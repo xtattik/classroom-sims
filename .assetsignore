@@ -35,3 +35,5 @@ reading-scales/tests/
 dna-face/tests/
 # PCR and Gel Lab: publish only the page and its scripts
 pcr-gel/tests/
+# Inheritance Lab: publish only the page and its scripts
+inheritance-lab/tests/
