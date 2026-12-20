@@ -101,4 +101,14 @@ test('faces draw without bad numbers for any traits, mutations and part-built te
   }
 });
 
+test('the right strand moves around: balanced over 5 rounds and spread evenly overall', () => {
+  for (let i = 0; i < 200; i++) {
+    const slots = M.answerSlots(5, 3), n = [0, 1, 2].map(k => slots.filter(x => x === k).length);
+    assert(Math.min(...n) >= 1 && Math.max(...n) <= 2, String(slots));
+    slots.forEach(a => assert.strictEqual(M.matchRound(null, a).answer, a));
+  }
+  const c = [0, 0, 0]; for (let i = 0; i < 6000; i++) c[M.matchRound().answer]++;
+  c.forEach(x => assert(x > 1800 && x < 2200, 'uneven: ' + c));
+});
+
 console.log(`\n${passed} tests passed`);

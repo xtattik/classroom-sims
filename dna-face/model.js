@@ -111,7 +111,7 @@
   const MISMATCHES = [['A', 'C'], ['A', 'G'], ['T', 'C'], ['T', 'G'], ['C', 'A'], ['C', 'T'], ['G', 'A'], ['G', 'T']];
   function tray(rnd) {
     rnd = rnd || Math.random;
-    const mm = MISMATCHES.slice().sort(() => rnd() - 0.5).slice(0, 2);
+    const mm = shuffle(MISMATCHES, rnd).slice(0, 2);
     return REAL_PAIRS.concat(mm);
   }
 
@@ -132,24 +132,42 @@
 
   // Match the DNA: a face and three strands, one of which is right. Wrong strands differ in
   // two or three features, so students must read them carefully.
-  function matchRound(rnd) {
+  function shuffle(arr, rnd) {   // Fisher-Yates: every order equally likely
+    rnd = rnd || Math.random;
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  // Where the right strand goes in each round: every letter is used, none more than
+  // ceil(rounds / choices) times, so "always pick B" can't work.
+  function answerSlots(rounds, choices, rnd) {
+    const bag = [];
+    for (let i = 0; bag.length < rounds; i++) bag.push(i % choices);
+    return shuffle(bag, rnd);
+  }
+
+  // Match the DNA: a face and three strands, one of which is right. Wrong strands differ in
+  // two or three features, so students must read them carefully. answerAt (optional) = slot 0-2.
+  function matchRound(rnd, answerAt) {
     rnd = rnd || Math.random;
     const traits = randomTraits(rnd);
     const right = encode(traits);
-    const strands = [right];
-    while (strands.length < 3) {
+    const wrong = [];
+    while (wrong.length < 2) {
       const t = Object.assign({}, traits);
       const changes = 2 + Math.floor(rnd() * 2);
-      const ids = FEATURES.map(f => f.id).sort(() => rnd() - 0.5).slice(0, changes);
+      const ids = shuffle(FEATURES.map(f => f.id), rnd).slice(0, changes);
       ids.forEach(id => { const f = feature(id); t[id] = pick(f.options.filter(o => o.id !== traits[id]), rnd).id; });
       const s = encode(t);
-      if (!strands.includes(s)) strands.push(s);
+      if (s !== right && !wrong.includes(s)) wrong.push(s);
     }
-    const order = [0, 1, 2].sort(() => rnd() - 0.5);
-    return { traits, strands: order.map(i => strands[i]), answer: order.indexOf(0) };
+    const answer = answerAt === undefined || answerAt === null ? Math.floor(rnd() * 3) : answerAt;
+    const strands = shuffle(wrong, rnd);
+    strands.splice(answer, 0, right);
+    return { traits, strands, answer };
   }
 
-  const api = { FEATURES, MUTATIONS, SKIN, PAIR, BASES, feature, complement, encode, decode, randomTraits, checkPair, tray, settlePair, rushedBase, matchRound };
+  const api = { FEATURES, MUTATIONS, SKIN, PAIR, BASES, feature, complement, encode, decode, randomTraits, checkPair, tray, settlePair, rushedBase, matchRound, answerSlots, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DnaModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

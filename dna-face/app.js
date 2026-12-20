@@ -35,7 +35,7 @@
     if (mode === 'write') return startWrite();
     if (mode === 'match') return startMatch();
     face({}, {}, {});
-    $('faceCap').textContent = 'Your face so far. Dashed lines show features still to build.';
+    $('faceCap').textContent = 'Your face template. The dashed outline shows the gene you are building. The face appears when the cells grow it.';
     dna({ current: -1 });
     card(`<h2>${mode === 'mutate' ? 'Mutation challenge' : 'Build a face'}</h2>
       <p style="margin-top:0">First, pick a skin colour for your face. Skin colour is controlled by many genes, so it is not part of this model.</p>
@@ -54,7 +54,7 @@
   function featureStep(i) {
     S.f = i; S.choice = null;
     const f = FEATS[i];
-    face(S.intended, {}, { highlight: f.id });
+    face({}, {}, { highlight: f.id });   // the face stays hidden until the cells grow it
     dna();
     card(`<div class="stepline">Gene ${i + 1} of ${FEATS.length}${S.mode === 'mutate' ? '<div class="timer"><div id="bar"></div></div><span id="secsLeft"></span>' : ''}</div>
       <h2 style="margin-top:6px">${f.ask}</h2>
@@ -150,7 +150,7 @@
       });
     }
     S.repairedCount = repaired;
-    face(S.intended, {}, {});
+    face({}, {}, {});
     dna({ current: -1 });
     card(`<h2>Copy the DNA</h2>
       ${repaired ? `<div class="info">Before copying, <b>proofreading enzymes</b> checked the DNA. They found <b>${repaired}</b> base pair${repaired > 1 ? 's' : ''} that didn't fit (a mismatch) and repaired ${repaired > 1 ? 'them' : 'it'}.</div>` : ''}
@@ -203,9 +203,12 @@
     const result = S.mode === 'mutate' ? M.decode(strand, S.intended) : { traits: S.intended, mutations: {}, notes: [] };
     S.result = result;
     card(`<h2>Growing your face</h2><p style="margin-top:0">Each time a cell divides, it copies all of its DNA first, so every new cell carries the same code.</p>
+      <p class="cellcount" id="cellCount" aria-live="polite">Cells: 1</p>
       <div class="actions"><button class="btn ghost" id="skip">Skip ▶▶</button></div>`);
     $('skip').addEventListener('click', () => { stopTimers(); reveal(); });
     $('faceCap').textContent = 'Cells dividing…';
+    const fw = $('face').closest('.facewrap');
+    if (fw && fw.getBoundingClientRect().top < 0 || fw && fw.getBoundingClientRect().bottom > innerHeight) fw.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     if (reduceMotion) return reveal();
     const W = 400, H = 480, dpr = Math.min(2, window.devicePixelRatio || 1);
     $('face').innerHTML = `<canvas width="${W * dpr}" height="${H * dpr}" aria-label="Cells dividing"></canvas>`;
@@ -215,7 +218,7 @@
       return [200 + r * Math.cos(a) * 0.86, 245 + r * Math.sin(a)];
     });
     const rad = n => n === 1 ? 52 : 140 / Math.sqrt(n);
-    const GENS = 6, STEP = 650, FADE = 700;
+    const GENS = 6, STEP = 800, FADE = 700;
     const t0 = performance.now();
     function frame(now) {
       const t = now - t0;
@@ -240,6 +243,7 @@
       const cells = done ? 2 ** GENS : n;
       ctx.fillStyle = '#e6eefb'; ctx.font = '600 17px system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(`Cells: ${cells}   ·   DNA copies made: ${cells - 1}`, 200, 462);
+      const cc = $('cellCount'); if (cc && cc.dataset.n != cells) { cc.dataset.n = cells; cc.textContent = `Cells: ${cells} · DNA copies made: ${cells - 1}`; }
       if (t < GENS * STEP + FADE) sceneId = requestAnimationFrame(frame);
       else drawIn(result);
     }
@@ -358,12 +362,12 @@
   }
 
   // ── match the DNA to the face ────────────────────────────────────
-  function startMatch() { S.round = 0; S.score = 0; $('dna').hidden = true; matchStep(); }
+  function startMatch() { S.round = 0; S.score = 0; S.answerSlots = M.answerSlots(5, 3); $('dna').hidden = true; matchStep(); }
   function strandHtml(s) {
     return `<span class="code">${FEATS.map((f, i) => `<span class="trip" title="${f.name}">${s.substr(i * 3, 3).split('').map(b => `<b style="background:${D.COL[b]}">${b}</b>`).join('')}</span>`).join('')}</span>`;
   }
   function matchStep() {
-    const R = M.matchRound(); S.match = R;
+    const R = M.matchRound(null, S.answerSlots[S.round]); S.match = R;
     S.skin = M.SKIN[Math.floor(Math.random() * M.SKIN.length)].fill;
     face(R.traits, {}, { label: 'Which DNA strand makes this face?' });
     $('faceCap').textContent = 'Which DNA strand makes this face?';
