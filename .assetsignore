@@ -43,3 +43,5 @@ circulation-lab/tests/
 breathing-lab/tests/
 # Fair Test Lab: publish only the page and its scripts
 fair-test/tests/
+# Graphing Lab: publish only the page and its scripts
+graphing-lab/tests/
