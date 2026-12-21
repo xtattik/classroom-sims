@@ -854,17 +854,17 @@
   }
 
   // ── mystery patients ────────────────────────────────────────────────────────
-  const ANSWER_NAMES = { asthma: 'Asthma', emphysema: 'Emphysema', bronchitis: 'Chronic bronchitis', pneumonia: 'Pneumonia', cf: 'Cystic fibrosis' };
+  const ANSWER_NAMES = { asthma: 'Asthma', emphysema: 'Emphysema', bronchitis: 'Bronchitis', pneumonia: 'Pneumonia', cf: 'Cystic fibrosis' };
   const CLUES = {
-    asthma: 'The clues: wheezing (a whistle when breathing out), a low peak flow that is worse with triggers like pollen and cold air, normal in between, and a family history of allergies.',
-    emphysema: 'The clues: a long-term smoker, breathless on a short walk with oxygen dropping, very quiet breath sounds, a slow breath out and a barrel chest from trapped air.',
-    bronchitis: 'The clues: a smoker with a cough bringing up mucus most days for months, and rattly sounds that change after coughing. The cilia can\'t clear the mucus.',
-    pneumonia: 'The clues: it followed the flu, with fever, coloured mucus, crackles on one side and pain on breathing in. Fluid in the alveoli lowers the oxygen.',
-    cf: 'The clues: infections since babyhood, thick sticky mucus, salty skin and healthy parents (both carriers of a recessive allele).'
+    asthma: 'The clues: wheezing (a whistle when breathing out) and a low peak flow, set off by a trigger like pollen, smoke, cold air or exercise, with normal breathing in between. Allergies often run alongside it.',
+    emphysema: 'The clues: years of smoking, oxygen that is OK at rest but drops on a short walk, very quiet breath sounds and a slow breath out. Damaged alveoli have less surface area.',
+    bronchitis: 'The clues: a cough bringing up mucus, rattly sounds that change after coughing, and a low peak flow, without fever or big oxygen drops. Smoke, dust or a recent cold has inflamed the airways, and the cilia can\'t clear the extra mucus.',
+    pneumonia: 'The clues: a sudden illness with fever, coloured mucus, fast breathing, crackles on one side and lower oxygen even at rest. Fluid in the alveoli stops gas exchange there.',
+    cf: 'The clues: a young person with repeated chest infections and thick, sticky mucus, often salty skin or trouble gaining weight, and healthy parents (both carriers of a recessive allele).'
   };
   function startMystery() {
     S.mode = 'mystery'; S.hero = null; S.hot = null; say(null);
-    S.MQ = { list: shuffle(M.PATIENTS), i: 0, score: 0 };
+    S.MQ = { list: M.pickPatients(), i: 0, score: 0 };
     numbersCard.dataset.h = '';
     numbersCard.innerHTML = '<h2>Numbers</h2><p class="small muted">In this activity you find the numbers by running tests on each patient.</p>';
     nextPatient();
@@ -901,7 +901,7 @@
     function showDx() {
       if ($('dx').childElementCount) return;
       const C = M.CONDITIONS[p.answer];
-      mcq($('dx'), 'What is the most likely problem?', M.ANSWERS.map(a => ({ id: a, text: ANSWER_NAMES[a] })), p.answer, `${CLUES[p.id]}<br><br><b>${C.name}:</b> ${C.what}`, ok => {
+      mcq($('dx'), 'What is the most likely problem?', M.ANSWERS.map(a => ({ id: a, text: ANSWER_NAMES[a] })), p.answer, `${CLUES[p.answer]}<br><br><b>${C.name}:</b> ${C.what}`, ok => {
         if (ok) Q.score++;
         Q.i++; nextPatient();
       });
@@ -913,7 +913,7 @@
   }
   function mysteryDone() {
     S.hideCauses = false; S.cond = M.defaults(); resolve();
-    card(`<h2>Clinic closed</h2><p>Right first time: <b>${S.MQ.score}</b> of ${S.MQ.list.length}.</p><p>Doctors work like this: they ask about symptoms and history, run tests (like peak flow, oxygen levels and listening to the chest), and match the pattern to what each condition does to the respiratory system.</p><div class="row"><button class="btn" id="more" type="button">See the patients again</button><button class="btn ghost" id="exp" type="button">Body explorer</button></div>`);
+    card(`<h2>Clinic closed</h2><p>Right first time: <b>${S.MQ.score}</b> of ${S.MQ.list.length}.</p><p>Doctors work like this: they ask about symptoms and history, run tests (like peak flow, oxygen levels and listening to the chest), and match the pattern to what each condition does to the respiratory system.</p><div class="row"><button class="btn" id="more" type="button">New patients</button><button class="btn ghost" id="exp" type="button">Body explorer</button></div>`);
     $('more').onclick = startMystery;
     $('exp').onclick = () => setMode('explore');
   }

@@ -178,14 +178,33 @@
     }
   };
 
+  // Mystery patients: a pool with several people per condition. The clinic picks one per condition at random,
+  // so a class sees different patients, and none of them are the characters from the guided condition journeys.
   const PATIENTS = [
-    { id: 'asthma', who: 'Jack, 13', story: 'Jack gets a tight chest and a whistling sound when he breathes, especially when running on cold mornings and in spring. Between times he is fine. His dad has hay fever.', cond: { asthma: true, air: 'pollen' }, answer: 'asthma' },
-    { id: 'emphysema', who: 'Margaret, 71', story: 'Margaret smoked for 45 years and quit last year. She gets puffed walking to the shops, breathes out slowly through pursed lips, and her chest has become barrel-shaped.', cond: { emphysema: true }, answer: 'emphysema' },
-    { id: 'bronchitis', who: 'Steve, 52', story: 'Steve smokes a packet a day. For the last two winters he has coughed up mucus every morning for months on end.', cond: { bronchitis: true, smoker: true }, answer: 'bronchitis' },
-    { id: 'pneumonia', who: 'Ellie, 78', story: 'Ellie had the flu last week. Now she has a high fever, a cough with yellow-green mucus, and a sharp pain in her side when she breathes in.', cond: { pneumonia: true }, answer: 'pneumonia' },
-    { id: 'cf', who: 'Oscar, 11', story: 'Oscar has had chest infections again and again since he was a baby. His mucus is very thick and sticky, and his skin tastes salty when his mum kisses him. Both his parents are healthy.', cond: { cf: true }, answer: 'cf' }
+    { id: 'asthma1', who: 'Priya, 15', story: 'Priya has been coughing at night and feels tight in the chest after netball training. It comes and goes. She also gets itchy eyes and a runny nose every spring.', cond: { asthma: true, air: 'pollen' }, answer: 'asthma' },
+    { id: 'asthma2', who: 'Liam, 9', story: 'The bushfire smoke rolled into town this morning. Liam has been coughing and his breathing makes a whistling noise. His older sister uses a blue puffer.', cond: { asthma: true, air: 'smoke' }, answer: 'asthma' },
+    { id: 'asthma3', who: 'Hannah, 24', story: 'Hannah ran for the bus on a cold morning, and now she can\'t catch her breath, her chest feels tight, and she can only say a few words at a time. She had eczema as a child.', cond: { asthma: true, attack: true }, answer: 'asthma' },
+    { id: 'emph1', who: 'Ron, 68', story: 'Ron worked for 40 years and smoked for most of them. Over several years he has become more and more puffed. Now he stops to rest halfway up his own driveway.', cond: { emphysema: true }, answer: 'emphysema' },
+    { id: 'emph2', who: 'Dorothy, 74', story: 'Dorothy gave up cigarettes ten years ago, but her breathing keeps getting worse. She breathes out slowly through pursed lips, and her chest looks round like a barrel.', cond: { emphysema: true }, answer: 'emphysema' },
+    { id: 'emph3', who: 'Frank, 63', story: 'Frank, a long-time smoker, says he can\'t get a full breath out. He gets puffed doing the gardening and has lost weight because eating makes him breathless.', cond: { emphysema: true }, answer: 'emphysema' },
+    { id: 'bron1', who: 'Gary, 49', story: 'Gary has smoked since he was 16. Every morning he coughs up mucus, and the cough has hung around for months, two winters in a row.', cond: { bronchitis: true, smoker: true }, answer: 'bronchitis' },
+    { id: 'bron2', who: 'Mei, 35', story: 'Mei had a cold two weeks ago. The runny nose has gone, but she still has a chesty cough bringing up mucus, and her chest feels sore from coughing. She has no fever now.', cond: { bronchitis: true }, answer: 'bronchitis' },
+    { id: 'bron3', who: 'Tony, 56', story: 'Tony has cut stone without a mask for 30 years and vapes. He coughs up mucus most days and gets lots of chest infections.', cond: { bronchitis: true, smoker: true }, answer: 'bronchitis' },
+    { id: 'pneu1', who: 'Arthur, 82', story: 'Arthur lives in a nursing home and seems confused today. He has a temperature of 39 °C, a cough with rusty-coloured mucus, and is breathing fast.', cond: { pneumonia: true }, answer: 'pneumonia' },
+    { id: 'pneu2', who: 'Sofia, 30', story: 'Sofia had the flu and was getting better, then suddenly got worse: a high fever, shivering, a cough with green mucus, and a stabbing pain in her chest when she breathes in.', cond: { pneumonia: true }, answer: 'pneumonia' },
+    { id: 'pneu3', who: 'Daniel, 58', story: 'Daniel smokes and has diabetes. For three days he has had a fever, sweats, and a bad cough. He feels short of breath just sitting in bed.', cond: { pneumonia: true }, answer: 'pneumonia' },
+    { id: 'cf1', who: 'Isla, 7', story: 'Isla has been in hospital with chest infections four times. She coughs up thick, sticky mucus, struggles to put on weight even though she eats a lot, and her skin tastes salty. Her parents are both well.', cond: { cf: true }, answer: 'cf' },
+    { id: 'cf2', who: 'Noah, 16', story: 'Noah was diagnosed as a baby after a heel-prick test. He does physio every day, but this month he skipped it. Now his chest is full of thick mucus and he has another infection.', cond: { cf: true }, answer: 'cf' },
+    { id: 'cf3', who: 'Ava, 4', story: 'Ava has a cough that never fully goes away, and her mucus is thick and hard to cough up. Her cousin has the same condition. Neither of her parents has it.', cond: { cf: true }, answer: 'cf' }
   ];
+  // One patient for each condition, in a random order (rand defaults to Math.random).
+  function pickPatients(rand) {
+    rand = rand || Math.random;
+    const out = ANSWERS.map(a => { const pool = PATIENTS.filter(p => p.answer === a); return pool[Math.floor(rand() * pool.length)]; });
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
   const ANSWERS = ['asthma', 'emphysema', 'bronchitis', 'pneumonia', 'cf'];
 
-  return { ACTIVITIES, AIRS, CONDITIONS, PATIENTS, ANSWERS, HEALTHY_SURFACE, PEAK_FLOW, defaults, parts, solve, sounds };
+  return { ACTIVITIES, AIRS, CONDITIONS, PATIENTS, ANSWERS, pickPatients, HEALTHY_SURFACE, PEAK_FLOW, defaults, parts, solve, sounds };
 });

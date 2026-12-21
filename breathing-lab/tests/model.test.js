@@ -78,16 +78,20 @@ test('cystic fibrosis: cilia fine but sticky mucus builds up; treatment helps', 
   assert.ok(tr.parts.buildup < cf.parts.buildup && tr.peakFlow > cf.peakFlow);
 });
 
-test('every mystery patient is solvable: matching sounds and an answer in the list', () => {
-  assert.strictEqual(M.PATIENTS.length, 5);
+test('mystery patients: several per condition, all solvable, none are the journey characters', () => {
+  M.ANSWERS.forEach(a => assert.ok(M.PATIENTS.filter(p => p.answer === a).length >= 3, a));
+  const journey = ['Jack', 'Margaret', 'Steve', 'Ellie', 'Oscar'];
   M.PATIENTS.forEach(p => {
-    assert.ok(M.ANSWERS.includes(p.answer));
     assert.ok(M.CONDITIONS[p.answer]);
+    assert.ok(!journey.some(n => p.who.startsWith(n)), p.who);
     const r = M.solve(p.cond);
     assert.ok(M.sounds(Object.assign(M.defaults(), p.cond), r) !== 'clear, soft breath sounds', p.id);
   });
-  const ids = M.PATIENTS.map(p => p.answer);
-  assert.strictEqual(new Set(ids).size, ids.length, 'one patient per condition');
+  assert.strictEqual(new Set(M.PATIENTS.map(p => p.who)).size, M.PATIENTS.length, 'unique names');
+  for (let k = 0; k < 20; k++) {
+    const pick = M.pickPatients();
+    assert.deepStrictEqual(pick.map(p => p.answer).sort(), M.ANSWERS.slice().sort(), 'one per condition');
+  }
 });
 
 test('stays in sensible ranges for every combination', () => {
