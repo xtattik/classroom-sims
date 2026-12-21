@@ -39,3 +39,5 @@ pcr-gel/tests/
 inheritance-lab/tests/
 # Circulation Lab: publish only the page and its scripts
 circulation-lab/tests/
+# Breathing Lab: publish only the page and its scripts
+breathing-lab/tests/

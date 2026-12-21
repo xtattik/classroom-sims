@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breathing Lab: the journey of an oxygen molecule</title>
+<meta name="description" content="Breathing Lab: follow an oxygen molecule in through the nose, trachea, bronchi and bronchioles to the alveoli, and a carbon dioxide molecule out. Learn what the epiglottis, cilia and mucus do, then see how asthma, emphysema, bronchitis, pneumonia and cystic fibrosis change breathing. Stage 4 and Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<style>
+  :root { --red:#1f5f8b; --red-dark:#174a6c; --red-soft:#e6f0f8; --ink:#241b1d; --muted:#6b5b5e; --line:#d5e0ea; --bg:#f3f6f9;
+          --good:#2b8a3e; --good-soft:#e6f4ea; --bad:#b3261e; --bad-soft:#fdecea; --amber:#e8a33d; --stage:#0a0e1a; --pick:#78dcff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--red); color: #fff; padding: 14px 20px 0; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 10px; opacity: .92; }
+  nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav.tabs button { color: #fff; border: 0; font: inherit; cursor: pointer; padding: 9px 14px; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.14); font-weight: 600; }
+  nav.tabs button[aria-current="page"] { background: var(--bg); color: var(--red); }
+  main { max-width: 1280px; margin: 0 auto; padding: 14px 16px 30px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card + .card { margin-top: 14px; }
+  h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--red); }
+  h3 { margin: 12px 0 6px; font-size: 1rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  .btn { border: 1px solid var(--red); background: var(--red); color: #fff; border-radius: 9px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--red-dark); }
+  .btn.ghost { background: #fff; color: var(--red); }
+  .btn.ghost:hover { background: var(--red-soft); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  [hidden] { display: none !important; }
+
+  .stagewrap { position: relative; background: var(--stage); border-radius: 12px; overflow: hidden; }
+  .stagewrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 640; touch-action: manipulation; }
+  .stagebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: #0f1526; color: #dfe6f5; font-size: .9rem; }
+  .stagebar .legend { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .stagebar .sw { display: inline-block; width: 22px; height: 10px; border-radius: 5px; vertical-align: middle; margin-right: 4px; }
+  .stagebar .layers { margin: 0 0 0 auto; }
+  .stagebar .layers label.layer-chip { background: #1b2440; color: #dfe6f5; border-color: #3a4870; }
+  .stagebar .layers label.layer-chip.on { background: #e3f1ea; color: #1b4332; }
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 10, 20, .7); padding: 18px; }
+  .overlay .panel { background: #fff; color: var(--ink); border-radius: 14px; max-width: 520px; width: 100%; padding: 20px 22px; box-shadow: 0 10px 40px rgba(0,0,0,.4); max-height: 100%; overflow: auto; }
+  .overlay h2 { font-size: 1.3rem; }
+  .bigstart { font-size: 1.1rem; padding: 12px 22px; }
+  .bubble { position: absolute; max-width: 260px; background: rgba(255,255,255,.96); color: var(--ink); border-radius: 10px; padding: 8px 11px; font-size: .86rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.35); pointer-events: none; transform: translate(-50%, -100%); }
+  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: rgba(255,255,255,.96); }
+  .bubble b { color: var(--red); }
+  @media (max-width: 640px) { .bubble { max-width: 190px; font-size: .74rem; padding: 6px 8px; } }
+
+  .step { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .q { font-weight: 650; margin: 8px 0; }
+  .choices { display: grid; gap: 7px; margin: 8px 0; }
+  .choice { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 9px 12px; font: inherit; cursor: pointer; }
+  .choice:hover { border-color: var(--red); background: var(--red-soft); }
+  .choice.sel { border-color: var(--red); background: var(--red-soft); font-weight: 650; }
+  .choice.right { border-color: var(--good); background: var(--good-soft); }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .choice:disabled { cursor: default; color: inherit; opacity: 1; }
+  .fb { border-radius: 8px; padding: 9px 12px; margin: 8px 0; font-size: .93rem; }
+  .fb.good { background: var(--good-soft); border-left: 4px solid var(--good); }
+  .fb.bad { background: var(--bad-soft); border-left: 4px solid var(--bad); }
+  .fb.info { background: #f2f7ff; border-left: 4px solid #4a85b5; }
+  .note { background: #fff6e5; border-left: 4px solid var(--amber); padding: 9px 12px; border-radius: 6px; font-size: .9rem; margin: 10px 0; }
+  .path { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: .85rem; margin: 8px 0; }
+  .path span { background: var(--red-soft); border-radius: 6px; padding: 3px 7px; }
+  .path span.o2 { background: #ffe1e4; } .path span.lo { background: #efe2ea; }
+  .path i { font-style: normal; color: var(--muted); }
+
+  .seg { display: inline-flex; border: 1px solid var(--red); border-radius: 9px; overflow: hidden; }
+  .seg { flex-wrap: wrap; } .seg button { white-space: nowrap; border: 0; background: #fff; color: var(--red); font: inherit; font-weight: 650; padding: 7px 14px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--red); color: #fff; }
+  .conds { display: grid; gap: 6px; margin: 8px 0; }
+  .cond { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; cursor: pointer; }
+  .cond input { margin-top: 3px; accent-color: var(--red); }
+  .cond.on { border-color: var(--red); background: var(--red-soft); }
+  .cond small { display: block; color: var(--muted); }
+  .sub { margin: 4px 0 2px 26px; font-size: .88rem; }
+  .sub select, .sub input[type=range] { font: inherit; }
+  .sub input[type=range] { width: 160px; vertical-align: middle; accent-color: var(--red); }
+  .read { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .read div { background: #faf6f6; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+  .read b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .read small { color: var(--muted); }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: middle; }
+  .tag.normal { background: var(--good-soft); color: var(--good); } .tag.high, .tag.low { background: var(--bad-soft); color: var(--bad); } .tag.high-normal { background: #fff3d6; color: #8a5a00; }
+  .bars { display: grid; gap: 5px; margin: 6px 0; }
+  .bar { display: grid; grid-template-columns: 150px 1fr 44px; gap: 8px; align-items: center; font-size: .88rem; }
+  .bar .track { height: 10px; background: #eee3e5; border-radius: 6px; overflow: hidden; }
+  .bar .fill { display: block; height: 100%; border-radius: 6px; background: var(--good); transition: width .4s ease; }
+  .bar .fill.short { background: var(--amber); } .bar .fill.starved, .bar .fill.none { background: var(--bad); }
+  .symptoms { margin: 6px 0; padding-left: 18px; } .symptoms li { margin: 3px 0; } .symptoms li.severe { color: var(--bad); font-weight: 650; }
+  details.about { border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; margin: 6px 0; }
+  details.about summary { cursor: pointer; font-weight: 650; }
+  details.about p { margin: 6px 0; font-size: .9rem; }
+  canvas.trace { width: 100%; height: 120px; display: block; background: #0f1526; border-radius: 8px; }
+  .maths p { margin: 6px 0; font-size: .93rem; }
+  .maths code { background: #f4eeee; padding: 1px 5px; border-radius: 4px; }
+  .patient { background: #faf6f6; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .patient .who { font-weight: 700; color: var(--red); }
+  .tests { display: grid; gap: 6px; margin: 6px 0; }
+  .obs { font-size: .9rem; background: #f6f9ff; border: 1px solid #d9e3f3; border-radius: 8px; padding: 7px 10px; margin: 6px 0; }
+  .simple { font-size: .82rem; color: var(--muted); margin-top: 14px; }
+  @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Breathing Lab</h1>
+  <p>Follow an oxygen molecule in and a carbon dioxide molecule out, then see what happens when the airways or lungs go wrong.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="journey" aria-current="page">Follow the oxygen</button>
+    <button type="button" data-mode="explore">Body explorer</button>
+    <button type="button" data-mode="mystery">Mystery patients</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap" id="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="The respiratory system: a head in profile with the nasal cavity, mouth, epiglottis and trachea, branching into bronchi and bronchioles in two lungs above the diaphragm, with a magnified close-up window on the right."></canvas>
+        <div class="bubble" id="bubble" hidden></div>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2 id="startTitle">You are an oxygen molecule</h2>
+            <p id="startText">You are about to be breathed in. Follow your path down to the lungs and find out what each part of the airway does on the way. Then follow a carbon dioxide molecule back out.</p>
+            <button class="btn bigstart" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <span class="legend">
+          <span><span class="sw" style="background:#7fe9ff"></span>Oxygen (O₂)</span>
+          <span><span class="sw" style="background:#ffd36b"></span>Carbon dioxide (CO₂)</span>
+          <span><span class="sw" style="background:#a07850"></span>Dust and germs</span>
+        </span>
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Breathing graph,maths:Maths" data-on="labels,numbers"></div>
+        <button class="btn ghost" id="pauseBtn" type="button" style="padding:4px 12px">Pause</button>
+      </div>
+      <div class="card" data-layer="graph" style="margin-top:12px">
+        <h2>Air in the lungs</h2>
+        <canvas class="trace" id="trace" width="800" height="150"></canvas>
+        <p class="small muted">The last 20 seconds of breathing. Each breath in fills the lungs; each breath out empties them again. Narrow airways (asthma) or floppy lungs (emphysema) make the breath out slow and drawn out.</p>
+      </div>
+      <div class="card maths" data-layer="maths" style="margin-top:12px" id="mathsCard"></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+      <div class="card" id="numbersCard" data-layer="numbers"></div>
+    </div>
+  </div>
+  <p class="simple">This is a simplified model for learning, not medical advice. The numbers sit close to real values for a healthy teenager at rest and during exercise, but real bodies vary a lot, and real conditions are more complicated. If you have asthma, follow your own asthma action plan. Teacher links: <code>?mode=journey</code>, <code>?mode=explore</code>, <code>?mode=mystery</code>, <code>?mode=journey&amp;condition=asthma</code> (or emphysema, bronchitis, pneumonia, cf), <code>?show=labels,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
