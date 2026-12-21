@@ -353,8 +353,9 @@
 
   // ── Scene: Earth and Moon from above (Sun far away to the right) ──────────────────────────
   const EM = { x: 470, y: 320, R: 58, orbit: 232, moonR: 17 };
-  function moonXY(E) { return { x: EM.x + EM.orbit * Math.cos(E * RAD), y: EM.y - EM.orbit * Math.sin(E * RAD) }; }
-  function placeXY(angle, R) { R = R || EM.R; return { x: EM.x + R * Math.cos(angle * RAD), y: EM.y - R * Math.sin(angle * RAD) }; }
+  // Seen from far above the South Pole (under Australia), so it matches what you see from Sydney: orbits and spin go clockwise.
+  function moonXY(E) { return { x: EM.x + EM.orbit * Math.cos(E * RAD), y: EM.y + EM.orbit * Math.sin(E * RAD) }; }
+  function placeXY(angle, R) { R = R || EM.R; return { x: EM.x + R * Math.cos(angle * RAD), y: EM.y + R * Math.sin(angle * RAD) }; }
   function sunlightArrows(ctx, x0, alpha) {
     ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
     const g = ctx.createLinearGradient(x0 + 40, 0, W, 0); g.addColorStop(0, 'rgba(255,210,94,0)'); g.addColorStop(1, 'rgba(255,210,94,.28)');
@@ -382,7 +383,7 @@
         const a = i * 45, p = moonXY(a);
         ctx.save(); ctx.globalAlpha = 0.45; litBall(ctx, p.x, p.y, 12, 0, '#d9d6cc', '#30343f'); ctx.restore();
         if (o.labels !== false && o.eightLabels) {
-          const lp = { x: EM.x + (EM.orbit + 42) * Math.cos(a * RAD), y: EM.y - (EM.orbit + 30) * Math.sin(a * RAD) };
+          const lp = { x: EM.x + (EM.orbit + 42) * Math.cos(a * RAD), y: EM.y + (EM.orbit + 30) * Math.sin(a * RAD) };
           label(ctx, M.PHASES[i].name, lp.x, lp.y, { size: 12, color: C.muted, weight: 500 });
         }
       }
@@ -404,7 +405,7 @@
     eg.addColorStop(0, '#4f93d8'); eg.addColorStop(1, '#1f4f8f');
     ctx.save(); ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(EM.x, EM.y, EM.R, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(3,6,18,.78)'; ctx.beginPath(); ctx.arc(EM.x, EM.y, EM.R + 0.5, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(235,242,250,.9)'; ctx.beginPath(); ctx.arc(EM.x, EM.y, 7, 0, 7); ctx.fill(); // North Pole ice
+    ctx.fillStyle = 'rgba(235,242,250,.9)'; ctx.beginPath(); ctx.arc(EM.x, EM.y, 7, 0, 7); ctx.fill(); // South Pole ice
     ctx.restore();
     // Moon (its sunlit half faces the Sun)
     litBall(ctx, mp.x, mp.y, EM.moonR, 0, '#ecebe3', '#2a2e3a');
@@ -418,7 +419,7 @@
     if (o.highlightMoon) { ctx.save(); ctx.strokeStyle = C.gold; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(mp.x, mp.y, EM.moonR + 7, 0, 7); ctx.stroke(); ctx.restore(); }
     // You
     const yp = placeXY(st.obs, EM.R);
-    const up = st.obs != null && ((mp.x - yp.x) * Math.cos(st.obs * RAD) - (mp.y - yp.y) * Math.sin(st.obs * RAD)) > 0;
+    const up = st.obs != null && ((mp.x - yp.x) * Math.cos(st.obs * RAD) + (mp.y - yp.y) * Math.sin(st.obs * RAD)) > 0;
     if (o.sight && st.obs != null && up) {
       ctx.save(); ctx.strokeStyle = 'rgba(255,93,115,.85)'; ctx.setLineDash([7, 6]); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(yp.x, yp.y); ctx.lineTo(mp.x, mp.y); ctx.stroke(); ctx.restore();
@@ -427,7 +428,7 @@
     if (st.obs != null) {
       // horizon line through the observer (what they can see is the half-sky above it)
       if (o.horizon) {
-        const a = st.obs * RAD, tx = Math.sin(a), ty = Math.cos(a);
+        const a = st.obs * RAD, tx = -Math.sin(a), ty = Math.cos(a);
         ctx.save(); ctx.strokeStyle = 'rgba(255,93,115,.55)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(yp.x - tx * 70, yp.y - ty * 70); ctx.lineTo(yp.x + tx * 70, yp.y + ty * 70); ctx.stroke(); ctx.restore();
       }
@@ -439,10 +440,10 @@
       }
     }
     if (o.labels !== false) {
-      const below = st.obs != null && Math.sin(st.obs * RAD) < -0.5;
+      const below = st.obs != null && Math.sin(st.obs * RAD) > 0.5;
       label(ctx, 'Earth', EM.x, below ? EM.y - EM.R - (o.tides ? 50 : 16) : EM.y + EM.R + (o.tides ? 50 : 22), { size: 15 });
       label(ctx, 'Moon', mp.x, mp.y + EM.moonR + 18, { size: 14 });
-      label(ctx, 'Seen from far above the North Pole. Not to scale.', 18, H - 18, { size: 12.5, color: C.muted, weight: 500, align: 'left' });
+      label(ctx, 'Seen from far above the South Pole (under Australia). Not to scale.', 18, H - 18, { size: 12.5, color: C.muted, weight: 500, align: 'left' });
       if (o.tides) label(ctx, 'Tide bulges made much bigger so you can see them', 18, H - 38, { size: 12.5, color: '#9cc8ff', weight: 500, align: 'left' });
     }
     return { you: yp, moon: mp, earth: { x: EM.x, y: EM.y } };
@@ -661,20 +662,21 @@
     for (let y = -120; y <= 120; y += 80) arrow(ctx, 250, y, 190, y, 'rgba(255,214,110,.8)', 3);
     ctx.strokeStyle = 'rgba(160,180,230,.4)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 130, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     if (o.tides != null) {
-      ctx.fillStyle = 'rgba(80,160,255,.5)'; ctx.beginPath(); ctx.ellipse(0, 0, 68, 44, -o.tides * RAD, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(80,160,255,.5)'; ctx.beginPath(); ctx.ellipse(0, 0, 68, 44, o.tides * RAD, 0, 7); ctx.fill();
     }
     if (o.tideOne != null) {
-      ctx.fillStyle = 'rgba(80,160,255,.5)'; ctx.beginPath(); ctx.ellipse(16 * Math.cos(o.tideOne * RAD), -16 * Math.sin(o.tideOne * RAD), 56, 46, -o.tideOne * RAD, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(80,160,255,.5)'; ctx.beginPath(); ctx.ellipse(16 * Math.cos(o.tideOne * RAD), 16 * Math.sin(o.tideOne * RAD), 56, 46, o.tideOne * RAD, 0, 7); ctx.fill();
     }
     ctx.fillStyle = '#2f6fb8'; ctx.beginPath(); ctx.arc(0, 0, 40, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(3,6,18,.78)'; ctx.beginPath(); ctx.arc(0, 0, 40.5, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
     if (E != null) {
-      const mx = 130 * Math.cos(E * RAD), my = -130 * Math.sin(E * RAD);
+      const mx = 130 * Math.cos(E * RAD), my = 130 * Math.sin(E * RAD);
       litBall(ctx, mx, my, 17, 0, '#ecebe3', '#3a3f4c');
     }
     if (obs != null) {
-      const px = 40 * Math.cos(obs * RAD), py = -40 * Math.sin(obs * RAD);
+      const px = 40 * Math.cos(obs * RAD), py = 40 * Math.sin(obs * RAD);
       ctx.fillStyle = C.you; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, 8, 0, 7); ctx.fill(); ctx.stroke();
+      label(ctx, 'You', 74 * Math.cos(obs * RAD), 74 * Math.sin(obs * RAD), { size: 26, color: '#ffc2cb' });
     }
     ctx.restore();
   }

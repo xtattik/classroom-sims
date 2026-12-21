@@ -208,6 +208,7 @@
     const lookItem = (d, intro, extraExplain) => ({
       scene: skyAt(d),
       q: 'Where must the Moon be in its orbit? Pick the picture that matches what you see.',
+      legend: 'In each picture: Earth in the middle, sunlight coming from the right, and <b class="you">the red dot is you</b> in Sydney. We are looking down from far above the South Pole, so Australia is facing you.',
       intro,
       options: phaseOptions(M.elongation(d), obsAngle(d)),
       to: () => { const r = em(d)(); moonInset(M.elongation(d), 14, 14); return r; }, zoom: true,
@@ -216,7 +217,7 @@
       explain: extraExplain
     });
     I.phases.push(lookItem(p1, `It is ${when(p1)}. The Sun has just set in the west. You look up and see a thin crescent Moon low in the west, lit on its <b>left</b>-hand side.`,
-      `<p>The Sun always lights the half of the Moon that faces it. Here the Moon is only a little way round its orbit from the Sun, so from Earth we see mostly its <b>dark</b> half and just a thin sliver of the lit half: a <b>waxing crescent</b>.</p><p>It is close to the Sun in the sky, so it sets soon after the Sun. You only see a young crescent in the evening, low in the west.</p><p>From Australia, a waxing Moon is lit on the <b>left</b>. (People in England see it lit on the right, because they look south at it, upside down compared with us.)</p>`));
+      `<p>The Sun always lights the half of the Moon that faces it. Here the Moon is only a little way round its orbit from the Sun, so from Earth we see mostly its <b>dark</b> half and just a thin sliver of the lit half: a <b>waxing crescent</b>.</p><p>It is close to the Sun in the sky, so it sets soon after the Sun. You only see a young crescent in the evening, low in the west.</p><p>From Australia, a waxing Moon is lit on the <b>left</b>. (In England they face south to see the Moon, the opposite way to us, so for them the lit side is on their right.)</p>`));
     I.phases.push(lookItem(p2, `It is ${when(p2)}, just after sunset. The Moon is high in the northern sky, and exactly half of it is lit: the <b>left</b> half.`,
       `<p>This is a <b>first quarter</b> Moon. It is a quarter of the way round its orbit, so it makes a right angle with the Sun and Earth. We see half of its lit half: half the face.</p><p>Because it is 90° from the Sun, it is highest in the sky at about sunset. It is called first <b>quarter</b> because of the orbit, even though we see a half-Moon.</p>`));
     I.phases.push(lookItem(p3, `It is ${when(p3)}. A bright, completely round Moon is rising in the north-east, opposite where the Sun just set.`,
@@ -532,6 +533,7 @@
       <div class="poe"><span class="on">1 Predict</span><span>2 Observe</span><span>3 Explain</span></div>
       <p>${it.intro}</p>
       <p class="q">${esc(it.q)}</p>
+      ${it.legend ? `<p class="legend small">${it.legend}</p>` : ''}
       ${choicesHtml(it)}
       <div class="row"><button class="btn" type="button" id="lockBtn" disabled>Lock in my prediction</button></div>`;
     $('side').querySelectorAll('.choice').forEach(b => {
