@@ -243,7 +243,7 @@
   function drawTour() {
     const info = TYPE_INFO[tour.type], ds = M.DATA[tour.ds || info.ds];
     const isOn = n => window.Layers && window.Layers.isOn ? window.Layers.isOn(n) : false;
-    $('topCard').innerHTML = `<div class="tabs">${M.TYPE_IDS.map(t => `<button type="button" data-t="${t}" aria-pressed="${t === tour.type}">${M.TYPES[t].icon} ${M.TYPES[t].name}</button>`).join('')}</div>` + storyHtml(ds) + (isOn('table') ? tableHtml(ds) : '');
+    $('topCard').innerHTML = `<p class="typesNote small"><b>Other graphs exist</b> (histograms, box plots, radar charts, bubble charts and more), but these four are the ones scientists use most. The others are mostly used for special kinds of data, or because someone likes the style.</p><div class="tabs">${M.TYPE_IDS.map(t => `<button type="button" data-t="${t}" aria-pressed="${t === tour.type}">${M.TYPES[t].icon} ${M.TYPES[t].name}</button>`).join('')}</div>` + storyHtml(ds) + (isOn('table') ? tableHtml(ds) : '');
     $('topCard').querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { tour.type = b.dataset.t; tour.ds = null; const p = new URLSearchParams(location.search); p.set('type', tour.type); history.replaceState(null, '', location.pathname + '?' + p.toString().replace(/%2C/g, ',')); drawTour(); }; });
     const parts = isOn('parts') && tour.type !== 'pie';
     G.render($('graph'), specFor(ds, tour.type, { anatomy: parts }));
