@@ -177,7 +177,7 @@
   function globeImage(R, d, view, o) {
     o = o || {};
     R = Math.max(8, Math.round(R));
-    const key = [R, d.toFixed(4), view.r.join(), view.u.join(), o.tilt, o.sunDir && o.sunDir.join(), o.noNight].join('|');
+    const key = [R, d.toFixed(4), view.r.join(), view.u.join(), o.tilt, o.sunDir && o.sunDir.join(), o.noNight, o.bright].join('|');
     if (globeCache.has(key)) return globeCache.get(key);
     const mask = buildMask();
     const c = document.createElement('canvas'); c.width = c.height = 2 * R;
@@ -209,7 +209,7 @@
         else { cr = 38; cg = 104; cb = 178; }
         const light = p0 * s[0] + p1 * s[1] + p2 * s[2];
         let f = o.noNight ? 1 : Math.max(0, Math.min(1, (light + 0.06) / 0.12)); // soft edge between day and night
-        const shade = 0.55 + 0.45 * Math.max(0, light);
+        const shade = o.bright ? 0.85 + 0.15 * Math.max(0, light) : 0.55 + 0.45 * Math.max(0, light);
         const night = 0.2;
         const k = (night + (shade - night) * f) * (0.85 + 0.15 * zz);
         const o4 = (j * 2 * R + i) * 4;
@@ -400,13 +400,24 @@
       }
       ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     }
-    // Earth (day side towards the Sun on the right)
+    // Earth (day side towards the Sun on the right). With a date, the real globe seen from below the
+    // South Pole, so the continents (and you) visibly spin round with Earth.
+    let you = null;
+    if (st.d != null) {
+      // look straight up Earth's axis from below the South Pole; the Sun stays to the right
+      const l = M.sun(st.d).lon * RAD, n = poleVector(), s0 = [Math.cos(l), Math.sin(l), 0], k = dot(s0, n);
+      let r = [s0[0] - k * n[0], s0[1] - k * n[1], s0[2] - k * n[2]]; const rl = Math.hypot(r[0], r[1], r[2]); r = r.map(t => t / rl);
+      const v = [-n[0], -n[1], -n[2]];
+      const sites = globe(ctx, EM.x, EM.y, EM.R, st.d, { r, u: cross(v, r), v }, { sites: st.obs != null ? [M.SYDNEY] : [], maxRes: 120, bright: true });
+      if (sites.Sydney) you = sites.Sydney;
+    } else {
     const eg = ctx.createRadialGradient(EM.x + 15, EM.y - 15, 5, EM.x, EM.y, EM.R);
     eg.addColorStop(0, '#4f93d8'); eg.addColorStop(1, '#1f4f8f');
     ctx.save(); ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(EM.x, EM.y, EM.R, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(3,6,18,.78)'; ctx.beginPath(); ctx.arc(EM.x, EM.y, EM.R + 0.5, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(235,242,250,.9)'; ctx.beginPath(); ctx.arc(EM.x, EM.y, 7, 0, 7); ctx.fill(); // South Pole ice
     ctx.restore();
+    }
     // Moon (its sunlit half faces the Sun)
     litBall(ctx, mp.x, mp.y, EM.moonR, 0, '#ecebe3', '#2a2e3a');
     if (st.red) { ctx.save(); ctx.globalAlpha = Math.min(1, st.red) * 0.8; ctx.fillStyle = '#8f2a12'; ctx.beginPath(); ctx.arc(mp.x, mp.y, EM.moonR, 0, 7); ctx.fill(); ctx.restore(); }
@@ -418,7 +429,7 @@
     }
     if (o.highlightMoon) { ctx.save(); ctx.strokeStyle = C.gold; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(mp.x, mp.y, EM.moonR + 7, 0, 7); ctx.stroke(); ctx.restore(); }
     // You
-    const yp = placeXY(st.obs, EM.R);
+    const yp = you ? { x: you.x, y: you.y } : placeXY(st.obs, EM.R);
     const up = st.obs != null && ((mp.x - yp.x) * Math.cos(st.obs * RAD) + (mp.y - yp.y) * Math.sin(st.obs * RAD)) > 0;
     if (o.sight && st.obs != null && up) {
       ctx.save(); ctx.strokeStyle = 'rgba(255,93,115,.85)'; ctx.setLineDash([7, 6]); ctx.lineWidth = 2;
@@ -435,8 +446,8 @@
       ctx.save(); ctx.fillStyle = C.you; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(yp.x, yp.y, 6.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
       if (o.labels !== false) {
-        const lp = placeXY(st.obs, EM.R + (o.tides ? 62 : 30));
-        label(ctx, o.youLabel || 'You', lp.x, lp.y, { size: 14, color: '#ffc2cb' });
+        const lp = placeXY(st.obs, EM.R + (o.tides ? 52 : 16)), c = Math.cos(st.obs * RAD);
+        label(ctx, o.youLabel || 'You', lp.x, lp.y + Math.sin(st.obs * RAD) * 8, { size: 14, color: '#ffc2cb', align: c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center' });
       }
     }
     if (o.labels !== false) {

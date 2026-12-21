@@ -81,7 +81,7 @@
     if (ex.view === 'sky') {
       D.drawSky(ctx, M.sky(d, S), { labels, time: labels ? when(d) : null });
     } else if (ex.view === 'earthmoon') {
-      D.drawEarthMoon(ctx, { E, obs: obsAngle(d) }, { labels, tides: isOn('tides'), shadows: isOn('shadows'), eight: true, eightLabels: labels, sight: true, youLabel: 'You (Sydney)' });
+      D.drawEarthMoon(ctx, { d, E, obs: obsAngle(d) }, { labels, tides: isOn('tides'), shadows: isOn('shadows'), eight: true, eightLabels: labels, sight: true, youLabel: 'You (Sydney)' });
       moonInset(E, 14, 14);
       if (isOn('tides')) tideStrip(d - 0.5, 1.5, d, 700, 456, 286, 150, { foot: 'Last 12 hours and the next 24', full: true });
     } else if (ex.view === 'orbit') {
@@ -190,7 +190,7 @@
     while (uniq.length < 4) uniq.push(snap(uniq[uniq.length - 1] + 135));
     return uniq.slice(0, 4).map((E, i) => posChoice(E, obs, { correct: i === 0, alt: `Moon at the ${M.PHASES[M.phaseIndex(E)].name.toLowerCase()} position` }));
   }
-  const em = (d, o) => () => D.drawEarthMoon(ctx, { E: M.elongation(d), obs: obsAngle(d) }, Object.assign({ labels: isOn('labels'), sight: true, horizon: true, youLabel: 'You (Sydney)' }, o || {}));
+  const em = (d, o) => () => D.drawEarthMoon(ctx, { d: d, E: M.elongation(d), obs: obsAngle(d) }, Object.assign({ labels: isOn('labels'), sight: true, horizon: true, youLabel: 'You (Sydney)' }, o || {}));
   const skyAt = (d, o) => () => D.drawSky(ctx, M.sky(d, S), Object.assign({ labels: isOn('labels'), time: isOn('labels') ? when(d) : null }, o || {}));
   const youFromSky = () => ({ x: 500, y: 600 });
 
@@ -251,7 +251,7 @@
         { pic: cv => D.miniMoon(cv, 180), alt: 'Still full' }
       ],
       to: em(p3), zoom: true, fromAnchor: youFromSky, toAnchor: r => r.you,
-      after: { dur: 4.5, draw: p => { const d = p3 + 7.4 * ease(p); D.drawEarthMoon(ctx, { E: M.elongation(d), obs: obsAngle(d) }, { labels: isOn('labels'), youLabel: 'You (Sydney)' }); moonInset(M.elongation(d), 14, 14); D.label(ctx, 'Day ' + (7.4 * ease(p)).toFixed(1), 500, 34, { size: 22 }); } },
+      after: { dur: 4.5, draw: p => { const d = p3 + 7.4 * ease(p); D.drawEarthMoon(ctx, { d: d, E: M.elongation(d), obs: obsAngle(d) }, { labels: isOn('labels'), youLabel: 'You (Sydney)' }); moonInset(M.elongation(d), 14, 14); D.label(ctx, 'Day ' + (7.4 * ease(p)).toFixed(1), 500, 34, { size: 22 }); } },
       obs: 'In 7 or 8 days the Moon travels a quarter of the way round its orbit. It ends up at a right angle to the Sun again: a last quarter Moon, lit on the right.',
       explain: `<p>Full Moon to last quarter is a quarter of the 29.5-day cycle, so about <b>7 days</b>. On the way, the lit part shrinks (<b>wanes</b>): full, waning gibbous, last quarter.</p><p>From Australia, a waning Moon is lit on the <b>right</b>. A last quarter Moon rises around midnight, so you see it best in the early morning.</p>`
     });
@@ -284,7 +284,7 @@
         { text: 'The Moon moves out of the way at sunrise.' }
       ],
       to: em(sunrise, { sight: false }), zoom: true, fromAnchor: () => ({ x: 950, y: 520 }), toAnchor: r => r.you,
-      after: { dur: 5, draw: p => { const d = sunrise + ease(p); D.drawEarthMoon(ctx, { E: M.elongation(d), obs: obsAngle(d) }, { labels: isOn('labels'), horizon: true, youLabel: 'You (Sydney)' }); D.label(ctx, M.timeText(M.solarHours(d, S)), 500, 34, { size: 22 }); } },
+      after: { dur: 5, draw: p => { const d = sunrise + ease(p); D.drawEarthMoon(ctx, { d: d, E: M.elongation(d), obs: obsAngle(d) }, { labels: isOn('labels'), horizon: true, youLabel: 'You (Sydney)' }); D.label(ctx, M.timeText(M.solarHours(d, S)), 500, 34, { size: 22 }); } },
       obs: 'Zooming out, then running one day: Earth spins once every 24 hours. You are carried from the night side into sunlight (sunrise), across the day side, and back into the night side (sunset).',
       explain: `<p><b>Day and night</b> happen because Earth <b>spins</b> (rotates) on its axis once every 24 hours. The half facing the Sun has day; the other half has night.</p><p>Earth spins towards the <b>east</b>, so the Sun first appears over the eastern horizon and seems to move across the sky to the west. The Sun is not moving around us: we are turning.</p><p>A <b>year</b> is different: that is one trip <b>around</b> the Sun (365¼ days).</p>`
     });
@@ -371,7 +371,7 @@
     const t1b = M.nextHighTide(t1 + 0.3, S), t1c = M.nextHighTide(t1b + 0.3, S);
     const lateMin = Math.round((t1c - t1 - 1) * 1440 / 5) * 5;
     const pierAt = d => () => D.drawPier(ctx, { h: M.tide(d, S), hours: M.solarHours(d, S) }, { labels: isOn('labels'), time: when(d) });
-    const tidesEM = d => D.drawEarthMoon(ctx, { E: M.elongation(d), obs: obsAngle(d) }, { labels: isOn('labels'), tides: true, youLabel: 'You (Sydney)' });
+    const tidesEM = d => D.drawEarthMoon(ctx, { d: d, E: M.elongation(d), obs: obsAngle(d) }, { labels: isOn('labels'), tides: true, youLabel: 'You (Sydney)' });
     I.tides.push({
       scene: pierAt(t1),
       q: 'How many high tides does this beach get each day?',
@@ -384,7 +384,7 @@
     });
     const t2 = M.dAt(2027, 4, 9, 13, S);
     I.tides.push({
-      scene: () => D.drawEarthMoon(ctx, { E: M.elongation(t2), obs: null }, { labels: isOn('labels') }),
+      scene: () => D.drawEarthMoon(ctx, { d: t2, E: M.elongation(t2), obs: null }, { labels: isOn('labels') }),
       q: 'Where are the high tides? Pick the picture with the water bulges in the right place.',
       intro: 'Here are Earth and the Moon from far above. Imagine the oceans can move freely. Where does the water pile up?',
       options: (() => { const E = M.elongation(t2); return [
@@ -393,7 +393,7 @@
         { pic: cv => D.miniPositions(cv, E, null, { tides: 0 }), alt: 'Two bulges in line with the Sun' },
         { pic: cv => D.miniPositions(cv, E, null, { tideOne: E }), alt: 'One bulge, facing the Moon only' }]; })(),
       to: null,
-      after: { dur: 3, draw: p => { const s = ease(p); D.drawEarthMoon(ctx, { E: M.elongation(t2), obs: null }, { labels: isOn('labels'), tides: true, tideSizes: { mean: 1, moon: 0.6 * s, sun: 0.25 * s } }); } },
+      after: { dur: 3, draw: p => { const s = ease(p); D.drawEarthMoon(ctx, { d: t2, E: M.elongation(t2), obs: null }, { labels: isOn('labels'), tides: true, tideSizes: { mean: 1, moon: 0.6 * s, sun: 0.25 * s } }); } },
       obs: 'The water bulges out in line with the Moon: one bulge on the side facing the Moon and another on the opposite side. (The Sun makes smaller bulges too, which add a little stretch.)',
       explain: `<p>Gravity gets weaker with distance. The near side of Earth is pulled towards the Moon <b>more</b> than Earth's centre, and the far side <b>less</b>. That difference stretches the oceans into two bulges along the Earth-Moon line.</p><p>That is why there are two high tides, not one.</p>`
     });
@@ -437,7 +437,7 @@
       { pic: cv => D.miniLineup(cv, 'right'), alt: 'Moon at a right angle' },
       { pic: cv => D.miniLineup(cv, 'MSE'), alt: 'Moon behind the Sun' }
     ];
-    const emShadow = d => () => D.drawEarthMoon(ctx, { E: M.elongation(d), obs: obsAngle(d), red: M.shadowDepth(d) }, { labels: isOn('labels'), shadows: true, sight: true, youLabel: 'You (Sydney)' });
+    const emShadow = d => () => D.drawEarthMoon(ctx, { d: d, E: M.elongation(d), obs: obsAngle(d), red: M.shadowDepth(d) }, { labels: isOn('labels'), shadows: true, sight: true, youLabel: 'You (Sydney)' });
     I.eclipses.push({
       scene: skyAt(sol, { eclipse: { type: 'solar', amount: 1 } }),
       q: 'Which picture shows where the Sun, Moon and Earth are right now?',
@@ -459,7 +459,7 @@
     const n0 = M.nextNewMoon(M.dAt(2027, 3, 1, 0, S));
     const newMoons = []; { let t = n0; for (let i = 0; i < 6; i++) { newMoons.push(t); t = M.nextNewMoon(t + 2); } }
     I.eclipses.push({
-      scene: () => D.drawEarthMoon(ctx, { E: M.elongation(n0), obs: null }, { labels: isOn('labels'), shadows: true }),
+      scene: () => D.drawEarthMoon(ctx, { d: n0, E: M.elongation(n0), obs: null }, { labels: isOn('labels'), shadows: true }),
       q: "The Sun, Moon and Earth line up like this at every new Moon. So why isn't there a solar eclipse every month?",
       intro: `This is the new Moon of ${M.dateText(n0)}, seen from above. It looks lined up, but there was no eclipse.`,
       options: [
@@ -474,7 +474,7 @@
       explain: `<p>The Moon's orbit is tilted about <b>5°</b> compared with Earth's orbit around the Sun. From above it looks lined up, but from the side the Moon is usually a little <b>above or below</b> the line.</p><p>The two orbits cross at two points. Eclipses can only happen when a new or full Moon happens near a crossing point, which works out to a few times a year (the "eclipse seasons").</p>`
     });
     I.eclipses.push({
-      scene: () => D.drawEarthMoon(ctx, { E: M.elongation(lun), obs: null, red: M.shadowDepth(lun) }, { labels: isOn('labels'), shadows: true }),
+      scene: () => D.drawEarthMoon(ctx, { d: lun, E: M.elongation(lun), obs: null, red: M.shadowDepth(lun) }, { labels: isOn('labels'), shadows: true }),
       q: 'During a lunar eclipse, who on Earth can see it?',
       intro: "Here is a lunar eclipse from above: the Moon is in Earth's shadow.",
       options: [
@@ -484,7 +484,7 @@
         { text: 'Everyone on Earth, day or night.' }
       ],
       to: null,
-      after: { dur: 2.5, draw: p => { D.drawEarthMoon(ctx, { E: M.elongation(lun), obs: null, red: M.shadowDepth(lun) }, { labels: isOn('labels'), shadows: true }); ctx.save(); ctx.globalAlpha = 0.45 * ease(p); ctx.fillStyle = '#ff9fb0'; ctx.beginPath(); ctx.arc(D.EM.x, D.EM.y, D.EM.R + 1, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.restore(); D.label(ctx, 'Everyone on this half can see the eclipsed Moon', D.EM.x - 80, D.EM.y + D.EM.R + 48, { size: 15, color: '#ffc2cb' }); } },
+      after: { dur: 2.5, draw: p => { D.drawEarthMoon(ctx, { d: lun, E: M.elongation(lun), obs: null, red: M.shadowDepth(lun) }, { labels: isOn('labels'), shadows: true }); ctx.save(); ctx.globalAlpha = 0.45 * ease(p); ctx.fillStyle = '#ff9fb0'; ctx.beginPath(); ctx.arc(D.EM.x, D.EM.y, D.EM.R + 1, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.restore(); D.label(ctx, 'Everyone on this half can see the eclipsed Moon', D.EM.x - 80, D.EM.y + D.EM.R + 48, { size: 15, color: '#ffc2cb' }); } },
       obs: 'Everyone on the night side of Earth can see the Moon, so everyone there sees it go red. A lunar eclipse lasts a few hours, and it is safe to watch.',
       explain: `<p>In a <b>lunar</b> eclipse, the Moon itself goes dark, so anyone who can see the Moon (the whole night side) sees the eclipse. That is why lunar eclipses are much easier to catch.</p><p>In a <b>solar</b> eclipse, the Moon's small shadow only covers a narrow path on Earth, so you have to be in the right place.</p>`
     });
