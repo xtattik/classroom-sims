@@ -45,3 +45,5 @@ breathing-lab/tests/
 fair-test/tests/
 # Graphing Lab: publish only the page and its scripts
 graphing-lab/tests/
+# Sun, Earth and Moon Lab: publish only the page and its scripts
+sun-earth-moon/tests/

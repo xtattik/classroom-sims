@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun, Earth and Moon Lab: phases, seasons, tides and eclipses</title>
+<meta name="description" content="Sun, Earth and Moon Lab: an orrery that shows the real Sun, Earth and Moon for any date, seen from Sydney, from above, from beside Earth's orbit and side-on to day and night. Predict, observe, explain challenges on Moon phases, day and night, seasons, tides and eclipses. Stage 4 science.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<style>
+  :root { --c:#33407a; --c-dark:#262f5c; --c-soft:#e9ecf8; --ink:#1d2033; --muted:#5d6280; --line:#d8dcec; --bg:#f3f4f9;
+          --good:#2b8a3e; --good-soft:#e6f4ea; --bad:#b3261e; --bad-soft:#fdecea; --amber:#e8a33d; --stage:#04060f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--c); color: #fff; padding: 14px 20px 0; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 10px; opacity: .92; }
+  nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav.tabs button { color: #fff; border: 0; font: inherit; cursor: pointer; padding: 9px 14px; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.14); font-weight: 600; }
+  nav.tabs button[aria-current="page"] { background: var(--bg); color: var(--c); }
+  main { max-width: 1320px; margin: 0 auto; padding: 14px 16px 30px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 16px; align-items: start; }
+  @media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card + .card { margin-top: 14px; }
+  h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--c); }
+  h3 { margin: 14px 0 6px; font-size: .95rem; }
+  p { line-height: 1.45; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  .btn { border: 1px solid var(--c); background: var(--c); color: #fff; border-radius: 9px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--c-dark); }
+  .btn.ghost { background: #fff; color: var(--c); }
+  .btn.ghost:hover { background: var(--c-soft); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  [hidden] { display: none !important; }
+
+  .stagewrap { position: relative; background: var(--stage); border-radius: 12px; overflow: hidden; }
+  .stagewrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 640; }
+  .stagebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: #0f1526; color: #dfe6f5; font-size: .9rem; border-radius: 0 0 12px 12px; }
+  .stagebar .layers { margin: 0; }
+  .stagebar .layers label.layer-chip { background: #1b2440; color: #dfe6f5; border-color: #3a4870; }
+  .stagebar .layers label.layer-chip.on { background: #e9ecf8; color: var(--c-dark); border-color: #e9ecf8; }
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(4, 6, 15, .62); padding: 18px; }
+  .overlay .panel { background: #fff; color: var(--ink); border-radius: 14px; max-width: 520px; width: 100%; padding: 20px 22px; box-shadow: 0 10px 40px rgba(0,0,0,.4); max-height: 100%; overflow: auto; }
+  .overlay h2 { font-size: 1.3rem; }
+  .bigstart { font-size: 1.1rem; padding: 12px 22px; }
+
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--c); border-radius: 9px; overflow: hidden; }
+  .seg button { white-space: nowrap; border: 0; background: #fff; color: var(--c); font: inherit; font-weight: 650; padding: 7px 12px; cursor: pointer; font-size: .9rem; }
+  .seg button[aria-pressed="true"] { background: var(--c); color: #fff; }
+  .timebox { display: grid; gap: 2px; background: var(--c-soft); border-radius: 9px; padding: 8px 11px; }
+  .timebox b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  label.slider { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: .9rem; flex-wrap: wrap; }
+  label.slider input[type=range] { flex: 1; min-width: 140px; accent-color: var(--c); }
+  label.slider input[type=date] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; }
+  .jumps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .jumps button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .86rem; cursor: pointer; color: var(--c-dark); }
+  .jumps button:hover { border-color: var(--c); background: var(--c-soft); }
+  .read { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .read div { background: #f7f8fc; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+  .read b { display: block; font-size: 1.08rem; font-variant-numeric: tabular-nums; margin: 1px 0; }
+  .read small { color: var(--muted); font-size: .78rem; }
+  @media (max-width: 520px) { .read { grid-template-columns: 1fr; } }
+
+  .step { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .poe { display: flex; gap: 6px; margin: 8px 0 4px; }
+  .poe span { flex: 1; text-align: center; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 4px 6px; background: #eef0f7; color: var(--muted); }
+  .poe span.on { background: var(--c); color: #fff; }
+  .poe span.done { background: var(--good-soft); color: var(--good); }
+  .q { font-weight: 650; margin: 10px 0 6px; }
+  .choices { display: grid; gap: 7px; margin: 8px 0; }
+  .picgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .choice { text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 12px; font: inherit; cursor: pointer; color: inherit; }
+  .choice.pic { padding: 4px; position: relative; }
+  .choice.pic canvas { display: block; width: 100%; height: auto; border-radius: 7px; }
+  .choice .letter { position: absolute; top: 8px; left: 10px; background: rgba(255,255,255,.9); color: var(--c-dark); font-weight: 800; border-radius: 6px; padding: 0 6px; font-size: .85rem; }
+  .choice:hover { border-color: var(--c); }
+  .choice.sel { border-color: var(--c); background: var(--c-soft); box-shadow: 0 0 0 2px var(--c) inset; }
+  .choice.right { border-color: var(--good); background: var(--good-soft); box-shadow: 0 0 0 2px var(--good) inset; }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .choice:disabled { cursor: default; opacity: 1; }
+  .fb { border-radius: 8px; padding: 9px 12px; margin: 10px 0 8px; font-size: .93rem; }
+  .fb.good { background: var(--good-soft); border-left: 4px solid var(--good); }
+  .fb.bad { background: #fff4e5; border-left: 4px solid var(--amber); }
+  .obs { font-size: .93rem; background: #f2f5ff; border: 1px solid #d9e0f5; border-radius: 9px; padding: 9px 12px; margin: 8px 0; line-height: 1.45; }
+  textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin-top: 6px; resize: vertical; }
+  .mine { background: #f7f7f2; border-radius: 9px; padding: 8px 11px; margin: 8px 0; font-size: .92rem; }
+  .mine small { color: var(--muted); display: block; }
+  .explain { background: #fffaf0; border-left: 4px solid var(--amber); border-radius: 8px; padding: 9px 12px; margin: 8px 0; font-size: .93rem; }
+  .explain p { margin: 6px 0; }
+  .legend { background: #f2f5ff; border-radius: 8px; padding: 7px 10px; margin: 6px 0; }
+  .legend .you { color: #d63a55; }
+  .simple { font-size: .82rem; color: var(--muted); margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sun, Earth and Moon Lab</h1>
+  <p>See why we get day and night, Moon phases, seasons, tides and eclipses: predict, then zoom out to see what is really going on.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="explore" aria-current="page">Explore</button>
+    <button type="button" data-mode="phases">Moon phases</button>
+    <button type="button" data-mode="seasons">Day, night and seasons</button>
+    <button type="button" data-mode="tides">Tides</button>
+    <button type="button" data-mode="eclipses">Eclipses</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A space scene: the Sun, Earth and Moon, or the sky above Sydney."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2 id="startTitle">The Sun, Earth and Moon</h2>
+            <p id="startText"></p>
+            <button class="btn bigstart" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers,tides:Tides,shadows:Shadows" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+      <div class="card" id="numbersCard" data-layer="numbers"><h2>Numbers</h2><div class="read" id="numbers"></div></div>
+    </div>
+  </div>
+  <p class="simple">The Sun and Moon positions are calculated for the real date, so the phases, seasons and eclipse dates match the sky. Pictures are not to scale (the real Moon is about 30 Earth-widths away). Times are Sun times for Sydney (noon is when the Sun is highest); clocks read about an hour later in daylight saving. The tides are a simple two-bulge model: real tides also depend on coastlines and arrive a few hours late. Teacher links: <code>?mode=explore</code> (add <code>&amp;view=sky</code>, <code>earthmoon</code>, <code>orbit</code> or <code>globe</code>, and <code>&amp;date=2027-01-22</code>), <code>?mode=phases</code>, <code>?mode=seasons</code>, <code>?mode=tides</code>, <code>?mode=eclipses</code> (add <code>&amp;q=3</code> to start at challenge 3), <code>?show=labels,numbers,tides,shadows</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
