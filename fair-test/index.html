@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair Test Lab: variables and fair tests</title>
+<meta name="description" content="Fair Test Lab: learn independent, dependent, controlled and uncontrolled variables with a ball-drop walkthrough, sort the variables in real experiments, spot the problems in students' plans, then run your own two-variable investigation with a pendulum or dissolving sugar. Stage 4 and Stage 5 science skills, with a Stage 6 extension.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<style>
+  :root { --c:#23745f; --c-dark:#185445; --c-soft:#e3f2ed; --ink:#1d2b2a; --muted:#5b6b69; --line:#d3e0dc; --bg:#f2f7f5;
+          --good:#2b8a3e; --good-soft:#e6f4ea; --bad:#b3261e; --bad-soft:#fdecea; --amber:#e8a33d; --stage:#0a1019;
+          --iv:#2f6fd6; --dv:#c2410c; --cv:#2b8a3e; --uv:#7c3aed; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--c); color: #fff; padding: 14px 20px 12px; }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 0; opacity: .92; }
+  main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 30px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card + .card { margin-top: 14px; }
+  .levels > .card, .sortwrap > .card, .sortwrap > .labbook { margin-top: 0; }
+  h2 { margin: 0 0 8px; font-size: 1.12rem; color: var(--c); }
+  h3 { margin: 14px 0 6px; font-size: 1rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  .btn { border: 1px solid var(--c); background: var(--c); color: #fff; border-radius: 9px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--c-dark); }
+  .btn.ghost { background: #fff; color: var(--c); }
+  .btn.ghost:hover { background: var(--c-soft); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  [hidden] { display: none !important; }
+
+  /* menu */
+  .intro { max-width: 900px; }
+  .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; }
+  .types div { border-radius: 9px; padding: 8px 10px; background: #f7faf9; border-left: 5px solid; font-size: .9rem; }
+  .types b { display: block; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+  .level { display: flex; flex-direction: column; gap: 6px; }
+  .level .n { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .level h3 { margin: 0; font-size: 1.15rem; }
+  .level p { margin: 0; flex: 1; font-size: .93rem; color: var(--muted); }
+  .level .row { justify-content: space-between; }
+  .stars { color: var(--amber); font-size: 1.2rem; letter-spacing: 2px; }
+  .stars .off { color: #d0d7db; }
+  .section-title { margin: 22px 0 0; font-size: 1.15rem; color: var(--c-dark); }
+
+  /* walkthrough and investigation stage */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .stagewrap { position: relative; background: var(--stage); border-radius: 12px; overflow: hidden; }
+  .stagewrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 800 / 480; }
+  .stagebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: #0f1a24; color: #dfe6f5; font-size: .88rem; }
+  .stagebar .layers label.layer-chip { color: #dfe6f5; border-color: #2c3e4f; }
+  .stagebar .layers label.layer-chip.on { background: #193a31; border-color: #3d8f78; color: #fff; }
+  .overlay-start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5,10,18,.55); }
+  .overlay-start .panel { background: rgba(14,22,34,.94); color: #e8eefc; border: 1px solid #2c3e4f; border-radius: 14px; padding: 18px 22px; max-width: 440px; text-align: center; }
+  .overlay-start h2 { color: #fff; }
+
+  .step { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .q { font-weight: 650; margin: 10px 0 4px; }
+  .choices { display: grid; gap: 7px; margin: 8px 0; }
+  .choice { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 9px 12px; font: inherit; cursor: pointer; color: inherit; }
+  .choice:hover { border-color: var(--c); background: var(--c-soft); }
+  .choice.sel { border-color: var(--c); background: var(--c-soft); font-weight: 650; }
+  .choice.right { border-color: var(--good); background: var(--good-soft); }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .choice:disabled { cursor: default; opacity: 1; color: inherit; }
+  .fb { border-radius: 8px; padding: 9px 12px; margin: 8px 0; font-size: .93rem; line-height: 1.4; }
+  .fb.good { background: var(--good-soft); border-left: 4px solid var(--good); }
+  .fb.bad { background: var(--bad-soft); border-left: 4px solid var(--bad); }
+  .fb.info { background: #f2f7ff; border-left: 4px solid #4a85b5; }
+  table.res { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 6px 0; }
+  table.res th, table.res td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.res th { background: #f3f8f6; font-size: .84rem; }
+  table.res td.num, table.res th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.res tr.hl td { background: #fff7e0; }
+  table.res tr.unfair td { background: #fdecea; }
+
+  /* sorter */
+  .sortwrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .sortwrap { grid-template-columns: 1fr; } }
+  .exp { display: flex; gap: 14px; align-items: flex-start; }
+  .exp .icon { font-size: 2.6rem; line-height: 1; }
+  .exp .text { font-size: 1.08rem; font-weight: 600; }
+  .exp .story { font-size: 1rem; font-weight: 400; line-height: 1.5; }
+  .pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 10px; border: 2px dashed var(--line); border-radius: 12px; margin: 12px 0; background: #fafcfb; }
+  .pool:empty::after { content: 'All sorted! Press Check.'; color: var(--muted); font-size: .9rem; align-self: center; }
+  .vcard { border: 1px solid #b9c9c4; background: #fff; border-radius: 9px; padding: 8px 11px; font: inherit; font-size: .95rem; cursor: grab; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.06); color: inherit; }
+  .vcard:hover { border-color: var(--c); }
+  .vcard.sel { outline: 3px solid #f2b84b; outline-offset: 1px; }
+  .vcard.right { border-color: var(--good); background: var(--good-soft); cursor: default; }
+  .vcard.wrong { border-color: var(--bad); background: var(--bad-soft); cursor: default; }
+  .vcard .why { display: block; font-size: .84rem; margin-top: 4px; color: #6b1a14; }
+  .bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .bin { border: 2px solid; border-radius: 12px; padding: 8px; min-height: 120px; background: #fff; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+  .bin.over { box-shadow: 0 0 0 4px rgba(242,184,75,.45); }
+  .bin .head { font-weight: 800; }
+  .bin .head small { display: block; font-weight: 500; color: var(--muted); font-size: .8rem; }
+  .bin[data-bin="iv"] { border-color: var(--iv); } .bin[data-bin="iv"] .head { color: var(--iv); }
+  .bin[data-bin="dv"] { border-color: var(--dv); } .bin[data-bin="dv"] .head { color: var(--dv); }
+  .bin[data-bin="cv"] { border-color: var(--cv); } .bin[data-bin="cv"] .head { color: var(--cv); }
+  .bin[data-bin="uv"] { border-color: var(--uv); } .bin[data-bin="uv"] .head { color: var(--uv); }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .dots span { width: 22px; height: 8px; border-radius: 4px; background: #dfe6ea; }
+  .dots span.now { background: var(--c); }
+  .dots span.r2 { background: var(--good); } .dots span.r1 { background: #8fcf9d; } .dots span.r0 { background: #e8a1a1; }
+
+  /* lab book (spot the problem) */
+  .labbook { background: #fffdf5; border: 1px solid #e7dfc2; border-radius: 12px; padding: 14px 18px; border-left: 4px solid #e3a3a3; }
+  .labbook h3 { margin-top: 0; font-family: "Segoe Print", "Comic Sans MS", cursive; color: #34495e; }
+  .labbook p, .labbook li { font-family: "Segoe Print", "Comic Sans MS", cursive; color: #2c3e50; line-height: 1.6; margin: 0 0 4px; }
+  .labbook ol { margin: 0 0 6px; padding-left: 22px; }
+  .labbook table { border-collapse: collapse; background: #fff; margin: 8px 0; font-size: .92rem; }
+  .labbook td, .labbook th { border: 1px solid #9aa9b5; padding: 3px 10px; text-align: center; }
+
+  /* investigation */
+  .ctrl { margin: 8px 0; }
+  .ctrl label.lbl { display: block; font-weight: 650; font-size: .92rem; margin-bottom: 4px; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--c); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; color: var(--c); font: inherit; font-weight: 650; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--c); color: #fff; }
+  .seg button:disabled { opacity: .5; cursor: default; }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); }
+  .method { display: grid; gap: 6px; }
+  .method label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; cursor: pointer; font-size: .92rem; }
+  .method label.on { border-color: var(--c); background: var(--c-soft); }
+  .method small { display: block; color: var(--muted); }
+  .concl .fac { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+  .concl .fac .seg { margin-top: 4px; }
+  canvas.graph { width: 100%; height: auto; display: block; background: #0f1a24; border-radius: 8px; }
+  .maths code { background: #f3f6f9; padding: 1px 5px; border-radius: 4px; }
+
+  /* end overlay */
+  .overlay { position: fixed; inset: 0; background: rgba(6,10,20,.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .overlay .panel { background: #fff; border-radius: 14px; max-width: 560px; width: 100%; padding: 20px 22px; max-height: 92vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  .overlay .stars { font-size: 2rem; }
+  .simple { margin-top: 18px; font-size: .85rem; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚖️ Fair Test Lab</h1>
+  <p>What do you change, what do you measure, and what must stay the same?</p>
+</header>
+
+<main>
+  <!-- menu -->
+  <section id="menuView">
+    <div class="card intro">
+      <h2>The four kinds of variable</h2>
+      <div class="types">
+        <div style="border-color:var(--iv)"><b style="color:var(--iv)">Independent</b>What you change on purpose, to test its effect.</div>
+        <div style="border-color:var(--dv)"><b style="color:var(--dv)">Dependent</b>What you measure. It might change because of the independent variable.</div>
+        <div style="border-color:var(--cv)"><b style="color:var(--cv)">Controlled</b>Things you keep the same, so they can't affect the results.</div>
+        <div style="border-color:var(--uv)"><b style="color:var(--uv)">Uncontrolled</b>Things that could change that you can't stop. Try to reduce them.</div>
+      </div>
+      <p class="muted small" style="margin:0">A test is <b>fair</b> when only the independent variable changes. Then any change in the results must be because of it.</p>
+    </div>
+    <div class="levels" id="levelCards"></div>
+    <h2 class="section-title">Run your own test</h2>
+    <p class="muted" style="margin:4px 0 0">Two things might affect the result. Plan your trials, keep it fair, measure well, then decide what your evidence shows.</p>
+    <div class="levels" id="invCards"></div>
+  </section>
+
+  <!-- walkthrough -->
+  <section id="learnView" hidden>
+    <div class="grid">
+      <div>
+        <div class="stagewrap">
+          <canvas id="learnStage" width="800" height="480" aria-label="A metre ruler against a wall with balls being dropped onto a wooden floor"></canvas>
+        </div>
+        <div class="card" id="learnTable" style="margin-top:12px" hidden></div>
+      </div>
+      <div class="card" id="learnSide"></div>
+    </div>
+  </section>
+
+  <!-- sorting (levels 1 and 2) -->
+  <section id="sortView" hidden>
+    <div class="sortwrap">
+      <div class="card">
+        <div class="exp"><div class="icon" id="expIcon"></div><div><div class="step" id="expStep"></div><div class="text" id="expText"></div></div></div>
+        <p class="small muted" style="margin:10px 0 0">Drag each card into a box, or tap a card and then tap a box.</p>
+        <div class="pool" id="pool" data-bin="pool"></div>
+        <div class="bins" id="bins"></div>
+      </div>
+      <div class="card" id="sortSide">
+        <div class="dots" id="sortDots"></div>
+        <div id="sortFeedback"></div>
+        <div class="row"><button class="btn" id="checkBtn" type="button" disabled>Check</button><button class="btn ghost" id="sortBack" type="button">← Levels</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- spot the problem (level 3) -->
+  <section id="planView" hidden>
+    <div class="sortwrap">
+      <div class="labbook" id="labbook"></div>
+      <div class="card" id="planSide"></div>
+    </div>
+  </section>
+
+  <!-- run your own test -->
+  <section id="invView" hidden>
+    <div class="grid">
+      <div>
+        <div class="stagewrap">
+          <canvas id="invStage" width="800" height="480" aria-label="The experiment set up on a lab bench"></canvas>
+          <div class="overlay-start" id="invStart">
+            <div class="panel">
+              <h2 id="invStartTitle">Run your own test</h2>
+              <p id="invStartText"></p>
+              <button class="btn" id="invStartBtn" type="button">Start simulation</button>
+            </div>
+          </div>
+        </div>
+        <div class="stagebar">
+          <div class="layers" id="invLayers" data-layers="averages:Averages,graph:Graph,maths:Maths (Stage 6)" data-on=""></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h2>Results</h2>
+          <div id="resTable"><p class="muted small">No trials yet. Choose your settings and press <b>Run a trial</b>.</p></div>
+          <div class="row"><button class="btn ghost" id="clearBtn" type="button" disabled>Clear results</button></div>
+        </div>
+        <div class="card" data-layer="averages" style="margin-top:12px"><h2>Averages</h2><div id="avgTable"></div><p class="small muted">Trials with exactly the same settings and method are grouped, and their mean is worked out. The spread (highest minus lowest) shows how much your measurements vary.</p></div>
+        <div class="card" data-layer="graph" style="margin-top:12px"><h2 id="graphTitle">Graph</h2><canvas class="graph" id="graph" width="760" height="320"></canvas><p class="small muted" id="graphNote"></p></div>
+        <div class="card maths" data-layer="maths" style="margin-top:12px" id="mathsCard"></div>
+      </div>
+      <div>
+        <div class="card" id="invSide"></div>
+        <div class="card concl" id="conclCard" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="simple">Words used here match the Skills pages: independent, dependent, controlled and uncontrolled variables, and <b>the control</b> (a baseline set-up to compare with). Teacher links: <code>?mode=learn</code>, <code>?mode=sort&amp;level=1</code> (or 2), <code>?mode=plan</code>, <code>?mode=investigate&amp;exp=pendulum</code> (or dissolve), <code>&amp;show=averages,graph,maths</code>.</p>
+</main>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <h2 id="endTitle"></h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endSummary"></p>
+    <div class="row">
+      <button class="btn" id="againBtn" type="button">Try this level again</button>
+      <button class="btn" id="nextLevelBtn" type="button">Next level →</button>
+      <button class="btn ghost" id="menuBtn" type="button">Back to levels</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
