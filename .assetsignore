@@ -47,3 +47,5 @@ fair-test/tests/
 graphing-lab/tests/
 # Sun, Earth and Moon Lab: publish only the page and its scripts
 sun-earth-moon/tests/
+# Rates Lab model tests (not part of the site)
+rates-lab/tests/
