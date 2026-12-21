@@ -41,3 +41,5 @@ inheritance-lab/tests/
 circulation-lab/tests/
 # Breathing Lab: publish only the page and its scripts
 breathing-lab/tests/
+# Fair Test Lab: publish only the page and its scripts
+fair-test/tests/
