@@ -49,3 +49,6 @@ graphing-lab/tests/
 sun-earth-moon/tests/
 # Rates Lab model tests (not part of the site)
 rates-lab/tests/
+# Float or Sink and Density Labs: publish only the pages and their scripts
+float-sink/tests/
+density-lab/tests/

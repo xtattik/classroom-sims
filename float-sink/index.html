@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Float or Sink Lab: explore density</title>
+<meta name="description" content="Float or Sink Lab: predict what floats or sinks in water and other liquids, then put liquids and objects in order of density without any numbers. Stage 4 science.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+</head>
+<body>
+<header>
+  <h1>Float or Sink Lab</h1>
+  <p>What floats, what sinks, and why? Predict, test, then put things in order of density.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="water" aria-current="page">Float or sink in water</button>
+    <button type="button" data-mode="liquids">Other liquids</button>
+    <button type="button" data-mode="order">Put them in order</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A glass tank of liquid with objects floating or sunk in it."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Float or sink?</h2>
+            <p id="startText">Pick an object, predict whether it will float or sink, then drop it in the tank.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+      <div class="card" id="notes"></div>
+    </div>
+  </div>
+  <p class="simple">The objects behave as their real densities would. Sizes are for the picture: a big log still floats and a tiny grape still sinks. Mercury is poisonous and is not used in school labs. Teacher links: <code>?mode=water</code>, <code>?mode=liquids</code>, <code>?mode=order&amp;level=1</code> (1 to 4).</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

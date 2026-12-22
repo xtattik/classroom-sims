@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Density Lab: measure, calculate and build boats</title>
+<meta name="description" content="Density Lab: measure mass and volume and calculate density for blocks and odd-shaped objects, then shape boats, load them until they sink and graph the results. Stage 4 science.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+</head>
+<body>
+<header>
+  <h1>Density Lab</h1>
+  <p>Density = mass ÷ volume. Measure it, work it out, then use it to make metal float.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="blocks" aria-current="page">1. Blocks</button>
+    <button type="button" data-mode="odd">2. Odd shapes</button>
+    <button type="button" data-mode="boats">3. Boats and cargo</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A lab bench with a balance and measuring equipment, or a boat in a tank of water."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Density</h2>
+            <p>Measure the mass and the volume yourself, then calculate the density.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,sheet:Data sheet" data-on="labels,sheet"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+      <div class="card" data-layer="sheet" id="sheet"></div>
+    </div>
+  </div>
+  <p class="simple">1 mL is the same volume as 1 cm³. Masses are read to 0.1 g and volumes are kept to whole millilitres. Mercury and lead need special care in real labs. Teacher links: <code>?mode=blocks</code>, <code>?mode=odd</code> (add <code>&amp;liquids=1</code> for the other-liquids extension), <code>?mode=boats</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
