@@ -129,11 +129,25 @@
   // ---- explore -----------------------------------------------------------------------------
   const exP = Object.assign({}, M.DEFAULTS);
   const ex = runner(exP);
+  const TESTS = [['fert', 'Fertiliser'], ['rain', 'Weather'], ['buffer', 'Edge of the paddock'], ['flow', 'River flow'], ['temp', 'Water temperature']];
+  let exRuns = [], tested = new Set();
+  // A test counts when two finished runs differ in that one thing only.
+  function exLog() {
+    const now = Object.assign({}, exP);
+    exRuns.forEach(old => { const changed = TESTS.filter(([k]) => old[k] !== now[k]); if (changed.length === 1) tested.add(changed[0][0]); });
+    exRuns.push(now);
+  }
+  function testsHtml() {
+    let h = `<h3>Your tests: ${tested.size} of ${TESTS.length}</h3><div class="chips">${TESTS.map(([k, label]) => `<span class="chip${tested.has(k) ? ' sel' : ''}">${tested.has(k) ? '✓ ' : ''}${label}</span>`).join('')}</div>`;
+    if (tested.size === TESTS.length) h += G.finished('you tested all five factors', 'Which one made the biggest difference to the fish? Next, try the <b>Farm challenge</b>.');
+    else h += `<p class="small muted">${exRuns.length ? 'A test is ticked when two runs differ in that one thing only.' : 'Start by running the season as it is.'}</p>`;
+    return h;
+  }
   const explore = {
-    draw: dt => ex.draw(dt),
+    draw: dt => ex.draw(dt, exLog),
     side() {
       return `<h2>Explore a river</h2>
-        <p class="small"><b>Try this:</b> run the season as it is. Then change <b>one</b> thing, predict what will happen, and run it again. The graph keeps your last run.</p>
+        <p class="small"><b>Your job:</b> test all five factors. Run the season as it is, then change <b>one</b> thing, predict what will happen, and run it again. The graph keeps your last run.</p>
         <div class="field"><label for="fert">Fertiliser spread: <b id="fertOut">${exP.fert}</b> kg per hectare</label></div>
         <input id="fert" type="range" min="0" max="200" step="10" value="${exP.fert}">
         <h3>Weather</h3>${chips('rain', exP.rain, [['dry', 'Dry season'], ['showers', 'Showers'], ['storms', 'Big storms']])}
@@ -142,12 +156,13 @@
         <div class="field"><label for="temp">Water temperature: <b id="tempOut">${exP.temp}</b> °C</label></div>
         <input id="temp" type="range" min="14" max="32" step="1" value="${exP.temp}">
         <div class="row"><button type="button" class="btn" data-run="1" ${ex.going ? 'disabled' : ''}>${ex.going ? 'Running…' : ex.s.day ? 'Run again' : 'Run the season'}</button></div>
-        <div id="status" aria-live="polite">${status(ex.s)}</div>`;
+        <div id="status" aria-live="polite">${status(ex.s)}</div>${testsHtml()}`;
     },
     click(d) {
       const k = ['rain', 'buffer', 'flow'].find(n => d[n]);
       if (k) { exP[k] = d[k]; ex.reset(exP); }
       else if (d.run) { if (ex.s.day) ex.reset(exP); ex.going = true; }
+      else if (d.again) { exRuns = []; tested = new Set(); Object.assign(exP, M.DEFAULTS); ex.reset(exP); ex.past = null; }
     },
     input(el) {
       if (el.id !== 'fert' && el.id !== 'temp') return;
@@ -195,6 +210,7 @@
   const SITES = 'ABCDE';
   const cr = { c: 0, taken: [], pick: null, found: false, claim: null, msg: '' };
   const newCase = c => Object.assign(cr, { c, taken: [], pick: null, found: false, claim: null, msg: '' });
+  const solved = new Set();
   const siteX = i => 110 + i * 195, siteY = i => 250 + Math.sin(i * 1.7) * 60;
   function creekDraw() {
     const c = G.ctx;
@@ -229,8 +245,9 @@
     },
     side() {
       let h = `<h2>Creek investigation</h2>
+        <div class="chips">${M.CASES.map((_, i) => `<button type="button" class="chip" data-creek="${i}" aria-pressed="${i === cr.c}">Creek ${i + 1}${solved.has(i) ? ' ✓' : ''}</button>`).join('')}</div>
         <p class="small">Fish are dying somewhere downstream. Nutrients are getting in between two of the sites. Each sample costs time, so take only what you need.</p>
-        <p class="small muted">Creek ${cr.c + 1} of ${M.CASES.length}. Samples taken: <b>${cr.taken.length}</b></p>
+        <p class="small muted">Creeks solved: <b>${solved.size}</b> of ${M.CASES.length}. Samples taken: <b>${cr.taken.length}</b></p>
         <div class="chips">${[0, 1, 2, 3, 4].map(i => `<button type="button" class="chip" data-site="${i}" aria-pressed="${cr.taken.includes(i)}">Sample ${SITES[i]}</button>`).join('')}</div>
         <h3>Where are the nutrients getting in?</h3>
         ${chips('stretch', cr.pick, M.BESIDE.map((n, i) => [i, `${SITES[i]} to ${SITES[i + 1]}`]))}
@@ -241,7 +258,9 @@
         h += `<h3>How strong is your evidence?</h3><div class="chips">${claims.map((o, i) => `<button type="button" class="chip" data-claim="${i}" aria-pressed="${cr.claim === i}">${o}</button>`).join('')}</div>`;
         if (cr.claim === 1) {
           const best = cr.taken.length <= 3 ? ' You did it with three samples or fewer.' : ' Next time, try starting in the middle: each sample can rule out half the creek.';
-          h += G.finished('you traced the pollution', `Next steps a scientist would take: test on several days, especially after rain, and check what is leaving the ${M.BESIDE[M.CASES[cr.c].stretch].replace(/^an? /, '')}.${best}`).replace('data-again="1">Start again', 'data-again="1">Next creek');
+          const next = `Next steps a scientist would take: test on several days, especially after rain, and check what is leaving the ${M.BESIDE[M.CASES[cr.c].stretch].replace(/^an? /, '')}.${best}`;
+          if (solved.size === M.CASES.length) h += G.finished('you solved all four creeks', `You have finished the investigation. ${next}`);
+          else h += `<div class="fb good"><b>Creek ${cr.c + 1} solved.</b> ${next}</div><div class="row"><button type="button" class="btn" data-nextcreek="1">Next creek (${M.CASES.length - solved.size} to go)</button></div>`;
         } else if (cr.claim !== null) h += `<div class="fb bad">${cr.claim ? 'You found a clear jump in nitrate, so the results do tell you something.' : 'Careful: one day of testing cannot prove it. What else could differ on another day?'}</div>`;
       }
       return h;
@@ -254,8 +273,10 @@
         else if (cr.pick === M.CASES[cr.c].stretch) { cr.found = true; cr.msg = `Yes. Nitrate jumps between ${SITES[cr.pick]} and ${SITES[cr.pick + 1]}, beside ${M.BESIDE[cr.pick]}, and oxygen and insects drop with it.`; }
         else cr.msg = 'Your results don’t show that. Look for where nitrate jumps up between two sites.';
       }
-      else if (d.claim !== undefined) cr.claim = +d.claim;
-      else if (d.again) newCase((cr.c + 1) % M.CASES.length);
+      else if (d.claim !== undefined) { cr.claim = +d.claim; if (cr.claim === 1) solved.add(cr.c); }
+      else if (d.creek !== undefined) newCase(+d.creek);
+      else if (d.nextcreek) newCase(M.CASES.findIndex((_, i) => !solved.has(i)));
+      else if (d.again) { solved.clear(); newCase(0); }
     },
   };
 
