@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass Spec Lab: weigh molecules and test water</title>
+<meta name="description" content="Mass Spec Lab: watch ions bend in a magnetic field, read mass spectra, predict isotope patterns, identify mystery compounds and measure pollutants in water. HSC Chemistry.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .ans { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .field input[type=range] { width: 200px; }
+  #stage { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mass Spec Lab</h1>
+  <p>Break molecules into charged pieces, weigh the pieces, and work out what you started with.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="machine" aria-current="page">1. The machine</button>
+    <button type="button" data-mode="read">2. Read a spectrum</button>
+    <button type="button" data-mode="isotopes">3. Isotopes</button>
+    <button type="button" data-mode="mystery">4. Mystery compounds</button>
+    <button type="button" data-mode="water">5. Test the water</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A mass spectrometer or a mass spectrum. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Mass spectrometry</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,ions:Ion formulas" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Spectra are simplified: the main peaks of real electron-ionisation spectra with rounded heights. Isotope peaks from carbon-13 are left out. Water samples and results are made up; guideline values are from the Australian Drinking Water Guidelines. Teacher links: <code>?mode=machine|read|isotopes|mystery|water</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
