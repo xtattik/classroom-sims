@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopping Distance Lab: can you stop in time?</title>
+<meta name="description" content="Stopping Distance Lab: reaction distance, braking distance and the forces that stop a car. Predict, test and explain the effect of speed, phones, wet roads and trailers. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="scene.js"></script>
+</head>
+<body>
+<header>
+  <h1>Stopping Distance Lab</h1>
+  <p>A kangaroo hops onto the road. What decides whether the car stops in time?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="drive">1. Stop in time</button>
+    <button type="button" data-mode="forces">2. Forces on the car</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="numbers">4. Work it out</button>
+    <button type="button" data-mode="safer">5. Safer roads</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A car on a road, with a coloured strip for reaction distance and braking distance. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can you stop in time?</h2>
+            <p>Find out how far a car goes before it stops, and which forces stop it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,forces:Force arrows,graph:Speed graph" data-on="labels,numbers,forces"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The car is an average 1500 kg car on a flat, straight road, and it brakes evenly, using all the grip its tyres have. Dry and wet distances are within a metre or so of <a href="https://www.qld.gov.au/transport/safety/road-safety/driving-safely/stopping-distances/graph" target="_blank" rel="noopener">Queensland Government figures</a>, with a 1.5 second reaction time. Gravel, ice, tired and phone values are typical ones, and real drivers and roads vary a lot. Cars are drawn too big for the road scale, and force arrows show which force is bigger, not an exact scale. Teacher links: <code>?mode=start|drive|forces|predict|numbers|safer</code>, <code>?mode=drive&amp;free=1</code>, <code>?show=labels,numbers,forces,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
