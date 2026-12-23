@@ -1,0 +1,13 @@
+const assert = require('assert');
+const M = require('../model.js');
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok', name); };
+const near = (a, b, tol) => assert(Math.abs(a - b) <= tol, `${a} is not close to ${b}`);
+test('strong acid and base pH values', () => { near(M.mixPH(0.1, 20, 0.1, 0), 1, 0.001); near(M.mixPH(0.1, 20, 0.1, 10), 1.477, 0.001); near(M.mixPH(0.1, 20, 0.1, 20), 7, 0.001); near(M.mixPH(0.1, 20, 0.1, 30), 12.301, 0.001); });
+test('pH only ever rises as base is added', () => { let p = 0; for (let v = 0; v <= 40; v += 0.1) { const q = M.mixPH(0.1, 20, 0.1, v); assert(q >= p); p = q; } });
+test('adding water moves an acid towards 7 but never past it', () => { near(M.mixPH(0.1, 10, 0, 90), 2, 0.001); assert(M.mixPH(0.1, 1, 0, 1e9) < 7); });
+test('the last drops make the big jump', () => { assert(M.mixPH(0.1, 20, 0.1, 19.9) < 4); assert(M.mixPH(0.1, 20, 0.1, 20.1) > 10); });
+test('every substance has a zone and indicators give a colour', () => { M.SUBSTANCES.forEach(s => { assert(M.zoneOf(s.pH)); Object.keys(M.COLOURS).forEach(k => assert(M.colour(k, s.pH).every(v => v >= 0 && v <= 255))); }); });
+const count = f => { const out = {}; const add = (t, k) => { t = t.replace(/\(OH\)₂/g, 'O₂H₂'); for (const m of t.matchAll(/([A-Z][a-z]?)([₀-₉]*)/g)) out[m[1]] = (out[m[1]] || 0) + k * (m[2] ? '₀₁₂₃₄₅₆₇₈₉'.indexOf(m[2]) : 1); }; f.split(' + ').forEach(x => { const [, c, r] = x.match(/^(\d*)(.*)$/); add(r, +c || 1); }); return out; };
+test('salt equations are balanced and match the ion counts', () => M.SALTS.forEach(s => { const [l, r] = s.eq.split(' → '); assert.deepStrictEqual(Object.entries(count(l)).sort(), Object.entries(count(r)).sort()); const u = M.units(s); const w = +(r.match(/(\d*)H₂O$/)[1] || 1); assert.strictEqual(u.water, w); }));
+console.log(`${n} passed`);

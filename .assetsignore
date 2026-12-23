@@ -81,3 +81,8 @@ gene-lab/tests/
 immune-lab/tests/
 # Conservation of Mass Lab: publish only the page and its scripts
 conservation-lab/tests/
+# Stage 5 chemistry labs: publish only the pages and their scripts
+half-life-lab/tests/
+acid-lab/tests/
+fuel-lab/tests/
+polymer-lab/tests/

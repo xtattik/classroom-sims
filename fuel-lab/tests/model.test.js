@@ -1,0 +1,10 @@
+const assert = require('assert');
+const M = require('../model.js');
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok', name); };
+test('atoms are conserved for every amount of oxygen', () => Object.values(M.FUELS).forEach(f => { const [a, b] = M.range(f); for (let o = a; o <= b; o++) { const r = M.burn(f, o); assert.strictEqual(r.co2 + r.co + r.soot, f.C * f.n); assert.strictEqual(r.water * 2, f.H * f.n); assert.strictEqual(r.co2 * 2 + r.co + r.water + r.spareO2 * 2, o * 2); } }));
+test('methane matches the equations on the Stage 5 page', () => { assert.deepStrictEqual(M.burn(M.FUELS.methane, 4), { water: 4, co2: 2, co: 0, soot: 0, spareO2: 0 }); assert.deepStrictEqual(M.burn(M.FUELS.methane, 3), { water: 4, co2: 0, co: 2, soot: 0, spareO2: 0 }); });
+test('propane needs 5 oxygen molecules to burn completely', () => { assert.strictEqual(M.burn(M.FUELS.propane, 5).co2, 3); assert(M.burn(M.FUELS.propane, 4).co > 0); });
+test('every goal can be reached with both fuels', () => Object.values(M.FUELS).forEach(f => M.GOALS.forEach(g => { const [a, b] = M.range(f); let ok = false; for (let o = a; o <= b; o++) ok = ok || g[2](M.burn(f, o)); assert(ok, g[1]); })));
+test('opening the air hole cuts soot and carbon monoxide', () => { assert(M.bunsen(0).soot > 0.05 && M.bunsen(1).soot === 0); assert(M.bunsen(0).ppm > M.bunsen(1).ppm); });
+console.log(`${n} passed`);

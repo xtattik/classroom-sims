@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acids and Neutralisation Lab: indicators, pH and salts</title>
+<meta name="description" content="Acids and Neutralisation Lab: test household substances with indicators, neutralise an acid drop by drop, predict and test, name the salt and fix real problems. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../conservation-lab/draw.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Acids and Neutralisation Lab</h1>
+  <p>Test it, neutralise it, and find out what is left behind.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="test">1. Test it</button>
+    <button type="button" data-mode="drops">2. Drop by drop</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="salt">4. Name the salt</button>
+    <button type="button" data-mode="fix">5. Fix the problem</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A flask of liquid that changes colour with an indicator, beside a pH scale or a graph of pH. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Acid, base or neither?</h2>
+            <p>Everything here is safe to try. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,particles:Particles" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. pH values are typical ones: real products vary. Hydrochloric acid and sodium hydroxide are both 0.1 mol/L unless it says otherwise. Colours are a guide only. The particle view counts H⁺ and OH⁻ but leaves out the water around them. Teacher links: <code>?mode=start|test|drops|predict|salt|fix</code>, <code>?show=labels,numbers,particles</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

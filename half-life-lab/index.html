@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half-life Lab: why does half always go?</title>
+<meta name="description" content="Half-life Lab: shake 100 coins, predict what a crowd of radioactive atoms will do, read decay graphs and choose the right radioisotope. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Half-life Lab</h1>
+  <p>Nobody can say when one atom will decay. So how can we date a bone?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="shake">1. Shake the coins</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="numbers">3. Half-life questions</button>
+    <button type="button" data-mode="choose">4. Choose the isotope</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Coins or atoms, some decayed and some not, beside a graph of how many are left. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What is half-life?</h2>
+            <p>You will use coins to find out. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,curve:Expected curve" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Each coin or atom decays by real chance, so your results will differ a little from the person beside you. Atoms are drawn far too big, and time is sped up. Teacher links: <code>?mode=start|shake|predict|numbers|choose</code>, <code>?show=labels,numbers,curve</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

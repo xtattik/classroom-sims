@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polymer Lab: chains, cross-links and which plastics melt</title>
+<meta name="description" content="Polymer Lab: join monomers into a chain, add cross-links, heat and pull the plastic, predict what melts and choose the right one for the job. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../conservation-lab/draw.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Polymer Lab</h1>
+  <p>Why does one plastic melt while another never will?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="build">1. Build a chain</button>
+    <button type="button" data-mode="heat">2. Heat it and pull it</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="choose">4. Choose the plastic</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Long polymer chains, drawn as coloured strings of beads, with or without cross-links between them. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What is plastic made of?</h2>
+            <p>You will build it, heat it and pull it apart. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real chains have thousands of monomers and tangle in every direction. Melting temperatures differ between plastics: 150 °C melts polyethene but not every thermoplastic. Never heat plastics yourself: the fumes can be poisonous. Teacher links: <code>?mode=start|build|heat|predict|choose</code>, <code>?show=labels,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burning Fuels Lab: complete and incomplete combustion</title>
+<meta name="description" content="Burning Fuels Lab: change the air in a Bunsen flame, test what it makes, share out the oxygen atoms and find out why carbon monoxide is dangerous. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../conservation-lab/draw.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Burning Fuels Lab</h1>
+  <p>The same fuel can burn clean, or make soot and a poison. What decides?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="burner">1. Open the air hole</button>
+    <button type="button" data-mode="atoms">2. Share the oxygen</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="safe">4. Stay safe</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A Bunsen burner flame that changes with the air supply, or fuel and oxygen atoms rearranging into products. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What makes a flame yellow or blue?</h2>
+            <p>You will control the air and test what the flame makes. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real flames make a mixture of products, and the amounts here are chosen to match what each flame is seen to do. Atoms are shared out one at a time to make the idea clear. The energy values are real. For balanced equations, energy per mole and more flames, see the Stage 6 <a href="../chemistry-labs/combustion/">Combustion Lab</a>. Teacher links: <code>?mode=start|burner|atoms|predict|safe</code>, <code>?show=labels,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
