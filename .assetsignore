@@ -70,3 +70,6 @@ calorimetry-lab/tests/
 chem-detective/tests/
 # Disease Spread: publish only the page and its scripts
 disease-spread/tests/
+# Algal Bloom Lab and Spectrum Detective: publish only the pages and their scripts
+algal-bloom/tests/
+spectrum-detective/tests/
