@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Lab: waves on a rope and a slinky</title>
+<meta name="description" content="Wave Lab: shake a rope and a slinky, measure wavelength, find the wave equation for yourself, and sort real waves. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .slide { display: block; margin: 10px 0; font-size: .95rem; font-weight: 650; }
+  .slide input { display: block; width: 100%; margin-top: 6px; accent-color: var(--c); }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Wave Lab</h1>
+  <p>Shake one end of a rope and the other end moves. So what travelled along it?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="machine">1. Wave machine</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="match">3. Match the wave</button>
+    <button type="button" data-mode="numbers">4. Wave questions</button>
+    <button type="button" data-mode="sort">5. Sort real waves</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A rope and a slinky with waves moving along them. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What is a wave?</h2>
+            <p>You will shake a rope and a slinky to find out. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Graph of the red bead" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The far end soaks up each wave, so nothing bounces back, and the waves don’t fade as they travel. The slinky is shaken a quarter as far as the rope, so that its coils don’t crash into each other. Real ropes and slinkies have different wave speeds; here they are set to be the same so that you can compare them. Teacher links: <code>?mode=start|machine|predict|match|numbers|sort</code>, <code>?show=labels,numbers,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
