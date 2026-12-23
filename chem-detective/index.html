@@ -11,6 +11,8 @@
 <script src="../mass-spec-lab/model.js"></script>
 <script src="../nmr-lab/model.js"></script>
 <script src="model.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="lessons.js"></script>
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   .field input[type=range] { width: 220px; }
@@ -22,7 +24,8 @@
   <h1>Chem Detective</h1>
   <p>Name the unknown liquid. Every test costs money, time and sample, so choose the ones that tell you the most.</p>
   <nav class="tabs" aria-label="Activities">
-    <button type="button" data-mode="business" aria-current="page">Business check</button>
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="business">Business check</button>
     <button type="button" data-mode="environment">Pollution report</button>
     <button type="button" data-mode="legal">Court evidence</button>
   </nav>
@@ -46,7 +49,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">Cases are made up. Prices, turnaround times and sample sizes are illustrative, and spectra are simplified. Add <code>?mode=business|environment|legal&amp;case=123</code> to give a whole class the same case.</p>
+  <p class="simple">Cases are made up. Prices, turnaround times and sample sizes are illustrative, and spectra are simplified. Add <code>?mode=start|business|environment|legal&amp;case=123</code> to give a whole class the same case.</p>
 </main>
 <script src="app.js"></script>
 </body>

@@ -8,6 +8,8 @@
 <script src="../shared/layers.js"></script>
 <script src="../shared/stage.js"></script>
 <script src="model.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="lessons.js"></script>
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   .field input[type=range] { width: 220px; }
@@ -19,7 +21,8 @@
   <h1>Calorimetry Lab</h1>
   <p>Measure a temperature change, then work out the energy a reaction gave out or took in.</p>
   <nav class="tabs" aria-label="Activities">
-    <button type="button" data-mode="neutral" aria-current="page">1. Neutralisation</button>
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="neutral">1. Neutralisation</button>
     <button type="button" data-mode="dissolve">2. Dissolving</button>
     <button type="button" data-mode="improve">3. Better calorimeter</button>
   </nav>
@@ -43,7 +46,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">Modelled results with a little noise. Solutions are assumed to have the density and specific heat capacity of water (1.00 g/mL, 4.18 J g⁻¹ K⁻¹). Accepted values are for dilute solutions, rounded. Teacher links: <code>?mode=neutral|dissolve|improve</code>.</p>
+  <p class="simple">Modelled results with a little noise. Solutions are assumed to have the density and specific heat capacity of water (1.00 g/mL, 4.18 J g⁻¹ K⁻¹). Accepted values are for dilute solutions, rounded. Teacher links: <code>?mode=start|neutral|dissolve|improve</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>

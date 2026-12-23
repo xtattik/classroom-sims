@@ -14,7 +14,7 @@
   const list = metals => metals.map(m => M.METALS[m].name).join(' and ');
 
   // ---- 1. flame tests ---------------------------------------------------------------------
-  const fl = { quiz: false, sample: null, clean: true, glass: false, in: false, n: 0, order: shuffle(M.UNKNOWNS.map((_, i) => i)), picks: {}, msg: '', good: false };
+  const fl = { quiz: false, sample: null, clean: true, glass: false, in: false, finished: false, n: 0, order: shuffle(M.UNKNOWNS.map((_, i) => i)), picks: {}, msg: '', good: false };
   const present = () => !fl.in ? [] : fl.quiz ? M.UNKNOWNS[fl.order[fl.n]] : fl.sample ? [fl.sample] : [];
   function flame(x, base, colour, scale) {
     const c = S.ctx;
@@ -44,8 +44,9 @@
       body += `<div class="row"><button type="button" class="btn" data-dip="1" ${fl.quiz || fl.sample ? '' : 'disabled'}>${fl.in ? 'Take the wire out' : 'Put the wire in the flame'}</button><button type="button" class="btn ghost" data-glass="1">${fl.glass ? 'Remove blue glass' : 'Look through blue glass'}</button></div>`;
       if (!fl.quiz && fl.in && fl.sample) body += `<div class="fb info">${M.METALS[fl.sample].name[0].toUpperCase() + M.METALS[fl.sample].name.slice(1)}: <b>${M.METALS[fl.sample].flame}</b>.</div>`;
       if (fl.quiz) body += `<div class="chips">${Object.entries(M.METALS).map(([k, v]) => `<button type="button" class="chip" data-pick="${k}" aria-pressed="${!!fl.picks[k]}">${v.name}</button>`).join('')}</div>
-        <div class="row"><button type="button" class="btn" data-check="1" ${Object.values(fl.picks).some(Boolean) ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">Next unknown</button></div>`;
+        <div class="row"><button type="button" class="btn" data-check="1" ${Object.values(fl.picks).some(Boolean) ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">${fl.n === fl.order.length - 1 ? 'Finish' : 'Next unknown'}</button></div>`;
       if (fl.msg) body += `<div class="fb ${fl.good ? 'good' : 'bad'}">${fl.msg}</div>`;
+      if (fl.quiz && fl.finished) return `<h2>Flame tests</h2>` + S.finished('you have identified every unknown', 'Next, find out why the colours happen.');
       return `<h2>Flame tests</h2>${body}`;
     },
     click(d) {
@@ -54,7 +55,9 @@
       if (d.dip) fl.in = !fl.in;
       if (d.glass) fl.glass = !fl.glass;
       if (d.pick) { fl.picks[d.pick] = !fl.picks[d.pick]; fl.msg = ''; }
-      if (d.next) Object.assign(fl, { n: (fl.n + 1) % fl.order.length, in: false, picks: {}, msg: '', glass: false });
+      if (d.next && fl.n === fl.order.length - 1) fl.finished = true;
+      else if (d.next) Object.assign(fl, { n: fl.n + 1, in: false, picks: {}, msg: '', glass: false });
+      if (d.again) Object.assign(fl, { n: 0, finished: false, in: false, picks: {}, msg: '', glass: false });
       if (d.check) {
         const want = M.UNKNOWNS[fl.order[fl.n]], got = Object.keys(fl.picks).filter(k => fl.picks[k]);
         fl.good = want.length === got.length && want.every(m => got.includes(m));
@@ -109,7 +112,7 @@
   };
 
   // ---- 3. line spectra --------------------------------------------------------------------
-  const ls = { n: 0, picks: {}, ref: 'Na', msg: '', good: false };
+  const ls = { n: 0, picks: {}, ref: 'Na', msg: '', good: false, finished: false };
   const X = nm => 90 + (nm - 380) / 410 * 850;
   function strip(y, h, metals, label) {
     box(90, y, 850, h, 6, '#000');
@@ -126,16 +129,19 @@
       if (on('numbers')) M.linesFor(M.MIXTURES[ls.n]).forEach((nm, i) => text(String(Math.round(nm)), X(nm), 265 + (i % 3) * 15, 12, '#fff'));
     },
     side() {
+      if (ls.finished) return S.finished('every sample is untangled', 'You can identify elements in a mixture from their lines.');
       return `<h2>Line spectra</h2><p class="small">A spectroscope splits the flame’s light into separate lines, so even a mixture can be untangled. An element is present only if <b>all</b> of its lines are there.</p>
         <h3>Compare with</h3><div class="chips">${Object.entries(M.METALS).map(([k, v]) => `<button type="button" class="chip" data-ref="${k}" aria-pressed="${ls.ref === k}">${v.name}</button>`).join('')}</div>
         <h3>Which are in the sample?</h3><div class="chips">${Object.entries(M.METALS).map(([k, v]) => `<button type="button" class="chip" data-pick="${k}" aria-pressed="${!!ls.picks[k]}">${v.name}</button>`).join('')}</div>
-        <div class="row"><button type="button" class="btn" data-check="1" ${Object.values(ls.picks).some(Boolean) ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">Next sample</button></div>
+        <div class="row"><button type="button" class="btn" data-check="1" ${Object.values(ls.picks).some(Boolean) ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">${ls.n === M.MIXTURES.length - 1 ? 'Finish' : 'Next sample'}</button></div>
         ${ls.msg ? `<div class="fb ${ls.good ? 'good' : 'bad'}">${ls.msg}</div>` : ''}`;
     },
     click(d) {
       if (d.ref) ls.ref = d.ref;
       if (d.pick) { ls.picks[d.pick] = !ls.picks[d.pick]; ls.msg = ''; }
-      if (d.next) Object.assign(ls, { n: (ls.n + 1) % M.MIXTURES.length, picks: {}, msg: '' });
+      if (d.next && ls.n === M.MIXTURES.length - 1) ls.finished = true;
+      else if (d.next) Object.assign(ls, { n: ls.n + 1, picks: {}, msg: '' });
+      if (d.again) Object.assign(ls, { n: 0, picks: {}, msg: '', finished: false });
       if (d.check) {
         const want = M.MIXTURES[ls.n], got = Object.keys(ls.picks).filter(k => ls.picks[k]);
         ls.good = want.length === got.length && want.every(m => got.includes(m));
@@ -145,5 +151,6 @@
     },
   };
 
-  S.start({ modes: { flame: flameMode, jumps, lines } });
+  const L = window.FlameLessons, H = window.Lesson.withHelp;
+  S.start({ modes: { start: window.Lesson.tab(L.intro, ['Try flame tests', 'data-mode="flame"']), flame: H(flameMode, L.flame), jumps: H(jumps, L.jumps), lines: H(lines, L.lines) } });
 })();

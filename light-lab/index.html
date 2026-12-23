@@ -8,6 +8,8 @@
 <script src="../shared/layers.js"></script>
 <script src="../shared/stage.js"></script>
 <script src="model.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="lessons.js"></script>
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   .field input[type=range] { width: 220px; }
@@ -19,7 +21,8 @@
   <h1>Colourimetry and AAS Lab</h1>
   <p>How much is in there? Shine light through it and compare with solutions you already know.</p>
   <nav class="tabs" aria-label="Activities">
-    <button type="button" data-mode="colour" aria-current="page">1. Which light?</button>
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="colour">1. Which light?</button>
     <button type="button" data-mode="standards">2. Make standards</button>
     <button type="button" data-mode="calibrate">3. Calibrate and measure</button>
     <button type="button" data-mode="aas">4. Atomic absorption</button>
@@ -44,7 +47,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">Absorbance values are modelled from the Beer-Lambert law with a little noise. Samples are made up; metal guideline values are from the Australian Drinking Water Guidelines (zinc: taste). Teacher links: <code>?mode=colour|standards|calibrate|aas</code>.</p>
+  <p class="simple">Absorbance values are modelled from the Beer-Lambert law with a little noise. Samples are made up; metal guideline values are from the Australian Drinking Water Guidelines (zinc: taste). Teacher links: <code>?mode=start|colour|standards|calibrate|aas</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>

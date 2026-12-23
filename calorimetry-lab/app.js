@@ -152,5 +152,6 @@
     },
   };
 
-  S.start({ modes: { neutral, dissolve, improve } });
+  const L = window.CalLessons, H = window.Lesson.withHelp;
+  S.start({ modes: { start: window.Lesson.tab(L.intro, ['Try neutralisation', 'data-mode="neutral"']), neutral: H(neutral, L.neutral), dissolve: H(dissolve, L.dissolve), improve: H(improve, L.improve) } });
 })();

@@ -98,9 +98,9 @@
     side() {
       const all = Object.keys(st.made).length === M.TARGETS.length, c = M.TARGETS[st.i];
       return `<h2>Make standard solutions</h2><p class="small">To measure an unknown you first need solutions whose concentration you <b>know</b>. Dilute the stock: pipette some into a 50.0 mL flask and fill to the line.</p>
-        ${all ? '<div class="fb good">All five standards are ready. Each was made with the same stock and c₁V₁ = c₂V₂.</div>' : `<h3>How much stock for ${c} mg/L?</h3>
+        ${all ? '<div class="fb good">All five standards are ready. Each was made with the same stock and c₁V₁ = c₂V₂.</div>' : `${st.msg && st.good ? `<div class="fb good">Last flask done. ${st.msg}</div>` : ''}<h3>Next flask: how much stock for ${c} mg/L?</h3>
         <div class="field"><label for="vol">Volume (mL)</label><input id="vol" type="number" step="0.1" value="${st.vol}" class="${st.msg && !st.good ? 'no' : ''}"><button type="button" class="btn" data-make="1">Check and make it</button></div>`}
-        ${st.msg ? `<div class="fb ${st.good ? 'good' : 'bad'}">${st.msg}</div>` : ''}
+        ${st.msg && !st.good ? `<div class="fb bad">${st.msg}</div>` : ''}
         <div class="row"><button type="button" class="btn ghost" data-reset="1">Start again</button></div>`;
     },
     click(d) {
@@ -206,5 +206,6 @@
     },
   };
 
-  S.start({ modes: { colour: colourMode, standards, calibrate, aas: aasMode } });
+  const L = window.LightLessons, H = window.Lesson.withHelp;
+  S.start({ modes: { start: window.Lesson.tab(L.intro, ['Start with: which light?', 'data-mode="colour"']), colour: H(colourMode, L.colour), standards: H(standards, L.standards), calibrate: H(calibrate, L.calibrate), aas: H(aasMode, L.aas) } });
 })();
