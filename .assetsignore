@@ -96,3 +96,5 @@ polymer-lab/tests/
 wave-lab/tests/
 # Sound Lab: publish only the page and its scripts
 sound-lab/tests/
+# Data Lab: publish only the page and its scripts
+data-lab/tests/

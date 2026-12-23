@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Lab: samples, averages and outliers</title>
+<meta name="description" content="Data Lab: test a claim with small and large samples, see how the mean, median and range behave, deal with outliers honestly, and analyse your own investigation. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="plot.js"></script>
+<script src="flow.js"></script>
+</head>
+<body>
+<header>
+  <h1>Data Lab</h1>
+  <p>You have some results. What do they really tell you?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="sample">1. Samples</button>
+    <button type="button" data-mode="average">2. Averages</button>
+    <button type="button" data-mode="odd">3. Odd results</button>
+    <button type="button" data-mode="investigate">4. Your investigation</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Pictures of the data: a crowd of people, dots on number lines and a lab notebook. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What do your results really tell you?</h2>
+            <p>Dig into a barrel of lollies, test an ad, find averages, and decide what to do when one result looks wrong. New to this? Begin with <b>Start here</b>.</p>
+            <button class="btn" id="startBtn" type="button">Start</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,mean:Mean,median:Median,range:Range" data-on="labels,numbers,mean,median,range"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">The people, products and experiments here are made up, but the maths is real. Surveys and trials use random numbers, so your results will be different from other students’ results. “Do the groups overlap?” is a quick check. The <a href="../stats-lab/">Statistics Lab</a> (extension) shows a better one. Teacher links: <code>?mode=start|sample|average|odd|investigate</code>, <code>?mode=sample&amp;part=barrel|size|pack|who|fair</code>, <code>?mode=average&amp;part=move|which|calc</code>, <code>?mode=investigate&amp;part=guided|own</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
