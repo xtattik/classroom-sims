@@ -27,6 +27,8 @@ chemistry-labs/*.md
 incline-lab/tests/
 # Stopping Distance Lab: publish only the page and its scripts
 stopping-lab/tests/
+# Crash Lab: publish only the page and its scripts
+crash-lab/tests/
 # Graph Matcher: publish only the page and its scripts
 graph-matcher/tests/
 # Climate Lab: publish only the page and its model
