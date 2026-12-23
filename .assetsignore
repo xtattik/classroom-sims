@@ -62,3 +62,5 @@ infrared-lab/tests/
 nmr-lab/tests/
 # Colourimetry and AAS Lab: publish only the page and its scripts
 light-lab/tests/
+# Flame Tests and Emission Lab: publish only the page and its scripts
+flame-lab/tests/
