@@ -75,3 +75,5 @@ algal-bloom/tests/
 spectrum-detective/tests/
 # Natural Selection Lab: publish only the page and its scripts
 natural-selection/tests/
+# Gene Cut and Paste Lab: publish only the page and its scripts
+gene-lab/tests/

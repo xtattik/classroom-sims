@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gene Cut and Paste Lab: making human insulin with bacteria</title>
+<meta name="description" content="Gene Cut and Paste Lab: cut the human insulin gene out of DNA, paste it into a plasmid, put it into bacteria and grow them to make insulin. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="model.js"></script>
+<script src="jobs.js"></script>
+<script src="draw.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .chips.stack { flex-direction: column; align-items: stretch; }
+  .chips.stack .chip { text-align: left; }
+  .chip[aria-pressed="true"]:disabled, .chip.sel:disabled { opacity: 1; }
+  .num { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: var(--c); color: #fff; text-align: center; font-weight: 800; }
+  .code { font-family: ui-monospace, Consolas, monospace; font-weight: 800; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gene Cut and Paste Lab</h1>
+  <p>How do you get a bacterium to make a human medicine? Give it the human gene.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="order">1. Order the steps</button>
+    <button type="button" data-mode="lab">2. Do it yourself</button>
+    <button type="button" data-mode="wrong">3. What went wrong?</button>
+    <button type="button" data-mode="jobs">4. Other jobs</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A gene technology bench: DNA, a plasmid ring, bacteria, a growing plate and a tank. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Making insulin with bacteria</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Graph" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The enzymes and their cutting codes are real, but the insulin gene is shortened and the plasmid is much smaller than a real one. In a real lab, scientists start with a copy of the gene made without the extra sections that bacteria can't process, or build the gene from scratch. The first human insulin from bacteria was made in 1978 from genes built in a lab, and it became a medicine in 1982. Teacher links: <code>?mode=start|order|lab|wrong|jobs</code>, <code>?show=labels,numbers,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
