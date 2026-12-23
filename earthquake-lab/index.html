@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earthquake Lab: waves, safer buildings and the inside of the Earth</title>
+<meta name="description" content="Earthquake Lab: watch P, S, Love and Rayleigh waves move the ground, test ways to protect buildings on a shake table, and use earthquake waves to find an epicentre and work out what is inside the Earth.">
+<script src="../shared/layers.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .sub { margin: 0 0 10px; }
+  .opt { display: flex; gap: 8px; align-items: flex-start; padding: 7px 9px; border: 2px solid var(--line); border-radius: 10px; margin: 6px 0; cursor: pointer; font-size: .92rem; }
+  .opt input { margin-top: 3px; }
+  .opt.on { border-color: var(--c); background: var(--c-soft); }
+  .opt small { display: block; color: var(--muted); }
+  .field input[type=range] { width: 190px; }
+  .big { font-size: 1.3rem; font-weight: 750; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Earthquake Lab</h1>
+  <p>Watch the waves, make buildings safer, then use the waves to see inside the Earth.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="waves" aria-current="page">1. Waves</button>
+    <button type="button" data-mode="buildings">2. Safer buildings</button>
+    <button type="button" data-mode="earth">3. Inside the Earth</button>
+  </nav>
+</header>
+<main>
+  <div class="seg sub" id="sub"></div>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Animated earthquake pictures. The panel beside it describes what is shown."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Earthquakes</h2>
+            <p>The ground will move on screen. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">This is a simplified model. Wave speeds are typical values, ground movement is drawn much bigger than real life, the buildings are stacks of weights and springs, and the Earth is treated as a perfect ball with smooth layers. Teacher links: <code>?mode=waves&amp;part=motion|race|shaking</code>, <code>?mode=buildings&amp;part=house|tower</code>, <code>?mode=earth&amp;part=speed|locate|inside</code>.</p>
+</main>
+<script src="app.js"></script>
+<script src="waves.js"></script>
+<script src="shake.js"></script>
+<script src="earth.js"></script>
+<script>Lab.go();</script>
+</body>
+</html>
