@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectrum Detective: what stars are made of, and redshift</title>
+<meta name="description" content="Spectrum Detective: match the dark lines in starlight to elements, measure the redshift of galaxies and find the pattern that shows the Universe is expanding. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="model.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>input[type=range] { width: 100%; accent-color: var(--c); }</style>
+</head>
+<body>
+<header>
+  <h1>Spectrum Detective</h1>
+  <p>Read starlight like a barcode: what is a star made of, and is its galaxy moving?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="elements">1. What is in the star?</button>
+    <button type="button" data-mode="redshift">2. Redshift</button>
+    <button type="button" data-mode="expand">3. The big pattern</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Spectra drawn as rainbow bands with dark lines. The panel beside it describes the task and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Starlight</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="guides:Guide lines,numbers:Wavelengths" data-on="guides"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Only the strongest visible lines of seven elements are shown, and real star spectra have thousands. The galaxies are made-up examples with realistic sizes of redshift. Speeds use v = shift × speed of light, which works for small shifts. Teacher links: <code>?mode=start|elements|redshift|expand</code>, <code>?show=guides,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

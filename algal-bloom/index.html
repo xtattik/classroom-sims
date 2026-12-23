@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algal Bloom Lab: fertiliser runoff and fish kills</title>
+<meta name="description" content="Algal Bloom Lab: spread fertiliser on a farm, watch what washes into the river, and find a way to grow a good crop without killing the fish. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="model.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>input[type=range] { width: 100%; accent-color: var(--c); }</style>
+</head>
+<body>
+<header>
+  <h1>Algal Bloom Lab</h1>
+  <p>Fertiliser helps crops grow. What happens when rain carries it into the river?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="explore">1. Explore a river</button>
+    <button type="button" data-mode="farm">2. Farm challenge</button>
+    <button type="button" data-mode="creek">3. Creek investigation</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A farm beside a river, drawn side on, with algae, water plants and fish. The panel beside it gives the numbers and the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Down on the river</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Graph" data-on="labels,graph"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model of one stretch of slow river over 120 days. Real rivers also depend on phosphorus, sunlight, depth, other farms and towns, and the numbers here are not measurements from a real place. The creek investigation uses practice data. Teacher links: <code>?mode=start|explore|farm|creek</code>, <code>?show=labels,numbers,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
