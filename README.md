@@ -30,6 +30,7 @@ Smaller classroom simulations and games, one folder each, deployed together as o
 | `light-lab/` | Colourimetry and AAS Lab (Stage 6 Chemistry, Applying chemical ideas): choosing a wavelength, making standards by dilution, calibration curves with an unknown that may need diluting, and atomic absorption for metals in water. `?mode=colour\|standards\|calibrate\|aas`. Tests: `node light-lab/tests/model.test.js` | new (Dec 2026) |
 | `flame-lab/` | Flame Tests and Emission Lab (Stage 6 Chemistry, Analysis): flame tests with unknowns and sodium masking, electrons falling between hydrogen levels, and identifying mixtures from line spectra. `?mode=flame\|jumps\|lines`. Tests: `node flame-lab/tests/model.test.js` | new (Dec 2026) |
 | `calorimetry-lab/` | Calorimetry Lab (Stage 6 Chemistry, Drivers of reactions): enthalpy of neutralisation and dissolution from temperature-time graphs with extrapolation, marked working, and improving the calorimeter. `?mode=neutral\|dissolve\|improve`. Tests: `node calorimetry-lab/tests/model.test.js` | new (Dec 2026) |
+| `chem-detective/` | Chem Detective (Stage 6 Chemistry, Analysis): identify an unknown organic liquid from bench tests and IR, MS and NMR spectra while managing money, time, sample and the standard of proof (business, regulator, court). Uses the spectra in the mass spec, infrared and NMR labs. `?mode=business\|environment\|legal&case=N`. Tests: `node chem-detective/tests/model.test.js` | new (Dec 2026) |
 
 Each game is the `index.html` in its folder, so its address is `https://<site>/<folder>/`.
 

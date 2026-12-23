@@ -66,3 +66,5 @@ light-lab/tests/
 flame-lab/tests/
 # Calorimetry Lab: publish only the page and its scripts
 calorimetry-lab/tests/
+# Chem Detective: publish only the page and its scripts
+chem-detective/tests/
