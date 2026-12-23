@@ -52,3 +52,5 @@ rates-lab/tests/
 # Float or Sink and Density Labs: publish only the pages and their scripts
 float-sink/tests/
 density-lab/tests/
+# Earthquake Lab: publish only the page and its scripts
+earthquake-lab/tests/
