@@ -86,3 +86,5 @@ half-life-lab/tests/
 acid-lab/tests/
 fuel-lab/tests/
 polymer-lab/tests/
+# Stopping Distance Lab: publish only the page and its scripts
+stopping-lab/tests/
