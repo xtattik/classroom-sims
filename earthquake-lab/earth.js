@@ -12,13 +12,13 @@
     // the slowest pulse (air, 88 ms) takes about 6 s on screen
     if (sp.t !== null && !sp.shown) {
       sp.t += dt * 15;
-      if (sp.t >= (ms === null ? 90 : ms)) { sp.shown = true; L.render(); }
+      if (sp.t >= (ms === null ? 15 : ms)) { sp.shown = true; L.render(); }
     }
     L.text(`${m.name} (${m.state})`, 40, 40, 26, '#fff', 'left', 750);
     if (L.on('numbers')) L.text(`density ${m.density} g/cm³`, 960, 40, 18, '#cfe3ef', 'right');
     const x0 = 80, x1 = 920, y = 220;
     ctx.fillStyle = m.colour; ctx.globalAlpha = sp.mat === 'air' ? 0.25 : 0.85; L.rr(x0 - 30, y - 60, x1 - x0 + 60, 120, 16); ctx.fill(); ctx.globalAlpha = 1;
-    const front = sp.t === null ? -1 : ms === null ? Math.min(0.06, sp.t / 90) : Math.min(1.08, sp.t / ms);
+    const front = sp.t === null ? -1 : ms === null ? Math.min(0.06, sp.t / 150) : Math.min(1.08, sp.t / ms);
     for (let i = 0; i <= 84; i++) for (let j = 0; j < 5; j++) {
       const f = i / 84, gap = front - f;
       const wiggle = gap > 0 && gap < 0.12 ? Math.sin(gap / 0.12 * Math.PI * 2) * 9 : 0;
@@ -33,7 +33,6 @@
     L.text('Time from sensor 1 to sensor 2', 500, 422, 16, '#9fe8bb');
     const reading = sp.t === null ? '0.0' : ms === null ? '--.-' : Math.min(sp.t, ms).toFixed(1);
     L.digits(reading, 590, 446, 56); L.text('ms', 628, 486, 24, '#7df2a2');
-    if (sp.shown && ms === null) L.text('No signal reaches sensor 2: a fluid cannot pass on a sideways (S) wave.', 500, 570, 19, GOLD);
     if (L.on('labels')) L.text(sp.wave === 'P' ? 'P pulse: particles push along the bar' : 'S pulse: particles shake across the bar', 500, 610, 16, '#cfe3ef');
   }
   function speedSide() {
@@ -45,7 +44,7 @@
       if (sp.mark === true) work += '<div class="fb good">Correct. It is in your results table.</div>';
       if (sp.mark === false) work += '<div class="fb bad">Not quite. Read the timer again and divide the distance by the time.</div>';
     }
-    if (sp.shown && ms === null) work = '<div class="fb info">Recorded: S waves do not travel through this material. Remember this for the inside of the Earth.</div>';
+    if (sp.shown && ms === null) work = `<div class="fb info">Recorded: no S wave through ${m.name.toLowerCase()}, because it is a ${m.state}. S waves cannot travel through liquids or gases. Remember this for the inside of the Earth.</div>`;
     const rows = [...sp.rows].sort((a, b) => a.density - b.density);
     const solidsP = sp.rows.filter(r => r.wave === 'P').length;
     let quiz = '';
@@ -68,6 +67,14 @@
   }
   L.register('speed', {
     draw: drawSpeed, side: speedSide,
+    // pop-up over the picture when an S pulse dies in a liquid or gas
+    note() {
+      const m = M.MATERIALS[sp.mat];
+      if (!sp.shown || M.travelMs(sp.mat, sp.wave) !== null) return '';
+      return `<b>This is not an error: S waves cannot travel through ${m.state === 'gas' ? 'gases' : 'liquids'}.</b>
+        <span>${m.name} is a <b>${m.state}</b>. Liquids and gases are both called <b>fluids</b>.</span>
+        <span>An S wave shakes sideways, so each particle must drag its neighbour sideways too. Particles in a solid are held together and can do that. Particles in a liquid or gas just slide past each other, so the shake dies out.</span>`;
+    },
     act(b) {
       const d = b.dataset;
       if (d.mat || d.kind) { sp.mat = d.mat || sp.mat; sp.wave = d.kind || sp.wave; sp.t = null; sp.shown = false; sp.ans = ''; sp.mark = null; }
@@ -266,7 +273,7 @@
         }[ins.model];
         body += `<div class="fb ${bad ? 'bad' : 'good'}"><b>${bad ? bad + ' readings disagree.' : 'All readings agree.'}</b> ${why}</div>
           <div class="seg">${[['both', 'P and S'], ['P', 'P only'], ['S', 'S only']].map(([k, t]) => `<button type="button" data-show="${k}" aria-pressed="${ins.show === k}">${t}</button>`).join('')}</div>`;
-        if (!bad) body += `<h3>Put it together</h3><ol class="small"><li>S waves cannot cross liquids (you tested this), so part of the core must be liquid.</li><li>P waves slow and bend sharply at the boundary, leaving a shadow.</li><li>Where the shadow starts tells us how big the core is: about 3480 km in radius.</li></ol>`;
+        if (!bad) body += `<h3>Put it together</h3><ol class="small"><li>S waves cannot cross liquids or gases (you tested this), so part of the core must be liquid.</li><li>P waves slow and bend sharply at the boundary, leaving a shadow.</li><li>Where the shadow starts tells us how big the core is: about 3480 km in radius.</li></ol>`;
       }
       body += '<div class="row"><button type="button" class="btn ghost" data-again="1">Start this again</button></div>';
     }

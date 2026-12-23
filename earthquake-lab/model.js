@@ -11,7 +11,7 @@
       travels: 'Solids, liquids and gases', damage: 'Usually light: a sharp bump and rattling windows.' },
     S: { name: 'S wave', long: 'Secondary (shear)', v: 3.5, colour: '#ffd166', family: 'Body wave',
       motion: 'The ground is shaken at right angles to the direction the wave travels (up and down, or side to side).',
-      travels: 'Solids only', damage: 'Strong: shakes buildings sideways and up and down.' },
+      travels: 'Solids only: not liquids (like water) or gases (like air)', damage: 'Strong: shakes buildings sideways and up and down.' },
     L: { name: 'Love wave', long: 'Surface wave, side to side', v: 3.2, colour: '#ff8c69', family: 'Surface wave',
       motion: 'The surface snakes from side to side, across the direction of travel. The movement fades with depth.',
       travels: 'Only along the surface', damage: 'Very damaging: it drags foundations sideways.' },
