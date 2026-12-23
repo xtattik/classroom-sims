@@ -29,6 +29,8 @@ incline-lab/tests/
 stopping-lab/tests/
 # Crash Lab: publish only the page and its scripts
 crash-lab/tests/
+# Graph Matcher: publish only the page and its scripts
+graph-matcher/tests/
 # Climate Lab: publish only the page and its model
 climate-lab/tests/
 # Homeostasis Lab: publish only the page and its scripts
