@@ -54,3 +54,5 @@ float-sink/tests/
 density-lab/tests/
 # Earthquake Lab: publish only the page and its scripts
 earthquake-lab/tests/
+# Mass Spec Lab: publish only the page and its scripts
+mass-spec-lab/tests/
