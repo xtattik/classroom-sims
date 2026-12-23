@@ -56,3 +56,5 @@ density-lab/tests/
 earthquake-lab/tests/
 # Mass Spec Lab: publish only the page and its scripts
 mass-spec-lab/tests/
+# Infrared Lab: publish only the page and its scripts
+infrared-lab/tests/
