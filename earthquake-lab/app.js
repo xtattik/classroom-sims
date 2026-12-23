@@ -24,7 +24,13 @@
     ctx, $, params, started: false,
     register: (key, part) => { parts[key] = part; },
     on: name => !!(window.Layers && Layers.isOn(name)),
-    render() { $('side').innerHTML = current().side(); if (window.Layers) Layers.refresh(); },
+    render() {
+      $('side').innerHTML = current().side();
+      const note = current().note ? current().note() : '';
+      if ($('note').innerHTML !== note) $('note').innerHTML = note;
+      $('note').hidden = !note;
+      if (window.Layers) Layers.refresh();
+    },
     text(t, x, y, size, colour, align, weight) {
       ctx.font = `${weight || 600} ${size || 18}px system-ui, sans-serif`; ctx.fillStyle = colour || '#eef6fb';
       ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y);
