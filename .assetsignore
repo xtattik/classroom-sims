@@ -60,3 +60,5 @@ mass-spec-lab/tests/
 infrared-lab/tests/
 # NMR Lab: publish only the page and its scripts
 nmr-lab/tests/
+# Colourimetry and AAS Lab: publish only the page and its scripts
+light-lab/tests/
