@@ -77,5 +77,7 @@ spectrum-detective/tests/
 natural-selection/tests/
 # Gene Cut and Paste Lab: publish only the page and its scripts
 gene-lab/tests/
+# Immune Response Lab: publish only the page and its scripts
+immune-lab/tests/
 # Conservation of Mass Lab: publish only the page and its scripts
 conservation-lab/tests/

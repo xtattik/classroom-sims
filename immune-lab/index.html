@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immune Response Lab: infection and vaccination</title>
+<meta name="description" content="Immune Response Lab: be the immune system, fight an infection, give a vaccine, and compare what each one does to the body. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="model.js"></script>
+<script src="facts.js"></script>
+<script src="draw.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .chips.stack { flex-direction: column; align-items: stretch; }
+  .chips.stack .chip { text-align: left; }
+  .chip[aria-pressed="true"]:disabled { opacity: 1; }
+  .sortrow { border-bottom: 1px solid var(--line); padding: 6px 0; font-size: .93rem; }
+  .sortrow .seg { margin-top: 4px; }
+  .sortrow .seg button { padding: 4px 10px; }
+  .sortrow.no { background: #fff4e5; }
+  .sortrow.yes { background: var(--good-soft); }
+  .simple code { overflow-wrap: anywhere; }
+  input[type="range"] { width: 100%; accent-color: var(--c); }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+  table.t td.n, table.t th.n { text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Immune Response Lab</h1>
+  <p>Catching a disease and having a vaccine both train your body. What is the same, and what is different?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="fight">1. Fight an infection</button>
+    <button type="button" data-mode="vaccine">2. Give a vaccine</button>
+    <button type="button" data-mode="compare">3. Compare them</button>
+    <button type="button" data-mode="explore">4. Test your ideas</button>
+    <button type="button" data-mode="blood">5. Blood tests</button>
+    <button type="button" data-mode="real">6. Real diseases</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A view inside the body, showing viruses, white blood cells and antibodies. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Inside your immune system</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Graph,cells:B and T cells (extension)" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model of one typical person. Real people vary, real germs are far smaller than white blood cells, and a real response uses millions of cells. The flu timing is typical of a first infection. Real flu vaccines lower your risk, but they protect less fully than this model shows. Numbers in “Real diseases” come from the <a href="https://immunisationhandbook.health.gov.au/resources/handbook-tables/table-comparison-of-the-effects-of-diseases-and-the-side-effects-of" target="_blank" rel="noopener">Australian Immunisation Handbook</a>. This is a learning tool, not medical advice. Teacher links: <code>?mode=start|fight|vaccine|compare|explore|blood|real</code>, <code>?show=labels,numbers,graph,cells</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
