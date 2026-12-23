@@ -70,7 +70,7 @@
   const chips = (name, list, cur) => `<div class="chips">${list.map(n => `<button type="button" class="chip" data-${name}="${n}" aria-pressed="${cur === n}">${n}</button>`).join('')}</div>`;
 
   // ---- 1. environments --------------------------------------------------------------------
-  const en = { i: 0, c: null, h: null, done: false, msg: '' };
+  const en = { i: 0, c: null, h: null, done: false, msg: '', finished: false };
   const env = {
     draw() {
       const k = M.ENV[en.i], m = M.get(k);
@@ -87,15 +87,18 @@
       }
     },
     side() {
+      if (en.finished) return S.finished('you have counted every molecule', 'Next, see why peaks split.');
       return `<h2>Same or different?</h2><p class="small">A spectrum has one signal for each <b>chemical environment</b>. Atoms that could swap places by symmetry (or by a CH₃ spinning) share a signal.</p>
         <h3>How many carbon signals?</h3>${chips('c', [1, 2, 3, 4], en.c)}<h3>How many hydrogen signals?</h3>${chips('h', [1, 2, 3, 4], en.h)}
-        <div class="row"><button type="button" class="btn" data-check="1" ${en.c && en.h && !en.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">Next molecule</button></div>
+        <div class="row"><button type="button" class="btn" data-check="1" ${en.c && en.h && !en.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">${en.i === M.ENV.length - 1 ? 'Finish' : 'Next molecule'}</button></div>
         ${en.msg ? `<div class="fb ${en.done ? 'good' : 'bad'}">${en.msg}</div>` : ''}`;
     },
     click(d) {
       if (d.c) { en.c = +d.c; en.done = false; en.msg = ''; }
       if (d.h) { en.h = +d.h; en.done = false; en.msg = ''; }
-      if (d.next) Object.assign(en, { i: (en.i + 1) % M.ENV.length, c: null, h: null, done: false, msg: '' });
+      if (d.next && en.i === M.ENV.length - 1) en.finished = true;
+      else if (d.next) Object.assign(en, { i: en.i + 1, c: null, h: null, done: false, msg: '' });
+      if (d.again) Object.assign(en, { i: 0, c: null, h: null, done: false, msg: '', finished: false });
       if (d.check) {
         const k = M.ENV[en.i], okC = en.c === M.signals(k, 'c'), okH = en.h === M.signals(k, 'h');
         en.done = okC && okH;
@@ -135,7 +138,7 @@
 
   // ---- 3 and 4. assign a spectrum ---------------------------------------------------------
   function assigner(nuc, list, title, table) {
-    const st = { i: 0, peak: null, got: {}, msg: '', good: false };
+    const st = { i: 0, peak: null, got: {}, msg: '', good: false, finished: false };
     const key = () => list[st.i], done = () => Object.keys(st.got).length === M.signals(key(), nuc);
     const colour = e => st.got[e] ? INK[e] : null;
     return {
@@ -146,10 +149,11 @@
         hit = spectrum({ x: 40, y: 270, w: 920, h: 350 }, key(), nuc, { picked: st.peak, colour });
       },
       side() {
+        if (st.finished) return S.finished('every molecule is assigned', 'You matched each peak to the atoms that cause it.');
         return `<h2>${title}</h2><p class="small"><b>Click a peak</b>, then click the ${nuc === 'c' ? 'carbon' : 'group whose hydrogens'} in the molecule that ${nuc === 'c' ? 'causes it' : 'cause it'}. ${nuc === 'h' ? 'Turn on <b>Integration</b> to see how many H each signal stands for.' : 'Turn on <b>Shift values</b> to read the positions.'}</p>
           <p class="small muted">${Object.keys(st.got).length} of ${M.signals(key(), nuc)} assigned.</p>
           ${st.msg ? `<div class="fb ${st.good ? 'good' : 'bad'}">${st.msg}</div>` : ''}${done() ? '<div class="fb good">All assigned.</div>' : ''}
-          ${table()}<div class="row"><button type="button" class="btn ${done() ? '' : 'ghost'}" data-next="1">Next molecule</button></div>`;
+          ${table()}<div class="row"><button type="button" class="btn ${done() ? '' : 'ghost'}" data-next="1">${st.i === list.length - 1 ? 'Finish' : 'Next molecule'}</button></div>`;
       },
       press(x, y) {
         const e = peakAt(x, y), a = atomAt(x, y);
@@ -163,9 +167,14 @@
           const v = M.get(key())[nuc][env];
           st.msg = nuc === 'c' ? `Yes: δ ${v}.` : `Yes: δ ${v[0]}, ${v[1]}H, a ${M.SPLIT_NAMES[v[2]]} because it has ${v[2]} neighbouring H.`;
           st.peak = null;
+          if (!done()) st.msg += ' <b>Now pick another peak.</b>';
         } else st.msg = nuc === 'c' ? 'Check the shift against the table: what is that carbon bonded to?' : 'Check the shift, the number of H and the splitting.';
       },
-      click(d) { if (d.next) Object.assign(st, { i: (st.i + 1) % list.length, peak: null, got: {}, msg: '' }); },
+      click(d) {
+        if (d.next && st.i === list.length - 1) st.finished = true;
+        else if (d.next) Object.assign(st, { i: st.i + 1, peak: null, got: {}, msg: '' });
+        if (d.again) Object.assign(st, { i: 0, peak: null, got: {}, msg: '', finished: false });
+      },
     };
   }
 
@@ -181,14 +190,17 @@
       spectrum({ x: 40, y: 56, w: 920, h: 310 }, m.key, 'h'); spectrum({ x: 40, y: 380, w: 920, h: 244 }, m.key, 'c');
     },
     side() {
+      if (my.finished) return S.finished('all the mystery compounds are solved', `Right first time: ${my.score} of ${my.tried}.`);
       return `<h2>Mystery compounds</h2><p class="small">Use both spectra. Count signals first, then read shift, integration and splitting. Turn on the layers you need.</p>
         <div class="chips">${my.opts.map(k => `<button type="button" class="chip" data-name="${k}" aria-pressed="${my.choice === k}" ${my.done ? 'disabled' : ''}>${M.get(k).name}</button>`).join('')}</div>
-        <div class="row"><button type="button" class="btn" data-check="1" ${my.choice && !my.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">Next compound</button></div>
+        <div class="row"><button type="button" class="btn" data-check="1" ${my.choice && !my.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">${my.n === my.order.length - 1 ? 'Finish' : 'Next compound'}</button></div>
         ${my.msg ? `<div class="fb ${my.done ? 'good' : 'bad'}">${my.msg}</div>` : ''}<p class="small muted">Right first time: ${my.score} of ${my.tried}</p>${hTable()}${cTable()}`;
     },
     click(d) {
       if (d.name) { my.choice = d.name; my.msg = ''; }
-      if (d.next) newMystery(1);
+      if (d.next && my.n === my.order.length - 1) my.finished = true;
+      else if (d.next) newMystery(1);
+      if (d.again) { Object.assign(my, { n: 0, score: 0, tried: 0, finished: false, order: shuffle(my.order) }); newMystery(0); }
       if (d.check) {
         const m = mys();
         if (my.first) my.tried++;
@@ -199,5 +211,6 @@
     },
   };
 
-  S.start({ modes: { env, split, carbon: assigner('c', M.ASSIGN_C, 'Carbon-13 NMR', cTable), proton: assigner('h', M.ASSIGN_H, 'Proton NMR', hTable), mystery } });
+  const L = window.NMRLessons, H = window.Lesson.withHelp;
+  S.start({ modes: { start: window.Lesson.tab(L.intro, ['Try the environments', 'data-mode="env"']), env: H(env, L.env), split: H(split, L.split), carbon: H(assigner('c', M.ASSIGN_C, 'Carbon-13 NMR', cTable), L.carbon), proton: H(assigner('h', M.ASSIGN_H, 'Proton NMR', hTable), L.proton), mystery: H(mystery, L.mystery) } });
 })();

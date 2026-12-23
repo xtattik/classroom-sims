@@ -57,7 +57,8 @@
     }
     setMode(mode); requestAnimationFrame(frame);
   }
-  const api = { start, text, line, box, dot, sub, shuffle, clock: 0, started: false, mode: '', ctx: null, render: () => {},
+  const finished = (title, body) => `<div class="done"><h3>Well done: ${title}.</h3><p>${body}</p></div><div class="row"><button type="button" class="btn" data-again="1">Start again</button></div>`;
+  const api = { start, finished, text, line, box, dot, sub, shuffle, clock: 0, started: false, mode: '', ctx: null, render: () => {},
     on: n => !!(root.Layers && root.Layers.isOn(n)) };
   root.Stage = api;
 })(window);
