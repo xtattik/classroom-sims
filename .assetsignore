@@ -94,3 +94,5 @@ fuel-lab/tests/
 polymer-lab/tests/
 # Wave Lab: publish only the page and its scripts
 wave-lab/tests/
+# Sound Lab: publish only the page and its scripts
+sound-lab/tests/
