@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural Selection Lab: beetles, birds and new species</title>
+<meta name="description" content="Natural Selection Lab: hunt beetles as a bird, test what makes a population change, split a species in two with a rising sea, and explain real examples. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="model.js"></script>
+<script src="cases.js"></script>
+<script src="draw.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .chips.stack { flex-direction: column; align-items: stretch; }
+  .chips.stack .chip { text-align: left; }
+  .letter { display: inline-block; width: 1.6em; height: 1.6em; line-height: 1.6em; border-radius: 50%; background: var(--c); color: #fff; text-align: center; font-weight: 800; margin-right: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Natural Selection Lab</h1>
+  <p>No beetle can choose its colour. So how does a whole population end up matching the ground?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="bird">1. Be the bird</button>
+    <button type="button" data-mode="test">2. Predict and test</button>
+    <button type="button" data-mode="islands">3. Split a species</button>
+    <button type="button" data-mode="cases">4. Real cases</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Beetles of different shades on the ground, hunted by birds. The panel beside it gives the results in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Beetles and birds</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Graph" data-on="labels,graph"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real beetles have many more genes, and birds are only one of the things that decide who survives. Mutations here happen far more often than in real life so that you can see them. In "Split a species", each step stands for thousands of years, and the point where two groups can no longer breed is a simple cut-off. Teacher links: <code>?mode=start|bird|test|islands|cases</code>, <code>?show=labels,numbers,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

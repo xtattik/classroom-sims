@@ -73,3 +73,5 @@ disease-spread/tests/
 # Algal Bloom Lab and Spectrum Detective: publish only the pages and their scripts
 algal-bloom/tests/
 spectrum-detective/tests/
+# Natural Selection Lab: publish only the page and its scripts
+natural-selection/tests/
