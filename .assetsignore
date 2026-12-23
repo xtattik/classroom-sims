@@ -79,3 +79,5 @@ natural-selection/tests/
 gene-lab/tests/
 # Immune Response Lab: publish only the page and its scripts
 immune-lab/tests/
+# Conservation of Mass Lab: publish only the page and its scripts
+conservation-lab/tests/

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conservation of Mass Lab: does mass change in a reaction?</title>
+<meta name="description" content="Conservation of Mass Lab: burn steel wool on a pivot balance, compare open and sealed containers, find missing masses and design a test. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="model.js"></script>
+<script src="particles.js"></script>
+<script src="draw.js"></script>
+<script src="lessons.js"></script>
+<script src="cases.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .chips.stack { flex-direction: column; align-items: stretch; }
+  .chips.stack .chip { text-align: left; }
+  .chip[aria-pressed="true"]:disabled, .chip.sel:disabled { opacity: 1; }
+  .chip:disabled:not([aria-pressed="true"]) { opacity: .55; }
+  body:not([data-at="lab"]) .layer-chip:not([data-name="labels"]) { display: none; }
+  .simple code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Conservation of Mass Lab</h1>
+  <p>When something burns, fizzes or changes colour, does its mass change?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="hook" aria-current="page">Start here: the burning beam</button>
+    <button type="button" data-mode="learn">How it works</button>
+    <button type="button" data-mode="lab">1. Open or sealed?</button>
+    <button type="button" data-mode="missing">2. Find the missing mass</button>
+    <button type="button" data-mode="design">3. Design a test</button>
+    <button type="button" data-mode="explain">4. Explain it</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A science bench with a pivot balance or a digital balance and the reaction being tested. The panel beside it gives each step, reading and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Does burning change the mass?</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,particles:Particles,graph:Graph" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Masses come from the balanced equations. Reactions are sped up, and all the gas made in an open container is counted as leaving. Copper carbonate is shown as CuCO₃, steel wool as pure iron that burns to Fe₃O₄, and wax as a small piece, C₂H₄, in the particle view. Vinegar and bicarb cools down a little and other reactions warm up, but neither changes these readings. Teacher links: <code>?mode=hook|learn|lab|missing|design|explain</code>, <code>?mode=lab&amp;exp=bicarb|wool|mix|carbonate|candle&amp;box=open|sealed</code>, <code>?show=labels,particles,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
