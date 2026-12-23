@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Lab: pitch, loudness and the Doppler effect</title>
+<meta name="description" content="Sound Lab: change a sound, see its wave on a screen and hear it, then find out why a car horn changes pitch as it drives past. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .slide { display: block; margin: 10px 0; font-size: .95rem; font-weight: 650; }
+  .slide input { display: block; width: 100%; margin-top: 6px; accent-color: var(--c); }
+  .goals { list-style: none; padding: 0; margin: 6px 0; font-size: .92rem; }
+  .goals li { padding: 3px 0 3px 24px; position: relative; }
+  .goals li::before { content: '○'; position: absolute; left: 3px; color: var(--muted); }
+  .goals li.met::before { content: '✓'; color: var(--good); font-weight: 800; }
+  #soundBtn { padding: 4px 12px; font-size: .85rem; background: #fff; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="tone.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Sound Lab</h1>
+  <p>See a sound and hear it at the same time. Then find out why a car horn changes as it drives past.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="scope">1. Sound scope</button>
+    <button type="button" data-mode="match">2. Match the sound</button>
+    <button type="button" data-mode="doppler">3. Doppler car</button>
+    <button type="button" data-mode="predict">4. Predict and test</button>
+    <button type="button" data-mode="numbers">5. Sound questions</button>
+    <button type="button" data-mode="real">6. Real sounds</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A sound shown as moving air and as a wave on a screen, or a car sounding its horn. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What does a sound look like?</h2>
+            <p>This lab only makes sounds when you press a button. Start with your volume <b>low</b>.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <button type="button" class="btn ghost" id="soundBtn" aria-pressed="true">🔊 Sound is on</button>
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Pitch graph (car),maths:Doppler maths (Stage 6)" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The air is shown 1000 times slower than real life. Every sound is a pure tone, which is one smooth wave; most real sounds are a mix of many. Our ears pick up some pitches better than others, so the lab turns those down a little to keep the loudness fair. In the Doppler activities the pitches are worked out for the real speed, but the squashing of the waves is drawn five times bigger so that you can see it. Teacher links: <code>?mode=start|scope|match|doppler|predict|numbers|real</code>, <code>?show=labels,numbers,graph,maths</code>, <code>?sound=off</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
