@@ -4,7 +4,8 @@
   const g = 9.8;
   const timeFromDrop = cm => Math.sqrt(2 * (cm / 100) / g);      // seconds
   const dropAfter = s => 0.5 * g * s * s * 100;                  // centimetres
-  const RULER = 80; // if it falls further than this, it has got away
+  const RULER = 200; // a long ruler: it has only got away once its top has passed the hand (about 0.64 s)
+  const ANSWER_SECONDS = 3; // time allowed to answer the sum after the catch
   const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 
   const PATH = ['stimulus', 'receptor', 'sensory', 'inter', 'motor', 'effector', 'response'];
@@ -40,7 +41,7 @@
     cord: 'The reflex arc is below the damage, so the reflex still happens. The message can’t get up to the brain or down from it: nothing is felt and it can’t be moved on purpose.',
   };
 
-  const api = { timeFromDrop, dropAfter, RULER, mean, SCENARIOS, pathOf, DAMAGE, outcome, WHY };
+  const api = { timeFromDrop, dropAfter, RULER, mean, ANSWER_SECONDS, SCENARIOS, pathOf, DAMAGE, outcome, WHY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.NerveModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

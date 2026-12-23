@@ -6,28 +6,48 @@
 
   // ---- reaction time (ruler drop) ------------------------------------------------------------
   const CONDS = { watch: 'Just watching', decide: 'Deciding', busy: 'Distracted' };
-  const rx = { cond: 'watch', phase: 'idle', at: 0, t0: 0, fell: 0, go: true, sum: null, picked: null,
+  const rx = { cond: 'watch', phase: 'idle', at: 0, t0: 0, fell: 0, go: true, sum: null, answering: false, deadline: 0, timer: 0,
     res: { watch: [], decide: [], busy: [] }, msg: '', solved: false, calcMsg: '', why: null };
   const now = () => performance.now() / 1000;
   const newSum = () => {
     const a = 12 + Math.floor(Math.random() * 30), b = 5 + Math.floor(Math.random() * 9), c = 3 + Math.floor(Math.random() * 7), right = a + b - c;
     return { q: `${a} + ${b} − ${c}`, right, options: G.shuffle([right, right + 1 + Math.floor(Math.random() * 3), right - 2]) };
   };
+  const caught = k => rx.res[k].filter(r => r.cm !== null).map(r => r.cm);
+  const allCaught = () => Object.keys(CONDS).flatMap(caught);
+  // The sum has to be answered straight away, so it can't be worked out afterwards.
+  function answer(value) {
+    if (!rx.answering) return;
+    rx.answering = false; clearTimeout(rx.timer);
+    const r = rx.sum.entry, mark = value === null ? 'too slow' : value === rx.sum.right ? 'right' : 'wrong';
+    if (r) r.sum = mark;
+    rx.msg += { right: ' Sum: correct.', wrong: ` Sum: wrong, it was ${rx.sum.right}.`, 'too slow': ` Sum: out of time, it was ${rx.sum.right}.` }[mark];
+    G.render();
+  }
   function ready() {
-    rx.phase = 'waiting'; rx.at = now() + 1.5 + Math.random() * 3; rx.fell = 0; rx.msg = ''; rx.picked = null;
+    if (rx.answering) return;
+    rx.phase = 'waiting'; rx.at = now() + 1.5 + Math.random() * 3; rx.fell = 0; rx.msg = '';
     rx.go = rx.cond !== 'decide' || Math.random() < 0.65;
     rx.sum = rx.cond === 'busy' ? newSum() : null;
   }
-  function land(cm, msg) { rx.phase = 'done'; rx.fell = cm; rx.msg = msg; G.render(); }
+  // entry: the result to keep, or null when the drop doesn't count
+  function land(cm, msg, entry) {
+    rx.phase = 'done'; rx.fell = cm; rx.msg = msg;
+    if (entry) rx.res[rx.cond].push(entry);
+    if (rx.sum) {
+      rx.sum.entry = entry || null; rx.answering = true; rx.deadline = now() + N.ANSWER_SECONDS;
+      rx.timer = setTimeout(() => answer(null), N.ANSWER_SECONDS * 1000);
+    }
+    G.render();
+  }
   function grab() {
     if (G.mode !== 'reaction') return;
     if (rx.phase === 'waiting') { rx.phase = 'done'; rx.msg = 'Too early: the ruler hadn’t dropped. That one doesn’t count.'; return G.render(); }
     if (rx.phase !== 'falling') return;
     const cm = N.dropAfter(now() - rx.t0);
     if (!rx.go) return land(cm, 'That one said LEAVE IT. It doesn’t count, so try again.');
-    if (cm > N.RULER) return land(N.RULER, 'It got away.');
-    rx.res[rx.cond].push(Math.round(cm));
-    land(cm, `Caught after ${Math.round(cm)} cm.`);
+    if (cm >= N.RULER) return land(N.RULER, 'It got away.', { cm: null });
+    land(cm, `Caught after ${Math.round(cm)} cm.`, { cm: Math.round(cm) });
   }
   function hand(x, y, open) {
     const gap = open ? 46 : 26;
@@ -38,14 +58,11 @@
     if (rx.phase === 'waiting' && now() >= rx.at) { rx.phase = 'falling'; rx.t0 = now(); }
     if (rx.phase === 'falling') {
       rx.fell = N.dropAfter(now() - rx.t0);
-      if (rx.fell > N.RULER) {
-        rx.fell = N.RULER;
-        land(N.RULER, rx.go ? 'It got away. That one doesn’t count.' : 'Good: you left it alone.');
-      }
+      if (rx.fell >= N.RULER) land(N.RULER, rx.go ? 'It got away: recorded as a miss.' : 'Good: you left it alone.', rx.go ? { cm: null } : null);
     }
     const x = 190, grip = 430, k = 6, zero = grip + rx.fell * k;
-    box(x - 22, zero - 100 * k, 44, 100 * k, 4, '#f2d98a');
-    for (let cm = 0; cm <= 100; cm++) {
+    box(x - 22, zero - N.RULER * k, 44, N.RULER * k, 4, '#f2d98a');
+    for (let cm = 0; cm <= N.RULER; cm++) {
       const y = zero - cm * k; if (y < -5 || y > 645) continue;
       line([[x - 22, y], [x - (cm % 5 ? 14 : 6), y]], '#40382a', 1);
       if (cm % 5 === 0) text(String(cm), x + 8, y, 13, '#40382a');
@@ -57,18 +74,24 @@
     hand(x, grip, rx.phase !== 'done' || rx.fell >= N.RULER || !rx.go);
     line([[x + 120, grip], [x + 190, grip]], '#ffd166', 2, [5, 4]);
     text('read here', x + 155, grip - 14, 14, '#ffd166');
-    if (rx.sum && rx.phase !== 'idle') { box(440, 40, 520, 70, 14, '#24384c'); text(`Work it out while you wait:  ${rx.sum.q} = ?`, 700, 75, 24, '#fff', 'center', 700); }
+    if (rx.sum && (rx.phase === 'waiting' || rx.phase === 'falling')) { box(440, 40, 520, 70, 14, '#24384c'); text(`Work it out now:  ${rx.sum.q} = ?`, 700, 75, 26, '#fff', 'center', 700); }
+    if (rx.answering) {
+      const left = Math.max(0, rx.deadline - now());
+      text(`Pick your answer: ${Math.ceil(left)} s`, 700, 62, 24, '#ffd166', 'center', 800);
+      box(540, 90, 320, 12, 6, '#24384c');
+      if (left > 0.05) box(540, 90, 320 * left / N.ANSWER_SECONDS, 12, 6, '#ffd166');
+    }
     const status = { idle: 'Press Ready', waiting: 'Wait for it…', falling: '', done: rx.msg }[rx.phase];
-    text(status, 700, 160, 22, '#eef6fb', 'center', 750);
+    text(status, 700, 160, rx.cond === 'busy' ? 18 : 22, '#eef6fb', 'center', 750);
     // results so far: one column per condition, a dot for each catch and a bar at the average
     const X = 450, Y = 590, H = 320;
     box(420, 200, 550, 430, 14, '#0f1f30');
     text('how far it fell (cm) · lower is faster', 695, 225, 15, '#cfe3ef');
-    const top = Math.max(40, Math.ceil(Math.max(0, ...Object.values(rx.res).flat()) / 10) * 10);
+    const top = Math.max(40, Math.ceil(Math.max(0, ...allCaught()) / 10) * 10);
     const py = cm => Y - cm / top * H;
-    for (let v = 0; v <= top; v += 10) { line([[X, py(v)], [950, py(v)]], 'rgba(255,255,255,.08)', 1); text(String(v), X - 8, py(v), 12, '#9fb4c6', 'right'); }
+    for (let v = 0; v <= top; v += top > 100 ? 20 : 10) { line([[X, py(v)], [950, py(v)]], 'rgba(255,255,255,.08)', 1); text(String(v), X - 8, py(v), 12, '#9fb4c6', 'right'); }
     Object.entries(CONDS).forEach(([key, label], i) => {
-      const cx = 540 + i * 160, a = rx.res[key];
+      const cx = 540 + i * 160, a = caught(key);
       text(label, cx, Y + 22, 15, key === rx.cond ? '#ffd166' : '#cfe3ef', 'center', 700);
       a.forEach((v, n) => dot(cx - 36 + (n % 9) * 9, py(v), 5, '#8fd0ff'));
       if (a.length) { const m = N.mean(a); line([[cx - 48, py(m)], [cx + 48, py(m)]], '#ffd166', 4); text(`avg ${m.toFixed(0)}`, cx, py(m) - 14, 14, '#ffd166', 'center', 800); }
@@ -79,21 +102,23 @@
     const busy = rx.phase === 'waiting' || rx.phase === 'falling';
     let h = `<h2>How fast can you react?</h2>
       <div class="seg">${Object.entries(CONDS).map(([k, t]) => `<button type="button" data-cond="${k}" aria-pressed="${k === rx.cond}">${t}</button>`).join('')}</div>
-      <p class="small">${{ watch: 'Catch the ruler as soon as it drops.', decide: 'As it drops a sign appears. Catch only on <b>CATCH</b>; let it fall on <b>LEAVE IT</b>.', busy: 'Solve the sum while you wait, then catch. Choose your answer afterwards.' }[rx.cond]} Do 5 catches each way.</p>
-      <div class="row"><button type="button" class="btn" data-ready="1" ${busy ? 'disabled' : ''}>Ready</button><button type="button" class="btn ghost" data-grab="1">Catch! (space bar)</button></div>`;
+      <p class="small">${{ watch: 'Catch the ruler as soon as it drops.', decide: 'As it drops a sign appears. Catch only on <b>CATCH</b>; let it fall on <b>LEAVE IT</b>.', busy: `The sum appears when you press Ready. Start on it straight away, catch the ruler, then you have ${N.ANSWER_SECONDS} seconds to pick the answer.` }[rx.cond]} Do 5 catches each way.</p>
+      <div class="row"><button type="button" class="btn" data-ready="1" ${busy || rx.answering ? 'disabled' : ''}>Ready</button><button type="button" class="btn ghost" data-grab="1">Catch! (space bar)</button></div>`;
     if (rx.msg && !busy) h += `<div class="fb info">${rx.msg}</div>`;
-    if (rx.sum && rx.phase === 'done') h += `<p class="small">What was ${rx.sum.q}?</p><div class="chips">${rx.sum.options.map(o => `<button type="button" class="chip" data-sum="${o}" aria-pressed="${rx.picked === o}">${o}</button>`).join('')}</div>${rx.picked === null ? '' : `<p class="small muted">${rx.picked === rx.sum.right ? 'Correct.' : `It was ${rx.sum.right}. Really concentrate on the sum: that is the distraction.`}</p>`}`;
-    const a = rx.res[rx.cond], all = Object.values(rx.res).flat();
-    if (all.length) {
-      h += `<h3>${CONDS[rx.cond]}: your catches</h3>${a.length ? `<table class="t"><tr><th>Catch</th><th>Fell (cm)</th><th>Time (s)</th></tr>${a.map((v, i) => `<tr><td>${i + 1}</td><td>${v}</td><td>${rx.solved ? N.timeFromDrop(v).toFixed(2) : '?'}</td></tr>`).join('')}<tr><th>Average</th><th>${N.mean(a).toFixed(1)}</th><th>${rx.solved ? N.mean(a.map(N.timeFromDrop)).toFixed(2) : '?'}</th></tr></table>` : '<p class="small muted">None yet.</p>'}`;
-      if (!rx.solved) {
-        h += `<h3>Turn distance into time</h3><p class="small">Your first catch fell <b>${all[0]} cm</b>. Use time = √(2 × distance in metres ÷ 9.8).</p>
-          <div class="field"><input id="secs" inputmode="decimal" aria-label="Time in seconds"> s<button type="button" class="btn" data-calc="1">Check</button></div>`;
-        if (rx.calcMsg) h += `<div class="fb bad">${rx.calcMsg}</div>`;
-      }
+    if (rx.answering) h += `<p class="small"><b>Your answer?</b> ${N.ANSWER_SECONDS} seconds.</p><div class="chips">${rx.sum.options.map(o => `<button type="button" class="chip" data-sum="${o}">${o}</button>`).join('')}</div>`;
+    const rows = rx.res[rx.cond], a = caught(rx.cond), all = allCaught(), busyCol = rx.cond === 'busy';
+    if (rows.length) {
+      const time = v => (rx.solved ? N.timeFromDrop(v).toFixed(2) : '?');
+      h += `<h3>${CONDS[rx.cond]}: your drops</h3><table class="t"><tr><th>Drop</th><th>Fell (cm)</th><th>Time (s)</th>${busyCol ? '<th>Sum</th>' : ''}</tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.cm === null ? 'missed' : r.cm}</td><td>${r.cm === null ? '—' : time(r.cm)}</td>${busyCol ? `<td>${r.sum || '…'}</td>` : ''}</tr>`).join('')}${a.length ? `<tr><th>Average of catches</th><th>${N.mean(a).toFixed(1)}</th><th>${rx.solved ? N.mean(a.map(N.timeFromDrop)).toFixed(2) : '?'}</th>${busyCol ? '<th></th>' : ''}</tr>` : ''}</table>`;
+    }
+    if (all.length && !rx.solved) {
+      h += `<h3>Turn distance into time</h3><p class="small">One of your catches fell <b>${all[0]} cm</b>. Use time = √(2 × distance in metres ÷ 9.8).</p>
+        <div class="field"><input id="secs" inputmode="decimal" aria-label="Time in seconds"> s<button type="button" class="btn" data-calc="1">Check</button></div>`;
+      if (rx.calcMsg) h += `<div class="fb bad">${rx.calcMsg}</div>`;
     }
     if (full()) {
-      const means = Object.fromEntries(Object.entries(rx.res).map(([k, v]) => [k, N.mean(v)]));
+      // a condition with only misses is the slowest of all
+      const means = Object.fromEntries(Object.keys(CONDS).map(k => [k, caught(k).length ? N.mean(caught(k)) : N.RULER]));
       const slow = Object.keys(means).sort((p, q) => means[q] - means[p])[0];
       h += `<h3>What did you find?</h3><p class="small">Your slowest was <b>${CONDS[slow].toLowerCase()}</b>.${slow === 'watch' ? ' Most people are slower when they have to decide or are distracted, so chance or practice may be at work: repeating the test would check.' : ''} Why would deciding or being distracted slow someone down?</p>
         <div class="chips">${['The ruler falls more slowly', 'The brain has more to do before it sends the message to your hand', 'Your nerves carry signals more slowly when you think'].map((o, i) => `<button type="button" class="chip" data-why="${i}" aria-pressed="${rx.why === i}">${o}</button>`).join('')}</div>`;
@@ -106,16 +131,16 @@
     draw: drawReaction, side: reactionSide,
     press: grab,
     click(d) {
-      if (d.cond) { rx.cond = d.cond; rx.phase = 'idle'; rx.fell = 0; rx.msg = ''; rx.sum = null; }
+      if (d.cond) { answer(null); rx.cond = d.cond; rx.phase = 'idle'; rx.fell = 0; rx.msg = ''; rx.sum = null; }
       else if (d.ready) ready();
-      else if (d.sum !== undefined) rx.picked = +d.sum;
+      else if (d.sum !== undefined) answer(+d.sum);
       else if (d.why !== undefined) rx.why = +d.why;
       else if (d.calc) {
-        const v = parseFloat(document.getElementById('secs').value), right = N.timeFromDrop(Object.values(rx.res).flat()[0]);
+        const v = parseFloat(document.getElementById('secs').value), right = N.timeFromDrop(allCaught()[0]);
         if (Math.abs(v - right) <= 0.011) rx.solved = true;
         else rx.calcMsg = Number.isFinite(v) ? 'Not yet. Change cm to m first, then × 2, ÷ 9.8, and take the square root.' : 'Type your answer in seconds.';
       }
-      else if (d.again) { Object.keys(rx.res).forEach(k => { rx.res[k] = []; }); Object.assign(rx, { phase: 'idle', fell: 0, msg: '', why: null, solved: false, calcMsg: '', sum: null }); }
+      else if (d.again) { clearTimeout(rx.timer); rx.answering = false; Object.keys(rx.res).forEach(k => { rx.res[k] = []; }); Object.assign(rx, { phase: 'idle', fell: 0, msg: '', why: null, solved: false, calcMsg: '', sum: null }); }
     },
   };
 
