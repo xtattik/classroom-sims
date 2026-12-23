@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colourimetry and AAS Lab: measure with light</title>
+<meta name="description" content="Colourimetry and AAS Lab: choose a wavelength, make standard solutions, build a calibration curve and measure metals in water by atomic absorption. HSC Chemistry.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .field input[type=range] { width: 220px; }
+  #stage { cursor: default; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Colourimetry and AAS Lab</h1>
+  <p>How much is in there? Shine light through it and compare with solutions you already know.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="colour" aria-current="page">1. Which light?</button>
+    <button type="button" data-mode="standards">2. Make standards</button>
+    <button type="button" data-mode="calibrate">3. Calibrate and measure</button>
+    <button type="button" data-mode="aas">4. Atomic absorption</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="The laboratory bench. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Measuring with light</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,line:Line of best fit" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Absorbance values are modelled from the Beer-Lambert law with a little noise. Samples are made up; metal guideline values are from the Australian Drinking Water Guidelines (zinc: taste). Teacher links: <code>?mode=colour|standards|calibrate|aas</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

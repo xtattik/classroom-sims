@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrared Lab: bonds that stretch</title>
+<meta name="description" content="Infrared Lab: tune infrared light until a bond vibrates, read IR spectra, identify compounds and follow an oxidation reaction. HSC Chemistry.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .field input[type=range] { width: 220px; }
+  #stage { cursor: crosshair; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Infrared Lab</h1>
+  <p>Bonds vibrate like springs. Find which light they absorb, then use that to work out what a molecule is.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="springs" aria-current="page">1. Bond springs</button>
+    <button type="button" data-mode="read">2. Read a spectrum</button>
+    <button type="button" data-mode="mystery">3. Mystery compounds</button>
+    <button type="button" data-mode="print">4. Fingerprints</button>
+    <button type="button" data-mode="react">5. Follow a reaction</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Vibrating bonds or an infrared spectrum. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Infrared spectroscopy</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,regions:Data table regions" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Spectra are simplified: main absorption bands of real compounds with rounded positions and depths. The spring values describe an isolated bond, so real molecules differ a little, and hydrogen bonding shifts and broadens O–H. Teacher links: <code>?mode=springs|read|mystery|print|react</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

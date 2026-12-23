@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calorimetry Lab: heat of neutralisation and dissolution</title>
+<meta name="description" content="Calorimetry Lab: measure enthalpy of neutralisation and of dissolution from temperature-time graphs, then improve the calorimeter. HSC Chemistry.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .field input[type=range] { width: 220px; }
+  #stage { cursor: default; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Calorimetry Lab</h1>
+  <p>Measure a temperature change, then work out the energy a reaction gave out or took in.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="neutral" aria-current="page">1. Neutralisation</button>
+    <button type="button" data-mode="dissolve">2. Dissolving</button>
+    <button type="button" data-mode="improve">3. Better calorimeter</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="The laboratory bench. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Calorimetry</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Readings,extrapolate:Extrapolation line" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Modelled results with a little noise. Solutions are assumed to have the density and specific heat capacity of water (1.00 g/mL, 4.18 J g⁻¹ K⁻¹). Accepted values are for dilute solutions, rounded. Teacher links: <code>?mode=neutral|dissolve|improve</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

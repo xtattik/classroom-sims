@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flame Tests and Emission Lab: light from atoms</title>
+<meta name="description" content="Flame Tests and Emission Lab: flame colours, electrons jumping between energy levels, and identifying metals from emission line spectra. HSC Chemistry.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .field input[type=range] { width: 220px; }
+  #stage { cursor: default; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flame Tests and Emission Lab</h1>
+  <p>Heated atoms give out their own colours of light. Use them as fingerprints.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="flame" aria-current="page">1. Flame tests</button>
+    <button type="button" data-mode="jumps">2. Why the colour?</button>
+    <button type="button" data-mode="lines">3. Line spectra</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="The laboratory bench. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Light from atoms</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Wavelengths and energies" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Flame colours on a screen are only approximations of the real thing. Line positions are the main lines of each element. Teacher links: <code>?mode=flame|jumps|lines</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

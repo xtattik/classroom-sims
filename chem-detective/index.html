@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chem Detective: identify the unknown</title>
+<meta name="description" content="Chem Detective: identify an unknown organic liquid while managing budget, time, sample and the level of proof the client needs. HSC Chemistry.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../infrared-lab/model.js"></script>
+<script src="../mass-spec-lab/model.js"></script>
+<script src="../nmr-lab/model.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .field input[type=range] { width: 220px; }
+  #stage { cursor: default; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chem Detective</h1>
+  <p>Name the unknown liquid. Every test costs money, time and sample, so choose the ones that tell you the most.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="business" aria-current="page">Business check</button>
+    <button type="button" data-mode="environment">Pollution report</button>
+    <button type="button" data-mode="legal">Court evidence</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="The laboratory bench. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>A case has arrived</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Peak values,integration:Integration,regions:Data table regions" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Cases are made up. Prices, turnaround times and sample sizes are illustrative, and spectra are simplified. Add <code>?mode=business|environment|legal&amp;case=123</code> to give a whole class the same case.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
