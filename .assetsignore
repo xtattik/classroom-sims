@@ -68,3 +68,5 @@ flame-lab/tests/
 calorimetry-lab/tests/
 # Chem Detective: publish only the page and its scripts
 chem-detective/tests/
+# Disease Spread: publish only the page and its scripts
+disease-spread/tests/

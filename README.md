@@ -6,7 +6,7 @@ Smaller classroom simulations and games, one folder each, deployed together as o
 | --- | --- | --- |
 | `battleship/` | Battleship on a Cartesian Plane (Maths, Stage 4) | `BattleShip/battleship_V14.html` |
 | `generator-lab/` | Generator Lab 3D (Physics, Stage 5/6): build a generator to hit a target voltage on a budget | `Generator-Sim/generator-3d.html` |
-| `disease-spread/` | Disease Spread Simulator (Biology, Stage 5) | `DiseaseSIM/DiseaseSIM1.HTML` |
+| `disease-spread/` | Disease Spread Simulator (Biology, Stage 5): "Start here" walkthrough (R0, vaccination, herd immunity), explore outbreaks with a vaccination slider and herd immunity marker, and a herd immunity investigation. `?mode=start|explore|herd`. Model in `model.js`, tests: `node disease-spread/tests/model.test.js` | `DiseaseSIM/DiseaseSIM1.HTML` |
 | `plant-life/` | Plant Needs Explorer (Biology, Stage 4): light, water, soil and temperature; fair tests with up to 3 pots | `Plant SImulator/PlantSIM3.html` |
 | `homeostasis-lab/` | Homeostasis Lab (Biology, Stage 5, coordination and homeostasis): the student is the body's control centre. Tutorial, then three harder days (beach: temperature; school: + blood glucose with insulin/glucagon; race: + water and carbon dioxide, linked side effects). "Watch your body do it" replays a day under the body's own negative feedback. Model in `model.js`, tests: `node homeostasis-lab/tests/model.test.js` | new (18 Dec 2026) |
 | `reading-scales/` | Reading Scales Lab (Working scientifically, Stage 4, using equipment): read measuring cylinders, thermometers, rulers, tape measures, spring balances, dials, gauges and meters from a picture of the scale. Four levels of 8 questions (digital displays; simple scales; work out what a small mark is worth; multi-range meters and ×1000, mA, kg and minutes conversions) plus endless practice on one tool. Attempt first: a nudge after a wrong answer, worked steps once the question is finished. Teacher links: `?level=3`, `?tool=cyl10`. Questions in `model.js`, pictures in `draw.js`, tests: `node reading-scales/tests/model.test.js` | new (20 Dec 2026) |
@@ -34,7 +34,6 @@ Smaller classroom simulations and games, one folder each, deployed together as o
 
 Each game is the `index.html` in its folder, so its address is `https://<site>/<folder>/`.
 
-`disease-spread/` has its own copy of Chart.js (`chart.umd.min.js`, v4.6.3, MIT licence), so it works offline and doesn't depend on a CDN.
 
 The first four came from the old JavaScript_Projects scratchpad. This repo is now their only home.
 
