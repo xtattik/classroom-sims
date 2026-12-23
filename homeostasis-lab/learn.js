@@ -145,82 +145,133 @@
   };
 
   // ---- reflex arc ------------------------------------------------------------------------------
-  const rf = { key: 'hot', built: 0, order: [], slip: '', damage: 'none', guess: {}, t: -1, run: false, seen: {} };
+  // Each reflex gets a different injured patient, dealt at random so neighbours' answers differ.
+  let injury = {};
+  const deal = () => { const d = G.shuffle(['sensory', 'motor', 'cord']); Object.keys(N.SCENARIOS).forEach((k, i) => { injury[k] = d[i]; }); };
+  const rf = { key: 'hot', damage: 'none', guess: {}, t: -1, run: false, slip: '', seen: {}, arcs: {} };
   const scen = () => N.SCENARIOS[rf.key];
-  function pick(key) { Object.assign(rf, { key, built: 0, order: G.shuffle(N.pathOf(key)), slip: '', damage: 'none', guess: {}, t: -1, run: false }); }
-  const built = () => rf.built === N.pathOf(rf.key).length;
-  // where each part sits in the picture
-  const AT = { stimulus: [90, 560], receptor: [170, 480], sensory: [320, 530], inter: [500, 410], motor: [360, 310], effector: [210, 290], response: [100, 200] };
-  const SENSE = [[170, 480], [240, 540], [400, 530], [478, 430]], MOTOR = [[482, 390], [380, 310], [250, 290]], UP = [[500, 390], [500, 150]];
+  const arc = () => rf.arcs[rf.key] || (rf.arcs[rf.key] = { built: 0, order: G.shuffle(N.pathOf(rf.key)) });
+  const built = () => arc().built === N.pathOf(rf.key).length;
+  const settle = () => Object.assign(rf, { damage: 'none', guess: {}, t: -1, run: false, slip: '' });
+  function pick(key) { rf.key = key; settle(); }
+
+  const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
   function along(pts, u) {
     const len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), total = len.reduce((a, b) => a + b, 0);
     let d = Math.max(0, Math.min(1, u)) * total;
-    for (let i = 0; i < len.length; i++) { if (d <= len[i]) { const f = d / len[i]; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; } d -= len[i]; }
+    for (let i = 0; i < len.length; i++) { if (d <= len[i]) return lerp(pts[i], pts[i + 1], d / len[i]); d -= len[i]; }
     return pts[pts.length - 1];
   }
+  const SKIN = '#d9a27f', limb = pts => { G.ctx.lineCap = 'round'; G.ctx.lineJoin = 'round'; line(pts, SKIN, 34); G.ctx.lineCap = 'butt'; };
+
+  // Where everything sits for each reflex; m runs from 0 (at rest) to 1 (after the response).
+  const SCENE = {
+    hot(m) {
+      const shoulder = [520, 230], elbow = lerp([370, 340], [390, 350], m), hand = lerp([215, 325], [300, 215], m);
+      return { seg: 260, limb: [shoulder, elbow, hand], muscle: lerp(shoulder, elbow, 0.5), receptor: hand, stimulus: [175, 360],
+        sense: [hand, [elbow[0], elbow[1] + 26], [520, 300], [585, 278]], motor: [[585, 242], [520, 180], lerp(shoulder, elbow, 0.5)],
+        words: ['hand', 'biceps'],
+        props() {
+          box(60, 440, 270, 30, 6, '#3b4650'); box(60, 470, 270, 130, 4, '#2b343d');
+          box(100, 360, 150, 80, 10, '#8d99a6'); line([[250, 385], [320, 385]], '#5f6b76', 14);
+          [0, 1, 2].forEach(i => dot(130 + i * 45, 436, 7, '#ff8f3d'));
+          [0, 1, 2].forEach(i => line([0, 1, 2, 3].map(j => [140 + i * 35 + (j % 2 ? 8 : -8), 350 - j * 14]), 'rgba(255,255,255,.3)', 3));
+          text('hot saucepan', 175, 402, 16, '#1d2b24', 'center', 800);
+        } };
+    },
+    pin(m) {
+      const hip = [530, 390], knee = lerp([380, 455], [360, 420], m), foot = lerp([300, 582], [405, 505], m), toe = [foot[0] - 60, foot[1] + 4];
+      const muscle = lerp(hip, knee, 0.55);
+      return { seg: 450, limb: [hip, knee, foot, toe], muscle: [muscle[0] + 8, muscle[1] + 18], receptor: lerp(foot, toe, 0.6), stimulus: [262, 598],
+        sense: [lerp(foot, toe, 0.6), [knee[0], knee[1] + 24], [500, 500], [585, 468]], motor: [[585, 432], [530, 350], [muscle[0] + 8, muscle[1] + 18]],
+        words: ['foot', 'back of thigh'],
+        props() {
+          box(60, 610, 460, 14, 4, '#3b4650');
+          line([[262, 610], [262, 586]], '#cfd8e3', 5); box(244, 606, 36, 8, 3, '#e8c34a');
+          text('drawing pin', 190, 596, 16, '#eef6fb');
+        } };
+    },
+    knee(m) {
+      const hip = [520, 420], knee = [300, 420], foot = lerp([300, 585], [150, 510], m), muscle = [410, 402];
+      return { seg: 455, limb: [hip, knee, foot, [foot[0] - 45, foot[1] + 4 - 20 * m]], muscle, receptor: [445, 420], stimulus: [286, 452],
+        sense: [[445, 420], [480, 505], [585, 475]], motor: [[585, 438], [520, 345], muscle],
+        words: ['lower leg', 'thigh muscle'],
+        props() {
+          box(300, 448, 250, 20, 6, '#5a6675'); line([[340, 468], [340, 610]], '#5a6675', 14); line([[520, 468], [520, 610]], '#5a6675', 14); line([[546, 460], [546, 250]], '#5a6675', 14);
+          const tap = m > 0 ? 0 : 22; line([[150 - tap, 470], [268 - tap, 454]], '#b08968', 9); box(262 - tap, 436, 24, 40, 6, '#c0392b');
+          text('reflex hammer', 150, 444, 16, '#eef6fb');
+        } };
+    },
+  };
+
   function drawReflex(dt) {
-    const s = scen(), have = N.pathOf(rf.key).slice(0, rf.built), o = N.outcome(rf.damage);
-    if (rf.run) { rf.t += dt; if (rf.t > 5) { rf.run = false; rf.seen[rf.key + rf.damage] = true; G.render(); } }
+    const s = scen(), a = arc(), have = N.pathOf(rf.key).slice(0, a.built), o = N.outcome(rf.damage);
+    if (rf.run) { rf.t += dt; if (rf.t > 5) { rf.run = false; rf.seen[rf.key + ':' + rf.damage] = true; G.render(); } }
     const col = (part, c) => (have.includes(part) ? c : '#3a4d60');
-    ctxBrain(); box(470, 150, 60, 420, 24, '#394a63'); text('spinal cord', 500, 590, 15, '#cfe3ef');
-    line(SENSE, col('sensory', '#6fc3ff'), 8); line(MOTOR, col('motor', '#ff9aa8'), 8); line(UP, '#8b7bb8', 5, [8, 7]);
-    if (!s.direct) { dot(500, 410, 17, col('inter', '#ffd166')); }
-    const moved = rf.t > 2.4 && o.reflex;
-    box(AT.effector[0] - 55, AT.effector[1] - 30 + (moved ? 4 : 0), 110, moved ? 66 : 50, 30, col('effector', '#c65b5b'));
-    dot(AT.receptor[0] - (moved ? 60 : 0), AT.receptor[1] - (moved ? 90 : 0), 24, col('receptor', '#6fdc8c'));
-    text(s.part, AT.receptor[0] - (moved ? 60 : 0), AT.receptor[1] - (moved ? 90 : 0) - 38, 16, '#eef6fb');
-    dot(90, 560, 16, col('stimulus', '#ff8f3d'));
-    N.pathOf(rf.key).forEach((part, i) => {
-      if (i >= rf.built) return;
-      const [x, y] = part === 'motor' ? [380, 260] : part === 'sensory' ? [330, 565] : part === 'inter' ? [640, 410] : part === 'response' ? [150, 190] : part === 'effector' ? [210, 345] : part === 'receptor' ? [175, 520] : [105, 600];
-      text(`${i + 1}. ${s.steps[part]}`, x, y, 15, '#fff', part === 'stimulus' ? 'left' : 'center', 700);
-    });
+    const m = o.reflex ? Math.max(0, Math.min(1, (rf.t - 2.4) / 0.35)) : 0, v = SCENE[rf.key](m), seg = v.seg;
+    box(570, 140, 60, 450, 24, '#394a63'); text('spinal cord', 600, 612, 15, '#cfe3ef');
+    box(520, 40, 160, 90, 44, '#8b7bb8'); text('brain', 600, 85, 20, '#fff', 'center', 800);
+    v.props(); limb(v.limb);
+    const mus = G.ctx; mus.beginPath(); mus.ellipse(v.muscle[0], v.muscle[1], m ? 46 : 40, m ? 22 : 15, Math.atan2(v.limb[1][1] - v.limb[0][1], v.limb[1][0] - v.limb[0][0]), 0, 7); mus.fillStyle = col('effector', '#c65b5b'); mus.fill();
+    line(v.sense, col('sensory', '#6fc3ff'), 6); line(v.motor, col('motor', '#ff9aa8'), 6);
+    line([[600, seg], [600, 130]], '#8b7bb8', 5, [8, 7]);
+    if (!s.direct) dot(600, seg, 17, col('inter', '#ffd166'));
+    dot(v.receptor[0], v.receptor[1], 13, col('receptor', '#6fdc8c'));
+    // numbered markers that match the list beside the picture
+    const mid = along(v.sense, 0.66), out = along(v.motor, 0.35);
+    const AT = { stimulus: v.stimulus, receptor: [v.receptor[0], v.receptor[1] - 30], sensory: [mid[0], mid[1] + 20], inter: [652, seg], motor: [out[0] - 4, out[1] - 20], effector: [v.muscle[0], v.muscle[1] - 36], response: [v.limb[2][0] - 40, v.limb[2][1] - 30] };
+    have.forEach((part, i) => { const [x, y] = AT[part]; dot(x, y, 13, '#fff'); text(String(i + 1), x, y, 15, '#0f1f30', 'center', 800); });
+    if (have.includes('effector')) text(v.words[1], v.muscle[0], v.muscle[1] - 60, 15, '#ffb3b3');
     // damage
-    const cut = { sensory: [320, 535], motor: [380, 310], cord: [500, 230] }[rf.damage];
-    if (cut) { line([[cut[0] - 20, cut[1] - 20], [cut[0] + 20, cut[1] + 20]], '#ff4d4d', 8); line([[cut[0] + 20, cut[1] - 20], [cut[0] - 20, cut[1] + 20]], '#ff4d4d', 8); }
+    const cordY = (140 + seg) / 2;
+    const cut = rf.damage === 'sensory' ? along(v.sense, 0.5) : rf.damage === 'motor' ? along(v.motor, 0.5) : rf.damage === 'cord' ? [600, cordY] : null;
+    if (cut) { line([[cut[0] - 18, cut[1] - 18], [cut[0] + 18, cut[1] + 18]], '#ff4d4d', 8); line([[cut[0] + 18, cut[1] - 18], [cut[0] - 18, cut[1] + 18]], '#ff4d4d', 8); }
     // the message, in slow motion
     if (rf.t >= 0) {
       const t = rf.t;
       const go = (pts, from, to, stop) => { if (t >= from && t <= to) { const u = (t - from) / (to - from); if (stop === undefined || u < stop) dot(...along(pts, u), 12, '#ffe98a'); } };
-      go(SENSE, 0, 1.3, rf.damage === 'sensory' ? 0.5 : undefined);
+      go(v.sense, 0, 1.3, rf.damage === 'sensory' ? 0.5 : undefined);
       if (rf.damage !== 'sensory') {
-        go(MOTOR, 1.3, 2.4, rf.damage === 'motor' ? 0.5 : undefined);
-        go(UP, 1.3, 4.2, rf.damage === 'cord' ? 0.66 : undefined);
+        go(v.motor, 1.3, 2.4, rf.damage === 'motor' ? 0.5 : undefined);
+        go([[600, seg], [600, 130]], 1.3, 4.2, rf.damage === 'cord' ? (seg - cordY) / (seg - 130) : undefined);
       }
-      const notes = [];
-      if (t > 2.4) notes.push(o.reflex ? `The ${s.part} moves (reflex).` : 'No reflex.');
-      if (t > 4.2) notes.push(o.feels ? 'Now the brain feels it.' : 'The brain never finds out.');
-      notes.forEach((n, i) => text(n, 700, 260 + i * 34, 22, i ? '#cbb8ff' : '#ffe98a', 'center', 800));
-      text('slow motion: the real reflex takes a fraction of a second', 690, 620, 14, '#9fb4c6');
+      if (t > 2.4) text(o.reflex ? `The ${s.part} moves (reflex).` : 'No reflex.', 835, 230, 22, '#ffe98a', 'center', 800);
+      if (t > 4.2) text(o.feels ? 'Now the brain feels it.' : 'The brain never finds out.', 835, 266, 22, '#cbb8ff', 'center', 800);
+      text('slow motion', 835, 320, 15, '#9fb4c6');
     }
   }
-  function ctxBrain() { box(420, 60, 160, 90, 44, '#8b7bb8'); text('brain', 500, 105, 20, '#fff', 'center', 800); }
+
+  const tested = (k, d) => !!rf.seen[k + ':' + d];
+  const doneArc = k => tested(k, 'none') && tested(k, injury[k]);
+  const QUESTIONS = [['reflex', p => `Will the ${p} move by reflex?`], ['feels', () => 'Will the person feel it?'], ['choose', p => `Can they move the ${p} on purpose?`]];
+  const yn = x => (x ? 'yes' : 'no');
   function reflexSide() {
-    const s = scen(), path = N.pathOf(rf.key), o = N.outcome(rf.damage);
+    const s = scen(), a = arc(), path = N.pathOf(rf.key), o = N.outcome(rf.damage), hurt = injury[rf.key];
     let h = `<h2>Build a reflex arc</h2>
-      <div class="chips">${Object.entries(N.SCENARIOS).map(([k, v]) => `<button type="button" class="chip" data-scen="${k}" aria-pressed="${k === rf.key}">${v.label}</button>`).join('')}</div>
+      <div class="chips">${Object.entries(N.SCENARIOS).map(([k, v]) => `<button type="button" class="chip" data-scen="${k}" aria-pressed="${k === rf.key}">${v.label}${doneArc(k) ? ' ✓' : ''}</button>`).join('')}</div>
       <p><b>${s.story}</b></p>
       <h3>Step 1: put the path in order${built() ? ' ✓' : ''}</h3>`;
     if (!built()) {
-      h += `<p class="small">Click what happens first, then next, and so on. ${rf.built} of ${path.length} placed.</p><div class="chips">${rf.order.filter(p => path.indexOf(p) >= rf.built).map(p => `<button type="button" class="chip" data-part="${p}">${s.steps[p]}</button>`).join('')}</div>`;
+      h += `<p class="small">Click what happens first, then next, and so on. ${a.built} of ${path.length} placed.</p><div class="chips">${a.order.filter(p => path.indexOf(p) >= a.built).map(p => `<button type="button" class="chip" data-part="${p}">${s.steps[p]}</button>`).join('')}</div>`;
       if (rf.slip) h += `<div class="fb bad">${rf.slip}</div>`;
       return h;
     }
     h += `<ol class="small">${path.map(p => `<li>${s.steps[p]}</li>`).join('')}</ol>`;
     if (s.direct) h += '<div class="fb info">The knee-jerk is unusual: there is <b>no interneuron</b>. The sensory neuron passes the message straight to the motor neuron, which makes it one of your fastest reflexes.</div>';
-    h += `<h3>Step 2: damage it and predict</h3>
-      <div class="chips">${Object.entries(N.DAMAGE).map(([k, t]) => `<button type="button" class="chip" data-damage="${k}" aria-pressed="${k === rf.damage}">${t}</button>`).join('')}</div>`;
-    const ask = (k, q) => `<p class="small">${q}</p><div class="seg">${['yes', 'no'].map(v => `<button type="button" data-guess="${k}:${v}" aria-pressed="${rf.guess[k] === v}">${v}</button>`).join('')}</div>`;
-    h += ask('reflex', `Will the ${s.part} move by reflex?`) + ask('feels', 'Will the person feel it?');
-    const guessed = rf.guess.reflex && rf.guess.feels;
+    h += `<h3>Step 2: predict, then test</h3>
+      <div class="chips">${[['none', 'Healthy person'], [hurt, 'Patient: ' + N.DAMAGE[hurt].toLowerCase()]].map(([k, t]) => `<button type="button" class="chip" data-damage="${k}" aria-pressed="${k === rf.damage}">${t}${tested(rf.key, k) ? ' ✓' : ''}</button>`).join('')}</div>`;
+    h += QUESTIONS.map(([k, q]) => `<p class="small">${q(s.part)}</p><div class="seg">${['yes', 'no'].map(v => `<button type="button" data-guess="${k}:${v}" aria-pressed="${rf.guess[k] === v}">${v}</button>`).join('')}</div>`).join('');
+    const guessed = QUESTIONS.every(([k]) => rf.guess[k]);
     h += `<div class="row"><button type="button" class="btn" data-run="1" ${guessed && !rf.run ? '' : 'disabled'}>${rf.run ? 'Watch…' : 'Send the signal'}</button></div>`;
     if (rf.t >= 0 && !rf.run) {
-      const hit = (rf.guess.reflex === 'yes') === o.reflex && (rf.guess.feels === 'yes') === o.feels;
-      h += `<div class="fb ${hit ? 'good' : 'info'}"><b>${hit ? 'Your prediction was right.' : 'Not what you predicted. Have a look at why.'}</b> ${N.WHY[rf.damage]} Moving it on purpose: <b>${o.choose ? 'possible' : 'not possible'}</b>.</div>`;
+      const score = QUESTIONS.filter(([k]) => rf.guess[k] === yn(o[k])).length;
+      h += `<div class="fb ${score === 3 ? 'good' : 'info'}"><b>${score} of 3 predictions right.</b> ${N.WHY[rf.damage]} Reflex: <b>${yn(o.reflex)}</b>. Felt: <b>${yn(o.feels)}</b>. Moved on purpose: <b>${yn(o.choose)}</b>.</div>`;
     }
-    const tried = Object.keys(N.DAMAGE).filter(d => rf.seen[rf.key + d]).length;
-    h += `<p class="small muted">Tried ${tried} of 4 for this reflex.</p>`;
-    if (tried === 4 && !rf.run) h += G.finished('you built and tested a reflex arc', 'A reflex needs the sensory neuron, the spinal cord at that level and the motor neuron. Feeling it, and moving on purpose, also need the path to the brain. Try another reflex above.');
+    const keys = Object.keys(N.SCENARIOS);
+    if (!rf.run && keys.every(doneArc)) {
+      h += `<h3>Compare your three patients</h3><table class="t"><tr><th>Injury</th><th>Reflex</th><th>Felt</th><th>On purpose</th></tr>${keys.map(k => { const r = N.outcome(injury[k]); return `<tr><td>${N.DAMAGE[injury[k]]} (${N.SCENARIOS[k].label.toLowerCase()})</td><td>${yn(r.reflex)}</td><td>${yn(r.feels)}</td><td>${yn(r.choose)}</td></tr>`; }).join('')}</table>`;
+      h += G.finished('you tested all three reflexes', 'A reflex needs the sensory neuron, the spinal cord at that level and the motor neuron. Feeling it, and moving on purpose, also need the path to the brain.');
+    } else if (!rf.run && doneArc(rf.key)) h += `<div class="fb good">This reflex is done. Now try <b>${N.SCENARIOS[keys.find(k => !doneArc(k))].label}</b>: its patient has a different injury.</div>`;
     return h;
   }
   const reflex = {
@@ -228,13 +279,14 @@
     click(d) {
       if (d.scen) pick(d.scen);
       else if (d.part) {
-        if (d.part === N.pathOf(rf.key)[rf.built]) { rf.built++; rf.slip = ''; }
-        else rf.slip = rf.built === 0 ? 'What is the change that starts it all?' : 'Not yet. Where does the message go straight after “' + scen().steps[N.pathOf(rf.key)[rf.built - 1]] + '”?';
+        const a = arc();
+        if (d.part === N.pathOf(rf.key)[a.built]) { a.built++; rf.slip = ''; }
+        else rf.slip = a.built === 0 ? 'What is the change that starts it all?' : 'Not yet. Where does the message go straight after “' + scen().steps[N.pathOf(rf.key)[a.built - 1]] + '”?';
       }
-      else if (d.damage) { rf.damage = d.damage; rf.guess = {}; rf.t = -1; rf.run = false; }
+      else if (d.damage) { settle(); rf.damage = d.damage; }
       else if (d.guess) { const [k, v] = d.guess.split(':'); rf.guess[k] = v; rf.t = -1; rf.run = false; }
       else if (d.run) { rf.t = 0; rf.run = true; }
-      else if (d.again) { N.pathOf(rf.key); Object.keys(N.DAMAGE).forEach(k => delete rf.seen[rf.key + k]); pick(rf.key); }
+      else if (d.again) { rf.seen = {}; rf.arcs = {}; deal(); pick('hot'); }
     },
   };
 
@@ -243,7 +295,7 @@
   document.addEventListener('keydown', e => { if (e.code === 'Space' && G.mode === 'reaction' && !(e.target.matches && e.target.matches('input'))) { e.preventDefault(); if (!e.repeat) grab(); } });
   reaction.press = null; // handled on pointerdown above
 
-  pick('hot');
+  deal();
   const start = window.Lesson.tab(L.intro, ['Go to the tutorial', 'data-go="tutorial"']);
   const click = start.click;
   start.click = d => { if (d.go) location.href = 'index.html#' + d.go; else click(d); };
