@@ -54,10 +54,10 @@
     };
   }
 
-  // Case: { title, story, ask, options: [[label, feedback, isRight, tag]], draw(g, { pick, ok, t }) }. Options are shuffled.
+  // Case: { title, story, ask, options: [[label, feedback, isRight, tag]], draw(g, { pick, ok, t }) }. Options are shuffled unless the case says fixed: true.
   function cases(o) {
     const st = {};
-    const load = i => Object.assign(st, { i, pick: null, tries: 0, t: 0, opts: G.shuffle(o.list[i].options) });
+    const load = i => Object.assign(st, { i, pick: null, tries: 0, t: 0, opts: o.list[i].fixed ? o.list[i].options : G.shuffle(o.list[i].options) });
     Object.assign(st, { first: 0, done: false }); load(0);
     return {
       draw(dt) { st.t += dt; const c = o.list[st.i], p = st.pick === null ? null : st.opts[st.pick]; c.draw(G, { pick: p && (p[3] || p[0]), ok: !!(p && p[2]), t: st.t, clock: G.clock }); G.text(c.title, 500, 30, 26, '#ffd166', 'center', 800); },

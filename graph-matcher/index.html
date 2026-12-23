@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Matcher: drive the graph</title>
+<meta name="description" content="Graph Matcher: drive a car with a pedal to match distance-time and speed-time graphs, choose the graph that fits a story, and work out speed and acceleration from slopes. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../stopping-lab/scene.js"></script>
+<script src="model.js"></script>
+<script src="graph.js"></script>
+</head>
+<body>
+<header>
+  <h1>Graph Matcher</h1>
+  <p>Can you drive a car so that its graph matches the target?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="distance">1. Distance–time</button>
+    <button type="button" data-mode="speed">2. Speed–time</button>
+    <button type="button" data-mode="which">3. Which graph?</button>
+    <button type="button" data-mode="numbers">4. Work it out</button>
+    <button type="button" data-mode="free">5. Free drive</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A car on a road, with a graph of its motion below. The panel beside it gives each task and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Drive the graph</h2>
+            <p>Every trip draws a graph. Learn to read one, then drive a car to match it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="dock" id="dock" hidden>
+        <button type="button" class="btn" id="goBtn" data-go="1">Drive</button>
+        <button type="button" class="btn ghost" data-ped="-1" id="pedDown">−</button>
+        <label class="pedal"><span id="pedName">Speed pedal</span><input type="range" id="pedal" min="0" max="10" step="1" value="0"></label>
+        <button type="button" class="btn ghost" data-ped="1" id="pedUp">+</button>
+        <output id="pedOut" for="pedal"></output>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,ghost:Target car,both:Your other graph" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model on a flat, straight road. In distance–time levels, the pedal sets the speed and the car responds almost at once. In speed–time levels, the pedals set how much speed the car gains or loses each second. With no pedal, it keeps its speed, as if friction and air resistance were switched off. You match the target when your line is inside the gold band. Cars are drawn too big for the road scale. Teacher links: <code>?mode=start|distance|speed|which|numbers|free</code>, <code>?mode=distance&amp;level=3</code>, <code>?show=labels,numbers,ghost,both</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
