@@ -53,3 +53,10 @@ p { line-height: 1.45; }
 table.t { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 6px 0; }
 table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; }
 .simple { font-size: .82rem; color: var(--muted); margin-top: 14px; }
+.steps { display: flex; gap: 6px; margin: 0 0 10px; }
+.steps button { width: 26px; height: 9px; border: 0; border-radius: 5px; background: var(--line); cursor: pointer; padding: 0; }
+.steps button[aria-current="step"] { background: var(--c); }
+.helpbar { margin: 0 0 10px; }
+.done { background: var(--good-soft); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+.done h3 { margin: 0 0 4px; }
+.past { opacity: .75; }

@@ -8,6 +8,8 @@
 <script src="../shared/layers.js"></script>
 <script src="../shared/stage.js"></script>
 <script src="model.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="lessons.js"></script>
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   .field input[type=range] { width: 220px; }
@@ -19,7 +21,8 @@
   <h1>NMR Lab</h1>
   <p>Every carbon and hydrogen reports on its surroundings. Learn to read the report.</p>
   <nav class="tabs" aria-label="Activities">
-    <button type="button" data-mode="env" aria-current="page">1. Environments</button>
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="env">1. Environments</button>
     <button type="button" data-mode="split">2. Splitting</button>
     <button type="button" data-mode="carbon">3. Carbon-13</button>
     <button type="button" data-mode="proton">4. Proton</button>
@@ -45,7 +48,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">Spectra are simplified: rounded typical shifts, the n + 1 splitting rule only, splitting drawn wider than real, and O–H shown as a singlet (its position varies). TMS is the zero marker. Teacher links: <code>?mode=env|split|carbon|proton|mystery</code>.</p>
+  <p class="simple">Spectra are simplified: rounded typical shifts, the n + 1 splitting rule only, splitting drawn wider than real, and O–H shown as a singlet (its position varies). TMS is the zero marker. Teacher links: <code>?mode=start|env|split|carbon|proton|mystery</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>

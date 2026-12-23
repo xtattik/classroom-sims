@@ -6,6 +6,8 @@
   const q = new URLSearchParams(location.search);
   let firstSeed = parseInt(q.get('case'), 10);
   if (!(firstSeed > 0)) firstSeed = 1 + Math.floor(Math.random() * 9000);
+  // a shared case link goes straight to the case
+  if (q.has('case') && !q.has('mode')) history.replaceState(null, '', '?mode=business&case=' + firstSeed);
 
   function wrap(t, x, y, width, size, colour, weight) {
     const ctx = S.ctx; ctx.font = `${weight || 500} ${size}px system-ui, sans-serif`;
@@ -134,5 +136,5 @@
     };
   }
 
-  S.start({ modes: { business: makeMode('business'), environment: makeMode('environment'), legal: makeMode('legal') } });
+  S.start({ modes: { start: window.Lesson.tab(window.DetectiveLessons.intro, ['Take a business case', 'data-mode="business"']), business: makeMode('business'), environment: makeMode('environment'), legal: makeMode('legal') } });
 })();

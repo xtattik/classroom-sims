@@ -108,7 +108,7 @@
   const readout = () => on('numbers') ? `${Math.round(sp.w)} cm⁻¹` : 'Drag to change the light’s wavenumber (higher to the left on the chart).';
 
   // ---- 2. read a spectrum -----------------------------------------------------------------
-  const rd = { i: 0, got: {}, band: null, msg: '', good: false };
+  const rd = { i: 0, got: {}, band: null, msg: '', good: false, finished: false };
   const readKey = () => M.READ[rd.i];
   const read = {
     draw() {
@@ -120,11 +120,12 @@
     },
     side() {
       const k = readKey(), c = M.get(k), all = M.bonds(k), done = Object.keys(rd.got).length === all.length;
+      if (rd.finished) return S.finished('you have read every spectrum', 'You can now name the common bonds from their dips.');
       return `<h2>Read a spectrum</h2><p class="small">A dip is light that was absorbed. <b>Click a dip</b> on the left part of the spectrum, then use the table to name the bond. Found ${Object.keys(rd.got).length} of ${all.length} bond types.</p>
         ${rd.band && !done ? `<div class="chips">${Object.keys(M.TABLE).map(b => `<button type="button" class="chip" data-bond="${b}">${b}</button>`).join('')}</div>` : ''}
         ${rd.msg ? `<div class="fb ${rd.good ? 'good' : 'bad'}">${rd.msg}</div>` : ''}
         ${done ? `<div class="fb good">All found. This is <b>${c.name}</b>, ${/^[aeiou]/.test(c.group) ? 'an' : 'a'} ${c.group}.</div>` : ''}
-        ${table()}<div class="row"><button type="button" class="btn ${done ? '' : 'ghost'}" data-next="1">Next spectrum</button></div>`;
+        ${table()}<div class="row"><button type="button" class="btn ${done ? '' : 'ghost'}" data-next="1">${rd.i === M.READ.length - 1 ? 'Finish' : 'Next spectrum'}</button></div>`;
     },
     press(x, y) {
       if (!inside(x, y)) return;
@@ -135,10 +136,12 @@
       else { rd.band = b; rd.msg = ''; }
     },
     click(d) {
-      if (d.next) Object.assign(rd, { i: (rd.i + 1) % M.READ.length, got: {}, band: null, msg: '' });
+      if (d.next && rd.i === M.READ.length - 1) rd.finished = true;
+      else if (d.next) Object.assign(rd, { i: rd.i + 1, got: {}, band: null, msg: '' });
+      if (d.again) Object.assign(rd, { i: 0, got: {}, band: null, msg: '', finished: false });
       if (d.bond && rd.band) {
         rd.good = d.bond === rd.band[3];
-        if (rd.good) { rd.got[d.bond] = rd.band[0]; rd.msg = `Yes: ${d.bond}.`; rd.band = null; }
+        if (rd.good) { rd.got[d.bond] = rd.band[0]; rd.msg = `Yes: ${d.bond}.` + (Object.keys(rd.got).length < M.bonds(readKey()).length ? ' <b>Now click another dip.</b>' : ''); rd.band = null; }
         else rd.msg = `Check the position (about ${Math.round(rd.band[0] / 50) * 50} cm⁻¹) and the shape against the table.`;
       }
     },
@@ -162,9 +165,10 @@
       hit = plot({ x: 40, y: 80, w: 920, h: 540 }, [[m.key, 1]], { marks }); cursor();
     },
     side() {
+      if (my.finished) return S.finished('all the mystery compounds are solved', `Right first time: ${my.score} of ${my.tried}.`);
       return `<h2>Mystery compounds</h2><h3>1. Click the dip that gives it away</h3><p class="small">${my.clue ? 'Evidence picked' + (on('numbers') ? ` at ${my.clue} cm⁻¹` : '') + '.' : 'Nothing picked yet.'}</p>
         <h3>2. Name it</h3><div class="chips">${my.opts.map(k => `<button type="button" class="chip" data-name="${k}" aria-pressed="${my.choice === k}" ${my.done ? 'disabled' : ''}>${M.get(k).name}</button>`).join('')}</div>
-        <div class="row"><button type="button" class="btn" data-check="1" ${my.clue && my.choice && !my.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">Next compound</button></div>
+        <div class="row"><button type="button" class="btn" data-check="1" ${my.clue && my.choice && !my.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-next="1">${my.n === my.order.length - 1 ? 'Finish' : 'Next compound'}</button></div>
         ${my.msg ? `<div class="fb ${my.done ? 'good' : 'bad'}">${my.msg}</div>` : ''}
         <p class="small muted">Right first time: ${my.score} of ${my.tried}</p>${table()}`;
     },
@@ -175,7 +179,9 @@
     },
     click(d) {
       if (d.name) { my.choice = d.name; my.msg = ''; }
-      if (d.next) newMystery(1);
+      if (d.next && my.n === my.order.length - 1) my.finished = true;
+      else if (d.next) newMystery(1);
+      if (d.again) { Object.assign(my, { n: 0, score: 0, tried: 0, finished: false, order: shuffle(my.order) }); newMystery(0); }
       if (d.check) {
         const m = mys();
         if (my.first) my.tried++;
@@ -200,14 +206,17 @@
       if (hoverX !== null) line([[hoverX, 350], [hoverX, 588]], 'rgba(21,101,192,.55)', 1.5, [5, 4]);
     },
     side() {
+      if (pr.finished) return S.finished('every unknown is matched', 'You used the fingerprint region the way a laboratory’s library search does.');
       return `<h2>Fingerprints</h2><p class="small">These compounds share the same kinds of bond, so the table cannot separate them. Below about 1500 cm⁻¹ each has its own pattern. Compare the unknown with each library spectrum.</p>
         <h3>Show from the library</h3><div class="chips">${group().map(k => `<button type="button" class="chip" data-show="${k}" aria-pressed="${pr.show === k}">${M.get(k).name}</button>`).join('')}</div>
-        <div class="row"><button type="button" class="btn" data-match="1" ${pr.done ? 'disabled' : ''}>The unknown matches this one</button><button type="button" class="btn ghost" data-next="1">Next set</button></div>
+        <div class="row"><button type="button" class="btn" data-match="1" ${pr.done ? 'disabled' : ''}>The unknown matches this one</button><button type="button" class="btn ghost" data-next="1">${pr.i === M.PRINTS.length - 1 ? 'Finish' : 'Next set'}</button></div>
         ${pr.msg ? `<div class="fb ${pr.done ? 'good' : 'bad'}">${pr.msg}</div>` : ''}`;
     },
     click(d) {
       if (d.show) { pr.show = d.show; if (!pr.done) pr.msg = ''; }
-      if (d.next) newPrint(pr.i + 1);
+      if (d.next && pr.i === M.PRINTS.length - 1) pr.finished = true;
+      else if (d.next) newPrint(pr.i + 1);
+      if (d.again) { pr.finished = false; newPrint(0); }
       if (d.match) {
         pr.done = pr.show === pr.key;
         pr.msg = pr.done ? `Match: the unknown is <b>${M.get(pr.key).name}</b>. Laboratories do this by computer, against libraries of thousands of spectra.` : 'Look again below 1500 cm⁻¹. Every dip should be there, in the same place.';
@@ -264,5 +273,6 @@
     move,
   };
 
-  S.start({ modes: { springs, read, mystery, print, react } });
+  const L = window.IRLessons, H = window.Lesson.withHelp;
+  S.start({ modes: { start: window.Lesson.tab(L.intro, ['Try the bond springs', 'data-mode="springs"']), springs: H(springs, L.springs), read: H(read, L.read), mystery: H(mystery, L.mystery), print: H(print, L.print), react: H(react, L.react) } });
 })();

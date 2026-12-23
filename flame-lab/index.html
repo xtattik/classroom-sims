@@ -8,6 +8,8 @@
 <script src="../shared/layers.js"></script>
 <script src="../shared/stage.js"></script>
 <script src="model.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="lessons.js"></script>
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   .field input[type=range] { width: 220px; }
@@ -19,7 +21,8 @@
   <h1>Flame Tests and Emission Lab</h1>
   <p>Heated atoms give out their own colours of light. Use them as fingerprints.</p>
   <nav class="tabs" aria-label="Activities">
-    <button type="button" data-mode="flame" aria-current="page">1. Flame tests</button>
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="flame">1. Flame tests</button>
     <button type="button" data-mode="jumps">2. Why the colour?</button>
     <button type="button" data-mode="lines">3. Line spectra</button>
   </nav>
@@ -43,7 +46,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">Flame colours on a screen are only approximations of the real thing. Line positions are the main lines of each element. Teacher links: <code>?mode=flame|jumps|lines</code>.</p>
+  <p class="simple">Flame colours on a screen are only approximations of the real thing. Line positions are the main lines of each element. Teacher links: <code>?mode=start|flame|jumps|lines</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>

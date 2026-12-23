@@ -7,9 +7,16 @@
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = 1000 * dpr; cv.height = 640 * dpr;
   const on = n => !!(window.Layers && Layers.isOn(n));
-  const MODES = ['machine', 'read', 'isotopes', 'mystery', 'water'];
+  const MODES = ['start', 'machine', 'read', 'isotopes', 'mystery', 'water'];
   const q = new URLSearchParams(location.search);
-  let mode = MODES.includes(q.get('mode')) ? q.get('mode') : 'machine';
+  let mode = MODES.includes(q.get('mode')) ? q.get('mode') : 'start';
+  // walkthroughs: the Start here tab, plus a worked example that opens over each activity
+  const LL = window.MassLessons, G = { text, line, box, dot };
+  const intro = window.Lesson.lesson(LL.intro, { next: ['Go to the machine', 'data-mode="machine"'] });
+  const helps = {};
+  ['machine', 'read', 'isotopes', 'mystery', 'water'].forEach(k => { helps[k] = window.Lesson.lesson(LL[k], { label: 'Worked example', next: ['Now you try', 'data-help="1"'] }); });
+  let helping = false;
+  const lessonNow = () => mode === 'start' ? intro : helping ? helps[mode] : null;
   let started = false, clock = 0, hover = null;
 
   // ---- drawing helpers -------------------------------------------------------------------
@@ -151,40 +158,50 @@
   }
 
   // ---- 2. read a spectrum -----------------------------------------------------------------
-  const rd = { i: 0, step: 0, msg: '', good: false, picked: null };
+  const rd = { i: 0, step: 0, log: [], msg: '', slips: 0, finished: false };
+  const newRead = i => Object.assign(rd, { i, step: 0, log: [], msg: '' });
   function drawRead() {
     const r = M.READ[rd.i], c = M.get(r.key);
     text(c.name + ', ' + sub(c.formula), 30, 40, 26, '#fff', 'left', 750);
     const marks = {};
     if (rd.step >= 1) marks[c.mass] = '#c0392b';
-    if (rd.step >= 2) marks[M.basePeak(r.key)] = '#2b8a3e';
-    if (rd.step >= 2) marks[r.lost] = marks[r.lost] || '#7a2e8a';
+    if (rd.step >= 2) { marks[M.basePeak(r.key)] = '#2b8a3e'; marks[r.lost] = '#7a2e8a'; }
     hitMap = spectrum({ x: 40, y: 80, w: 920, h: 530 }, c.peaks, { marks, showMarked: rd.step >= 3, hideIons: rd.step < 3 });
   }
   function readSide() {
-    const r = M.READ[rd.i], c = M.get(r.key);
-    const asks = ['Click the <b>molecular ion</b> peak (the whole molecule, charged).', 'Now click the <b>base peak</b>.',
-      `A fragment appears at <b>m/z ${r.lost}</b> (marked purple). What piece was lost from the molecular ion?`, 'Done.'];
-    let body = `<p><b>Step ${Math.min(rd.step + 1, 3)} of 3.</b> ${asks[rd.step]}</p>`;
+    const r = M.READ[rd.i], c = M.get(r.key), same = r.lost === M.basePeak(r.key);
+    if (rd.finished) return finished('You have read all six spectra', `You found the molecular ion, the base peak and the lost piece in each. Wrong tries along the way: ${rd.slips}.`, 'againread');
+    const asks = ['Click the <b>molecular ion</b> peak: the whole molecule, charged.', 'Click the <b>base peak</b>.',
+      `${same ? 'Look again at the base peak, now marked <b>purple</b>, at' : 'A piece is marked <b>purple</b> at'} <b>m/z ${r.lost}</b>. What was lost from the molecular ion to leave it?`];
+    let body = '';
+    for (let k = 0; k <= Math.min(rd.step, 2); k++) {
+      body += `<div class="${k < rd.step ? 'past' : ''}"><h3>Step ${k + 1} of 3${k < rd.step ? ' ✓' : ''}</h3><p>${asks[k]}</p></div>`;
+      if (k < rd.step) body += `<div class="fb good">${rd.log[k]}</div>`;
+    }
     if (rd.step === 2) body += `<div class="chips">${r.choices.map(p => `<button type="button" class="chip" data-lost="${p}">${sub(p)}</button>`).join('')}</div>`;
-    if (rd.msg) body += `<div class="fb ${rd.good ? 'good' : 'bad'}">${rd.msg}</div>`;
+    if (rd.msg) body += `<div class="fb bad">${rd.msg}</div>`;
+    const last = rd.i === M.READ.length - 1;
     return `<h2>Read a spectrum</h2><p class="small muted">Spectrum ${rd.i + 1} of ${M.READ.length}</p>${body}
-      <div class="row"><button type="button" class="btn ${rd.step === 3 ? '' : 'ghost'}" data-nextread="1">Next spectrum</button></div>`;
+      <div class="row"><button type="button" class="btn ${rd.step === 3 ? '' : 'ghost'}" data-nextread="1">${last ? 'Finish' : rd.step === 3 ? 'Next spectrum' : 'Skip this spectrum'}</button></div>`;
   }
+  const passStep = msg => { rd.log[rd.step] = msg; rd.step++; rd.msg = ''; };
+  const slip = msg => { rd.msg = msg; rd.slips++; };
   function readClick(mz) {
     const r = M.READ[rd.i], c = M.get(r.key);
+    if (rd.finished) return;
     if (rd.step === 0) {
-      if (mz === c.mass) { rd.step = 1; rd.good = true; rd.msg = `Yes: M⁺ at m/z ${mz}, so the molar mass is ${mz} g/mol.`; }
-      else { rd.good = false; rd.msg = 'Not that one. The molecular ion is the whole molecule, so nothing can be heavier: look at the far right.'; }
+      if (mz === c.mass) passStep(`M⁺ is at m/z ${mz}, so the molar mass is ${mz} g/mol.`);
+      else slip('Not that one. The molecular ion is the whole molecule, so look at the far right.');
     } else if (rd.step === 1) {
       const b = M.basePeak(r.key);
-      if (mz === b) { rd.step = 2; rd.good = true; rd.msg = `Yes: the base peak (m/z ${b}) is the tallest, set to 100%. It is the most common ion, not usually the whole molecule.`; }
-      else { rd.good = false; rd.msg = 'The base peak is the tallest peak.'; }
+      if (mz === b) passStep(`The base peak is at m/z ${b}: the tallest, set to 100.`);
+      else slip('The base peak is the tallest peak.');
     }
   }
+  const finished = (title, body, action) => `<div class="done"><h3>Well done: ${title.charAt(0).toLowerCase() + title.slice(1)}.</h3><p>${body}</p></div><div class="row"><button type="button" class="btn" data-${action}="1">Start again</button></div>`;
 
   // ---- 3. isotopes ------------------------------------------------------------------------
-  const iso = { i: 0, h: [50, 50, 50], done: false, msg: '', tries: 0 };
+  const iso = { i: 0, h: [50, 50, 50], done: false, msg: '', tries: 0, finished: false };
   const isoRound = () => M.ISOTOPE_ROUNDS[iso.i];
   function drawIsotopes() {
     const r = isoRound(), real = M.pattern(r.atoms);
@@ -209,10 +226,11 @@
   }
   function isoSide() {
     const r = isoRound(), real = M.pattern(r.atoms);
+    if (iso.finished) return finished('All five isotope patterns', 'You can now recognise chlorine and bromine from the molecular ion peaks: 3 : 1 is one Cl, 1 : 1 is one Br.', 'againiso');
     return `<h2>Isotope patterns</h2><p class="small">Chlorine is about 75% Cl-35 and 25% Cl-37. Bromine is about half Br-79 and half Br-81. So one compound gives molecular ions at more than one mass. Set each peak height, tallest at 100.</p>
       <p class="small muted">Pattern ${iso.i + 1} of ${M.ISOTOPE_ROUNDS.length}</p>
       ${real.map((_, k) => `<div class="field"><label for="h${k}" style="width:5.5em">m/z ${r.M + 2 * k}</label><input id="h${k}" data-h="${k}" type="range" min="0" max="100" step="1" value="${iso.h[k]}"><b id="hout${k}">${iso.h[k]}</b></div>`).join('')}
-      <div class="row"><button type="button" class="btn" data-checkiso="1">Check</button><button type="button" class="btn ghost" data-showiso="1" ${iso.tries >= 2 ? '' : 'hidden'}>Show me</button><button type="button" class="btn ghost" data-nextiso="1">Next pattern</button></div>
+      <div class="row"><button type="button" class="btn" data-checkiso="1">Check</button><button type="button" class="btn ghost" data-showiso="1" ${iso.tries >= 2 ? '' : 'hidden'}>Show me</button><button type="button" class="btn ghost" data-nextiso="1">${iso.i === M.ISOTOPE_ROUNDS.length - 1 ? 'Finish' : 'Next pattern'}</button></div>
       ${iso.msg ? `<div class="fb ${iso.done ? 'good' : 'bad'}">${iso.msg}</div>` : ''}`;
   }
   const RATIO_TEXT = ['About 3 : 1. That pair, 2 units apart, is the fingerprint of one chlorine.', 'About 1 : 1. Two equal peaks 2 units apart mean one bromine.', 'About 9 : 6 : 1. Two chlorines give three peaks.', 'About 1 : 2 : 1. There are two ways to get the middle mass.', 'About 3 : 4 : 1. The middle mass can be made two ways: Cl-37 with Br-79, or Cl-35 with Br-81.'];
@@ -236,10 +254,11 @@
   }
   function mysterySide() {
     const m = mystery();
+    if (my.finished) return finished('All six mystery compounds', `Right first time: ${my.score} of ${my.tried}.`, 'againmy');
     return `<h2>Mystery compounds</h2><p class="small">These isomers or near-twins have almost the same molar mass. The <b>fragments</b> tell them apart.</p>
       <h3>1. Click the peak that gives it away</h3><p class="small">${my.clue ? 'Your evidence: the peak at m/z ' + my.clue : 'No peak picked yet.'}</p>
       <h3>2. Name it</h3><div class="chips">${my.opts.map(k => `<button type="button" class="chip" data-name="${k}" aria-pressed="${my.choice === k}" ${my.done ? 'disabled' : ''}>${M.get(k).name}</button>`).join('')}</div>
-      <div class="row"><button type="button" class="btn" data-checkmy="1" ${my.clue && my.choice && !my.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-nextmy="1">Next compound</button></div>
+      <div class="row"><button type="button" class="btn" data-checkmy="1" ${my.clue && my.choice && !my.done ? '' : 'disabled'}>Check</button><button type="button" class="btn ghost" data-nextmy="1">${my.i === my.order.length - 1 ? 'Finish' : 'Next compound'}</button></div>
       ${my.msg ? `<div class="fb ${my.done ? 'good' : 'bad'}">${my.msg}</div>` : ''}
       <p class="small muted">Right first time: ${my.score} of ${my.tried}</p>`;
   }
@@ -302,7 +321,8 @@
   }
   function waterSide() {
     const ran = wa.gc !== null && wa.gc >= 9;
-    let body = `<div class="chips">${M.SITES.map((s, i) => `<button type="button" class="chip" data-site="${i}" aria-pressed="${i === wa.site}">${s.name}</button>`).join('')}</div>
+    const todo = !ran ? 'Press <b>Inject the water sample</b> and watch the compounds come out.' : !identified() ? 'Find the <b>benzene</b> peak: click each numbered peak and name the compound from its molecular ion.' : wa.stds.length < 3 ? 'Now find out how much. Run at least <b>three standards</b> (known amounts of benzene) to draw the calibration line.' : !wa.mark ? 'On the graph, follow the red line (your sample) across to the blue line, then down. Type that concentration and check it.' : 'Last step: compare your result with the guideline.';
+    let body = `<p class="small">Goal: find out how much benzene is in this water, and whether it is safe to drink.</p><div class="fb info"><b>Now:</b> ${todo}</div><div class="chips">${M.SITES.map((s, i) => `<button type="button" class="chip" data-site="${i}" aria-pressed="${i === wa.site}">${s.name}</button>`).join('')}</div>
       <p class="small">Is this water safe to drink? The GC separates the mixture, the mass spectrometer identifies each compound, and a calibration line says how much.</p>
       <div class="row"><button type="button" class="btn" data-gc="1">Inject the water sample</button></div>`;
     if (ran) {
@@ -325,9 +345,12 @@
   // ---- panel, events, loop ----------------------------------------------------------------
   const SIDES = { machine: machineSide, read: readSide, isotopes: isoSide, mystery: mysterySide, water: waterSide };
   const DRAWS = { machine: drawMachine, read: drawRead, isotopes: drawIsotopes, mystery: drawMystery, water: drawWater };
-  function render() { $('side').innerHTML = SIDES[mode](); }
+  function render() {
+    const les = lessonNow();
+    $('side').innerHTML = (mode === 'start' ? '' : window.Lesson.toggle(helping)) + (les ? les.side() : SIDES[mode]());
+  }
   function setMode(m) {
-    mode = m; hover = null; hitMap = null;
+    mode = m; hover = null; hitMap = null; helping = false;
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.mode === m ? 'page' : 'false'));
     const u = new URL(location); u.searchParams.set('mode', m); history.replaceState(null, '', u);
     render();
@@ -338,16 +361,19 @@
     const d = b.dataset;
     if (d.mode) return setMode(d.mode);
     begin();
+    if (d.help) { helping = !helping; mc.scan = false; return render(); }
+    if (lessonNow()) { lessonNow().click(d); return render(); }
     if (d.sample) { mc.key = d.sample; resetMachine(); }
     else if (d.predict) mc.predict = d.predict;
     else if (d.scan) { if (!mc.scan) { mc.seen = {}; mc.scan = true; mc.B = M.fieldFor(11); } }
     else if (d.clear) resetMachine();
     else if (d.lost) {
       const r = M.READ[rd.i], c = M.get(r.key), piece = M.LOSSES[c.mass - r.lost];
-      if (d.lost === piece) { rd.step = 3; rd.good = true; rd.msg = `Yes: ${c.mass} − ${r.lost} = ${c.mass - r.lost}, the mass of ${sub(piece)}.`; }
-      else { rd.good = false; rd.msg = `Work out ${c.mass} − ${r.lost}, then add up the atomic masses of each choice.`; }
+      if (d.lost === piece) passStep(`${c.mass} − ${r.lost} = ${c.mass - r.lost}, the mass of ${sub(piece)}.`);
+      else slip(`Work out ${c.mass} − ${r.lost}, then add up the atomic masses of each choice.`);
     }
-    else if (d.nextread) Object.assign(rd, { i: (rd.i + 1) % M.READ.length, step: 0, msg: '' });
+    else if (d.nextread) { if (rd.i === M.READ.length - 1) rd.finished = true; else newRead(rd.i + 1); }
+    else if (d.againread) { newRead(0); rd.slips = 0; rd.finished = false; }
     else if (d.checkiso) {
       const real = M.pattern(isoRound().atoms);
       iso.tries++;
@@ -355,10 +381,13 @@
       iso.msg = iso.done ? RATIO_TEXT[iso.i] : 'Not yet. List every way of choosing the isotopes, and how likely each is. The tallest peak should be at 100.';
     }
     else if (d.showiso) { M.pattern(isoRound().atoms).forEach((h, k) => { iso.h[k] = h; }); iso.done = true; iso.msg = RATIO_TEXT[iso.i]; }
-    else if (d.nextiso) Object.assign(iso, { i: (iso.i + 1) % M.ISOTOPE_ROUNDS.length, h: [50, 50, 50], done: false, msg: '', tries: 0 });
+    else if (d.nextiso && iso.i === M.ISOTOPE_ROUNDS.length - 1) iso.finished = true;
+    else if (d.nextiso) Object.assign(iso, { i: iso.i + 1, h: [50, 50, 50], done: false, msg: '', tries: 0 });
+    else if (d.againiso) Object.assign(iso, { i: 0, h: [50, 50, 50], done: false, msg: '', tries: 0, finished: false });
     else if (d.name) { my.choice = d.name; my.msg = ''; }
     else if (d.checkmy) checkMystery();
-    else if (d.nextmy) newMystery(1);
+    else if (d.nextmy) { if (my.i === my.order.length - 1) my.finished = true; else newMystery(1); }
+    else if (d.againmy) { my.order = []; my.i = 0; my.score = 0; my.tried = 0; my.finished = false; newMystery(0); }
     else if (d.site !== undefined) newWater(+d.site);
     else if (d.gc) { const s = wa.site; newWater(s); wa.gc = 0; }
     else if (d.id) {
@@ -385,7 +414,7 @@
   cv.addEventListener('mousemove', e => { const [x, y] = pos(e); hover = peakAt(x, y); });
   cv.addEventListener('mouseleave', () => { hover = null; });
   cv.addEventListener('click', e => {
-    if (!started) return;
+    if (!started || lessonNow()) return;
     const [x, y] = pos(e);
     if (mode === 'water') {
       if (wa.gc !== null && wa.gc >= 9 && x >= 30 && x <= 530 && y >= 52 && y <= 322) {
@@ -410,7 +439,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const g = ctx.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, '#0b1726'); g.addColorStop(1, '#142739');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 1000, 640);
-    DRAWS[mode](dt);
+    if (lessonNow()) lessonNow().draw(G, dt); else DRAWS[mode](dt);
     requestAnimationFrame(frame);
   }
   setMode(mode);

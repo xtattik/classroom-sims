@@ -35,12 +35,12 @@
   // ---- reading a spectrum ----------------------------------------------------------------
   const LOSSES = { 1: 'H', 15: 'CH3', 17: 'OH', 18: 'H2O', 27: 'C2H3', 28: 'CO or C2H4', 29: 'C2H5 or CHO', 31: 'CH2OH', 35: 'Cl', 43: 'C3H7 or CH3CO', 45: 'COOH or OC2H5', 79: 'Br' };
   const READ = [
-    { key: 'ethanol', lost: 31, choices: ['H', 'CH3', 'OH'] },
+    { key: 'ethanol', lost: 45, choices: ['H', 'CH3', 'OH'] },
     { key: 'propanone', lost: 43, choices: ['CH3', 'OH', 'H2O'] },
-    { key: 'ethanoic', lost: 45, choices: ['CH3', 'COOH', 'OH'] },
+    { key: 'ethanoic', lost: 43, choices: ['CH3', 'COOH or OC2H5', 'OH'] },
+    { key: 'propan1ol', lost: 42, choices: ['OH', 'H2O', 'CH3'] },
     { key: 'butanone', lost: 43, choices: ['CH3', 'C2H5 or CHO', 'OH'] },
-    { key: 'ethylbenzene', lost: 91, choices: ['CH3', 'C2H5 or CHO', 'H2O'] },
-    { key: 'ethylethanoate', lost: 43, choices: ['COOH or OC2H5', 'CH3', 'OH'] },
+    { key: 'chloroethane', lost: 29, choices: ['CH3', 'C2H5 or CHO', 'Cl'] },
   ];
 
   // ---- isotope patterns ------------------------------------------------------------------
