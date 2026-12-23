@@ -64,3 +64,5 @@ nmr-lab/tests/
 light-lab/tests/
 # Flame Tests and Emission Lab: publish only the page and its scripts
 flame-lab/tests/
+# Calorimetry Lab: publish only the page and its scripts
+calorimetry-lab/tests/
