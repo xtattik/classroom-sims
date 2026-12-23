@@ -7,6 +7,8 @@
 <meta name="description" content="Mass Spec Lab: watch ions bend in a magnetic field, read mass spectra, predict isotope patterns, identify mystery compounds and measure pollutants in water. HSC Chemistry.">
 <script src="../shared/layers.js"></script>
 <script src="model.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="lessons.js"></script>
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   .ans { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
@@ -19,7 +21,8 @@
   <h1>Mass Spec Lab</h1>
   <p>Break molecules into charged pieces, weigh the pieces, and work out what you started with.</p>
   <nav class="tabs" aria-label="Activities">
-    <button type="button" data-mode="machine" aria-current="page">1. The machine</button>
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="machine">1. The machine</button>
     <button type="button" data-mode="read">2. Read a spectrum</button>
     <button type="button" data-mode="isotopes">3. Isotopes</button>
     <button type="button" data-mode="mystery">4. Mystery compounds</button>
@@ -45,7 +48,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">Spectra are simplified: the main peaks of real electron-ionisation spectra with rounded heights. Isotope peaks from carbon-13 are left out. Water samples and results are made up; guideline values are from the Australian Drinking Water Guidelines. Teacher links: <code>?mode=machine|read|isotopes|mystery|water</code>.</p>
+  <p class="simple">Spectra are simplified: the main peaks of real electron-ionisation spectra with rounded heights. Isotope peaks from carbon-13 are left out. Water samples and results are made up; guideline values are from the Australian Drinking Water Guidelines. Teacher links: <code>?mode=start|machine|read|isotopes|mystery|water</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>
