@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeostasis Lab: start here, reaction time and reflex arcs</title>
+<meta name="description" content="Learn homeostasis and negative feedback step by step, measure your reaction time with a ruler drop, and build and test reflex arcs. Stage 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="nerves.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#2d6a4f; --c-dark:#1f4c39; --c-soft:#e3f1ea; --line:#d5ddd8; --bg:#f3f6f4; }
+  nav.tabs a { color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.14); font-weight: 600; }
+  #stage { cursor: pointer; touch-action: manipulation; }
+  #secs { width: 6em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Homeostasis Lab</h1>
+  <p>How your body stays steady, and how fast it can respond.</p>
+  <nav class="tabs" aria-label="Part">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <a href="index.html#tutorial">Tutorial</a>
+    <a href="index.html#stage1">1 · Beach day</a>
+    <a href="index.html#stage2">2 · School day</a>
+    <a href="index.html#stage3">3 · Race day</a>
+    <button type="button" data-mode="reaction">Reaction time</button>
+    <button type="button" data-mode="reflex">Reflex arc</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Pictures for this part: a walkthrough, a ruler drop test, or a reflex arc. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Your body in balance</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Simplified pictures. A screen and mouse add a small delay to reaction times, so compare your own results rather than treating them as exact. Teacher links: <code>?mode=start|reaction|reflex</code>.</p>
+</main>
+<script src="learn.js"></script>
+</body>
+</html>
