@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crash Lab: what does a seatbelt do?</title>
+<meta name="description" content="Crash Lab: crash a test trolley with and without a seatbelt and a crumple zone, and measure the force on the dummy. Newton's laws, stopping time and F = ma. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="scene.js"></script>
+</head>
+<body>
+<header>
+  <h1>Crash Lab</h1>
+  <p>A test trolley hits a wall. What decides how big the force on the passenger is?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="crash">1. Crash tests</button>
+    <button type="button" data-mode="forces">2. Forces on the dummy</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="numbers">4. Work it out</button>
+    <button type="button" data-mode="design">5. Safer designs</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A test trolley carrying a crash-test dummy towards a wall. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What does a seatbelt do?</h2>
+            <p>Crash a test trolley in slow motion and measure the force on the dummy. Nothing moves until you press start.</p>
+            <p class="small muted">The passengers here are crash-test dummies. If crashes are a hard topic for you, talk to your teacher first.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,forces:Force arrows,graph:Force graph,speed:Speed graph" data-on="labels,numbers,forces"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model, in slow motion. Everything slows down evenly, so the forces are <b>average</b> forces. In a real crash the force rises and falls, and its peak is well above the average. The crumple zone always folds by 60 cm and the solid front by 10 cm. A real car folds less in a slow crash. The belt lets the dummy move 20 cm, the hard dashboard stops it in 5 cm, and nothing bounces back. These are typical distances, chosen so that you can compare tests. They are not measurements of a real car, and this lab can’t tell you if a crash is safe. Teacher links: <code>?mode=start|crash|forces|predict|numbers|design</code>, <code>?mode=crash&amp;free=1</code>, <code>?show=labels,numbers,forces,graph,speed</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
