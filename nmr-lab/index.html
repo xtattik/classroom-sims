@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NMR Lab: hydrogen and carbon spectra</title>
+<meta name="description" content="NMR Lab: chemical environments, the n + 1 rule, carbon-13 and proton NMR spectra and mystery compounds. HSC Chemistry.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="model.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .field input[type=range] { width: 220px; }
+  #stage { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NMR Lab</h1>
+  <p>Every carbon and hydrogen reports on its surroundings. Learn to read the report.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="env" aria-current="page">1. Environments</button>
+    <button type="button" data-mode="split">2. Splitting</button>
+    <button type="button" data-mode="carbon">3. Carbon-13</button>
+    <button type="button" data-mode="proton">4. Proton</button>
+    <button type="button" data-mode="mystery">5. Mystery compounds</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A molecule and its NMR spectrum. The panel beside it describes what is shown and gives the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Nuclear magnetic resonance</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Shift values,integration:Integration,regions:Data table regions" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Spectra are simplified: rounded typical shifts, the n + 1 splitting rule only, splitting drawn wider than real, and O–H shown as a singlet (its position varies). TMS is the zero marker. Teacher links: <code>?mode=env|split|carbon|proton|mystery</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

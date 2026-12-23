@@ -58,3 +58,5 @@ earthquake-lab/tests/
 mass-spec-lab/tests/
 # Infrared Lab: publish only the page and its scripts
 infrared-lab/tests/
+# NMR Lab: publish only the page and its scripts
+nmr-lab/tests/
