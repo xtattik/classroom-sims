@@ -41,7 +41,8 @@
       if (cur().click) { cur().click(b.dataset); render(); }
     });
     document.addEventListener('input', e => { if (cur().input && $('side').contains(e.target)) { begin(); cur().input(e.target); } });
-    document.addEventListener('change', e => { if (e.target.type === 'range') render(); });
+    // Redraw the panel when a slider stops, and give it back the focus so that the arrow keys keep working.
+    document.addEventListener('change', e => { if (e.target.type !== 'range') return; const id = e.target.id; render(); if (id && $(id)) $(id).focus({ preventScroll: true }); });
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#side input')) { const b = e.target.parentNode.querySelector('button'); if (b) b.click(); } });
     const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
     cv.addEventListener('click', e => { if (api.started && cur().press) { cur().press(...pos(e)); render(); } });

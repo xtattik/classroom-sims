@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is It Alive? Living, dead and non-living things</title>
+<meta name="description" content="Is It Alive? Test 18 things with MRS GREN, from a dog to fire and light. Find out where the checklist fails, then build a better rule for living things. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .scrub { display: block; margin: 10px 0 0; }
+  .scrub input { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--c); }
+  .key { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin: 0 4px -2px 8px; border: 1px solid rgba(0,0,0,.25); }
+  .key.living { background: #4ec27f; margin-left: 0; } .key.dead { background: #d9a05b; } .key.non { background: #8fa6bb; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Is It Alive?</h1>
+  <p>Test 18 things, from a dog to a beam of light. Then build a rule that works for all of them.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="test">1. Test it</button>
+    <button type="button" data-mode="score">2. Does MRS GREN work?</button>
+    <button type="button" data-mode="rule">3. Build a better rule</button>
+    <button type="button" data-mode="debate">4. Argue it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the thing being tested. The panel beside it describes what happens in words, and every choice can be made there with a button."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How do you know that something is alive?</h2>
+            <p>It sounds easy. It isn’t! Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The pictures are not to scale: a virus is far too small to see, and a water bear is smaller than a grain of sand. Colours in the magnifier are added to help you see the parts. Each thing is tested <b>as it is now</b>, so a dry seed is tested dry. Some results could be argued either way, so an answer that is one step from ours counts as a fair call. Teacher links: <code>?mode=start|test|score|rule|debate</code>, <code>?mode=test&amp;level=1</code> to <code>5</code>, <code>?mode=test&amp;item=fire</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
