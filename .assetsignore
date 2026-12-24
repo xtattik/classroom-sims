@@ -108,3 +108,7 @@ sankey-lab/tests/
 colour-lab/tests/
 # Cell Explorer: publish only the page and its scripts
 cell-explorer/tests/
+# Mitosis Lab: publish only the page and its scripts
+mitosis-lab/tests/
+# Microscope Lab: publish only the page and its scripts
+microscope-lab/tests/

@@ -41,7 +41,8 @@
     const on = Object.keys(state).filter(k => state[k]);
     if (on.length) params.set('show', on.join(',')); else params.set('show', 'none');
     const query = params.toString().replace(/%2C/g, ',');
-    history.replaceState(null, '', location.pathname + '?' + query + location.hash);
+    // Some viewers (such as a page preview in an app) refuse address changes. Only the shareable link is lost.
+    try { history.replaceState(null, '', location.pathname + '?' + query + location.hash); } catch (e) { /* carry on */ }
   }
 
   function apply(name) {
