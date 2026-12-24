@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Explorer: plant and animal cells, organelles and a quiz</title>
+<meta name="description" content="Cell Explorer: look inside plant and animal cells, see what each part does, build a cell, solve mystery cells and beat your best quiz score. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .fact { margin: 8px 0; } .fact b { color: var(--c); }
+  .bigq { font-size: 1.12rem; font-weight: 650; line-height: 1.4; } .bigq b { color: var(--c); }
+  .score { font-size: 2.1rem; font-weight: 800; color: var(--c); margin: 4px 0; }
+  .tagx { font-size: .74rem; font-weight: 700; background: #fff1cf; color: #6b4a00; border-radius: 6px; padding: 2px 7px; }
+  .chip .n { display: inline-block; min-width: 1.5em; text-align: center; font-weight: 800; }
+  .chip.seen::after { content: "✓"; color: var(--good); font-weight: 800; }
+  table.t td.c, table.t th.c { text-align: center; }
+  .noextra [data-name="extra"] { display: none !important; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="scenes.js"></script>
+<script src="special.js"></script>
+</head>
+<body>
+<header>
+  <h1>Cell Explorer</h1>
+  <p>Look inside a cell, find out what each part does, then beat your best quiz score.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="explore">1. Explore</button>
+    <button type="button" data-mode="build">2. Build a cell</button>
+    <button type="button" data-mode="special">3. Special jobs</button>
+    <button type="button" data-mode="mystery">4. Mystery cells</button>
+    <button type="button" data-mode="quiz">5. Quiz challenge</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A picture of a cell. The panel beside it describes what is shown, and every part can also be chosen there with a button."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What is inside a cell?</h2>
+            <p>You are made of trillions of cells, and each one is busy right now. Let’s look inside.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,extra:Extra parts" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real cells are 3D, and they are packed much more tightly. The colours are added to help you tell the parts apart: most real cell parts have almost no colour, except for green chloroplasts. The four cells are not drawn to the same scale. A bacterium is about ten times shorter than an animal cell. <b>Extra parts</b> adds ribosomes, the ER, the Golgi apparatus and lysosomes. Teacher links: <code>?mode=start|explore|build|special|mystery|quiz</code>, <code>?mode=explore&amp;cell=plant</code>, <code>?mode=build&amp;cell=fungus</code>, <code>?mode=quiz&amp;level=3&amp;cells=plant,animal&amp;extra=1&amp;clock=0</code>, <code>?show=labels,extra</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
