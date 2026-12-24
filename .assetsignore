@@ -118,3 +118,5 @@ is-it-alive/tests/
 key-lab/tests/
 # Digestion Lab: publish only the page and its scripts
 digestion-lab/tests/
+# Separation Lab: publish only the page and its scripts
+separation-lab/tests/
