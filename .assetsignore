@@ -47,6 +47,8 @@ inheritance-lab/tests/
 circulation-lab/tests/
 # Breathing Lab: publish only the page and its scripts
 breathing-lab/tests/
+# Plant Transport Lab: publish only the page and its scripts
+plant-transport/tests/
 # Fair Test Lab: publish only the page and its scripts
 fair-test/tests/
 # Graphing Lab: publish only the page and its scripts
