@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant Transport Lab: xylem, phloem and how water gets up a plant</title>
+<meta name="description" content="Plant Transport Lab: follow dye and sugar through a plant, build xylem and phloem, find out what pulls water up, and work out what is wrong with sick plants. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#2f6b3c; --c-dark:#1d4a28; --c-soft:#e8f4e8; --line:#d3e2d3; --bg:#f5faf4; --muted:#55685a; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; margin: 6px 0; }
+  .log { overflow-x: auto; } .log td.ch { background: #fff1d6; font-weight: 700; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  h3.tight { margin: 10px 0 0; } h3.tight + .chips { margin: 4px 0; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Plant Transport Lab</h1>
+  <p>Follow water and sugar through a plant, and find out what xylem and phloem do.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="follow">1. Follow the dye</button>
+    <button type="button" data-mode="tubes">2. Build a tube</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="pull">4. What pulls the water?</button>
+    <button type="button" data-mode="doctor">5. Plant doctor</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A plant with see-through stem and roots, showing the tubes that carry water and sugar, with a close-up beside it. The panel next to the picture says what happens in words, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How does a plant feed its roots?</h2>
+            <p>Water is at the bottom of a plant. Food is made at the top. Look inside, and find out how each one gets to where it is needed.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real tubes are far too thin to see like this, and there are many more of them. Time is sped up, and plants differ a lot in how long they last after damage. The scores in “Build a tube”, the water used by the two stems and the bubble distances are made up to match the patterns that scientists measure. Every plant is drawn the same way here, but in bananas, grasses and palms the tubes are scattered through the stem instead of forming a ring. Activity 4 is extension for Stage 4. Teacher links: <code>?mode=start|follow|tubes|predict|pull|doctor</code>, <code>?mode=doctor&amp;case=1</code> to <code>6</code>, <code>?mode=pull&amp;light=dark&amp;wind=strong</code>, <code>?show=labels,numbers</code>. To grow whole plants, try the <a href="../plant-life/">Plant Needs Explorer</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
