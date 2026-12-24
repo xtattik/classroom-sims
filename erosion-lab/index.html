@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erosion Table: make a storm and see where the soil goes</title>
+<meta name="description" content="Erosion Table: change the slope, rain and plants on a hill of soil, run a storm, and find out what gets carried away and where it lands. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#8a4b1f; --c-dark:#643210; --c-soft:#f8ebe0; --line:#e6d8cb; --bg:#fbf7f2; --muted:#6b5a4c; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .slide { display: block; margin: 10px 0; font-weight: 650; font-size: .95rem; }
+  .slide output { float: right; font-weight: 700; color: var(--c); }
+  .slide input { display: block; width: 100%; margin: 6px 0 0; accent-color: var(--c); height: 24px; }
+  .slide .ends { display: flex; justify-content: space-between; font-weight: 400; font-size: .8rem; color: var(--muted); }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; margin: 6px 0; }
+  .log { overflow-x: auto; } .log td.ch { background: #fff1d6; font-weight: 700; }
+  .key span { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; font-size: .88rem; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Erosion Table</h1>
+  <p>Build a hill, make a storm, and find out what gets carried away and where it lands.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="table">1. Run a storm</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="river">3. Where does it drop?</button>
+    <button type="button" data-mode="protect">4. Protect the creek</button>
+    <button type="button" data-mode="real">5. Real places</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A tray of soil with a hill, a flat plain and a lake. Rain falls on the hill, and running water carries soil down towards the lake. The panel beside it says what happened in words and numbers, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What can one storm do?</h2>
+            <p>You have a hill of soil, a cloud and some plants. Find out what makes soil wash away, then work out how to stop it.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers,before:Old surface" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The hill is a tray of loose soil about a metre long, and an hour of rain takes a few seconds. Real soil is held together better than this, so a real hill usually loses far less in one storm, but the patterns are the same. How much rain runs off is matched to measurements from a real storm near Ipswich, Queensland. Costs in “Protect the creek” are made up. Teacher links: <code>?mode=start|table|predict|river|protect|real</code>, <code>?mode=table&amp;slope=20&amp;rain=60&amp;plants=50</code>, <code>?mode=protect&amp;mission=1</code> to <code>3</code>, <code>?show=labels,numbers,before</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
