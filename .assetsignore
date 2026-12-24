@@ -106,3 +106,5 @@ power-bill/tests/
 sankey-lab/tests/
 # Colour Lab: publish only the page and its scripts
 colour-lab/tests/
+# Mitosis Lab: publish only the page and its scripts
+mitosis-lab/tests/
