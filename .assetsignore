@@ -65,6 +65,8 @@ float-sink/tests/
 density-lab/tests/
 # Plate Boundary Lab: publish only the page and its scripts
 plate-lab/tests/
+# Magnets and Fields Lab: publish only the page and its scripts
+magnet-lab/tests/
 # Earthquake Lab: publish only the page and its scripts
 earthquake-lab/tests/
 # Erosion Table: publish only the page and its scripts
