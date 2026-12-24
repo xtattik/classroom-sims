@@ -49,6 +49,7 @@ circulation-lab/tests/
 breathing-lab/tests/
 # Plant Transport Lab: publish only the page and its scripts
 plant-transport/tests/
+photosynthesis-lab/tests/
 # Fair Test Lab: publish only the page and its scripts
 fair-test/tests/
 # Graphing Lab: publish only the page and its scripts

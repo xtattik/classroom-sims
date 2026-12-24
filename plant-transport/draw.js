@@ -224,5 +224,5 @@
     if (test === 'roots') { S.box(x - r, y - r, 2 * r, 2 * r, 0, '#3a281c'); const col = { fine: '#efe6cb', starved: '#8c6848', rotten: '#17100c' }[result], w = { fine: 16, starved: 7, rotten: 15 }[result]; if (result === 'rotten') S.box(x - r, y - r, 2 * r, 2 * r, 0, '#5a4a3a'); for (let i = 0; i < 5; i++) { const m = measure(quad([x, y - r], [x + (i - 2) * r * 0.15, y - r * 0.2], [x + (i - 2) * r * 0.42, y + r * 0.8], 10)); S.line(m.pts, col, w); if (result === 'fine') for (let k = 0; k < 24; k++) { const p = at(m, m.len * (0.3 + 0.7 * k / 24)); S.line([p, [p[0] + (k % 2 ? 1 : -1) * 16, p[1] + 5]], col, 1.6); } } }
     c.restore(); ringMark(x, y, r);
   }
-  root.PlantDraw = { begin, chip, para, plant, route, flow, slice, slicePoint, tubeView, pore, potometer, splitFlower, cylinders, evidence, measure, leafGeo, ringMark, clamp, ease, rnd, mix, WATER, SUGAR, X0, SOIL };
+  root.PlantDraw = { begin, leaf, fruit, chip, para, plant, route, flow, slice, slicePoint, tubeView, pore, potometer, splitFlower, cylinders, evidence, measure, leafGeo, ringMark, clamp, ease, rnd, mix, WATER, SUGAR, X0, SOIL };
 })(window);
