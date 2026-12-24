@@ -51,6 +51,8 @@ breathing-lab/tests/
 fair-test/tests/
 # Graphing Lab: publish only the page and its scripts
 graphing-lab/tests/
+# Rock Cycle Lab: publish only the page, its scripts and photos
+rock-cycle/tests/
 # Sun, Earth and Moon Lab: publish only the page and its scripts
 sun-earth-moon/tests/
 # Rates Lab model tests (not part of the site)
@@ -58,6 +60,8 @@ rates-lab/tests/
 # Float or Sink and Density Labs: publish only the pages and their scripts
 float-sink/tests/
 density-lab/tests/
+# Plate Boundary Lab: publish only the page and its scripts
+plate-lab/tests/
 # Earthquake Lab: publish only the page and its scripts
 earthquake-lab/tests/
 # Erosion Table: publish only the page and its scripts
