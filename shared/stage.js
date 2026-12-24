@@ -29,7 +29,7 @@
     function setMode(m) {
       mode = m; api.mode = m;
       document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.mode === m ? 'page' : 'false'));
-      const u = new URL(location); u.searchParams.set('mode', m); history.replaceState(null, '', u);
+      try { const u = new URL(location); u.searchParams.set('mode', m); history.replaceState(null, '', u); } catch (e) { /* some file viewers refuse address changes */ }
       render();
     }
     api.render = render;
