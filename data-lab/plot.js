@@ -73,10 +73,28 @@
       click(d) { if (d.part && d.part !== k) go(d.part); else if (cur().click) cur().click(d); },
     };
   }
+  // A graph with two axes. o: { x, y, w, h, x0, x1, xs, y0, y1, ys, xl, yl } where xs and ys are the steps between numbers. Returns [X, Y].
+  function graph(o) {
+    const X = v => o.x + (v - o.x0) / (o.x1 - o.x0) * o.w, Y = v => o.y + o.h - (v - o.y0) / (o.y1 - o.y0) * o.h, dp = s => (String(s).split('.')[1] || '').length, c = G.ctx;
+    for (let v = o.y0; v <= o.y1 + o.ys / 1e3; v += o.ys) { G.line([[o.x, Y(v)], [o.x + o.w, Y(v)]], 'rgba(127,159,181,.22)', 1); if (o.values !== false) G.text(fix(v, dp(o.ys)), o.x - 10, Y(v), 17, C.PALE, 'right', 600); }
+    if (o.xs) for (let v = o.x0; v <= o.x1 + o.xs / 1e3; v += o.xs) { G.line([[X(v), o.y + o.h], [X(v), o.y + o.h + 7]], '#7f9fb5', 2); if (o.values !== false) G.text(fix(v, dp(o.xs)), X(v), o.y + o.h + 22, 17, C.PALE); }
+    G.line([[o.x, o.y], [o.x, o.y + o.h], [o.x + o.w, o.y + o.h]], '#7f9fb5', 2);
+    if (o.xl) G.text(o.xl, o.x + o.w / 2, o.y + o.h + 50, 18, C.PALE);
+    if (o.yl) { c.save(); c.translate(o.x - (o.gap || 66), o.y + o.h / 2); c.rotate(-Math.PI / 2); G.text(o.yl, 0, 0, 18, C.PALE); c.restore(); }
+    return [X, Y];
+  }
+  // Tidy numbers for one axis: { lo, hi, step }.
+  function ticks(values, n, zero) { const lo = zero ? 0 : Math.min(...values), hi = Math.max(...values), raw = (hi - lo) / (n || 6), e = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * e).find(k => k >= raw), s = M.round(step, 6); return { lo: M.round(Math.floor(lo / s) * s, 6), hi: M.round(Math.ceil(hi / s) * s, 6), step: s }; }
+  const band = (x0, x1, y0, y1, c) => { G.ctx.fillStyle = c; G.ctx.fillRect(x0, y0, x1 - x0, y1 - y0); };
+  // An error bar on a graph, from y0 to y1.
+  const whisker = (x, y0, y1, c, w) => { G.line([[x, y0], [x, y1]], c, 4); [y0, y1].forEach(y => G.line([[x - (w || 16), y], [x + (w || 16), y]], c, 4)); };
+  // A number box for a step-by-step task, marked right to the last decimal place shown.
+  const fld = (id, label, answer, dp, unit, tol) => ({ id, label, answer, tol: tol || 0.5 * 10 ** -dp, unit, show: M.round(answer, dp).toFixed(dp) });
+  const sheet = f => `<code>${f}</code>`;
   // An everyday comparison for a hard idea.
   const like = t => `<div class="like"><b>Think of it like this.</b> ${t}</div>`;
   const style = document.createElement('style');
   style.textContent = '.like { background: #fff8e1; border-left: 4px solid #e0a800; border-radius: 8px; padding: 9px 12px; margin: 10px 0; font-size: .93rem; line-height: 1.45; } @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 10px; } } .partbar { border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-top: 0; } .partbar .chip { font-size: .84rem; padding: 5px 9px; }';
   document.head.appendChild(style);
-  root.Plot = { C, ease, fix, axis, scale, stack, dots, pill, pin, bracket, balance, notebook, hist, wrap, parts, like };
+  root.Plot = { C, ease, fix, axis, scale, stack, dots, pill, pin, bracket, balance, notebook, hist, wrap, parts, like, graph, ticks, band, whisker, fld, sheet };
 })(window);

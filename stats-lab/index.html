@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statistics Lab: standard deviation, error and significance</title>
-<meta name="description" content="Statistics Lab (extension): standard deviation, measurement uncertainty, standard error, error bars and p-values, explained simply with walkthroughs and practice. For keen Year 9 to 12 science students.">
+<meta name="description" content="Statistics Lab (extension): standard deviation, measurement uncertainty, standard error, error bars, p-values, t-tests, correlation and chi-squared, explained simply with walkthroughs and practice. For keen Year 9 to 12 science students.">
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
 :root { --c:#5a3e9b; --c-dark:#412b75; --c-soft:#eee9f8; --line:#dcd5ea; --bg:#f7f5fb; }
 .ext { display: inline-block; background: #ffd166; color: #33240a; border-radius: 999px; padding: 3px 12px; font-size: .82rem; font-weight: 700; margin-left: 10px; vertical-align: middle; }
+.kit { align-self: center; font-weight: 700; padding: 0 6px 0 2px; }
+.newrow { flex-basis: 100%; height: 0; }
 </style>
 <script src="../shared/layers.js"></script>
 <script src="../shared/stage.js"></script>
@@ -29,6 +31,12 @@
     <button type="button" data-mode="se">3. Standard error</button>
     <button type="button" data-mode="luck">4. Could it be luck?</button>
     <button type="button" data-mode="full">5. Full analysis</button>
+    <span class="newrow"></span><span class="kit">Toolkit:</span>
+    <button type="button" data-mode="bars">Error bars</button>
+    <button type="button" data-mode="ttest">t-test</button>
+    <button type="button" data-mode="corr">Correlation</button>
+    <button type="button" data-mode="chi">Chi-squared</button>
+    <button type="button" data-mode="which">Which test?</button>
   </nav>
 </header>
 <main>
@@ -41,6 +49,7 @@
             <h2>How sure can you be?</h2>
             <p>This lab is <b>extension work</b>. You don’t need it for Year 9 or 10. It is here for curious students, senior depth studies and Science Extension.</p>
             <p>Do the <a href="../data-lab/">Data Lab</a> first if you aren’t sure about means, ranges and outliers.</p>
+            <p>Activities 1 to 5 build up the ideas. The <b>Toolkit</b> has tools for your own project: go straight to the one you need.</p>
             <button class="btn" id="startBtn" type="button">Start</button>
           </div>
         </div>
@@ -51,8 +60,10 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">The studies here are made up, but the statistics are real. Results use random numbers, so yours will be different from other students’ results. “Mean ± 2 × SE” is a rule of thumb for a 95% range, and it is a little too narrow for small samples. The p-values come from shuffling (a permutation test), except in “Turn the knobs”, which uses a t-test. Teacher links: <code>?mode=start|sd|error|se|luck|full</code>, with <code>&amp;part=</code>: sd <code>build|read|own</code>, error <code>types|plus|fix</code>, se <code>means|bars|calc|pack</code>, luck <code>cola|shuffle|knobs|myths</code>, full <code>guided|own</code>.</p>
+  <p class="simple">The studies here are made up, but the statistics are real. Results use random numbers, so yours will be different from other students’ results. “Mean ± 2 × SE” is a rule of thumb for a 95% range, and it is a little too narrow for small samples. The p-values come from shuffling (a permutation test), except in “Turn the knobs” and the Toolkit, which use t-tests, r and chi-squared. The t-test for separate groups is Welch’s. Teacher links: <code>?mode=start|sd|error|se|luck|full</code>, with <code>&amp;part=</code>: sd <code>build|read|own</code>, error <code>types|plus|fix</code>, se <code>means|bars|calc|pack</code>, luck <code>cola|shuffle|knobs|myths</code>, full <code>guided|own</code>. Toolkit: <code>?mode=bars|ttest|corr|chi|which</code>, with <code>&amp;part=</code>: bars <code>idea|explore|read|guided|own</code>, ttest and chi <code>idea|explore|guided|own</code>, corr <code>idea|explore|guess|cause|guided|own</code>, which <code>map|practice</code>.</p>
 </main>
+<script src="compare.js"></script>
+<script src="patterns.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
