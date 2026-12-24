@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Cycle Lab: take a rock on a journey</title>
+<meta name="description" content="Rock Cycle Lab: weather, bury, squeeze, melt and lift a rock, see what it turns into, and build your own map of the rock cycle. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#8a4520; --c-dark:#653013; --c-soft:#f8ebe1; --line:#e6d6ca; --bg:#fbf6f2; --muted:#6d5b50; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+  .tool { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px; min-height: 52px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; color: var(--ink); line-height: 1.2; }
+  .tool:hover:not(:disabled) { border-color: var(--c); background: var(--c-soft); } .tool:disabled { opacity: .5; cursor: default; }
+  .now { background: var(--c-soft); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: .8rem; font-weight: 700; color: #16202a; background: #d5dde4; }
+  .tag.ig { background: #f3a798; } .tag.sed { background: #eccb84; } .tag.met { background: #cdbcf7; } .tag.loose { background: #a5d6ea; } .tag.mag { background: #ffb27f; }
+  .meter { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 12px; } .meter span { display: block; height: 100%; background: var(--c); }
+  .pickm { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 10px; }
+  .pickm button { border: 2px solid var(--line); background: #fff; border-radius: 8px; font: inherit; font-weight: 700; padding: 4px 0; min-height: 44px; cursor: pointer; color: var(--ink); line-height: 1.1; }
+  .pickm button[aria-pressed="true"] { border-color: var(--c); background: var(--c-soft); } .pickm small { display: block; color: #a86a00; font-size: .72rem; }
+  .goal { border-left: 4px solid var(--c); padding-left: 10px; }
+  .flow { font-size: .9rem; margin: 4px 0; } .flow span { color: var(--muted); } .flow span::after { content: ' →'; }
+  .bigstars { font-size: 2rem; line-height: 1; margin: 6px 0; color: #c98200; letter-spacing: 3px; }
+  .photo { margin: 10px 0; } .photo img { display: block; max-width: 100%; max-height: 230px; border-radius: 10px; } .photo figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Rock Cycle Lab</h1>
+  <p>Break, bury, squeeze and melt a rock. See what it turns into, and find out where it can go next.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="explore">1. Change a rock</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="read">3. Rock detective</button>
+    <button type="button" data-mode="missions">4. Journeys</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A slice through the land, with a mountain, a volcano, the sea and magma deep below. Beside it is a close-up of your rock, and a map of the rock cycle. The panel beside the picture describes the rock and what happened to it, and has a button for every choice."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where will your rock end up?</h2>
+            <p>A mountain can become a beach, and a beach can become a mountain. Take a rock on a journey of millions of years.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Depth and time" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The land isn’t drawn to scale, and the depths, temperatures and times are rough guides. Real changes can be much faster or slower. Real rocks are more varied: there are many kinds of sediment and magma, and rocks often melt only partly. The close-ups are drawings, and their colours can vary in real rocks. Teacher links: <code>?mode=start|explore|predict|read|missions</code>, <code>?mode=explore&amp;rock=basalt</code>, <code>?mode=missions&amp;mission=1</code> to <code>12</code>, <code>?show=labels,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

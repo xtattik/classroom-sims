@@ -51,6 +51,8 @@ breathing-lab/tests/
 fair-test/tests/
 # Graphing Lab: publish only the page and its scripts
 graphing-lab/tests/
+# Rock Cycle Lab: publish only the page, its scripts and photos
+rock-cycle/tests/
 # Sun, Earth and Moon Lab: publish only the page and its scripts
 sun-earth-moon/tests/
 # Rates Lab model tests (not part of the site)
