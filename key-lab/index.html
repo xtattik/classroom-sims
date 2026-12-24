@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dichotomous Key Lab: use, compare and build keys</title>
+<meta name="description" content="Dichotomous Key Lab: see one key in seven layouts, use a key to identify mystery critters, spot copying mistakes, choose good questions and build your own key. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .mini { display: flex; gap: 12px; align-items: center; margin: 6px 0; } .mini p { margin: 4px 0; } .mini img, .spec img, .strip img { background: #eef5f6; border: 1px solid var(--line); border-radius: 12px; flex: none; }
+  .specs { display: flex; gap: 10px; } .spec { margin: 6px 0; flex: 1; text-align: center; font-size: .88rem; font-weight: 650; } .spec img { max-width: 100%; height: auto; }
+  .strip { display: flex; flex-wrap: wrap; gap: 6px; } .tight { gap: 5px; } .tight .chip { padding: 5px 10px; }
+  .think input { display: block; width: 100%; font: inherit; font-weight: 400; margin-top: 4px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 650; color: var(--c); }
+  .nopics [data-name="pics"] { display: none !important; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="pics.js"></script>
+<script src="view.js"></script>
+</head>
+<body>
+<header>
+  <h1>Dichotomous Key Lab</h1>
+  <p>Use one key in seven different layouts, then choose a layout and build a key of your own.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="same">1. Same key, seven ways</button>
+    <button type="button" data-mode="use">2. Use a key</button>
+    <button type="button" data-mode="mistake">3. Spot the mistake</button>
+    <button type="button" data-mode="ask">4. Good questions</button>
+    <button type="button" data-mode="build">5. Build your own</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A picture of the key, or of the things to sort. Every choice can also be made with a button in the panel beside it."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What is that bug?</h2>
+            <p>A few quick questions can tell you the name of almost anything. Let’s see how.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="pics:Pictures,nums:Step numbers" data-on="pics"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">The bugs, leaves and equipment are simplified drawings, and they are not to scale. The space critters are made up. Real keys use careful descriptions and often have hundreds of steps. Teacher links: <code>?mode=start|same|use|mistake|ask|build</code>, <code>?mode=same&amp;view=tree|side|nested|table|boxes|circle|one</code>, <code>?mode=build&amp;set=bugs|critters|leaves|gear&amp;n=4|6|8&amp;view=table</code>, <code>?show=pics,nums</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

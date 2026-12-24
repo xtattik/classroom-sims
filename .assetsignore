@@ -112,3 +112,5 @@ cell-explorer/tests/
 mitosis-lab/tests/
 # Microscope Lab: publish only the page and its scripts
 microscope-lab/tests/
+# Dichotomous Key Lab: publish only the page and its scripts
+key-lab/tests/
