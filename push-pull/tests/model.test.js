@@ -31,4 +31,14 @@ test('missions can be done', () => {
   r = go('carpet', [[1, 300], [5, 200], [5, 0]]); assert(r.top < 2 && M.parked(M.MISSIONS[2], r.s, 0), `${r.s.x} ${r.top}`);
 });
 test('each real problem has one right answer, and it moves friction the right way', () => M.REAL.forEach(q => { const ok = q.options.filter(o => o[2]); assert.strictEqual(ok.length, 1); assert(q.need === 'less' ? ok[0][3] < q.now : ok[0][3] > q.now); }));
+test('crates in a row: shares, pushes and net forces fit together', () => [[[1, 1, 1], 300, 0], [[1, 2], 300, 0], [[2, 1], 300, 0], [[1, 2, 1], 240, 0], [[1, 1, 1, 1], 200, 0], [[1, 1, 1], 300, 100], [[1, 1, 1], 390, 100]].forEach(([l, p, f]) => {
+  const r = M.line(l, p, f); near(r.hit[0], p, 1e-9); l.forEach((_, i) => near(r.hit[i] - (r.hit[i + 1] || 0) - r.friction[i], r.each[i], 1e-9)); near(r.each.reduce((a, b) => a + b, 0), r.net, 1e-9);
+}));
+test('what the page says about rows is true', () => { assert.deepStrictEqual(M.line([1, 1, 1], 300).hit, [300, 200, 100]); assert.strictEqual(M.line([1, 2], 300).hit[1], 200); assert.strictEqual(M.line([2, 1], 300).hit[1], 100); const s = M.line([1, 1, 1], 300, 100); assert.deepStrictEqual(s.hit, [300, 200, 100]); assert.deepStrictEqual(s.each, [0, 0, 0]); });
+test('skydiver: levels off, never goes up, lands gently', () => {
+  const d = M.skyRun({}, [], 22); near(d.at(15).v, 55, 2); near(d.at(22).air, 800, 12); d.list.slice(1).forEach((q, i) => assert(q.v >= d.list[i].v - 1e-9));
+  const o = M.skyRun({ v: 55, h: 1500 }, [[1, q => { q.open = q.t; }]], 9); assert(o.list.every(q => q.v > 0)); assert(Math.max(...o.list.map(q => q.air)) > 1600); near(o.at(9).v, 6, 0.3);
+  const h = M.skyRun({ v: 55, h: 1500, weight: 1200 }, [[0.5, q => { q.open = q.t; }]], 12); near(h.at(12).v, 7.35, 0.2); near(h.at(12).air, 1200, 15);
+  const a = M.diver({}); while (!a.landed) M.fall(a, 0.5); assert(a.auto && a.last < 7);
+});
 console.log(`${n} tests passed`);

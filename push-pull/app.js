@@ -207,9 +207,9 @@
       S.box(590, 320, 340, 150, 14, '#1a2f43'); S.text(o ? 'With this fix' : 'Right now', 760, 350, 19, NET, 'center', 800); S.text(level > 0.6 ? 'lots of friction' : level > 0.3 ? 'some friction' : 'very little friction', 760, 392, 25, '#fff', 'center', 800);
       const good = q.need === 'less' ? level < 0.3 : level > 0.6; S.text(!o ? '' : good ? '✓ That is what we want' : 'Not what we want', 760, 436, 20, good ? GREEN : '#ff9d8a', 'center', 700);
     } }));
-  const real = window.Poe.cases({ title: 'Fix the friction', word: 'Problem', list: realCases, next: null, done: ['you fixed five friction problems', 'Friction isn’t good or bad. We want less of it when things should slide, and more of it when we need grip. Look around today and find one of each.'] });
+  const real = window.Poe.cases({ title: 'Fix the friction', word: 'Problem', list: realCases, next: ['Go further: crates in a row', 'crates'], done: ['you fixed five friction problems', 'Friction isn’t good or bad. We want less of it when things should slide, and more of it when we need grip. Look around today and find one of each.'] });
 
   // Arrow keys: one more push that way, or one fewer the other way.
   document.addEventListener('keydown', e => { if (!S.started || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target.matches('input, textarea')) return; const r = S.mode === 'push' ? P : S.mode === 'park' && K.state === 'play' ? K : null; if (!r) return; e.preventDefault(); if (e.repeat) return; const [a, b] = e.key === 'ArrowRight' ? ['R', 'L'] : ['L', 'R']; if (r[b]) change(r, b, -1); else change(r, a, 1); });
-  S.start({ modes: { start: window.Lesson.tab(intro, ['Start activity 1', 'data-mode="push"']), push, friction, predict, net: netMode, park, real } });
+  S.start({ modes: { start: window.Lesson.tab(intro, ['Start activity 1', 'data-mode="push"']), push, friction, predict, net: netMode, park, real, crates: window.PushFurther.crates, skydiver: window.PushFurther.skydiver } });
 })();

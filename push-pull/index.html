@@ -42,6 +42,8 @@
     <button type="button" data-mode="net">4. Add up the forces</button>
     <button type="button" data-mode="park">5. Park the crate</button>
     <button type="button" data-mode="real">6. Fix the friction</button>
+    <button type="button" data-mode="crates">★ Crates in a row</button>
+    <button type="button" data-mode="skydiver">★ Skydiver</button>
   </nav>
 </header>
 <main>
@@ -65,8 +67,9 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. A crate is 80 kg and every person pushes with exactly 100 N. Real friction varies a bit from pull to pull. Air resistance is left out, and so are the up and down forces (gravity and the push of the floor), which balance each other on a flat floor. Nobody can push faster than 6 m/s, so they let go. Teacher links: <code>?mode=start|push|friction|predict|net|park|real</code>, <code>?mode=push&amp;floor=air|ice|tiles|carpet|rubber</code>, <code>?mode=park&amp;mission=1</code> to <code>3</code>, <code>?show=labels,arrows,numbers,net,speed</code>.</p>
+  <p class="simple">A simplified model. A crate is 80 kg and every person pushes with exactly 100 N. Real friction varies a bit from pull to pull. On the crates, air resistance is left out, and so are the up and down forces (gravity and the push of the floor), which balance each other on a flat floor. Nobody can push faster than 6 m/s, so they let go. The skydiver’s speeds are typical real ones: about 55 m/s spread out, 80 m/s head first and 6 m/s under a parachute. Teacher links: <code>?mode=start|push|friction|predict|net|park|real|crates|skydiver</code>, <code>?mode=push&amp;floor=air|ice|tiles|carpet|rubber</code>, <code>?mode=park&amp;mission=1</code> to <code>3</code>, <code>?mode=crates&amp;part=explore|predict|challenge</code>, <code>?mode=skydiver&amp;part=predict|challenge</code>, <code>?show=labels,arrows,numbers,net,speed</code>.</p>
 </main>
+<script src="further.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -90,6 +90,32 @@
     { title: 'Sweaty hands', need: 'more', story: 'A rock climber’s hands are sweaty, and they keep slipping off the rock.', ask: 'What should they use?', now: 0.2, wet: true,
       options: [['Chalk powder', 'Chalk soaks up the sweat. With no water between skin and rock, there is much more grip.', true, 0.8, 'rough'], ['Hand cream', 'Cream is a lubricant. It would make their hands even more slippery.', false, 0.08, 'oil'], ['Cold water', 'Water between the surfaces is the problem in the first place.', false, 0.12, 'wet']] },
   ];
-  const api = { MASS, PERSON, G, TOP, SURF, friction, net, step, advance, motion, run, measure, pull, QUESTIONS, solve, MISSIONS, parked, REAL };
+  // ---- Go further 1: crates in a row, pushed from the left. loads = crates in each stack; fric = sliding friction on one crate (N).
+  // Everything moves together, so each stack needs a share of the net force that matches its mass.
+  // hit[i] is the force pushing stack i from behind: enough to beat friction on, and speed up, stack i and everything in front of it.
+  function line(loads, push, fric) {
+    const f = fric || 0, total = loads.reduce((a, b) => a + b, 0), net = push - f * total, each = loads.map(n => net * n / total);
+    const hit = loads.map((_, i) => loads.slice(i).reduce((s, n, k) => s + each[i + k] + f * n, 0)); return { total, net, each, hit, friction: loads.map(n => f * n), a: net / (total * MASS) };
+  }
+  // ---- Go further 2: a skydiver. Air resistance grows with the square of the speed: air = weight x (v / vt)^2, where vt is the steady
+  // falling speed. Typical values: about 55 m/s (200 km/h) spread out, about 80 m/s head first, about 6 m/s under a parachute.
+  // The canopy takes about 5 s to fill, as real ones do, so the jolt stays survivable. An automatic opener fires at 700 m.
+  const SKY = { top: 3000, weight: 800, auto: 700, fill: 5, vt: { spread: 55, dive: 80, chute: 6 } };
+  const diver = o => Object.assign({ t: 0, h: SKY.top, v: 0, weight: SKY.weight, pose: 'spread', open: null, air: 0, landed: false }, o);
+  function airOn(d) {
+    const vf = d.vf || SKY.vt[d.pose]; let vt = vf; if (d.open !== null) { const u = Math.min(1, (d.t - d.open) / SKY.fill); vt = Math.exp(Math.log(vf) * (1 - u) + Math.log(SKY.vt.chute) * u); }
+    return SKY.weight * (d.v / vt) ** 2;
+  }
+  function fall(d, dt) {
+    let left = dt; while (left > 1e-9 && !d.landed) {
+      const s = Math.min(0.01, left); left -= s; const target = SKY.vt[d.pose]; d.vf = d.vf ? d.vf + (target - d.vf) * Math.min(1, s * 1.2) : target;
+      if (d.open === null && d.h <= SKY.auto && !d.noChute) { d.open = d.t; d.auto = true; }
+      d.v += (d.weight - airOn(d)) / (d.weight / G) * s; d.h -= d.v * s; d.t += s; if (d.h <= 0) { d.h = 0; d.landed = true; d.last = d.v; }
+    } d.air = airOn(d); return d;
+  }
+  // Script: [[time, change], ...]. Returns at(t).
+  function skyRun(o, script, time) { const d = diver(o), out = []; for (let i = 0; i <= time * 20; i++) { script.forEach(s => { if (Math.abs(s[0] - i / 20) < 1e-6) s[1](d); }); d.air = airOn(d); out.push(Object.assign({}, d)); fall(d, 0.05); } return { time, list: out, at: t => out[Math.max(0, Math.min(out.length - 1, Math.round(t * 20)))] }; }
+
+  const api = { MASS, PERSON, G, TOP, SURF, friction, net, step, advance, motion, run, measure, pull, QUESTIONS, solve, MISSIONS, parked, REAL, line, SKY, diver, airOn, fall, skyRun };
   if (typeof module !== 'undefined') module.exports = api; else root.PushModel = api;
 })(this);
