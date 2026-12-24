@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics Lab: standard deviation, error and significance</title>
+<meta name="description" content="Statistics Lab (extension): standard deviation, measurement uncertainty, standard error, error bars and p-values, explained simply with walkthroughs and practice. For keen Year 9 to 12 science students.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+:root { --c:#5a3e9b; --c-dark:#412b75; --c-soft:#eee9f8; --line:#dcd5ea; --bg:#f7f5fb; }
+.ext { display: inline-block; background: #ffd166; color: #33240a; border-radius: 999px; padding: 3px 12px; font-size: .82rem; font-weight: 700; margin-left: 10px; vertical-align: middle; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../data-lab/model.js"></script>
+<script src="../data-lab/plot.js"></script>
+<script src="../data-lab/flow.js"></script>
+</head>
+<body>
+<header>
+  <h1>Statistics Lab <span class="ext">Extension</span></h1>
+  <p>How sure can you be? The tools scientists use, one small step at a time. Beyond the NSW Stage 5 syllabus, and optional.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="sd">1. Standard deviation</button>
+    <button type="button" data-mode="error">2. Measurement error</button>
+    <button type="button" data-mode="se">3. Standard error</button>
+    <button type="button" data-mode="luck">4. Could it be luck?</button>
+    <button type="button" data-mode="full">5. Full analysis</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Pictures of the data: dots on number lines, piles of results and error bars. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How sure can you be?</h2>
+            <p>This lab is <b>extension work</b>. You don’t need it for Year 9 or 10. It is here for curious students, senior depth studies and Science Extension.</p>
+            <p>Do the <a href="../data-lab/">Data Lab</a> first if you aren’t sure about means, ranges and outliers.</p>
+            <button class="btn" id="startBtn" type="button">Start</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="numbers:Numbers,maths:Formulas" data-on="numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">The studies here are made up, but the statistics are real. Results use random numbers, so yours will be different from other students’ results. “Mean ± 2 × SE” is a rule of thumb for a 95% range, and it is a little too narrow for small samples. The p-values come from shuffling (a permutation test), except in “Turn the knobs”, which uses a t-test. Teacher links: <code>?mode=start|sd|error|se|luck|full</code>, with <code>&amp;part=</code>: sd <code>build|read|own</code>, error <code>types|plus|fix</code>, se <code>means|bars|calc|pack</code>, luck <code>cola|shuffle|knobs|myths</code>, full <code>guided|own</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
