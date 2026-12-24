@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Bill Lab: what makes the bill so big?</title>
+<meta name="description" content="Power Bill Lab: power, time and energy in a home. Run a day, find what costs the most, read energy rating labels and work out running costs in kilowatt-hours. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="scene.js"></script>
+</head>
+<body>
+<header>
+  <h1>Power Bill Lab</h1>
+  <p>Some appliances cost a cent a day and some cost dollars. What makes the difference?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="home">1. A day at home</button>
+    <button type="button" data-mode="shop">2. Read the label</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="numbers">4. Work it out</button>
+    <button type="button" data-mode="fix">5. Cut the bill</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A house with its appliances and an electricity meter, or two appliances side by side. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What makes a power bill big?</h2>
+            <p>Run a day in a family home and watch the meter. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,graph:Power graph" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Electricity costs 33 cents per kWh here, close to the 2026–27 <a href="https://www.aer.gov.au/industry/retail/default-market-offer" target="_blank" rel="noopener">Default Market Offer</a> for Sydney (33.1c) and western Sydney (33.7c). Your home’s price may be different. Bills also have a fixed daily charge of about $1.66, which is left out of the day at home. Appliance powers are typical values, and real appliances vary a lot. Many switch on and off by themselves, so the fridge uses its average power. The labels are simplified drawings based on models described at <a href="https://www.energyrating.gov.au/label" target="_blank" rel="noopener">energyrating.gov.au</a> and on sale in 2026, and shop prices are examples. Teacher links: <code>?mode=start|home|shop|predict|numbers|fix</code>, <code>?mode=home&amp;free=1</code>, <code>?mode=shop&amp;free=1</code>, <code>?show=labels,numbers,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
