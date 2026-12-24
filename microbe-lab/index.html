@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microbe Lab: grow microbes and stop an outbreak</title>
+<meta name="description" content="Microbe Lab: grow bacteria, mould and yeast, find out why viruses are different, follow germs around a school, choose the right protection and track down the source of an outbreak. Stage 4 science extension.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#5b3d91; --c-dark:#40296b; --c-soft:#efe9f9; --line:#ddd5ea; --bg:#f7f5fb; --muted:#5f586d; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  table.t td.yes { background: var(--good-soft); font-weight: 700; }
+  .set { display: grid; grid-template-columns: 5.2em 1fr; gap: 2px 8px; align-items: center; } .set b { font-size: .9rem; } .set .chips { margin: 3px 0; }
+  .extn { display: inline-block; background: rgba(255,255,255,.18); border-radius: 999px; padding: 2px 10px; font-size: .85rem; font-weight: 650; margin-left: 8px; vertical-align: middle; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Microbe Lab <span class="extn">Stage 4 extension</span></h1>
+  <p>Grow microbes, follow germs around a school, and find out where an outbreak began.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="grow">1. Grow them</button>
+    <button type="button" data-mode="spread">2. Follow the germs</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="detective">4. Outbreak detective</button>
+    <button type="button" data-mode="medicine">5. What will help?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the activity: microbes in a round close-up, a school seen from above, or groups of sick and well people. The panel beside it describes what happens in words, and every choice can be made there with a button."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>They are on you right now</h2>
+            <p>Trillions of microbes live on your skin and inside you. Most are harmless. Let’s meet them, and catch the few that cause trouble.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,germs:Glowing germs,graph:Graph" data-on="labels,germs"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Colours are added, and microbes are drawn much too big. The school, the people and the camp stories are made up, and so are the chances of catching each disease: only the way that each one travels is real. Bacteria here start growing straight away; real ones often take an hour or two to get going. The hand washing numbers and the 1854 cholera numbers are real. This page can’t tell you what is wrong with a real person: if you feel sick, talk to an adult you trust or a doctor. Teacher links: <code>?mode=start|grow|spread|predict|detective|medicine</code>, <code>?mode=spread&amp;disease=flu|gastro|tinea|ross</code>, <code>?mode=detective&amp;case=1</code> to <code>5</code>, <code>?show=labels,germs,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

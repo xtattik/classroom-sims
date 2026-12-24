@@ -93,6 +93,8 @@ natural-selection/tests/
 gene-lab/tests/
 # Immune Response Lab: publish only the page and its scripts
 immune-lab/tests/
+# Microbe Lab: publish only the page and its scripts
+microbe-lab/tests/
 # Conservation of Mass Lab: publish only the page and its scripts
 conservation-lab/tests/
 # Stage 5 chemistry labs: publish only the pages and their scripts
