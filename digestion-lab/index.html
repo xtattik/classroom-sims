@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digestion Lab: follow a meal through the digestive system</title>
+<meta name="description" content="Digestion Lab: find the organs, follow a sandwich from mouth to toilet, track starch, protein and fat into the blood, test villi, solve mystery patients and design a classroom model. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#9a3f24; --c-dark:#6f2a15; --c-soft:#fbeae3; --line:#e6d6ce; --bg:#fbf5f1; --muted:#6b5a52; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .pick button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+  .pick button:hover { border-color: var(--c); }
+  .pick button.ok { background: var(--good); border-color: var(--good); color: #fff; }
+  .bigq { font-size: 1.12rem; font-weight: 650; line-height: 1.4; } .bigq b { color: var(--c); }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Digestion Lab</h1>
+  <p>Follow a sandwich from your mouth to the toilet, and find out how it becomes part of you.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="parts">1. Find the parts</button>
+    <button type="button" data-mode="meal">2. Follow a meal</button>
+    <button type="button" data-mode="track">3. Where does it go?</button>
+    <button type="button" data-mode="villi">4. Why so bumpy?</button>
+    <button type="button" data-mode="patients">5. Mystery patients</button>
+    <button type="button" data-mode="model">6. Build a model</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A person with the digestive system showing, and a round close-up of one part. The panel beside it describes what happens in words, and every choice can be made there with a button."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What happens to your lunch?</h2>
+            <p>You swallow it, and then your body does the rest. Let’s go inside and see how.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,enzymes:Enzyme names (extension)" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Organs are moved apart a little so that you can see them all, and molecules are drawn millions of times too big. The colours are added. The graphs use sensible rounded values, not measurements from one person. In real life, a little fat is cut up in the stomach, and bacteria use some of the fibre. The patients are made up. This page can’t tell you what is wrong with a real person: if you are worried about your health, talk to an adult you trust or a doctor. Teacher links: <code>?mode=start|parts|meal|track|villi|patients|model</code>, <code>?mode=parts&amp;level=1</code> to <code>3</code>, <code>?mode=track&amp;food=starch|protein|fat|fibre|water|glucose</code>, <code>?show=labels,enzymes</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
