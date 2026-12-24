@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate Boundary Lab: what happens where plates meet</title>
+<meta name="description" content="Plate Boundary Lab: use 50 years of real earthquakes to find the edges of the Earth's plates, pull plates apart, push them together and slide them past each other, then solve mystery places. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#a3421c; --c-dark:#7a2f12; --c-soft:#fbeae2; --line:#ead8cf; --bg:#fcf7f4; --muted:#6d5a52; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .board { width: 100%; border-collapse: collapse; font-size: .82rem; margin: 6px 0; } .board th, .board td { border: 1px solid var(--line); padding: 5px; text-align: center; } .board th { background: var(--c-soft); }
+  .board button { width: 100%; border: 0; background: none; font: inherit; cursor: pointer; color: inherit; padding: 4px 0; line-height: 1.25; border-radius: 6px; } .board button:hover { background: var(--c-soft); } .board .here { outline: 3px solid var(--c); outline-offset: -3px; }
+  .board .got { background: #e6f4ea; font-weight: 650; }
+  .bigstars { font-size: 2rem; line-height: 1; margin: 6px 0; color: #c98200; letter-spacing: 3px; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .slide { display: block; font-size: .9rem; font-weight: 650; margin: 10px 0; } .slide input { display: block; width: 100%; margin-top: 4px; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Plate Boundary Lab</h1>
+  <p>Find the edges of the Earth’s plates. Then move them, and see what they build and break.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="edges">1. Find the edges</button>
+    <button type="button" data-mode="move">2. Move the plates</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="mystery">4. Mystery places</button>
+    <button type="button" data-mode="numbers">5. How far, how long?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the Earth's plates: a world map, a block of the Earth cut open, or evidence from one place. The panel beside it describes what happens, and every choice can be made there with a button."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What happens where plates meet?</h2>
+            <p>The ground under your feet is moving right now. Speed up time by millions of years, and see what it does.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,quakes:Earthquakes,numbers:Time and distance,flow:Moving mantle" data-on="labels,quakes"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Heights, plates and volcanoes are not to scale, and millions of years pass in seconds. Real plate edges are often a mixture: for example, New Zealand’s plates slide past each other and push together at the same time. The maps use real data: earthquakes of magnitude 6.5 or more from 1965 to 2016 (US Geological Survey), volcanoes (Smithsonian Global Volcanism Program) and plate edges (Peter Bird, 2003; Hugo Ahlenius, Nordpil, <a href="http://opendatacommons.org/licenses/by/1.0/" target="_blank" rel="noopener">ODC-BY</a>). Short sliding steps inside an ocean ridge are drawn as part of the ridge. The mystery places show the usual pattern of earthquakes for that kind of place, not a list of real ones. Teacher links: <code>?mode=start|edges|move|predict|mystery|numbers</code>, <code>?mode=move&amp;move=together&amp;plates=oc</code>, <code>?mode=mystery&amp;place=1</code> to <code>7</code>, <code>?show=labels,quakes,numbers,flow</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

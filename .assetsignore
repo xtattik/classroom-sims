@@ -120,3 +120,5 @@ key-lab/tests/
 digestion-lab/tests/
 # Separation Lab: publish only the page and its scripts
 separation-lab/tests/
+# Plate Boundary Lab: publish only the page and its scripts
+plate-lab/tests/
