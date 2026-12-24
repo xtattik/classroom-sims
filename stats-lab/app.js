@@ -3,10 +3,8 @@
 (function () {
   'use strict';
   const M = window.DataModel, G = window.Stage, P = window.Poe, L = window.Plot, Flow = window.Flow, { chips, fb, btn, row } = P, { tab, withHelp } = window.Lesson, { text, line, box, dot } = G;
-  const { GOLD, BLUE, RED, GREEN, PALE, CARD, WHITE, VIOLET } = L.C, fix = L.fix, like = L.like, rnd = Math.random, r1 = v => fix(v, 1);
-  const sheet = f => `<code>${f}</code>`, maths = h => (G.on('maths') ? `<div class="fb info"><b>In symbols:</b> ${h}</div>` : '');
-  const fld = (id, label, answer, dp, unit, tol) => ({ id, label, answer, tol: tol || 0.5 * 10 ** -dp, unit, show: M.round(answer, dp).toFixed(dp) });
-  const band = (x0, x1, y0, y1, c) => { G.ctx.fillStyle = c; G.ctx.fillRect(x0, y0, x1 - x0, y1 - y0); };
+  const { GOLD, BLUE, RED, GREEN, PALE, CARD, WHITE, VIOLET } = L.C, { fix, like, fld, sheet, band } = L, rnd = Math.random, r1 = v => fix(v, 1);
+  const maths = h => (G.on('maths') ? `<div class="fb info"><b>In symbols:</b> ${h}</div>` : '');
   const pText = (k, n) => (k ? fix(k / n, 3) : `less than ${1 / n}`);
 
   // ---- Start here --------------------------------------------------------------------------
@@ -310,6 +308,7 @@
     se: L.parts('se', [['means', 'Wobbling means', means], ['bars', 'Error bars', hoop], ['calc', 'Calculate', seNum], ['pack', 'Win the pack', packFlow]]),
     luck: L.parts('luck', [['cola', 'Cola test', cola], ['shuffle', 'Shuffle test', deck], ['knobs', 'Turn the knobs', knobs], ['myths', 'Famous mistakes', myths]]),
     full: L.parts('full', [['guided', 'With help', full], ['own', 'On your own', own]]),
+    ...window.StatTools,
   };
   const style = document.createElement('style');
   style.textContent = '.slide { display: block; margin: 12px 0 6px; font-size: .95rem; } .slide input { display: block; width: 100%; margin-top: 6px; accent-color: var(--c); } .goals { list-style: none; padding: 0 !important; } .goals li { margin: 4px 0; } #side code { background: var(--c-soft); padding: 1px 5px; border-radius: 5px; }';

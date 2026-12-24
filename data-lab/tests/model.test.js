@@ -56,4 +56,25 @@ test('investigations have one obvious odd result and a clear verdict', () => M.T
 } })));
 test('both verdicts turn up', () => { const v = Array.from({ length: 80 }, () => M.investigation(M.TESTS[0], 6, r).verdict); assert(v.filter(x => x === 'clear').length > 8 && v.filter(x => x === 'unclear').length > 8); });
 test('neat sets have whole-number means and standard deviations', () => { for (let i = 0; i < 100; i++) { const a = M.neatSet(r), s = M.sd(a), m = M.mean(a); near(m, Math.round(m), 1e-9); near(s, Math.round(s), 1e-9); assert(s >= 2); } });
+// The published values below are from standard statistical tables (5% level).
+test('critical values match published tables', () => {
+  [[4, 2.776], [7, 2.365], [9, 2.262], [14, 2.145], [18, 2.101], [30, 2.042]].forEach(([d, v]) => near(M.tCrit(d), v, 6e-4)); [[1, 3.841], [2, 5.991], [3, 7.815], [5, 11.070], [10, 18.307]].forEach(([d, v]) => near(M.chiCrit(d), v, 6e-4)); [[5, 0.878], [8, 0.707], [10, 0.632], [20, 0.444]].forEach(([k, v]) => near(M.rCrit(k), v, 6e-4)); near(M.chiCrit(1, 0.01), 6.635, 6e-4);
+});
+test('Mendel, correlation and paired tests against known answers', () => {
+  near(M.chi2([315, 108, 101, 32], [312.75, 104.25, 104.25, 34.75]), 0.470, 1e-3); near(M.chiP(0.470, 3), 0.925, 1e-3);
+  near(M.pearson([1, 2, 3, 4, 5], [2, 4, 5, 4, 5]), 0.7746, 1e-4); near(M.pearson([1, 2, 3], [3, 2, 1]), -1, 1e-12); const f = M.fitLine([1, 2, 3, 4, 5], [2, 4, 5, 4, 5]); near(f.b, 0.6, 1e-9); near(f.a, 2.2, 1e-9);
+  // Student's own sleep data (1908): t = 4.06 on 9 degrees of freedom, p = 0.0028.
+  const q = M.pairedT([0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0, 2], [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4]); near(q.t, 4.062, 1e-3); near(q.p, 0.00283, 1e-5);
+  const w = M.tTest([0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0, 2], [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4]); near(w.p, 0.07939, 1e-4);
+});
+test('curves and clouds', () => { [-0.9, 0, 0.35, 0.8].forEach(k => { const c = M.cloud(k, 30, r); near(M.pearson(c.x, c.y), k, 1e-9); }); const x = [0, 1, 2, 3, 4, 5, 6]; near(M.curveFit(x, x.map(v => (v - 3) ** 2)), 1, 1e-9); near(M.pearson(x, x.map(v => (v - 3) ** 2)), 0, 1e-9); });
+test('fair dice go past the critical value about 5% of the time', () => { let k = 0; for (let i = 0; i < 4000; i++) if (M.chi2(M.tally([1, 1, 1, 1, 1, 1], 120, r), Array(6).fill(20)) > M.chiCrit(5)) k++; near(k / 4000, 0.05, 0.013); });
+test('toolkit studies are clear of the cut-off, and the table method agrees with p', () => {
+  M.GROUPS.forEach(t => ['yes', 'no'].forEach(w => { for (let i = 0; i < 40; i++) { const s = M.twoGroups(t, 8, r, w); assert.strictEqual(Math.abs(M.tTest(s.a, s.b).t) > M.tCrit(14), s.sig); assert.strictEqual(s.p < 0.05, w === 'yes'); } }));
+  M.PAIRS.forEach(t => ['yes', 'no'].forEach(w => { for (let i = 0; i < 40; i++) { const s = M.pairs(t, 8, r, w); assert.strictEqual(Math.abs(M.pairedT(s.a, s.b).t) > M.tCrit(7), s.sig); } }));
+  M.LINKS.forEach(t => { for (let i = 0; i < 40; i++) { const s = M.linked(t, 10, r); assert.strictEqual(Math.abs(s.r) > M.rCrit(10), s.sig); } });
+  M.COUNTS.forEach(t => ['yes', 'no'].forEach(w => { for (let i = 0; i < 40; i++) { const s = M.counts(t, r, w); assert.strictEqual(M.sum(s.o), t.n); near(M.sum(s.e), t.n, 1e-9); assert(s.e.every(v => v >= 5 && Number.isInteger(v))); assert.strictEqual(s.x > M.chiCrit(s.df), s.sig); } }));
+  M.TABLES.forEach(t => ['yes', 'no'].forEach(w => { for (let i = 0; i < 40; i++) { const s = M.table2(t, r, w); assert(s.e.every(Number.isInteger)); assert.strictEqual(s.x > M.chiCrit(1), s.sig); } }));
+  for (let i = 0; i < 50; i++) { const q = M.neatPairs(r, 0.6, 0.9); near(M.pearson(q.x, q.y), q.r, 1e-9); }
+});
 console.log(n + ' tests passed');

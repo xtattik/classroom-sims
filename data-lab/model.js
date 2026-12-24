@@ -128,6 +128,115 @@
     }
   }
 
-  const api = { sum, mean, sorted, median, range, modes, sd, se, round, rng, normal, mix, pickOne, COLS, ROWS, STALL, CLAIM, TRUTH, crowd, survey, LOLLIES, PACK, BIG, packGame, packCount, packGuess, packRange, guessing, tidy, barrel, count, handful, shuffle, asBig, shuffleTest, tTest, TESTS, used, overlap, investigation, DEV, neatSet, STUDIES, study };
+  // ---- Statistics Lab toolkit: paired t-test, correlation, chi-squared --------------------------
+  const tP = (t, df) => ibeta(df / 2, 0.5, df / (df + t * t));
+  // Finds where a falling p-value reaches 0.05 (or another cut-off).
+  function crossing(f, cut) { let a = 0, b = 1; while (f(b) > cut) b *= 2; for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (f(m) > cut) a = m; else b = m; } return (a + b) / 2; }
+  const tCrit = (df, cut) => crossing(t => tP(t, df), cut || 0.05);
+  function pairedT(a, b) { const d = a.map((v, i) => b[i] - v), t = mean(d) / se(d), df = d.length - 1; return { d, t, df, p: tP(t, df) }; }
+  function pearson(x, y) { const mx = mean(x), my = mean(y), xy = sum(x.map((v, i) => (v - mx) * (y[i] - my))), xx = sum(x.map(v => (v - mx) ** 2)), yy = sum(y.map(v => (v - my) ** 2)); return xx && yy ? xy / Math.sqrt(xx * yy) : 0; }
+  const corrP = (r, n) => (Math.abs(r) > 1 - 1e-12 ? 0 : tP(r * Math.sqrt((n - 2) / (1 - r * r)), n - 2));
+  const rCrit = n => { const t = tCrit(n - 2); return t / Math.sqrt(n - 2 + t * t); };
+  function fitLine(x, y) { const mx = mean(x), my = mean(y), xx = sum(x.map(v => (v - mx) ** 2)), b = xx ? sum(x.map((v, i) => (v - mx) * (y[i] - my))) / xx : 0; return { b, a: my - b * mx }; }
+  // How much of the up and down in y a curve (a quadratic) explains, from 0 to 1.
+  function curveFit(x, y) {
+    const mx = mean(x), my = mean(y), u = x.map(v => v - mx), w = u.map(v => v * v), mw = mean(w), su = sum(u.map(v => v * v)); if (!su) return 0;
+    const k = sum(u.map((v, i) => v * w[i])) / su, q = w.map((v, i) => v - mw - k * u[i]), qq = sum(q.map(v => v * v)), yy = sum(y.map(v => (v - my) ** 2)); if (!yy) return 0;
+    return (sum(u.map((v, i) => v * (y[i] - my))) ** 2 / su + (qq > 1e-9 ? sum(q.map((v, i) => v * (y[i] - my))) ** 2 / qq : 0)) / yy;
+  }
+  // n points with exactly this correlation.
+  function cloud(rr, n, r) {
+    const z = a => { const m = mean(a), s = sd(a); return a.map(v => (v - m) / s); }, x = z(Array.from({ length: n }, () => normal(r))), e0 = Array.from({ length: n }, () => normal(r)), f = fitLine(x, e0), e = z(e0.map((v, i) => v - f.a - f.b * x[i]));
+    return { x, y: x.map((v, i) => rr * v + Math.sqrt(1 - rr * rr) * e[i]) };
+  }
+  // Chance that chi-squared is at least this big when only luck is at work.
+  function chiP(x, df) {
+    if (x <= 0) return 1; const a = df / 2, h = x / 2, k = Math.exp(-h + a * Math.log(h) - lgamma(a));
+    if (h < a + 1) { let t = 1 / a, s = t; for (let i = 1; i < 500; i++) { t *= h / (a + i); s += t; if (t < s * 1e-13) break; } return 1 - s * k; }
+    let b = h + 1 - a, c = 1e300, d = 1 / b, f = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = 1 / (an * d + b); c = b + an / c; f *= d * c; if (Math.abs(d * c - 1) < 1e-13) break; } return f * k;
+  }
+  const chiCrit = (df, cut) => crossing(x => chiP(x, df), cut || 0.05);
+  const chi2 = (o, e) => sum(o.map((v, i) => (v - e[i]) ** 2 / e[i]));
+  function tally(share, n, r) { const t = sum(share), out = share.map(() => 0); for (let i = 0; i < n; i++) { let k = r() * t, c = 0; while (c < share.length - 1 && k > share[c]) k -= share[c++]; out[c]++; } return out; }
+
+  // up: +1 or -1 for the direction of a real change. between: how different the things are from each other.
+  const PAIRS = [
+    { id: 'pulse', title: 'Slow breathing', q: 'Does two minutes of slow breathing change your pulse?', a: 'Before', b: 'After', each: 'person', many: 'people', what: 'pulse', unit: 'bpm', dp: 0, base: 74, between: 9, spread: 3, effect: -7 },
+    { id: 'creek', title: 'Upstream and downstream', q: 'Is creek water cloudier below a building site than above it?', a: 'Upstream', b: 'Downstream', each: 'creek', many: 'creeks', what: 'cloudiness', unit: 'NTU', dp: 0, base: 40, between: 11, spread: 4, effect: 9 },
+    { id: 'juice', title: 'Vitamin C in open juice', q: 'Does orange juice lose vitamin C after a week in the fridge?', a: 'Fresh', b: 'A week later', each: 'carton', many: 'cartons', what: 'vitamin C', unit: 'mg', dp: 0, base: 82, between: 10, spread: 3, effect: -8 },
+    { id: 'solar', title: 'Dusty solar panels', q: 'Does cleaning a solar panel change its power?', a: 'Dusty', b: 'Clean', each: 'panel', many: 'panels', what: 'power', unit: 'W', dp: 0, base: 245, between: 22, spread: 6, effect: 15 },
+  ];
+  const GROUPS = [
+    { id: 'leaf', title: 'Sun leaves and shade leaves', q: 'Do leaves in the shade grow wider than leaves in the sun?', a: 'Sun', b: 'Shade', what: 'leaf width', unit: 'mm', dp: 0, base: 38, spread: 5, effect: 11 },
+    { id: 'tablet', title: 'Whole or crushed', q: 'Does crushing a tablet change how long it takes to dissolve?', a: 'Whole', b: 'Crushed', what: 'dissolving time', unit: 's', dp: 0, base: 96, spread: 8, effect: -18 },
+    { id: 'squash', title: 'Warm and cold squash balls', q: 'Does a warm squash ball bounce higher than a cold one?', a: 'Cold', b: 'Warm', what: 'bounce height', unit: 'cm', dp: 0, base: 27, spread: 4, effect: 9 },
+    { id: 'soil', title: 'Soil on and off the track', q: 'Does water soak into a walking track more slowly than into bush soil?', a: 'Bush soil', b: 'Track', what: 'water soaked in per minute', unit: 'mL', dp: 0, base: 120, spread: 13, effect: -30 },
+    { id: 'words', title: 'Music and memory', q: 'Do people remember more words in silence than with music on?', a: 'Music', b: 'Silence', what: 'memory score', unit: 'words', dp: 0, base: 13, spread: 2.2, effect: 5 },
+    { id: 'magnet', title: 'Magnets and seedlings', q: 'Do bean seedlings grow taller next to a magnet?', a: 'No magnet', b: 'Magnet', what: 'height', unit: 'mm', dp: 0, base: 85, spread: 9, effect: 25, nil: true },
+  ];
+  // Two separate groups, well clear of the cut-off both ways. nil: there is no real effect to find.
+  function twoGroups(t, n, r, want) {
+    for (;;) {
+      const real = want ? want === 'yes' : !t.nil && r() < 0.55, eff = real ? t.effect * (0.85 + 0.4 * r()) : t.spread * 0.35 * normal(r), make = m => Array.from({ length: n }, () => round(m + t.spread * normal(r), t.dp)), a = make(t.base), b = make(t.base + eff), q = tTest(a, b);
+      if (Math.min(...a, ...b) <= 0 || !range(a) || !range(b)) continue;
+      if (real ? q.p < 0.015 && q.t * t.effect > 0 : q.p > 0.15 && Math.abs(q.t) > 0.25) return { t, n, a, b, p: q.p, sig: real };
+    }
+  }
+  function pairs(t, n, r, want) {
+    for (;;) {
+      const real = want ? want === 'yes' : r() < 0.55, a = Array.from({ length: n }, () => round(t.base + t.between * normal(r), t.dp)), eff = real ? t.effect * (0.85 + 0.4 * r()) : 0, b = a.map(v => round(v + eff + t.spread * normal(r), t.dp)), q = pairedT(a, b);
+      if (Math.min(...a, ...b) <= 0 || !range(q.d) || range(a) < 1.5 * t.between) continue;
+      if (real ? q.p < 0.015 && q.t * t.effect > 0 : q.p > 0.15 && Math.abs(q.t) > 0.25) return { t, n, a, b, p: q.p, sig: real, paired: true };
+    }
+  }
+  // set: you chose the x values in an experiment, so other things could be kept the same.
+  const LINKS = [
+    { id: 'bounce', title: 'Drop height and bounce', q: 'Does a ball bounce higher when you drop it from higher up?', x: 'drop height (cm)', y: 'bounce height (cm)', x0: 20, x1: 200, a: 4, b: 0.55, noise: 12, real: true, set: true },
+    { id: 'conc', title: 'Concentration and rate', q: 'Do more concentrated acids make gas faster?', x: 'concentration (g/L)', y: 'gas per minute (mL)', x0: 10, x1: 100, a: 6, b: 0.5, noise: 6, real: true, set: true },
+    { id: 'heat', title: 'Hot cities', q: 'Are nights cooler further from the city centre?', x: 'distance from the city centre (km)', y: 'night temperature (°C)', x0: 0, x1: 40, a: 24, b: -0.15, noise: 1, dp: 1, real: true, set: false },
+    { id: 'sleep', title: 'Sleep and reactions', q: 'Do people who sleep longer react faster?', x: 'sleep last night (h)', y: 'reaction time (ms)', x0: 5, x1: 10, xdp: 1, a: 390, b: -14, noise: 12, real: true, set: false },
+    { id: 'tree', title: 'Tree trunks and height', q: 'Do trees with thicker trunks tend to be taller?', x: 'distance around the trunk (cm)', y: 'height (m)', x0: 30, x1: 180, a: 4, b: 0.1, noise: 2, dp: 1, real: true, set: false },
+    { id: 'hand', title: 'Hand span and memory', q: 'Is hand span linked to memory?', x: 'hand span (cm)', y: 'words remembered', x0: 16, x1: 24, xdp: 1, a: 14, b: 0, noise: 3, real: false, set: false },
+    { id: 'mass', title: 'Pendulum mass', q: 'Does a heavier pendulum bob change the time of a swing?', x: 'mass (g)', y: 'time for 10 swings (s)', x0: 20, x1: 200, a: 14.2, b: 0, noise: 0.25, dp: 2, real: false, set: true },
+    { id: 'rock', title: 'Rock size and density', q: 'Are bigger pieces of the same rock denser?', x: 'mass (g)', y: 'density (g/cm³)', x0: 20, x1: 300, a: 2.7, b: 0, noise: 0.08, dp: 2, real: false, set: false },
+  ];
+  function linked(t, n, r) {
+    for (;;) {
+      const x = Array.from({ length: n }, (_, i) => round(t.set ? t.x0 + (t.x1 - t.x0) * i / (n - 1) : t.x0 + (t.x1 - t.x0) * r(), t.xdp || 0)), y = x.map(v => round(t.a + t.b * v + t.noise * normal(r), t.dp || 0)), k = pearson(x, y), p = corrP(k, n);
+      if (Math.min(...y) <= 0 || new Set(x).size < n) continue;
+      if (t.real ? p < 0.01 && k * t.b > 0 && Math.abs(k) < 0.985 : p > 0.2 && Math.abs(k) > 0.05) return { t, n, x, y, r: k, p, sig: t.real };
+    }
+  }
+  // Five points whose r works out to one decimal place: x is 1 to 5, y is any order of five evenly spaced values.
+  function neatPairs(r, lo, hi) { for (;;) { const p = mix([-2, -1, 0, 1, 2], r), k = sum(p.map((v, i) => v * (i - 2))) / 10; if (k < lo || k > hi) continue; const s = pickOne([1, 2], r), m = 10 + Math.floor(r() * 20); return { x: [1, 2, 3, 4, 5], y: p.map(v => m + s * v), r: k }; } }
+
+  // share: the prediction being tested. alt: what really happens when the prediction is wrong.
+  const COUNTS = [
+    { id: 'pea', title: 'Crossing pea plants', q: 'Two purple-flowered pea plants both carry the white allele. Do their offspring fit the predicted <b>3 : 1</b> ratio?', say: 'a 3 : 1 ratio', cats: ['Purple', 'White'], share: [3, 1], n: 80, alt: [0.55, 0.45], thing: 'plants' },
+    { id: 'rock', title: 'Where did the pebbles come from?', q: 'Rock from a cliff upstream is <b>50% granite, 30% basalt and 20% sandstone</b>. Do the pebbles in the creek have the same mix?', say: 'the mix in the cliff', cats: ['Granite', 'Basalt', 'Sandstone'], share: [5, 3, 2], n: 100, alt: [0.33, 0.27, 0.4], thing: 'pebbles' },
+    { id: 'ray', title: 'Four particle detectors', q: 'Four identical detectors sit side by side and count cosmic rays. Do they all count <b>equally</b>?', say: 'equal counts', cats: ['Detector A', 'Detector B', 'Detector C', 'Detector D'], share: [1, 1, 1, 1], n: 120, alt: [0.21, 0.21, 0.37, 0.21], thing: 'particles' },
+    { id: 'snail', title: 'Snails on a wall', q: 'A brick post has four sides. Do snails settle <b>equally</b> on every side?', say: 'equal numbers on every side', cats: ['North', 'East', 'South', 'West'], share: [1, 1, 1, 1], n: 80, alt: [0.18, 0.2, 0.42, 0.2], thing: 'snails' },
+    { id: 'cup', title: 'Which cup do you take?', q: 'Three identical cups of water are in a row. Do people choose them <b>equally</b>?', say: 'equal choices', cats: ['Left', 'Middle', 'Right'], share: [1, 1, 1], n: 90, alt: [0.23, 0.52, 0.25], thing: 'people' },
+  ];
+  const TABLES = [
+    { id: 'smoke', title: 'Smoke and wattle seeds', q: 'Many Australian plants sprout after bushfires. Does smoky water help wattle seeds to sprout?', rows: ['Smoky water', 'Plain water'], cols: ['Sprouted', 'Didn’t sprout'], n: 40, alt: [0.75, 0.4], same: 0.55, thing: 'seeds' },
+    { id: 'crystal', title: 'Growing crystals', q: 'Does adding a seed crystal help a solution to form large crystals?', rows: ['Seed crystal', 'No seed crystal'], cols: ['Large crystals', 'None'], n: 30, alt: [0.8, 0.37], same: 0.55, thing: 'beakers' },
+    { id: 'frog', title: 'Frogs and creeks', q: 'Are you more likely to hear frogs at a clear creek than at a muddy one?', rows: ['Clear creek', 'Muddy creek'], cols: ['Frogs heard', 'No frogs'], n: 30, alt: [0.77, 0.36], same: 0.5, thing: 'creeks' },
+    { id: 'bridge', title: 'Glue on paper bridges', q: 'Does letting the glue dry overnight stop paper bridges from breaking under a load?', rows: ['Dried overnight', 'Dried 1 hour'], cols: ['Held', 'Broke'], n: 30, alt: [0.8, 0.4], same: 0.6, thing: 'bridges' },
+  ];
+  const clearOf = (p, want) => (want ? p < 0.015 : p > 0.15);
+  function counts(t, r, want) {
+    const tot = sum(t.share), e = t.share.map(v => v * t.n / tot);
+    for (;;) { const real = want ? want === 'yes' : r() < 0.55, o = tally(real ? t.alt : t.share, t.n, r), x = chi2(o, e), df = o.length - 1, p = chiP(x, df); if (x > 0.2 && clearOf(p, real)) return { t, o, e, x, df, p, sig: real }; }
+  }
+  // o and e are in the order: first row, then second row.
+  function table2(t, r, want) {
+    for (;;) {
+      const real = want ? want === 'yes' : r() < 0.55, k = (real ? t.alt : [t.same, t.same]).map(q => tally([q, 1 - q], t.n, r)[0]), c = k[0] + k[1]; if (c % 2) continue;
+      const o = [k[0], t.n - k[0], k[1], t.n - k[1]], e = [c / 2, t.n - c / 2, c / 2, t.n - c / 2], x = chi2(o, e), p = chiP(x, 1); if (Math.min(...e) >= 5 && x > 0.2 && k[0] !== k[1] && clearOf(p, real) && (!real || k[0] > k[1])) return { t, o, e, x, df: 1, p, sig: real, table: true };
+    }
+  }
+
+  const api = { sum, mean, sorted, median, range, modes, sd, se, round, rng, normal, mix, pickOne, COLS, ROWS, STALL, CLAIM, TRUTH, crowd, survey, LOLLIES, PACK, BIG, packGame, packCount, packGuess, packRange, guessing, tidy, barrel, count, handful, shuffle, asBig, shuffleTest, tTest, TESTS, used, overlap, investigation, DEV, neatSet, STUDIES, study, tP, tCrit, pairedT, pearson, corrP, rCrit, fitLine, curveFit, cloud, chiP, chiCrit, chi2, tally, PAIRS, GROUPS, twoGroups, pairs, LINKS, linked, neatPairs, COUNTS, TABLES, counts, table2 };
   if (typeof module !== 'undefined') module.exports = api; else root.DataModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);
