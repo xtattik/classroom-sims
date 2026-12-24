@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photosynthesis Lab: how plants make food from air, water and light</title>
+<meta name="description" content="Photosynthesis Lab: go inside a leaf, count bubbles from pondweed, test leaves for starch, balance photosynthesis and respiration in a sealed jar, and fix a greenhouse. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#2f6b3c; --c-dark:#1d4a28; --c-soft:#e8f4e8; --line:#d3e2d3; --bg:#f5faf4; --muted:#55685a; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .eq { font-weight: 700; text-align: center; background: var(--c-soft); border-radius: 10px; padding: 10px; line-height: 1.5; }
+  h3.tight { margin: 10px 0 0; } h3.tight + .chips { margin: 4px 0; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../plant-transport/draw.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Photosynthesis Lab</h1>
+  <p>Find out how a plant makes its own food, and what makes it faster or slower.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="leaf">1. Inside a leaf</button>
+    <button type="button" data-mode="pond">2. Count the bubbles</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="jar">4. Life in a jar</button>
+    <button type="button" data-mode="grow">5. Fix the greenhouse</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Pictures of leaves, pondweed, a plant in a jar and a greenhouse. The panel next to the picture says what happens in words, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How does a plant make food?</h2>
+            <p>You have to find your food. A plant makes its own, without going anywhere. Look inside a leaf and work out how.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,formulas:Chemical formulas" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real leaves have far more cells, particles are far smaller than shown, and photosynthesis happens in many small steps. The bubble counts, jar readings and growth scores are made up to match the patterns that scientists measure, and real plants differ. Bubbles from pondweed are mostly oxygen, with some other gases mixed in. Teacher links: <code>?mode=start|leaf|pond|predict|jar|grow</code>, <code>?mode=grow&amp;case=1</code> to <code>4</code>, <code>?show=labels,formulas</code>. To see how water and sugar move around a plant, try the <a href="../plant-transport/">Plant Transport Lab</a>. To grow whole plants, try the <a href="../plant-life/">Plant Needs Explorer</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
