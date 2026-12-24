@@ -100,5 +100,7 @@ wave-lab/tests/
 sound-lab/tests/
 # Data Lab: publish only the page and its scripts
 data-lab/tests/
+# Sankey Lab: publish only the page and its scripts
+sankey-lab/tests/
 # Colour Lab: publish only the page and its scripts
 colour-lab/tests/

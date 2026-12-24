@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sankey Lab: where does the energy go?</title>
+<meta name="description" content="Sankey Lab: drag arrows to build energy flow diagrams to scale, find the wasted energy and calculate efficiency. Conservation of energy, Sankey diagrams and efficiency. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="scene.js"></script>
+</head>
+<body>
+<header>
+  <h1>Sankey Lab</h1>
+  <p>Energy goes into a machine. Where does it all go, and how much of it does the job?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="build">1. Build a diagram</button>
+    <button type="button" data-mode="spot">2. Spot the mistake</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="numbers">4. Work it out</button>
+    <button type="button" data-mode="improve">5. Cut the waste</button>
+    <button type="button" data-mode="own">6. Draw your own</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="An energy flow diagram. The width of each arrow shows how much energy it carries. The panel beside it gives each step and result in words, with buttons for everything you can drag."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where does the energy go?</h2>
+            <p>Every machine wastes some of the energy you give it. Build diagrams that show where it all goes. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,flow:Moving energy,grid:Grid squares" data-on="labels,numbers,flow,grid"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The amounts of energy are typical values, rounded so that they are easy to work with. They are not measurements of one real device. Most waste is shown as one or two arrows, but in real life it leaves in many small ways, and the sound from most machines is a tiny share. The white dots only show which way the energy goes. Energy isn’t made of dots. Teacher links: <code>?mode=start|build|spot|predict|numbers|improve|own</code>, <code>?mode=build&amp;level=1</code> to <code>5</code>, <code>?show=labels,numbers,flow,grid</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
