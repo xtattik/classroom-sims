@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microscope Lab: focus, magnify and find real cells</title>
+<meta name="description" content="Microscope Lab: name the parts, focus on real-looking slides, make your own wet mount, work out sizes and hunt for cells. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 12px 14px; margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .controls h3 { margin: 0 0 5px; font-size: .88rem; }
+  .controls .set { display: flex; gap: 6px; align-items: center; }
+  .knob { min-width: 44px; min-height: 42px; border: 1px solid var(--c); background: #fff; color: var(--c); border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; padding: 5px 9px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .knob:hover { background: var(--c-soft); }
+  .knob[aria-pressed="true"] { background: var(--c); color: #fff; }
+  .knob:disabled { opacity: .4; cursor: default; }
+  .stagewrap:has(+ .stagebar:not([hidden])) { border-radius: 12px 12px 0 0; }
+  #side .row + h2 { margin-top: 18px; }
+  .todo { padding-left: 1.3em; margin: 8px 0; line-height: 1.45; }
+  .todo li { margin: 5px 0; } .todo li.ok { color: var(--muted); } .todo li.now { font-weight: 600; }
+  .job { background: var(--c-soft); border-radius: 9px; padding: 10px 12px; font-weight: 650; }
+  .bige { font: 700 1.7rem Georgia, "Times New Roman", serif; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Microscope Lab</h1>
+  <p>Learn to focus, make your own slides and find real cells. You can’t break anything that matters.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="parts">1. Parts</button>
+    <button type="button" data-mode="focus">2. Use it</button>
+    <button type="button" data-mode="slide">3. Make a slide</button>
+    <button type="button" data-mode="size">4. Size it up</button>
+    <button type="button" data-mode="predict">5. Predict and test</button>
+    <button type="button" data-mode="drawing">6. Fix the drawing</button>
+    <button type="button" data-mode="fix">7. Fix the problem</button>
+    <button type="button" data-mode="hunt">8. Slide hunt</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="The view down a microscope beside the microscope itself. The panel gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What does a cell really look like?</h2>
+            <p>Learn to use a microscope here first. Then you will know what to do with a real one.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Magnification,scale:Scale bar" data-on="labels"></div>
+      </div>
+      <div class="controls" id="controls" hidden>
+        <div><h3>Objective lens</h3><div class="set"><button type="button" class="knob" data-ctl="obj:4">×4</button><button type="button" class="knob" data-ctl="obj:10">×10</button><button type="button" class="knob" data-ctl="obj:40">×40</button></div></div>
+        <div><h3>Coarse focus (stage)</h3><div class="set"><button type="button" class="knob" data-hold data-ctl="coarse:1" aria-label="Coarse focus: raise the stage">▲ up</button><button type="button" class="knob" data-hold data-ctl="coarse:-1" aria-label="Coarse focus: lower the stage">▼ down</button></div></div>
+        <div><h3>Fine focus (stage)</h3><div class="set"><button type="button" class="knob" data-hold data-ctl="fine:1" aria-label="Fine focus: raise the stage">▲ up</button><button type="button" class="knob" data-hold data-ctl="fine:-1" aria-label="Fine focus: lower the stage">▼ down</button></div></div>
+        <div><h3>Light: <span id="lightLevel">2 of 5</span></h3><div class="set"><button type="button" class="knob" data-ctl="light:-1" aria-label="Light down">−</button><button type="button" class="knob" data-ctl="light:1" aria-label="Light up">+</button></div></div>
+        <div><h3>Move the slide</h3><div class="set"><button type="button" class="knob" data-hold data-ctl="move:left" aria-label="Move the slide left">←</button><button type="button" class="knob" data-hold data-ctl="move:right" aria-label="Move the slide right">→</button><button type="button" class="knob" data-hold data-ctl="move:up" aria-label="Move the slide away from you">↑</button><button type="button" class="knob" data-hold data-ctl="move:down" aria-label="Move the slide towards you">↓</button></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The slides are drawings based on real ones, with sizes close to real life. The microscope has a ×10 eyepiece and shows a circle 4.5 mm wide with the ×4 lens. Yours may be a little different, so measure it with a clear ruler. The pond creatures swim more slowly here than in real life. On some microscopes, the focus knobs move the tube and not the stage. Real cheek cell slides are often ready-made, because schools have safety rules about body cells. Teacher links: <code>?mode=start|parts|focus|slide|size|predict|drawing|fix|hunt</code>, <code>?mode=focus&amp;slide=onion</code>, <code>?mode=hunt&amp;free=1&amp;slide=onion|cheek|weed|pond|hair|e</code> (free use, no hunt), <code>?show=labels,numbers,scale</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
