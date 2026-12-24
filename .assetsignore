@@ -114,3 +114,5 @@ mitosis-lab/tests/
 microscope-lab/tests/
 # Is It Alive?: publish only the page and its scripts
 is-it-alive/tests/
+# Dichotomous Key Lab: publish only the page and its scripts
+key-lab/tests/
