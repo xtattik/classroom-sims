@@ -120,3 +120,5 @@ key-lab/tests/
 digestion-lab/tests/
 # Separation Lab: publish only the page and its scripts
 separation-lab/tests/
+# Rock Cycle Lab: publish only the page, its scripts and photos
+rock-cycle/tests/
