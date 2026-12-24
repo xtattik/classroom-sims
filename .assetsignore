@@ -92,6 +92,8 @@ half-life-lab/tests/
 acid-lab/tests/
 fuel-lab/tests/
 polymer-lab/tests/
+# Power Grid Lab: publish only the page and its scripts
+grid-lab/tests/
 # Wave Lab: publish only the page and its scripts
 wave-lab/tests/
 # Sound Lab: publish only the page and its scripts
@@ -100,3 +102,5 @@ sound-lab/tests/
 data-lab/tests/
 # Power Bill Lab: publish only the page and its scripts
 power-bill/tests/
+# Colour Lab: publish only the page and its scripts
+colour-lab/tests/

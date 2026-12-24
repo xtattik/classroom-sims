@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Grid Lab: can you keep the lights on?</title>
+<meta name="description" content="Power Grid Lab: run a power grid for a day with coal, gas, solar, wind, hydro and a battery, then plan a grid that is reliable, affordable and low in emissions. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .slide { display: block; margin: 9px 0 2px; font-size: .93rem; }
+  .slide input { display: block; width: 100%; margin: 3px 0 0; accent-color: var(--c); height: 24px; }
+  .slide .ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.25); }
+  ul.small li { margin: 3px 0; }
+  /* On a small screen the picture stays in view while the sliders are used. */
+  @media (max-width: 1040px) { .grid { display: block; } .grid > div:first-child { display: contents; } .stagewrap { position: sticky; top: 0; z-index: 5; } .stagebar { margin-bottom: 16px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="scene.js"></script>
+</head>
+<body>
+<header>
+  <h1>Power Grid Lab</h1>
+  <p>People use different amounts of power through the day. Can you keep the lights on?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="run">1. Run the grid</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="plan">3. Plan a grid</button>
+    <button type="button" data-mode="choose">4. Choose a source</button>
+    <button type="button" data-mode="numbers">5. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A region with power stations and a town, above a graph of power through the day. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can you keep the lights on?</h2>
+            <p>You run the power stations for a region of about 800 000 people. Make exactly as much power as they use, all day long. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers,tips:Tips,cost:Cost,co2:Emissions" data-on="labels,numbers,tips"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model of a made-up region. A real grid is balanced every second and can share power with other states. Here, a small reserve fixes any gap under 5% for you. Building costs come from CSIRO’s GenCost 2026-27 draft, paid off at 7% interest. The battery cost ($480 per kWh) is from Modo Energy (2026). The cost of running the old hydro dam is an estimate. New power lines are <b>not</b> included, and a real plan with lots of solar and wind needs many. Emissions are only the carbon dioxide given off while running: coal 870 kg and gas 570 kg for each MWh. Building anything gives off some too, but for solar, wind and nuclear it adds up to less than a tenth of coal’s total. Coal stations here change by a fifth of their full power each hour. Teacher links: <code>?mode=start|run|predict|plan|choose|numbers</code>, <code>?mode=run&amp;level=1</code> to <code>4</code>, <code>?mode=plan&amp;goal=1</code> to <code>4</code>, <code>?show=labels,numbers,tips,cost,co2</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
