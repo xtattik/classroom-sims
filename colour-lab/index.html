@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Lab: coloured lights, filters and why things have colour</title>
+<meta name="description" content="Colour Lab: mix coloured lights, put filters in a beam and shine coloured lamps on objects to find out why things have the colour they do. Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .torch { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; font-weight: 650; }
+  .torch .chips { margin: 0; }
+  .word { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; width: 11em; text-transform: uppercase; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Colour Lab</h1>
+  <p>Mix lights, add filters and find out why a red apple can look black.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="mix">1. Mix lights</button>
+    <button type="button" data-mode="filters">2. Filters</button>
+    <button type="button" data-mode="objects">3. Coloured lights</button>
+    <button type="button" data-mode="predict">4. Predict and test</button>
+    <button type="button" data-mode="work">5. Work it out</button>
+    <button type="button" data-mode="secret">6. Secret messages</button>
+    <button type="button" data-mode="real">7. Real life</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Coloured light shining through filters and onto objects. The panel beside it gives each step and result in words, with the name of every colour."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why does a red apple look red?</h2>
+            <p>Follow the light from the lamp to your eye, and you can explain the colour of anything.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Colour names,path:Light path" data-on="labels,path"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real white light has every colour of the rainbow. We use three, red, green and blue, because your eye has three kinds of colour-detecting cell. The filters and objects here are perfect. Real ones let a little of the other colours through, so an object that looks black here may look very dark brown or grey in real life. If you find some colours hard to tell apart, keep <b>Colour names</b> switched on. Teacher links: <code>?mode=start|mix|filters|objects|predict|work|secret|real</code>, <code>?mode=objects&amp;free=1</code> (all controls, no challenges), <code>?show=labels,path</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
