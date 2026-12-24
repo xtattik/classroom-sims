@@ -116,3 +116,5 @@ microscope-lab/tests/
 is-it-alive/tests/
 # Dichotomous Key Lab: publish only the page and its scripts
 key-lab/tests/
+# Digestion Lab: publish only the page and its scripts
+digestion-lab/tests/
