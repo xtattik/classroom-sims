@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push and Pull Lab: forces, friction and what makes things move</title>
+<meta name="description" content="Push and Pull Lab: push a crate, measure friction, add up forces and find the net force, then park the crate. Balanced and unbalanced forces for Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#34509c; --c-dark:#233a78; --c-soft:#e7ecfa; --line:#d3daec; --bg:#f4f6fc; --muted:#55607c; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; margin: 6px 0; }
+  .log { overflow-x: auto; } .log td.ch { background: #fff1d6; font-weight: 700; }
+  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+  .team { border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: center; font-size: .92rem; }
+  .team.r { border-color: #5ba9dd; } .team.l { border-color: #e79a4b; }
+  .team .n { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 1.5rem; font-weight: 800; }
+  .team button { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--c); background: #fff; color: var(--c); font-size: 1.6rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+  .team button:hover { background: var(--c-soft); }
+  .live { min-height: 4.6em; }
+  .ends th, .ends td { white-space: nowrap; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Push and Pull Lab</h1>
+  <p>Push a crate, pull it back, and work out what forces really do.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="push">1. Push a crate</button>
+    <button type="button" data-mode="friction">2. Measure friction</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="net">4. Add up the forces</button>
+    <button type="button" data-mode="park">5. Park the crate</button>
+    <button type="button" data-mode="real">6. Fix the friction</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A crate on a floor with people pushing or pulling it from either side. Arrows show the size and direction of each force. The panel beside it says what is happening in words, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Who wins, the push or the floor?</h2>
+            <p>You have a heavy crate, a team of helpers and some different floors. Find out when a push moves the crate, when it doesn’t, and what happens when everyone lets go.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,arrows:Force arrows,numbers:Numbers,net:Net force,speed:Speed graph" data-on="labels,arrows,numbers,speed"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. A crate is 80 kg and every person pushes with exactly 100 N. Real friction varies a bit from pull to pull. Air resistance is left out, and so are the up and down forces (gravity and the push of the floor), which balance each other on a flat floor. Nobody can push faster than 6 m/s, so they let go. Teacher links: <code>?mode=start|push|friction|predict|net|park|real</code>, <code>?mode=push&amp;floor=air|ice|tiles|carpet|rubber</code>, <code>?mode=park&amp;mission=1</code> to <code>3</code>, <code>?show=labels,arrows,numbers,net,speed</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

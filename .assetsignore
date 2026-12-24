@@ -25,6 +25,8 @@ chemistry-labs/*.md
 .pytest_cache
 # Inclined Plane Lab: publish only the page and its model
 incline-lab/tests/
+# Push and Pull Lab: publish only the page and its scripts
+push-pull/tests/
 # Stopping Distance Lab: publish only the page and its scripts
 stopping-lab/tests/
 # Crash Lab: publish only the page and its scripts
