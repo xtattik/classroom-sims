@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitosis Lab: how one cell becomes two</title>
+<meta name="description" content="Mitosis Lab: watch a cell copy its DNA and split into two, stage by stage, with labels and explanations that you can switch on and off. Stage 4 and 5 science.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .chip[aria-pressed="true"]:disabled { opacity: 1; }
+  .num { display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: var(--c); color: #fff; text-align: center; font-weight: 800; font-size: .85em; }
+  .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; margin: 8px 0; }
+  .stages .chip { padding: 6px 8px; font-size: .86rem; }
+  .scrub { display: block; margin: 10px 0 0; }
+  .scrub input { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--c); }
+  details summary { cursor: pointer; margin: 8px 0; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mitosis Lab</h1>
+  <p>How does one cell become two, without losing any of its instructions?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="watch">1. Watch a cell divide</button>
+    <button type="button" data-mode="order">2. Order the stages</button>
+    <button type="button" data-mode="name">3. Name the stage</button>
+    <button type="button" data-mode="whatif">4. What if?</button>
+    <button type="button" data-mode="why">5. Why divide?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A dividing cell with four coloured chromosomes. The panel beside it describes each stage and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>One cell becomes two</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,names:Stage names,why:Explanations,numbers:Numbers,extra:Extra detail" data-on="labels,names,why"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The cell is flat, the parts are not to scale, and it has 4 chromosomes so that you can follow each one. In <b>What if?</b>, they stay coiled up at the end so that you can count them. Human body cells have 46. Real cells show no colours: scientists add a stain to see the chromosomes. Teacher links: <code>?mode=start|watch|order|name|whatif|why</code>, <code>?show=labels,names,why,numbers,extra</code> (or <code>?show=none</code> for a class to explain the stages themselves).</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
