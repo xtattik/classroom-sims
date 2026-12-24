@@ -51,7 +51,7 @@
     if (st.split >= 1) { c.arc(-d, 0, R, 0, 7); c.closePath(); c.moveTo(d + R, 0); c.arc(d, 0, R, 0, 7); c.closePath(); return; }
     if (st.split <= 0) { c.ellipse(0, 0, R + d, R, 0, 0, 7); return; }
     const f = Math.max(1, (d * d + n * n - R * R) / (2 * (R - n))), k = n + f, a = Math.atan2(k, d), pts = [], blend = Math.min(1, st.split / 0.35);
-    const arc = (x, y, r, from, to) => { for (let i = 0; i <= 40; i++) { const t = lerp(from, to, i / 40); pts.push([x + r * Math.cos(t), y + r * Math.sin(t)]); } };
+    const arc = (x, y, r, from, to) => { for (let i = 0; i <= 90; i++) { const t = lerp(from, to, i / 90); pts.push([x + r * Math.cos(t), y + r * Math.sin(t)]); } };
     arc(d, 0, R, -Math.PI + a, Math.PI - a); arc(0, k, f, -a, -Math.PI + a); arc(-d, 0, R, a, 2 * Math.PI - a); arc(0, -k, f, Math.PI - a, a);
     // Ease from the oval into the waisted shape.
     pts.forEach(([x, y], i) => { const r = Math.hypot(x, y) || 1, oval = 1 / Math.hypot(x / r / (R + d), y / r / R), q = lerp(oval, r, blend) / r; if (i) c.lineTo(x * q, y * q); else c.moveTo(x * q, y * q); });
