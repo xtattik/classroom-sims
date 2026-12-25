@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Life Lab: how stars live and die</title>
+<meta name="description" content="Star Life Lab: make a star, watch it live and die, and find out why some stars fade, some explode, and the biggest leave a black hole. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#7a3b8f; --c-dark:#572767; --c-soft:#f5eaf8; --line:#e5d5ea; --bg:#fbf6fc; --muted:#6a5870; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Star Life Lab</h1>
+  <p>Make a star, watch its whole life, and find out which stars become black holes.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="make">1. Make a star</button>
+    <button type="button" data-mode="photo">2. One photo, many ages</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="hole">4. Black holes</button>
+    <button type="button" data-mode="detective">5. Star detective</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the star or object that you are looking at. The panel beside it says what is happening in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Will the Sun ever explode?</h2>
+            <p>Some stars fade away quietly. Some explode. A few leave behind a black hole. Make three stars and find out what decides how a star ends.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,forces:Push and pull arrows" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Pictures of stars are not to scale, and the clock runs millions of times faster in some stages than in others. Lifetimes are rounded, from <a href="https://openstax.org/books/astronomy/pages/22-1-evolution-from-the-main-sequence-to-red-giants" target="_blank" rel="noopener">OpenStax Astronomy</a> and <a href="https://science.nasa.gov/universe/the-lives-times-and-deaths-of-stars/" target="_blank" rel="noopener">NASA</a>. Scientists are still working out exactly how big a star must be to leave a black hole. These are single stars: two stars that are very close together can swap gas and end differently. The light paths near the black hole are calculated, for a black hole that isn’t spinning. Teacher links: <code>?mode=start|make|photo|predict|hole|detective</code>, <code>?mode=make&amp;star=sun|big|huge</code>, <code>?mode=photo&amp;part=1</code> to <code>2</code>, <code>?mode=hole&amp;part=1</code> to <code>2</code>, <code>?show=labels,forces</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
