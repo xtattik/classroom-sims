@@ -152,3 +152,5 @@ foodweb-frenzy/tests/
 vectors-torque/tests/
 # Heat Transfer Lab: publish only the page and its scripts
 heat-lab/tests/
+# Where Did the Energy Go?: publish only the page and its scripts
+energy-hunt/tests/
