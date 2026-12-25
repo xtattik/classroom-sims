@@ -18,7 +18,7 @@
   .up { color: #1d7a34; font-weight: 700; } .down { color: #b3261e; font-weight: 700; } .same { color: var(--muted); font-weight: 700; }
   .card2 { border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; margin: 8px 0; font-size: .92rem; line-height: 1.45; } .card2 p { margin: 3px 0; }
   .p0 { color: #a84300; font-weight: 750; } .p1 { color: #1d5f9f; font-weight: 750; }
-  .chip.star { flex-direction: column; align-items: flex-start; gap: 1px; flex: 1 1 165px; text-align: left; } .chip.star small { color: var(--muted); font-weight: 400; }
+  .lvl { margin: 8px 0 2px; } .lvl + .chips { margin-top: 0; } .event { background: #fffdf6; border-left-width: 8px; } .event.good { border-left-color: #1d7a34; } .event.bad { border-left-color: #b3261e; }
   .report { list-style: none; padding: 0; margin: 6px 0; font-size: .92rem; } .report li { padding: 4px 0; border-bottom: 1px solid var(--line); }
   #stage:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
   @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
@@ -66,7 +66,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. The webs leave out hundreds of species, and the decomposers that feed on every one of them. The numbers for how fast populations change are made up, chosen so that they go the way real food webs go. The 10% rule is a rough average: real measurements are mostly between 5% and 20%. Savanna Rivals was inspired by the idea behind BrainPOP’s <i>Food Fight</i>. It is an original game and isn’t connected with BrainPOP. Teacher links: <code>?mode=start|draw|energy|pull|predict|game</code>, <code>?mode=draw&amp;part=1</code> to <code>3</code>, <code>?mode=energy&amp;part=1</code> to <code>3</code>, <code>?mode=game&amp;players=2&amp;rounds=5</code>, <code>?show=labels,numbers,levels,graph</code>.</p>
+  <p class="simple">A simplified model. The webs leave out hundreds of species, and the decomposers that feed on every one of them. The numbers for how fast populations change are made up, chosen so that they go the way real food webs go. The 10% rule is a rough average: real measurements are mostly between 5% and 20%. Savanna Rivals was inspired by the idea behind BrainPOP’s <i>Food Fight</i>. It is an original game and isn’t connected with BrainPOP. Teacher links: <code>?mode=start|draw|energy|pull|predict|game</code>, <code>?mode=draw&amp;part=1</code> to <code>3</code>, <code>?mode=energy&amp;part=1</code> to <code>3</code>, <code>?mode=game&amp;learn=1</code> (the tutorial), <code>?mode=game&amp;players=2&amp;rounds=5</code>, <code>?mode=game&amp;web=12</code> (the whole class plays web 12), <code>?show=labels,numbers,levels,graph</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>

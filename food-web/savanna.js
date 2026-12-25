@@ -20,27 +20,39 @@
     wildebeest: { name: 'Wildebeest', kind: 'grazer', level: 2, start: 20, room: 90, food: 4.5, need: 3.6, grow: 0.5, eats: { grass: 1 } },
     giraffe: { name: 'Giraffes', kind: 'grazer', level: 2, start: 14, room: 55, food: 6, need: 4.2, grow: 0.4, eats: { acacia: 1, shrub: 0.2 } },
     elephant: { name: 'Elephants', kind: 'grazer', level: 2, start: 10, room: 40, food: 10, need: 6, grow: 0.3, eats: { grass: 0.8, acacia: 1, shrub: 0.6 } },
-    agama: { name: 'Agama lizards', kind: 'hunter', level: 3, start: 14, room: 60, food: 2, need: 1, grow: 0.6, eats: { hopper: 1, termite: 0.8 } },
-    aardvark: { name: 'Aardvarks', kind: 'hunter', level: 3, start: 8, room: 34, food: 4, need: 2, grow: 0.4, eats: { termite: 1 } },
-    mongoose: { name: 'Mongooses', kind: 'hunter', level: 3, start: 10, room: 46, food: 3, need: 1.5, grow: 0.5, eats: { hopper: 1, termite: 0.8, agama: 0.5 } },
+    agama: { name: 'Agama lizards', kind: 'hunter', level: 3, start: 14, room: 33, food: 2, need: 1, grow: 0.6, eats: { hopper: 1, termite: 0.8 } },
+    aardvark: { name: 'Aardvarks', kind: 'hunter', level: 3, start: 8, room: 27, food: 4, need: 2, grow: 0.4, eats: { termite: 1 } },
+    mongoose: { name: 'Mongooses', kind: 'hunter', level: 3, start: 10, room: 39, food: 3, need: 1.5, grow: 0.5, eats: { hopper: 1, termite: 0.8, agama: 0.5 } },
     baboon: { name: 'Baboons', kind: 'hunter', level: 2.5, start: 12, room: 50, food: 5, need: 2, grow: 0.4, eats: { shrub: 1, grass: 0.4, hopper: 0.8, hare: 0.2 } },
     cheetah: { name: 'Cheetahs', kind: 'hunter', level: 3, start: 6, room: 26, food: 5, need: 6, grow: 0.42, eats: { impala: 1, hare: 0.8, warthog: 0.2 } },
     hyena: { name: 'Hyenas', kind: 'hunter', level: 3, start: 6, room: 28, food: 5, need: 6, grow: 0.4, eats: { wildebeest: 1, zebra: 0.7, impala: 0.5, warthog: 0.4 } },
     lion: { name: 'Lions', kind: 'hunter', level: 3, start: 6, room: 26, food: 6, need: 7, grow: 0.4, eats: { zebra: 1, wildebeest: 1, warthog: 0.7, giraffe: 0.3 } },
     leopard: { name: 'Leopards', kind: 'hunter', level: 3.5, start: 6, room: 24, food: 5, need: 6, grow: 0.4, eats: { impala: 1, baboon: 0.8, warthog: 0.6, hare: 0.3 } },
-    python: { name: 'Pythons', kind: 'hunter', level: 3.5, start: 6, room: 26, food: 4, need: 3.6, grow: 0.42, eats: { hare: 1, mongoose: 0.8, agama: 0.3 } },
-    martial: { name: 'Martial eagles', kind: 'hunter', level: 4, start: 6, room: 24, food: 3, need: 3.6, grow: 0.42, eats: { mongoose: 1, agama: 0.9, python: 0.6, hare: 0.25 } },
+    python: { name: 'Pythons', kind: 'hunter', level: 3.5, start: 6, room: 30, food: 4, need: 3, grow: 0.42, eats: { hare: 1, mongoose: 0.8, agama: 0.3 } },
+    martial: { name: 'Martial eagles', kind: 'hunter', level: 4, start: 6, room: 22, food: 3, need: 3.6, grow: 0.42, eats: { mongoose: 1, agama: 0.9, python: 0.6, hare: 0.25 } },
   };
   const ids = Object.keys(SP), eats = id => Object.keys(SP[id].eats || {}), eatenBy = id => ids.filter(p => SP[p].eats && SP[p].eats[id]);
-  // Animals a player can choose. points: for each animal alive at the end of every season. The further from the grass, the more it is worth.
+  // Every animal can be a player's star. points: for each one alive at the end of every season. The further from the grass, the more it is worth.
   const STARS = {
-    elephant: { points: 3, hard: 1, why: 'Eats every plant, and nothing hunts it. Slow to breed.' },
-    zebra: { points: 3, hard: 1, why: 'Only needs grass, but lions and hyenas are after it.' },
-    baboon: { points: 5, hard: 2, why: 'Eats plants and small animals, so it has back-up food. Watch for leopards.' },
-    cheetah: { points: 13, hard: 3, why: 'Needs hares, impala or warthogs, and they need plants.' },
-    lion: { points: 13, hard: 3, why: 'Needs big plant eaters, and they need a lot of grass.' },
-    leopard: { points: 14, hard: 3, why: 'Hunts four different animals, so it copes if one is lost.' },
-    martial: { points: 20, hard: 4, why: 'Hunts the hunters. You have to build the longest food chain.' },
+    termite: { points: 3, hard: 1, why: 'Eats grass and trees. Many animals dig up its nests.' },
+    hopper: { points: 3, hard: 1, why: 'Breeds fast, but almost every small hunter eats it.' },
+    hare: { points: 4, hard: 1, why: 'Breeds fast on grass and bushes. Many hunters are after it.' },
+    warthog: { points: 9, hard: 1, why: 'Digs up grass and roots. Lions and leopards hunt it.' },
+    impala: { points: 8, hard: 1, why: 'Eats grass and bushes, but cheetahs and leopards love it.' },
+    zebra: { points: 14, hard: 1, why: 'Only needs grass, but lions and hyenas are after it.' },
+    wildebeest: { points: 10, hard: 1, why: 'Only needs grass. Big herds, and big hunters.' },
+    giraffe: { points: 14, hard: 1, why: 'Reaches the treetops. Few animals can hunt it.' },
+    elephant: { points: 11, hard: 1, why: 'Eats every plant, and nothing hunts it. Slow to breed.' },
+    baboon: { points: 15, hard: 2, why: 'Eats plants and small animals, so it has back-up food. Watch for leopards.' },
+    agama: { points: 16, hard: 2, why: 'A small lizard that needs insects. Eagles hunt it.' },
+    mongoose: { points: 17, hard: 2, why: 'Eats insects and lizards. Pythons and eagles hunt it.' },
+    aardvark: { points: 18, hard: 2, why: 'Eats only termites, so everything depends on their nests.' },
+    cheetah: { points: 24, hard: 3, why: 'Needs hares, impala or warthogs, and they need plants.' },
+    hyena: { points: 25, hard: 3, why: 'Hunts four kinds of plant eater, so it can switch.' },
+    lion: { points: 26, hard: 3, why: 'Needs big plant eaters, and they need a lot of grass.' },
+    leopard: { points: 27, hard: 3, why: 'Hunts four different animals, so it copes if one is lost.' },
+    python: { points: 31, hard: 3, why: 'Eats hares, mongooses and lizards. Watch for eagles.' },
+    martial: { points: 34, hard: 4, why: 'Hunts the hunters. You have to build the longest food chain.' },
   };
 
   // Events change numbers straight away (mul), or how fast plants grow this season (sun).
@@ -60,11 +72,37 @@
   };
   const DECK = Object.keys(EVENTS);
 
-  const create = o => ({ n: {}, stars: o.stars, score: o.stars.map(() => 0), history: [], seen: {}, plays: (o.rounds || 8) * o.stars.length, turn: 0 });
-  const clone = g => Object.assign({}, g, { n: Object.assign({}, g.n), score: [...g.score], history: g.history, seen: Object.assign({}, g.seen) });
-  // Both players get the same number of turns, but the first player has two in a row at the start and the second has two in a row at the end
-  // (1, 1, 2, 1, 2 ... 1, 2, 2). Taking strict turns gave the second player a big advantage: they used the plants their rival had just put in.
-  const player = g => (g.stars.length < 2 || g.turn === 0 ? 0 : g.turn === g.plays - 1 ? 1 : (g.turn - 1) % 2), over = g => g.turn >= g.plays;
+  // ---- a different web every game ---------------------------------------------------------------------------------------------
+  // The same code always gives the same random numbers, so a class can all play the same web.
+  const seeded = code => { let a = (code * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const SIZE = 14, MAIN = 0.6; // species in each game, and how good a food must be to live on
+  const mains = i => eats(i).filter(f => SP[i].eats[f] >= MAIN);
+  // Picks the species for one game around the players' animals. Each star gets two good foods (if it has two) and something that hunts it, and
+  // every animal has a chain of good foods leading back to a plant.
+  function web(stars, random) {
+    const rnd = random || Math.random, pick = l => l[Math.floor(rnd() * l.length)];
+    for (;;) {
+      const p = new Set(), add = i => { p.add(i); if (SP[i].eats && !mains(i).some(f => p.has(f))) add(pick(mains(i))); }, more = l => { const c = l.filter(i => !p.has(i)); if (c.length) add(pick(c)); };
+      stars.forEach(add);
+      stars.forEach(s => { while (mains(s).filter(f => p.has(f)).length < Math.min(2, mains(s).length)) more(mains(s)); const h = eatenBy(s); if (h.length && !h.some(i => p.has(i))) add(pick(h)); });
+      while (p.size < SIZE) { const c = ids.filter(i => !p.has(i) && (!SP[i].eats || mains(i).some(f => p.has(f)))); p.add(pick(c)); }
+      const l = ids.filter(i => p.has(i)), kinds = k => l.filter(i => SP[i].kind === k), used = i => l.filter(e => SP[e].eats && SP[e].eats[i] >= MAIN).length;
+      if (l.length === SIZE && kinds('plant').length >= 2 && kinds('grazer').length >= 4 && kinds('hunter').length >= 3 && kinds('plant').every(i => used(i) >= 2)) return l;
+    }
+  }
+
+  // pool: the species in this game. order: who takes each turn, if it isn't the usual order (the tutorial uses this).
+  const create = o => ({ n: {}, stars: o.stars, pool: o.pool || ids, order: o.order, score: o.stars.map(() => 0), history: [], seen: {}, plays: o.order ? o.order.length : (o.rounds || 8) * o.stars.length, turn: 0, deck: [] });
+  const clone = g => Object.assign({}, g, { n: Object.assign({}, g.n), score: [...g.score], history: g.history, seen: Object.assign({}, g.seen), deck: [...g.deck] });
+  const PATCH = 0.07, sprout = g => { const f = g.pool.find(i => SP[i].kind === 'plant'); g.n[f] = SP[f].start * PATCH; return f; };
+  // You can't add more of your own animal while any are alive. The only way to grow them is to grow the web that feeds them.
+  const locked = (g, id) => id === g.stars[player(g)] && g.n[id] > 0;
+  // One card is turned face up at the start of each turn. The deck holds only events that would matter to this web, and is shuffled again when it runs out.
+  const hits = (g, k) => g.pool.filter(i => EVENTS[k].mul[i]);
+  function deal(g, random) { const rnd = random || Math.random; if (!g.deck.length) g.deck = DECK.filter(k => hits(g, k).length > 1); return g.deck.splice(Math.floor(rnd() * g.deck.length), 1)[0]; }
+  // Players take turns. On completely bare ground the second player did much better, because they used the plants their rival had just put in.
+  // Starting with a small patch of one plant makes it close to even.
+  const player = g => (g.order ? g.order[Math.min(g.turn, g.plays - 1)] : g.turn % g.stars.length), over = g => g.turn >= g.plays;
   const REACH = { plant: 1.1, animal: 0.75 }; // the share of a food that can be found in a season
   const BOOST = 0.7; // adding more of a species brings this share of a first group
 
@@ -99,7 +137,7 @@
   function why(g, id, info) {
     const q = info[id]; if (!q) return ''; const p = SP[id], ch = q.after / q.before, low = i => SP[i].name.toLowerCase(), top = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
     const h = top(q.hunters), f = top(q.foods);
-    if (p.eats && !Object.keys(q.foods).length) return `had nothing to eat. They need ${eats(id).map(low).join(' or ')}`;
+    if (p.eats && !Object.keys(q.foods).length) return `had nothing to eat. They need ${eats(id).filter(i => g.pool.includes(i)).map(low).join(' or ')}`;
     if (p.eats && q.fed < 0.5) return `went hungry. There wasn’t enough ${f ? low(f) : 'food'}`;
     if (ch < 0.97) return q.eaten > q.before * 0.12 ? `were eaten by ${low(h)}` : p.eats ? (q.fed < 0.75 ? 'were short of food' : 'ran out of room') : 'had a poor growing season';
     if (ch > 1.03) return p.eats ? `had plenty of ${low(f)} to eat` : q.eaten > q.before * 0.02 ? 'grew faster than they were eaten' : 'had room to grow';
@@ -108,9 +146,10 @@
 
   // One turn: act, then a season passes, then both players score. act: { type: 'add', id } or { type: 'event', id } or { type: 'pass' }.
   function play(g, act) {
+    if (act.type === 'add' && locked(g, act.id)) throw new Error('You can’t add your own animal while any are alive');
     const before = Object.assign({}, g.n), who = player(g); let sun = 1; const change = {};
     if (act.type === 'add') { const p = SP[act.id], more = g.n[act.id] > 0 ? p.start * BOOST : p.start; g.n[act.id] = (g.n[act.id] || 0) + more; g.seen[act.id] = true; change[act.id] = 1; }
-    if (act.type === 'event') { const e = EVENTS[act.id]; sun = e.sun || 1; Object.keys(e.mul).forEach(i => { if (g.n[i] > 0) { g.n[i] *= e.mul[i]; change[i] = e.mul[i]; } }); Object.keys(e.add || {}).forEach(i => { g.n[i] = (g.n[i] || 0) + e.add[i]; change[i] = 1.5; }); }
+    if (act.type === 'event') { const e = EVENTS[act.id]; sun = e.sun || 1; Object.keys(e.mul).forEach(i => { if (g.n[i] > 0) { g.n[i] *= e.mul[i]; change[i] = e.mul[i]; } }); Object.keys(e.add || {}).forEach(i => { if (g.pool.includes(i)) { g.n[i] = (g.n[i] || 0) + e.add[i]; change[i] = 1.5; } }); }
     const mid = Object.assign({}, g.n), info = season(g, sun);
     const gain = g.stars.map(s => Math.round(g.n[s] || 0) * STARS[s].points); gain.forEach((v, i) => { g.score[i] += v; });
     g.turn++; g.history = g.history.concat([{ n: Object.assign({}, g.n), score: [...g.score], act, who }]);
@@ -129,13 +168,12 @@
     eats(s).forEach(f => { v += Math.min(1, chain(f)) * SP[s].eats[f] * STARS[s].points * SP[s].room * 0.12 * Math.min(left, 4); });
     return v;
   }
-  function choose(g, hand, level, random) {
-    const me = player(g), rnd = random || Math.random, moves = ids.map(id => ({ type: 'add', id })).concat((hand || []).map(id => ({ type: 'event', id })));
+  function choose(g, card, level, random) {
+    const me = player(g), rnd = random || Math.random, moves = g.pool.filter(id => !locked(g, id)).map(id => ({ type: 'add', id })).concat(card ? [{ type: 'event', id: card }] : []);
     const scored = moves.map(m => { const h = clone(g); play(h, m); return { m, v: value(h, me, level === 'easy' ? 2 : 6) + h.score[me] - g.score[me] }; }).sort((a, b) => b.v - a.v);
     if (level === 'easy') return scored[Math.floor(Math.pow(rnd(), 1.6) * 5)].m;
     return scored[0].m;
   }
-  const draw2 = random => { const r = random || Math.random, a = Math.floor(r() * DECK.length); let b = Math.floor(r() * (DECK.length - 1)); if (b >= a) b++; return [DECK[a], DECK[b]]; };
 
-  return { SP, ids, eats, eatenBy, STARS, EVENTS, DECK, create, clone, player, over, season, why, play, choose, draw2, BOOST };
+  return { SP, ids, eats, eatenBy, mains, STARS, EVENTS, DECK, SIZE, seeded, web, create, clone, sprout, player, locked, hits, deal, over, season, why, play, choose, BOOST };
 });
