@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Did the Energy Go? Energy transformations and chain reaction machines</title>
+<meta name="description" content="Where Did the Energy Go? Hunt for the missing energy when a ball stops bouncing, draw system boundaries, build a chain reaction machine and test forever machines. Energy transformations for Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#8a3b12; --c-dark:#652a0b; --c-soft:#fbeadf; --line:#ead9cd; --bg:#fbf6f2; --muted:#6d5a4e; }
+  ul { padding-left: 1.3em; line-height: 1.7; }
+  .eb { display: inline-block; border-radius: 6px; padding: 0 7px; color: #0b1726; font-weight: 700; font-size: .9em; line-height: 1.55; }
+  .chip.form { min-height: 44px; font-weight: 650; }
+  .chips.parts .chip { padding: 5px 10px; line-height: 1.3; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Where Did the Energy Go?</h1>
+  <p>The ball stopped. Its energy didn’t vanish, so go and find it.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="chain">1. Name the chain</button>
+    <button type="button" data-mode="hunt">2. Where did it go?</button>
+    <button type="button" data-mode="line">3. Draw the boundary</button>
+    <button type="button" data-mode="machine">4. Chain reaction machine</button>
+    <button type="button" data-mode="sun">5. Back to the Sun</button>
+    <button type="button" data-mode="forever">6. The forever machine</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A scene such as a bouncing ball or a chain reaction machine, with its energy shown as coloured, lettered blocks. The panel beside it says what is happening in words, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Everything stops in the end. Why?</h2>
+            <p>A bouncing ball, a swing and a sliding box all start with plenty of energy, then come to rest. Track down every bit of that energy, then use what you learn to build a machine that rings a bell.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,key:Colour key,numbers:Block counts,joules:Joules" data-on="labels,key,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Energy isn’t really made of blocks, and amounts are rounded to the nearest one, so anything smaller (such as the sound of a bounce) shows as a trace. The bounce heights are real measurements for a tennis ball dropped from 92 cm. How the heat is shared between the ball, the floor and the air is our estimate. The amounts in the chain reaction machine are made up to suit the puzzles. Teacher links: <code>?mode=start|chain|hunt|line|machine|sun|forever</code>, <code>?mode=chain&amp;item=1</code> to <code>6</code>, <code>?mode=hunt&amp;scene=1</code> to <code>3</code>, <code>?mode=line&amp;part=1</code> to <code>2</code>, <code>?mode=machine&amp;brief=1</code> to <code>4</code>, <code>?mode=machine&amp;free=1</code>, <code>?mode=sun&amp;chain=1</code> to <code>6</code>, <code>?show=labels,key,numbers,joules</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
