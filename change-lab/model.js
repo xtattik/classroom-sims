@@ -4,7 +4,7 @@
   const ROOM = 21; // room temperature, in degrees C. The bicarb, steel wool and Epsom salts values match the Stage 4 workbook.
   // What students can notice while a change happens. sure: what the rule builder calls it.
   const SIGNS = [
-    { k: 'colour', name: 'New colour', rule: 'the colour changes' },
+    { k: 'colour', name: 'Permanent colour change', rule: 'the colour changes and stays changed' },
     { k: 'gas', name: 'Bubbles', rule: 'there are bubbles' },
     { k: 'temp', name: 'Temperature change', rule: 'the temperature changes' },
     { k: 'light', name: 'Gives off light', rule: 'it gives off light' },
@@ -124,7 +124,7 @@
         ['graph', 'Graph its temperature with two other changes', 'The ice warms up to room temperature and stops. The other two start at room temperature and move away from it.', true, 'This shows where the heat came from.'],
         ['boil', 'Heat it and find its boiling point', 'It boils at 100 °C.', true, 'Water does that. It is still the same substance.'],
         ['weigh', 'Weigh it before and after', 'It was 200 g before, and it is 200 g now.', false, 'Mass stays the same in a sealed chemical change too, so this can’t help you decide.'],
-        ['colour', 'Check for a colour change', 'It is clear, and it doesn’t have a new colour.', false, 'Colour is only a clue. Plenty of reactions don’t change colour.']],
+        ['colour', 'Check for a colour change', 'It is clear, and it hasn’t changed colour.', false, 'Colour is only a clue. Plenty of reactions don’t change colour.']],
       extra: ['Where did the heat come from?', [['room', 'From the warm room'], ['itself', 'From the ice itself'], ['none', 'There was no heat']], 'room', 'The room heated the ice until they were both at 21 °C. When bicarb soda and vinegar get cold, nothing outside is cooling them. The change does it <b>by itself</b>. That is a better clue, but it still isn’t proof: Epsom salts dissolving does it too.', 'Look at the graph. The ice ends at the same temperature as the room. What was warmer than the ice?'],
       model: ['It is a physical change.', 'The water freezes again, and the ice still melts at 0 °C. The temperature went up to room temperature and then stopped.', 'It is still water, so no new substance was made. The temperature changed because the room heated the ice, not because of a reaction.'] },
     { id: 'blue', title: 'The water turned blue', claim: 'I dropped blue copper sulfate crystals into water, and the water turned blue. A colour change means a chemical change.', about: 'The crystals have disappeared, and the clear water is now bright blue.', kind: 'physical',
