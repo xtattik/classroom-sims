@@ -1,4 +1,4 @@
-// Food Web Lab. The page: walkthrough, draw a web, follow the energy, pull a string, predict and test. The game is in game.js.
+// Food Web Lab. The page: walkthrough, draw a web, follow the energy, pull a string, predict and test.
 (function () {
   'use strict';
   const M = window.WebModel, D = window.WebDraw, S = window.Stage, P = window.Poe, { chips, fb, btn, row } = P;
@@ -250,7 +250,7 @@
   }
   const UDS = [['up', 'More'], ['down', 'Less'], ['same', 'No change']];
   const predict = P.predict({
-    title: 'Predict and test', next: ['Next: play Savanna Rivals', 'game'], done: ['you tested five changes', 'Effects travel along the web, sometimes to species that never meet. Bigger webs cope better, and top hunters often feel a change last.'],
+    title: 'Predict and test', done: ['you tested five changes', 'Effects travel along the web, sometimes to species that never meet. Bigger webs cope better, and top hunters often feel a change last.</p><p>Now use what you know: <a href="../foodweb-frenzy/">play Foodweb Frenzy</a>.'],
     rounds: [
       { title: 'No more dingoes', secs: 8, intro: 'All the dingoes are removed from this grassland to protect sheep. Dingoes don’t eat grass.', ask: 'what will happen to the amount of grass?', options: UDS, right: 'down', draw: big('dingo', ['dingo']), saw: `Kangaroos went up to about ${Math.round(at(RUN.dingo, 1).kangaroo * 100)}% of usual, and the grass went down to about ${Math.round(at(RUN.dingo, 1).grass * 100)}%.`, why: [['roo', 'With fewer hunters, there are more kangaroos, and they eat more grass'], ['dung', 'Dingo droppings feed the grass', 'Droppings do help plants a little. But look at which animal changed the most.'], ['sheep', 'Dingoes eat the grass eaters’ food', 'Look at the arrows. What does a dingo eat?']], whyRight: 'roo', because: 'A top hunter protects plants it never touches. Scientists have a name for an effect that runs down the levels like this: a <b>trophic cascade</b>. It is one reason that removing dingoes is argued about in Australia.' },
       { title: 'Half the hopping mice', secs: 8, intro: 'Feral cats move in and halve the number of hopping mice. Bearded dragons don’t eat mice, and mice don’t eat bearded dragons.', ask: 'what will happen to the number of bearded dragons?', options: UDS, right: 'up', draw: big('mouse', ['mouse']), saw: `Brown snakes fell to about ${Math.round(at(RUN.mouse, 1).snake * 100)}%, and bearded dragons rose to about ${Math.round(at(RUN.mouse, 1).lizard * 100)}%.`, why: [['food', 'The dragons ate the mice’s grass', 'Look at the arrows. Dragons eat insects.'], ['snake', 'There were fewer snakes, so fewer dragons were eaten'], ['cat', 'The cats were kind to dragons', 'The model only changed the mice. What else eats both?']], whyRight: 'snake', because: 'The mice and the dragons never meet, but they share a hunter. Real cats would eat dragons as well, so the real result might be different. To predict it, you would add the cats to the web.' },
@@ -260,5 +260,5 @@
     ],
   });
 
-  S.start({ modes: { start: window.Lesson.tab(intro, ['Next: draw a web', 'data-mode="draw"']), draw, energy: energyTab, pull, predict, game: window.SavannaGame(url) } });
+  S.start({ modes: { start: window.Lesson.tab(intro, ['Next: draw a web', 'data-mode="draw"']), draw, energy: energyTab, pull, predict } });
 })();

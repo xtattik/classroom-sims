@@ -1,13 +1,14 @@
-// Savanna Rivals: the game screen. The rules are in savanna.js.
+// Foodweb Frenzy: the game screen and the tutorial. The rules are in rules.js, and the species are in savanna.js.
 (function (root) {
   'use strict';
-  const G = root.Savanna, SP = G.SP, PX = ['#ff8a3c', '#4da3ff'], GOLD = '#ffd166';
-  const ROWS = [[560, ['grass', 'shrub', 'acacia']], [428, ['termite', 'hopper', 'hare', 'warthog', 'impala', 'zebra', 'wildebeest', 'giraffe', 'elephant']], [300, ['agama', 'mongoose', 'aardvark', 'baboon']], [172, ['martial', 'python', 'leopard', 'cheetah', 'hyena', 'lion']]];
+  const G = root.FrenzyRules(root.Places.savanna), SP = G.SP, PX = ['#ff8a3c', '#4da3ff'], GOLD = '#ffd166';
+  const ROWS = G.place.ROWS;
   const POS = {}; // where each species in this game sits, worked out again for each web
-  const place = pool => { Object.keys(POS).forEach(k => delete POS[k]); ROWS.forEach(([y, l]) => { const on = l.filter(i => pool.includes(i)), gap = Math.min(pool.length < 8 ? 320 : 190, 880 / Math.max(1, on.length)); on.forEach((id, i) => { POS[id] = [500 + (i - (on.length - 1) / 2) * gap, y + (on.length > 6 ? (i % 2) * 14 - 7 : 0)]; }); }); };
+  const place = pool => { Object.keys(POS).forEach(k => delete POS[k]); ROWS.forEach(([y, , l]) => { const on = l.filter(i => pool.includes(i)), gap = Math.min(pool.length < 8 ? 320 : 190, 880 / Math.max(1, on.length)); on.forEach((id, i) => { POS[id] = [500 + (i - (on.length - 1) / 2) * gap, y + (on.length > 6 ? (i % 2) * 14 - 7 : 0)]; }); }); };
   const lower = id => SP[id].name.toLowerCase();
 
-  root.SavannaGame = function (url) {
+  // teach: this copy of the game is the tutorial.
+  root.FrenzyGame = function (url, teach) {
     const S = root.Stage, D = root.WebDraw, { fb, btn, row, chips } = root.Poe;
     const st = { phase: 'setup', vs: url.get('players') === '2' ? 'two' : 'easy', rounds: [5, 8].includes(+url.get('rounds')) ? +url.get('rounds') : 8, stars: [null, null], g: null, pick: null, card: null, res: null, t: 0, hover: null, code: +url.get('web') || 0, fixed: +url.get('web') > 0, learn: null };
     const two = () => st.vs === 'two', me = () => G.player(st.g), bot = () => !st.learn && !two() && me() === 1;
@@ -17,7 +18,7 @@
 
     // The web number and the animals together decide which species are in the game, so the same number can be played again, or by a whole class.
     function begin(same) {
-      st.learn = null; if (!same && !st.fixed) st.code = 1 + Math.floor(Math.random() * 999); const rnd = G.seeded(st.code);
+      if (!same && !st.fixed) st.code = 1 + Math.floor(Math.random() * 999); const rnd = G.seeded(st.code);
       if (!two() && !same) { const o = Object.keys(G.STARS).filter(i => i !== st.stars[0]); st.stars[1] = o[Math.floor(G.seeded(st.code + 1000)() * o.length)]; }
       st.g = G.create({ stars: [...st.stars], rounds: st.rounds, pool: G.web(st.stars, rnd) }); G.sprout(st.g); place(st.g.pool); next();
     }
@@ -49,10 +50,10 @@
       if (st.pick) h += speciesCard(st.pick); if (st.learn.msg) h += fb('bad', st.learn.msg);
       return h + `<h3>${st.card ? 'Or release a species' : 'Release a species'}</h3><div class="chips">${l.map(chip).join('')}</div>`;
     }
-    const learned = () => `<h2>You are ready to play</h2><ul><li>Food has to be there <b>before</b> the animal that eats it.</li><li>Release a species <b>or</b> play the face-up card. You get one each turn.</li><li>You can’t add more of your own animal while any are alive. Grow the web that feeds it.</li><li>You share one web with your rival.</li><li>You score after every season for each of your animals alive.</li></ul><p>The real game has <b>${G.SIZE} species</b>, and they change every time, so look at what is there before you start.</p>${row(btn('data-new="1"', 'Choose an animal and play'), btn('data-learn="1"', 'Do the tutorial again', true))}`;
+    const learned = () => `<h2>You are ready to play</h2><ul><li>Food has to be there <b>before</b> the animal that eats it.</li><li>Release a species <b>or</b> play the face-up card. You get one each turn.</li><li>You release your own animal yourself, once its food is ready. While any are alive you can’t add more, so grow the web that feeds them.</li><li>You share one web with your rival.</li><li>You score after every season for each of your animals alive.</li></ul><p>The real game has <b>${G.SIZE} species</b>, and they change every time, so look at what is there before you start.</p>${row(btn('data-mode="play"', 'Choose an animal and play'), btn('data-learn="1"', 'Do the tutorial again', true))}`;
 
     function board() {
-      const n = shown(), fade = st.phase === 'run' ? st.t : 1; D.land('savanna', st.res && st.phase === 'run' && ['drought', 'fire'].includes(st.res.act.id) ? 1 - fade * 0.6 : 0);
+      const n = shown(), fade = st.phase === 'run' ? st.t : 1; D.land('savanna', st.res && st.phase === 'run' && G.place.dry.includes(st.res.act.id) ? 1 - fade * 0.6 : 0);
       const focus = st.phase === 'turn' && st.pick ? st.pick : st.hover, pool = st.g.pool, ev = st.phase === 'turn' && st.card && !st.pick ? G.EVENTS[st.card] : null;
       const linkTo = (f, e) => pool.includes(f) && ((n[f] > 0 && n[e] > 0) || f === focus || e === focus);
       pool.forEach(e => G.eats(e).forEach(f => { if (!linkTo(f, e)) return; const lit = focus && (e === focus || f === focus), q = st.res && st.res.info[e] && st.phase === 'run'; D.string(POS[f], POS[e], { ra: 30, rb: 30, width: 1.4 + 2 * SP[e].eats[f] + (lit ? 1.5 : 0), col: lit ? GOLD : '#d9c49a', dash: n[f] > 0 && n[e] > 0 ? undefined : [7, 7], alpha: focus && !lit ? 0.16 : lit ? 1 : 0.55, flow: q && !!st.res.info[e].foods[f] || lit, pluck: q && st.res.change[f] ? Math.max(0, 0.7 - st.t) : 0 }); }));
@@ -65,7 +66,7 @@
         if (ev && ev.mul[i]) { const up = ev.mul[i] > 1; S.dot(x + r * 0.8, y - r * 0.8, 13, '#fff'); S.dot(x + r * 0.8, y - r * 0.8, 11, up ? '#1d7a34' : '#b3261e'); S.text(up ? '▲' : '▼', x + r * 0.8, y - r * 0.8, 13, '#fff', 'center', 800); }
       });
       { const s = st.phase === 'run' ? st.g.score.map((v, i) => Math.round(v - st.res.gain[i] * (1 - st.t))) : st.g.score; [0, 1].forEach(i => { const x = i ? 740 : 10; S.box(x, 8, 250, 56, 12, i ? 'rgba(29,79,134,.92)' : 'rgba(154,67,0,.92)'); if (st.phase !== 'end' && me() === i && st.phase === 'turn') { S.ctx.strokeStyle = GOLD; S.ctx.lineWidth = 4; S.ctx.beginPath(); S.ctx.roundRect(x, 8, 250, 56, 12); S.ctx.stroke(); } D.badge(st.g.stars[i], x + 32, 36, 22); S.text(pname(i), x + 64, 25, 16, '#fff', 'left', 700); S.text(`${s[i]} points`, x + 64, 47, 20, '#fff', 'left', 800); });
-        const t = st.phase === 'run' || st.phase === 'done' ? st.g.turn - 1 : st.g.turn; S.text(st.learn ? 'Learn to play' : `Round ${Math.min(st.rounds, Math.floor(t / 2) + 1)} of ${st.rounds}`, 500, 28, 22, GOLD, 'center', 800); S.text(st.learn ? `Turn ${Math.min(LEARN.length, t + 1)} of ${LEARN.length}` : `Web ${st.code}`, 500, 54, 15, '#f0dcb8'); if (S.on('levels')) ROWS.forEach(([y], i) => S.text(['Plants', 'Plant eaters', 'Small hunters', 'Top hunters'][i], 994, y - 50, 14, GOLD, 'right', 700)); }
+        const t = st.phase === 'run' || st.phase === 'done' ? st.g.turn - 1 : st.g.turn; S.text(st.learn ? 'Learn to play' : `Round ${Math.min(st.rounds, Math.floor(t / 2) + 1)} of ${st.rounds}`, 500, 28, 22, GOLD, 'center', 800); S.text(st.learn ? `Turn ${Math.min(LEARN.length, t + 1)} of ${LEARN.length}` : `Web ${st.code}`, 500, 54, 15, '#f0dcb8'); if (S.on('levels')) ROWS.forEach(([y, t]) => S.text(t, 994, y - 50, 14, GOLD, 'right', 700)); }
     }
     function endPic() {
       D.land('savanna'); const h = st.g.history, x0 = 90, w = 850, y0 = 560, H = 410; S.text('Points after each turn', 500, 92, 22, '#fff', 'center', 800); const max = Math.max(100, ...st.g.score), X = i => x0 + w * i / h.length;
@@ -74,12 +75,12 @@
       [0, 1].forEach(p => { S.line([[X(0), y0]].concat(h.map((t, i) => [X(i + 1), y0 - H * t.score[p] / max])), PX[p], 5); });
       [0, 1].forEach(i => { const x = i ? 740 : 10; S.box(x, 8, 250, 56, 12, i ? 'rgba(29,79,134,.92)' : 'rgba(154,67,0,.92)'); D.badge(st.g.stars[i], x + 32, 36, 22); S.text(pname(i), x + 64, 25, 16, '#fff', 'left', 700); S.text(`${st.g.score[i]} points`, x + 64, 47, 20, '#fff', 'left', 800); });
     }
-    function titlePic() { D.land('savanna'); S.text('Savanna Rivals', 500, 110, 58, GOLD, 'center', 800); S.text('Build a food web that keeps your animal alive', 500, 170, 24, '#fff'); const l = st.stars.filter(Boolean); if (l.length) l.forEach((id, i) => { D.badge(id, l.length > 1 ? 330 + i * 340 : 500, 370, 110, { ring: PX[i], width: 9 }); D.label(SP[id].name, l.length > 1 ? 330 + i * 340 : 500, 506, { size: 22 }); }); else ['lion', 'zebra', 'elephant', 'martial', 'baboon'].forEach((id, i) => D.badge(id, 140 + i * 180, 380 + (i % 2) * 50, 76)); }
+    function titlePic() { D.land('savanna'); S.text('Foodweb Frenzy', 500, 110, 58, GOLD, 'center', 800); S.text(G.place.name, 500, 170, 24, '#fff'); const l = st.stars.filter(Boolean); if (l.length) l.forEach((id, i) => { D.badge(id, l.length > 1 ? 330 + i * 340 : 500, 370, 110, { ring: PX[i], width: 9 }); D.label(SP[id].name, l.length > 1 ? 330 + i * 340 : 500, 506, { size: 22 }); }); else G.place.cover.forEach((id, i) => D.badge(id, 140 + i * 180, 380 + (i % 2) * 50, 76)); }
 
     const LEVELS = [[1, 'Plant eaters: easier to feed'], [2, 'Small hunters and mixed eaters'], [3, 'Large hunters: hard'], [4, 'Top of the longest chain: hardest']];
     const starChips = i => { const all = Object.keys(G.STARS), k = st.stars[i], q = k && G.STARS[k]; return LEVELS.map(([v, t]) => `<p class="small muted lvl">${t}</p><div class="chips">${all.filter(a => G.STARS[a].hard === v).map(a => `<button type="button" class="chip small" data-star="${i}:${a}" aria-pressed="${k === a}" ${st.stars[1 - i] === a && two() ? 'disabled' : ''}>${SP[a].name}</button>`).join('')}</div>`).join('') + row(btn(`data-any="${i}"`, 'Pick one for me', true)) + (q ? `<div class="card2"><p><b>${SP[k].name}</b>: ${q.points} points for each one alive after every season.</p><p>${q.why}</p></div>` : ''); };
     function setup() {
-      let h = `<h2>Savanna Rivals</h2><p>Two animals share one savanna, and hardly anything lives there yet. Build a food web that keeps <b>your</b> animal alive.</p><div class="card2"><p><b>First time?</b> Learn the rules in eight short turns.</p>${row(btn('data-learn="1"', 'Learn to play'))}</div><ul><li>On your turn, <b>release a species</b> or <b>play the event card</b>.</li><li>Then a season passes. Plants grow, animals eat, and hungry animals starve.</li><li>You score after every season for each of your animals that is alive.</li><li>You can’t add more of your own animal while any are alive.</li></ul>`;
+      let h = `<h2>Foodweb Frenzy</h2><p>Two animals share one savanna, and hardly anything lives there yet. Build a food web that keeps <b>your</b> animal alive.</p><div class="card2"><p><b>First time?</b> Learn the rules in eight short turns.</p>${row(btn('data-mode="learn"', 'Learn to play'))}</div><ul><li>On your turn, <b>release a species</b> or <b>play the event card</b>.</li><li>Then a season passes. Plants grow, animals eat, and hungry animals starve.</li><li>You score after every season for each of your animals that is alive.</li><li>Release your own animal once its food is ready. While any are alive you can’t add more, so grow the web that feeds them. If they die out, you can release them again.</li></ul>`;
       h += `<h3>Who is playing?</h3>${chips('vs', st.vs, [['easy', 'Me and a beginner computer'], ['hard', 'Me and an expert computer'], ['two', 'Two players, one screen']])}<h3>How long?</h3>${chips('rounds', st.rounds, [[5, '5 rounds (quick)'], [8, '8 rounds']])}`;
       h += `<h3>${two() ? '<span class="p0">Player 1</span>, c' : 'C'}hoose your animal</h3>${starChips(0)}`; if (two() && st.stars[0]) h += `<h3><span class="p1">Player 2</span>, choose your animal</h3>${starChips(1)}`;
       return h + (st.fixed ? `<p class="small">Everyone using this link plays web ${st.code}. If you choose the same animals, you get the same species.</p>` : '') + row(btn('data-begin="1"', 'Start the game', false, !st.stars[0] || (two() && !st.stars[1])));
@@ -89,7 +90,7 @@
     function speciesCard(id) {
       const p = SP[id], here = st.g.n[id] > 0, f = inWeb(G.eats(id)), hunters = inWeb(G.eatenBy(id)), num = Math.round(p.start * (here ? G.BOOST : 1));
       return `<div class="card2"><p><b>${p.name}</b>${here ? ` (${count(id, st.g.n[id])} here now)` : ''}</p><p>${f.length ? `Eats: ${f.map(tick).join(', ')}` : 'A plant. It makes its own food.'}</p><p>Eaten by: ${hunters.length ? hunters.map(tick).join(', ') : 'nothing in this web'}</p><p class="small muted">✓ is here now. ✗ isn’t here yet.</p></div>`
-        + (G.locked(st.g, id) ? fb('info', `These are your animals, so you can’t add more while any are alive. To get more ${lower(id)}, grow what they eat.`) : row(btn('data-play="1"', `${p.kind === 'plant' ? 'Plant' : 'Release'} ${num} ${here ? 'more ' : ''}${p.unit ? `${p.unit} of ${lower(id)}` : p.kind === 'plant' ? `patches of ${lower(id)}` : lower(id)}`)));
+        + (G.locked(st.g, id) ? fb('info', `You have already released your ${lower(id)}. You can only release them when none are alive, so to get more, grow what they eat.`) : row(btn('data-play="1"', `${p.kind === 'plant' ? 'Plant' : 'Release'} ${num} ${here ? 'more ' : ''}${p.unit ? `${p.unit} of ${lower(id)}` : p.kind === 'plant' ? `patches of ${lower(id)}` : lower(id)}`)));
     }
     function cardBox(k, play) {
       const e = G.EVENTS[k], hit = st.g.pool.filter(q => e.mul[q] && (st.g.n[q] > 0 || (e.add && e.add[q]))), up = hit.filter(q => e.mul[q] > 1), dn = hit.filter(q => e.mul[q] < 1);
@@ -118,7 +119,7 @@
     }
     const at = (x, y) => st.g.pool.find(i => Math.hypot(POS[i][0] - x, POS[i][1] - y) < 40) || null;
     const pick = id => { st.pick = id; if (st.learn) { st.learn.msg = ''; if (G.locked(st.g, id)) st.learn.tried = true; } };
-    if (url.get('learn') === '1') learn();
+    if (teach) learn();
     return {
       draw(dt) { if (st.phase === 'run') { st.t = Math.min(1, st.t + dt / 3); if (st.t >= 1) { st.phase = 'done'; S.render(); } } if (st.phase === 'setup') titlePic(); else if (st.phase === 'end' && !st.learn) endPic(); else board(); },
       side() { if (st.phase === 'setup') return setup(); if (st.phase === 'turn') return turnSide(); if (st.phase === 'run') return `<h2>A season passes…</h2><p>${moveText(st.res)}</p>${row(btn('data-skip="1"', 'Skip', true))}`; if (st.phase === 'end') return st.learn ? learned() : endSide(); return report(); },
@@ -126,7 +127,7 @@
         if (d.vs) { st.vs = d.vs; st.stars[1] = null; } if (d.rounds) st.rounds = +d.rounds; if (d.star) { const [i, k] = d.star.split(':'); st.stars[+i] = k; if (+i === 0 && st.stars[1] === k) st.stars[1] = null; }
         if (d.any) { const o = Object.keys(G.STARS).filter(k => k !== st.stars[1 - d.any] && k !== st.stars[+d.any]); st.stars[+d.any] = o[Math.floor(Math.random() * o.length)]; }
         if (d.learn) return learn(); if (d.begin) return begin(); if (d.same) return begin(true);
-        if (d.new) { const keep = st.learn ? [null, null] : [st.stars[0], two() ? st.stars[1] : null]; st.phase = 'setup'; st.g = null; st.learn = null; st.stars = keep; return; }
+        if (d.new) { st.phase = 'setup'; st.g = null; st.stars = [st.stars[0], two() ? st.stars[1] : null]; return; }
         if (st.phase === 'turn') {
           if (d.sp) pick(d.sp); if (d.event) return st.learn ? learnGo({ type: 'event', id: d.event }) : go({ type: 'event', id: d.event }); if (d.bot && bot()) return botGo(); if (d.rival && st.learn) return learnGo(step().act);
           if (d.play && st.pick && !G.locked(st.g, st.pick)) { const no = st.learn && step().no && step().no[st.pick]; if (no) { st.learn.msg = no; return; } return st.learn ? learnGo({ type: 'add', id: st.pick }) : go({ type: 'add', id: st.pick }); }

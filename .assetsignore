@@ -138,5 +138,7 @@ separation-lab/tests/
 
 # Food Web Lab: publish only the page and its scripts
 food-web/tests/
+# Foodweb Frenzy: publish only the page and its scripts
+foodweb-frenzy/tests/
 # Vectors and Torque Lab: publish only the page and its scripts
 vectors-torque/tests/
