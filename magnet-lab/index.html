@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnets and Fields Lab: forces that work without touching</title>
+<meta name="description" content="Magnets and Fields Lab: find the rule for magnets, map a field you can’t see, build an electromagnet, steer a puck through a magnetic maze, and compare magnetism with gravity and static electricity. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#7a2e6b; --c-dark:#571d4b; --c-soft:#f7e8f3; --line:#e6d3e0; --bg:#fbf6fa; --muted:#695566; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .parts { border-bottom: 1px solid var(--line); margin-bottom: 12px; padding-bottom: 4px; }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; margin: 6px 0; }
+  .field .chips { margin: 0; }
+  td.ch { background: #fff1d6; font-weight: 700; }
+  table.t select { font: inherit; padding: 4px; border: 1px solid var(--line); border-radius: 6px; max-width: 8.5em; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .sites td { padding: 3px 6px; } .sites .chip { padding: 4px 10px; margin-right: 6px; }
+  .chip.pole-S[aria-pressed="true"] { background: #2f68c4; border-color: #2f68c4; color: #fff; } .chip.pole-N[aria-pressed="true"] { background: #c93036; border-color: #c93036; color: #fff; }
+  .levels .chip { min-width: 40px; justify-content: center; }
+  .board { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: .85rem; } .board th { font-weight: 650; text-align: center; padding: 2px; }
+  .board td { padding: 0; } .board button { width: 100%; min-height: 38px; font: inherit; font-weight: 650; border: 2px solid var(--line); border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  .board .got button { background: var(--good-soft); } .board .here button { border-color: var(--c); }
+  details { margin-top: 10px; } summary { cursor: pointer; font-weight: 650; color: var(--c); }
+  #stage:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="maze.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Magnets and Fields Lab</h1>
+  <p>Push, pull and steer things without touching them, and find out how it works.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="magnets">1. Push or pull?</button>
+    <button type="button" data-mode="field">2. Map a field</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="strong">4. How strong?</button>
+    <button type="button" data-mode="maze">5. Magnetic maze</button>
+    <button type="button" data-mode="others">6. Other forces</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" tabindex="0" role="img" aria-label="Magnets on a dark table. North poles are red and marked N, and south poles are blue and marked S. The panel beside it says what happened in words and numbers. Things you can drag can also be moved with the arrow keys."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can you move something without touching it?</h2>
+            <p>You have magnets, compasses, iron filings and some wire. Find the rules, then use them to steer a puck through a maze.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,lines:Field lines,forces:Force arrows,reach:Reach (maze)" data-on="labels,forces,reach"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Every field, compass, filing and force comes from the same sums, with a north and a south pole near the ends of each magnet. Real magnets differ in strength, and the Earth’s field is made weaker here so that the magnet’s field is easier to see. In the maze, the puck and the magnets are flat discs. The glow shows how far a magnet can reach before its force is too weak to move the puck, but a real field has no edge. Teacher links: <code>?mode=start|magnets|field|predict|strong|maze|others</code>, <code>?mode=magnets&amp;part=1</code> to <code>3</code>, <code>?mode=field&amp;part=1</code> to <code>4</code>, <code>?mode=strong&amp;part=1</code> to <code>3</code>, <code>?mode=maze&amp;level=1</code> to <code>8</code>, <code>?mode=others&amp;part=1</code> to <code>2</code>, <code>?show=labels,lines,forces,reach</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
