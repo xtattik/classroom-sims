@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar System Scale Walk</title>
+<meta name="description" content="Solar System Scale Walk: shrink the Sun to a basketball, guess where the planets belong, then walk to them. Race a flash of light, find out why drawings get the Solar System wrong, and plan a real walk on your school oval. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#1f5f8b; --c-dark:#154566; --c-soft:#e3f0f8; --line:#d0dfe9; --bg:#f2f7fb; --muted:#52677a; }
+  .big { font-size: 1.25rem; font-weight: 700; margin: 4px 0; }
+  label.slide { display: block; margin: 10px 0 2px; font-size: .95rem; font-weight: 650; }
+  /* Only the walk uses the map, real distances and light time. */
+  body:not(:has(nav button[data-mode="walk"][aria-current="page"])) .layer-chip:not([data-name="labels"]) { display: none; }
+  #sheet { display: none; }
+  @media print {
+    body { background: #fff; } body.has-sheet > *:not(#sheet) { display: none !important; }
+    body.has-sheet #sheet { display: block; padding: 0; font-size: 11pt; } #sheet h1 { font-size: 17pt; margin: 0 0 4pt; } #sheet table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
+    #sheet th, #sheet td { border: 1px solid #777; padding: 5pt 6pt; text-align: left; } #sheet .write { border-bottom: 1px solid #777; height: 20pt; }
+  }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../gravity-lab/model.js"></script>
+<script src="../gravity-lab/draw.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="rounds.js"></script>
+</head>
+<body>
+<header>
+  <h1>Solar System Scale Walk</h1>
+  <p>Shrink the Sun to a basketball. Guess where the planets go, then walk there and find out.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="guess">1. Place your guess</button>
+    <button type="button" data-mode="walk">2. Walk it</button>
+    <button type="button" data-mode="race">3. Race the light</button>
+    <button type="button" data-mode="predict">4. Predict and test</button>
+    <button type="button" data-mode="page">5. Fit it on a page</button>
+    <button type="button" data-mode="plan">6. Plan a real walk</button>
+    <button type="button" data-mode="further">Go further</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the model Solar System along a street. The panel beside it says what happened in words and numbers."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>If the Sun were a basketball, where would Earth be?</h2>
+            <p>Most drawings of the Solar System get this very wrong. Make a guess, then walk along a street to find the planets.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,map:Map,km:Real distances,light:Light time" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Sizes and distances use one scale: 1 metre stands for about 5.8 million km. They come from NASA’s <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">Planetary Fact Sheet</a>. The planets stand in a line so that you can walk past them, but in real life they are spread all around the Sun and keep moving. Distances are averages, because orbits aren’t perfect circles. The street is made up. Never look straight at the real Sun. Teacher links: <code>?mode=start|guess|walk|race|predict|page|plan|further</code>, <code>?mode=walk&amp;from=mars</code> (start at any planet), <code>?mode=guess&amp;part=1</code> to <code>3</code>, <code>?mode=race&amp;part=1</code> to <code>2</code>, <code>?mode=plan&amp;part=1</code> to <code>3</code>, <code>?show=labels,map,km,light</code>.</p>
+</main>
+<section id="sheet" aria-hidden="true"></section>
+<script src="app.js"></script>
+</body>
+</html>
