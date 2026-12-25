@@ -25,10 +25,10 @@
     const c = S.ctx, skin = SKIN[i % 4], lean = pull ? -15 : 19; c.save(); c.translate(x, y); c.scale(k * face, k);
     const step = p => { const u = mod(p, 1); return u < 0.5 ? [22 - u * 88, 0] : [-22 + (u - 0.5) * 88, -13 * Math.sin((u - 0.5) * 6.283)]; }, base = pull ? 8 : -12;
     const a = gait === null ? [17, 0] : step(gait), b = gait === null ? [-21, 0] : step(gait + 0.5), hip = [pull ? -3 : -3, -54], sh = [hip[0] + lean, -97], hand = [pull ? 26 : 45, pull ? -76 : -84];
-    limb(hip[0], hip[1], base + b[0], b[1] - 4, 30, -1, '#22304a', 11); limb(base + b[0], b[1] - 4, base + b[0] + 9, b[1] - 3, 5, 0, '#0f141b', 8);
+    limb(hip[0], hip[1], base + b[0], b[1] - 4, 30, 1, '#22304a', 11); limb(base + b[0], b[1] - 4, base + b[0] + 9, b[1] - 3, 5, 0, '#0f141b', 8);
     limb(sh[0], sh[1] + 6, hand[0] - 2, hand[1] + 5, 22, -1, skin, 7);
     c.lineCap = 'round'; line([hip, sh], shirt, 21); c.lineCap = 'butt';
-    limb(hip[0], hip[1] + 2, base + a[0], a[1] - 4, 30, -1, '#2f4264', 12); limb(base + a[0], a[1] - 4, base + a[0] + 9, a[1] - 3, 5, 0, '#141b25', 9);
+    limb(hip[0], hip[1] + 2, base + a[0], a[1] - 4, 30, 1, '#2f4264', 12); limb(base + a[0], a[1] - 4, base + a[0] + 9, a[1] - 3, 5, 0, '#141b25', 9);
     limb(sh[0], sh[1] + 3, hand[0], hand[1], 22, -1, skin, 8);
     const hx = sh[0] + (pull ? 1 : 6), hy = sh[1] - 21; dot(hx, hy, 12.5, skin); c.fillStyle = HAIR[i % 4]; c.beginPath(); c.arc(hx - 1, hy - 2, 13.5, Math.PI * 0.86, Math.PI * 1.88); c.fill(); if (i % 2) dot(hx - 12, hy + 2, 6, HAIR[i % 4]); dot(hx + 7, hy, 1.8, '#1b1512');
     c.restore();
