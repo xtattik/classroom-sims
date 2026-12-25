@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static Electricity Lab: charges that push and pull</title>
+<meta name="description" content="Static Electricity Lab: rub a balloon and count the charges, find the push and pull rule, see why a balloon sticks to a wall, make a spark, and keep a fuel truck safe. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#1f5aa6; --c-dark:#153f77; --c-soft:#e6effa; --line:#d3deec; --bg:#f3f7fc; --muted:#54647a; }
+  .count td { text-align: center; } .count td:first-child { text-align: left; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Static Electricity Lab</h1>
+  <p>Rub a balloon, count the charges, and find out why it sticks, pushes and zaps.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="rub">1. Rub and count</button>
+    <button type="button" data-mode="rule">2. Push or pull?</button>
+    <button type="button" data-mode="wall">3. Stuck to the wall</button>
+    <button type="button" data-mode="predict">4. Predict and test</button>
+    <button type="button" data-mode="zap">5. Zap!</button>
+    <button type="button" data-mode="real">6. Real life</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the experiment. Positive charges are red with a plus sign, and electrons are blue with a minus sign. The panel beside it says what happened in words and numbers."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why does a rubbed balloon stick to a wall?</h2>
+            <p>There is no glue, and nothing is holding it up. Find out what rubbing really does, then use it to explain hair that stands up, sparks and lightning.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,charges:Charges,forces:Force arrows" data-on="labels,charges,forces"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real objects have far more charges than you could ever count, and one rub moves billions of electrons. Here each object has 10 protons, so that you can count them. The jumping paper and the spark lengths are typical sizes, and yours will be different. Teacher links: <code>?mode=start|rub|rule|wall|predict|zap|real</code>, <code>?mode=rule&amp;part=1</code> to <code>3</code>, <code>?mode=zap&amp;part=1</code> to <code>2</code>, <code>?show=labels,charges,forces</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

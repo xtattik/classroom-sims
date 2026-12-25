@@ -1,4 +1,4 @@
-// Magnets and Fields Lab: the numbers behind the pictures. No drawing here, so it can be tested with node.
+// Magnetic Forces Lab: the numbers behind the pictures. No drawing here, so it can be tested with node.
 //
 // Magnets: each bar magnet has a north and a south pole near its ends. Each pole pushes and pulls with an inverse square law,
 // so the field, the field lines, the compasses, the filings and the forces all come from the same sums. Distances are in
@@ -102,10 +102,6 @@
   // Ring magnets on a pencil, like poles facing. The gap under a magnet is where the push equals the weight above it.
   const ringGap = above => 150 / Math.sqrt(above) - 20;
 
-  // Three invisible forces: what each source does to a thing that hangs on a thread.
-  const SOURCES = { balloon: 'Rubbed balloon', magnet: 'Magnet', earth: 'Earth' }, HANGS = { paper: 'Bit of paper', clip: 'Steel clip', balloon2: 'Second rubbed balloon' };
-  const EFFECT = { balloon: { paper: 'pull', clip: 'pull', balloon2: 'push' }, magnet: { paper: 'nothing', clip: 'pull', balloon2: 'nothing' }, earth: { paper: 'pull', clip: 'pull', balloon2: 'pull' } };
-
   // Hidden magnets, each with fewer compasses to find it with.
   const HIDDEN = [{ x: 330, y: 360, a: 0, compasses: 10 }, { x: 640, y: 330, a: -Math.PI / 2, compasses: 8 }, { x: 420, y: 300, a: Math.PI * 0.75, compasses: 6 }];
   const turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
@@ -114,6 +110,6 @@
     if (off < 60 && t < 0.45) return 'found'; if (off < 60 && t > Math.PI - 0.45) return 'flipped'; if (off < 60) return 'turned'; return 'place';
   }
 
-  const api = { WIDTH, INSET, EARTH, magnet, poles, field, compass, strength, ready, force, pull, trace, lines, CART, carts, cartPull, stepCarts, FACES, attract, THINGS, bar, HELD, trials, mean, CORES, lifted, ringGap, SOURCES, HANGS, EFFECT, HIDDEN, judge, turn };
+  const api = { WIDTH, INSET, EARTH, magnet, poles, field, compass, strength, ready, force, pull, trace, lines, CART, carts, cartPull, stepCarts, FACES, attract, THINGS, bar, HELD, trials, mean, CORES, lifted, ringGap, HIDDEN, judge, turn };
   if (typeof module !== 'undefined') module.exports = api; else root.MagnetModel = api;
 })(typeof window === 'undefined' ? globalThis : window);

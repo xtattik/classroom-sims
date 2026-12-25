@@ -33,6 +33,5 @@ test('electromagnet is close to the workbook results', () => { [[10, 3], [20, 6]
 test('every step up in turns or cells lifts more clips', () => { [1, 2, 3].forEach(c => [10, 20, 30].forEach(t => assert(M.lifted(t + 10, c, 'iron') > M.lifted(t, c, 'iron')))); [10, 20, 30, 40].forEach(t => [1, 2].forEach(c => assert(M.lifted(t, c + 1, 'iron') > M.lifted(t, c, 'iron')))); });
 test('only a magnet can be pushed', () => { assert(['N', 'S'].some(e => M.bar('magnet', e) === 'push')); ['iron', 'aluminium'].forEach(k => ['N', 'S'].forEach(e => assert.notStrictEqual(M.bar(k, e), 'push'))); });
 test('more rings squash the bottom gap but never close it', () => { assert(M.ringGap(2) < M.ringGap(1)); assert(M.ringGap(2) > 20); });
-test('gravity only pulls', () => Object.values(M.EFFECT.earth).forEach(v => assert.strictEqual(v, 'pull')));
 test('hidden magnets: judged fairly', () => M.HIDDEN.forEach(h => { assert.strictEqual(M.judge(h, h), 'found'); assert.strictEqual(M.judge({ x: h.x, y: h.y, a: h.a + Math.PI }, h), 'flipped'); assert.strictEqual(M.judge({ x: h.x, y: h.y, a: h.a + Math.PI / 2 }, h), 'turned'); assert.strictEqual(M.judge({ x: h.x + 90, y: h.y, a: h.a }, h), 'place'); }));
 console.log(n + ' tests passed');
