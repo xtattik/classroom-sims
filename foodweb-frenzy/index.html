@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foodweb Frenzy</title>
+<meta name="description" content="Foodweb Frenzy: build a food web that keeps your animal alive, against a friend or the computer. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#7a5312; --c-dark:#583b0a; --c-soft:#f8efdc; --line:#e6dac2; --bg:#fbf8f1; --muted:#6a5f4c; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .parts { border-bottom: 1px solid var(--line); margin-bottom: 12px; padding-bottom: 4px; }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; margin: 6px 0; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .chip.small { padding: 4px 9px; font-size: .86rem; }
+  .guess { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; font-size: .93rem; } .guess .chips { margin: 0; }
+  .up { color: #1d7a34; font-weight: 700; } .down { color: #b3261e; font-weight: 700; } .same { color: var(--muted); font-weight: 700; }
+  .card2 { border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; margin: 8px 0; font-size: .92rem; line-height: 1.45; } .card2 p { margin: 3px 0; }
+  .p0 { color: #a84300; font-weight: 750; } .p1 { color: #1d5f9f; font-weight: 750; }
+  .lvl { margin: 8px 0 2px; } .lvl + .chips { margin-top: 0; } .event { background: #fffdf6; border-left-width: 8px; } .event.good { border-left-color: #1d7a34; } .event.bad { border-left-color: #b3261e; }
+  .report { list-style: none; padding: 0; margin: 6px 0; font-size: .92rem; } .report li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  #stage:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+  nav.tabs a { display: inline-block; font: inherit; font-weight: 700; color: #ffe9b0; padding: 9px 14px; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../food-web/draw.js"></script>
+<script src="rules.js"></script>
+<script src="coast-art.js"></script>
+<script src="savanna.js"></script>
+<script src="coast.js"></script>
+<script src="game.js"></script>
+</head>
+<body>
+<header>
+  <h1>Foodweb Frenzy</h1>
+  <p>Build a food web that keeps your animal alive.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="play" aria-current="page">Play the game</button>
+    <button type="button" data-mode="learn">Learn to play</button>
+    <a href="../food-web/">How food webs work</a>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" tabindex="0" role="img" aria-label="A food web. Plants are at the bottom and hunters are at the top, joined by arrows that point from the food to the eater. The panel beside it says what happened in words and numbers, and has a button for everything you can tap in the picture."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can you keep your animal alive?</h2>
+            <p>Choose the African savanna or the NSW coast. Two animals share one place. Release species, play event cards, and build the web that feeds yours.</p>
+            <button class="btn" id="startBtn" type="button">Start the game</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers,levels:Trophic levels" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The web leaves out hundreds of species, and the decomposers that feed on every one of them. The numbers are made up, chosen so that they go the way real food webs go. This game was inspired by the idea behind BrainPOP’s <i>Food Fight</i>. It is an original game and isn’t connected with BrainPOP. Teacher links: <code>?mode=learn</code> (the tutorial), <code>?players=2&amp;rounds=5</code>, <code>?place=savanna</code> or <code>?place=coast</code>, <code>?web=12</code> (everyone who picks the same place and animals gets the same web), <code>?show=labels,numbers,levels</code>.</p>
+</main>
+<script>
+  { const url = new URLSearchParams(location.search); Stage.start({ modes: { play: FrenzyGame(url), learn: FrenzyGame(url, true) } }); }
+</script>
+</body>
+</html>
