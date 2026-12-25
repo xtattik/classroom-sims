@@ -40,6 +40,7 @@
   // Starting with a small patch of one plant makes it close to even.
   const player = g => (g.order ? g.order[Math.min(g.turn, g.plays - 1)] : g.turn % g.stars.length), over = g => g.turn >= g.plays;
   const REACH = { plant: 1.1, animal: 1.2 }; // the share of a food that can be found in a season
+  const LITTER = 300; // leaf litter builds up at full speed when there are this many patches of trees
   const BOOST = 0.7; // adding more of a species brings this share of a first group
 
   // One season. Returns what happened to each species: { before, after, fed (0 to 1), eaten (0 to 1), foods, hunters }.
@@ -60,7 +61,8 @@
       });
       live.forEach(i => {
         const p = SP[i]; let r;
-        if (p.kind === 'plant') r = p.grow * (sun || 1) * (1 - n[i] / p.room);
+        if (p.from) { const trees = Math.min(1, p.from.reduce((a, f) => a + (n[f] || 0), 0) / LITTER); r = trees * p.grow * (1 - n[i] / p.room) - 0.3 * (1 - trees); }
+        else if (p.kind === 'plant') r = p.grow * (sun || 1) * (1 - n[i] / p.room);
         else { const ENOUGH = 0.5, f = fed[i]; r = f >= ENOUGH ? p.grow * ((f - ENOUGH) / (1 - ENOUGH)) * 1.25 : -(f < 0.02 ? 2.8 : 1.7) * (ENOUGH - f) / ENOUGH; r -= p.grow * 0.8 * Math.pow(n[i] / p.room, 2); }
         info[i].eaten += loss[i]; n[i] = Math.max(0, n[i] * Math.exp(r * dt) - loss[i]);
       });
@@ -73,6 +75,7 @@
   function why(g, id, info) {
     const q = info[id]; if (!q) return ''; const p = SP[id], ch = q.after / q.before, low = i => SP[i].name.toLowerCase(), top = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
     const h = top(q.hunters), f = top(q.foods);
+    if (p.from && ch < 0.97 && !p.from.some(i => g.n[i] > 0)) return 'rotted away, with no trees to drop more';
     if (p.eats && !Object.keys(q.foods).length) return `had nothing to eat. They need ${eats(id).filter(i => g.pool.includes(i)).map(low).join(' or ')}`;
     if (p.eats && q.fed < 0.5) return `went hungry. There wasn’t enough ${f ? low(f) : 'food'}`;
     if (ch < 0.97) return q.eaten > q.before * 0.12 ? `were eaten by ${low(h)}` : p.eats ? (q.fed < 0.75 ? 'were short of food' : 'ran out of room') : 'had a poor growing season';

@@ -123,6 +123,6 @@
     for (let i = 0; i < 90; i++) { const x = (i * 137.5) % 1000, y = 610 + (i * 53) % 30; S.line([[x, y], [x + (i % 5) - 2, y - 9 - (i % 4) * 2]], sav ? 'rgba(214,180,96,.4)' : 'rgba(150,190,110,.4)', 1.6); }
   }
   // Other pages can add pictures and backgrounds. make gets the drawing helpers and returns { pics, lands }.
-  const LANDS = {}, extend = make => { const o = make({ el, li, cu, po, eye, inside, ctx: () => c, S }); Object.assign(PIC, o.pics); Object.assign(LANDS, o.lands); };
+  const LANDS = {}, extend = make => { const o = make({ el, li, cu, po, eye, inside, spots, beast, bird, lizard, rodent, snake, ctx: () => c, S }); Object.assign(PIC, o.pics); Object.assign(LANDS, o.lands); };
   root.WebDraw = { extend, pic, badge, label, para, string, land, clamp, names: Object.keys(PIC) };
 })(window);
