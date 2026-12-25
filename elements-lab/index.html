@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elements, Compounds and Mixtures Lab: what is joined to what?</title>
+<meta name="description" content="Elements, Compounds and Mixtures Lab: test iron and sulfur before and after heating, build a particle model that passes the same tests, then sort particle pictures, split water and work out mystery samples. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#4a3f8f; --c-dark:#332a69; --c-soft:#ecebfa; --line:#d8d5ee; --bg:#f7f6fd; --muted:#5d587a; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .parts { border-bottom: 1px solid var(--line); margin-bottom: 12px; padding-bottom: 4px; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .choice { margin: 8px 0; } .choice b { display: block; font-size: .92rem; } .choice .chips { margin: 4px 0; }
+  table.t td.no { background: #fff1d6; } table.t td.yes { background: var(--good-soft); }
+  .two { background: var(--c-soft); border-radius: 10px; padding: 8px 14px; margin: 10px 0; } .two ol { margin: 4px 0; }
+  input[type=range] { width: 100%; accent-color: var(--c); }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../states-lab/draw.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="rounds.js"></script>
+</head>
+<body>
+<header>
+  <h1>Elements, Compounds and Mixtures Lab</h1>
+  <p>Find out what is joined to what, and why it matters.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="iron">1. Iron and sulfur</button>
+    <button type="button" data-mode="build">2. Build the particles</button>
+    <button type="button" data-mode="sort">3. Sort the pictures</button>
+    <button type="button" data-mode="apart">4. Pull it apart</button>
+    <button type="button" data-mode="predict">5. Predict and explain</button>
+    <button type="button" data-mode="recipe">6. Any amount?</button>
+    <button type="button" data-mode="mystery">7. Mystery samples</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Lab equipment and pictures of atoms, drawn as balls marked with their symbols. A white bar shows that two atoms are joined. The panel beside the picture says what happened in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can a magnet pull the iron back out?</h2>
+            <p>Mix iron with sulfur, and it can. Heat them together first, and it can’t. In this lab you will find out why.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,key:Atom key,formulas:Formulas" data-on="labels,key"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple"><b>About this model.</b> The colours of the atoms are a code. A single atom has no colour, shine or magnetism like the metal does. Real atoms are far smaller, and even a speck of powder has more atoms than you could ever count. The white bars show that atoms are joined, but there are no bars in real life. Joined atoms in water, oxygen and carbon dioxide make small groups called molecules. Iron sulfide and salt are different: their atoms join in one big pattern that carries on in every direction. The atoms in a metal hold on to each other too, but they are drawn without bars. Solid sulfur is really made of rings of eight atoms, and it is drawn here as single atoms. The iron and sulfur recipe is 7 g to 4 g, so nothing is left over. In a real class, a little iron is often left, so the black solid can still stick to a strong magnet. Fine sulfur powder can float, because water doesn’t wet it, so this lab uses small lumps.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

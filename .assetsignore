@@ -135,6 +135,8 @@ key-lab/tests/
 digestion-lab/tests/
 # Separation Lab: publish only the page and its scripts
 separation-lab/tests/
+# Elements, Compounds and Mixtures Lab: publish only the page and its scripts
+elements-lab/tests/
 # Chromatography Lab: publish only the page and its scripts
 chromatography-lab/tests/
 
