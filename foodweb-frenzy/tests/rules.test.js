@@ -4,7 +4,7 @@ const assert = require('assert');
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok', name); };
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const PLACES = ['savanna', 'coast'], only = process.argv[2]; if (only) assert(PLACES.includes(only), only);
+const PLACES = ['savanna', 'coast', 'rainforest'], only = process.argv[2]; if (only) assert(PLACES.includes(only), only);
 
 // ---- the rules that every location has to keep ----
 (only ? [only] : PLACES).forEach(id => {
@@ -21,7 +21,7 @@ test('1,000 random webs: 15 species, and everything in them can be fed', () => {
   [a, b].forEach(s => { assert(G.mains(s).filter(f => w.includes(f)).length >= Math.min(2, G.mains(s).length), s); if (G.eatenBy(s).length) assert(G.eatenBy(s).some(h => w.includes(h)), s); }); } });
 test('webs differ from game to game, but the same web number gives the same web', () => { const w = c => G.web([STARS[0], STARS[STARS.length - 1]], G.seeded(c)).join(); assert.strictEqual(w(12), w(12)); assert(new Set(Array.from({ length: 100 }, (_, i) => w(i + 1))).size > 80); });
 test('a species goes down when every animal that eats it has nothing else to eat', () => {
-  const chain = i => (G.SP[i].eats ? [...chain(G.mains(i)[0]), i] : [i]);
+  const chain = i => (G.SP[i].eats ? [...chain(G.mains(i)[0]), i] : (G.SP[i].from || []).concat(i));
   G.ids.filter(i => G.eatenBy(i).length > 1).forEach(i => {
     const g = G.create({ stars: [STARS[0]] }), add = k => { g.n[k] = (g.n[k] || 0) + G.SP[k].start; G.season(g, 1); }; chain(i).forEach(add); G.season(g, 1);
     const before = g.n[i]; G.eatenBy(i).forEach(add); let low = g.n[i]; for (let k = 0; k < 4; k++) { G.season(g, 1); low = Math.min(low, g.n[i]); } assert(low < before * 0.75, `${i} ${before} to ${low}`);
@@ -36,7 +36,7 @@ test('every species has a place in the picture, a chain back to a producer, and 
 });
 
 // ---- the savanna and the tutorial ----
-if (only !== 'coast') {
+if (!only || only === 'savanna') {
 const G = require('../rules.js')(require('../savanna.js'));
 const game = (star, acts) => { const g = G.create({ stars: [star], rounds: 12 }); acts.forEach(id => G.play(g, id ? { type: 'add', id } : { type: 'pass' })); return g; };
 test('zebras live once there is grass, and lions live once there are zebras', () => { assert(game('zebra', ['grass', 'zebra']).n.zebra > 18); assert(game('lion', ['grass', 'zebra', 'wildebeest', 'lion', '']).n.lion > 6); assert(!game('lion', ['grass', 'lion']).n.lion); });
@@ -53,12 +53,20 @@ test('the tutorial shows what it says, whichever choices a student makes', () =>
 }
 
 // ---- the coast ----
-if (only !== 'savanna') {
+if (!only || only === 'coast') {
 const G = require('../rules.js')(require('../coast.js'));
 test('the coast has a chain of six levels, and each link in it can be lived on', () => { const c = ['plankton', 'krill', 'sardine', 'squid', 'seal', 'shark']; for (let i = 1; i < c.length; i++) assert(G.mains(c[i]).includes(c[i - 1]), c[i]); });
 test('too many urchins bring the kelp down, and gropers bring it back', () => {
   const run = add => { const g = G.create({ stars: ['crab'] }); g.n = { kelp: 400, urchin: 90 }; if (add) g.n.groper = 20; for (let k = 0; k < 6; k++) G.season(g, 1); return g.n; }, without = run(false), withG = run(true);
   assert(withG.urchin < without.urchin && withG.kelp > without.kelp * 1.2, JSON.stringify([without, withG]));
 });
+}
+
+// ---- the rainforest ----
+if (!only || only === 'rainforest') {
+const G = require('../rules.js')(require('../rainforest.js'));
+const run = (n, k) => { const g = G.create({ stars: ['worm'] }); g.n = Object.assign({}, n); let info; for (let i = 0; i < k; i++) info = G.season(g, 1); return { g, info }; };
+test('leaf litter builds up under trees and rots away without them', () => { assert(run({ leaf: 300, litter: 170 }, 3).g.n.litter > 250); const { g, info } = run({ litter: 170 }, 3); assert(g.n.litter < 100); assert(/no trees/.test(G.why(g, 'litter', info))); });
+test('losing the trees reaches the bandicoots, through the litter and the worms', () => { const web = { litter: 300, worm: 80, bandicoot: 20 }, a = run(Object.assign({ leaf: 400 }, web), 6).g.n, b = run(web, 6).g.n; assert(b.worm < a.worm * 0.6 && b.bandicoot < a.bandicoot * 0.6, JSON.stringify([a, b])); });
 }
 console.log(`${n} tests passed`);

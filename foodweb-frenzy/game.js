@@ -9,7 +9,17 @@
     let G, SP, ROWS; // the rules, species and rows of the location being played
     const setPlace = id => { G = root.FrenzyRules(root.Places[id]); SP = G.SP; ROWS = G.place.ROWS; };
     setPlace(!teach && PLACES.includes(url.get('place')) ? url.get('place') : 'savanna'); // the tutorial is always on the savanna
-    const layout = pool => { Object.keys(POS).forEach(k => delete POS[k]); ROWS.forEach(([y, , l, zigzag]) => { const on = l.filter(i => pool.includes(i)), gap = Math.min(pool.length < 8 ? 320 : 190, 880 / Math.max(1, on.length)); on.forEach((id, i) => { POS[id] = [500 + (i - (on.length - 1) / 2) * gap, y + (on.length > 6 ? (i % 2) * 14 - 7 : zigzag ? (i % 2 ? zigzag : -zigzag) : 0)]; }); }); };
+    // Puts each row in the middle, then slides rows sideways so that as few arrows as possible pass behind a species they have nothing to do with.
+    const layout = pool => {
+      Object.keys(POS).forEach(k => delete POS[k]);
+      const rows = ROWS.map(([y, , l, zigzag]) => { const on = l.filter(i => pool.includes(i)), gap = Math.min(pool.length < 8 ? 320 : 190, 880 / Math.max(1, on.length)); on.forEach((id, i) => { POS[id] = [500 + (i - (on.length - 1) / 2) * gap, y + (on.length > 6 ? (i % 2) * 14 - 7 : zigzag ? (i % 2 ? zigzag : -zigzag) : 0)]; }); return on; });
+      if (pool.length < 8) return;
+      const links = pool.flatMap(e => G.eats(e).filter(f => pool.includes(f)).map(f => [f, e])), home = {}; pool.forEach(i => { home[i] = POS[i][0]; });
+      const slide = (r, d) => rows[r].forEach(i => { POS[i][0] = home[i] + d; }), fits = (r, d) => rows[r].every(i => home[i] + d >= 55 && home[i] + d <= 945);
+      const hidden = () => links.reduce((n, [f, e]) => { const [ax, ay] = POS[f], dx = POS[e][0] - ax, dy = POS[e][1] - ay, q = dx * dx + dy * dy; return n + pool.filter(i => { if (i === f || i === e) return false; const t = ((POS[i][0] - ax) * dx + (POS[i][1] - ay) * dy) / q; return t > 0 && t < 1 && Math.hypot(ax + dx * t - POS[i][0], ay + dy * t - POS[i][1]) < 34; }).length; }, 0);
+      const by = rows.map(() => 0), cost = () => hidden() + by.reduce((a, d) => a + Math.abs(d), 0) / 1000;
+      for (let pass = 0; pass < 3; pass++) rows.forEach((_, r) => { let best = [Infinity, 0]; for (let d = -140; d <= 140; d += 20) if (fits(r, d) || !d) { by[r] = d; slide(r, d); const c = cost(); if (c < best[0]) best = [c, d]; } by[r] = best[1]; slide(r, best[1]); });
+    };
     const lower = id => SP[id].name.replace(/^\w/, a => a.toLowerCase()).replace(/^(port Jackson)/, 'Port Jackson');
     const S = root.Stage, D = root.WebDraw, { fb, btn, row, chips } = root.Poe;
     const st = { phase: 'setup', vs: url.get('players') === '2' ? 'two' : 'easy', rounds: [5, 8].includes(+url.get('rounds')) ? +url.get('rounds') : 8, stars: [null, null], g: null, pick: null, card: null, res: null, t: 0, hover: null, code: +url.get('web') || 0, fixed: +url.get('web') > 0, learn: null };
@@ -59,6 +69,7 @@
       const focus = st.phase === 'turn' && st.pick ? st.pick : st.hover, pool = st.g.pool, ev = st.phase === 'turn' && st.card && !st.pick ? G.EVENTS[st.card] : null;
       const linkTo = (f, e) => pool.includes(f) && ((n[f] > 0 && n[e] > 0) || f === focus || e === focus);
       pool.forEach(e => G.eats(e).forEach(f => { if (!linkTo(f, e)) return; const lit = focus && (e === focus || f === focus), q = st.res && st.res.info[e] && st.phase === 'run'; D.string(POS[f], POS[e], { ra: 30, rb: 30, width: 1.4 + 2 * SP[e].eats[f] + (lit ? 1.5 : 0), col: lit ? GOLD : '#d9c49a', dash: n[f] > 0 && n[e] > 0 ? undefined : [7, 7], alpha: focus && !lit ? 0.16 : lit ? 1 : 0.55, flow: q && !!st.res.info[e].foods[f] || lit, pluck: q && st.res.change[f] ? Math.max(0, 0.7 - st.t) : 0 }); }));
+      pool.forEach(i => (SP[i].from || []).forEach(f => { if (pool.includes(f) && n[f] > 0 && n[i] > 0) D.string(POS[f], POS[i], { ra: 30, rb: 30, width: 2, col: '#b98a5a', dash: [3, 7], alpha: 0.7 }); }));
       pool.forEach(i => {
         const [x, y] = POS[i], star = st.g.stars.indexOf(i), was = st.phase === 'run' && st.res.mid[i] > 0; if (!(n[i] > 0) && !was) { const lit = i === focus || star >= 0; D.badge(i, x, y, 25, { alpha: lit ? 0.6 : 0.42, ring: star >= 0 ? PX[star] : i === focus ? GOLD : '#8a7a5a', width: lit ? 4 : 2 }); if (S.on('labels')) { S.ctx.save(); S.ctx.globalAlpha = lit ? 0.9 : 0.5; D.label(SP[i].name, x, y + 39, { size: 13 }); S.ctx.restore(); } return; }
         const v = n[i] || 0, r = 25 + 8 * Math.min(1, v / (SP[i].room * 0.7)), c = st.res && st.phase === 'run' ? st.res.change[i] : 0;
@@ -91,7 +102,7 @@
     const chip = k => `<button type="button" class="chip small" data-sp="${k}" aria-pressed="${st.pick === k}">${st.g.n[k] > 0 ? '✓ ' : ''}${SP[k].name}${k === st.g.stars[me()] ? ' ★' : ''}</button>`;
     function speciesCard(id) {
       const p = SP[id], here = st.g.n[id] > 0, f = inWeb(G.eats(id)), hunters = inWeb(G.eatenBy(id)), num = Math.round(p.start * (here ? G.BOOST : 1));
-      return `<div class="card2"><p><b>${p.name}</b>${here ? ` (${count(id, st.g.n[id])} here now)` : ''}</p><p>${f.length ? `Eats: ${f.map(tick).join(', ')}` : G.place.producer}</p><p>Eaten by: ${hunters.length ? hunters.map(tick).join(', ') : 'nothing in this web'}</p><p class="small muted">✓ is here now. ✗ isn’t here yet.</p></div>`
+      return `<div class="card2"><p><b>${p.name}</b>${here ? ` (${count(id, st.g.n[id])} here now)` : ''}</p><p>${f.length ? `Eats: ${f.map(tick).join(', ')}` : p.note || G.place.producer}</p><p>Eaten by: ${hunters.length ? hunters.map(tick).join(', ') : 'nothing in this web'}</p><p class="small muted">✓ is here now. ✗ isn’t here yet.</p></div>`
         + (G.locked(st.g, id) ? fb('info', `You have already released your ${lower(id)}. You can only release them when none are alive, so to get more, grow what they eat.`) : row(btn('data-play="1"', `${p.kind === 'plant' ? G.place.sow[0] : 'Release'} ${num} ${here ? 'more ' : ''}${p.unit ? `${p.unit} of ${lower(id)}` : p.kind === 'plant' ? `patches of ${lower(id)}` : lower(id)}`)));
     }
     function cardBox(k, play) {
@@ -103,7 +114,7 @@
       const i = me(), s = st.g.stars[i]; let h = `<h2>${two() ? `Player ${i + 1}’s turn` : bot() ? 'The computer’s turn' : 'Your turn'}: ${lower(s)}</h2>`; if (bot()) return h + cardBox(st.card, false) + row(btn('data-bot="1"', 'Let the computer play'));
       if (st.g.turn < 2) h += `<p class="small">In this web, ${lower(s)} can eat ${inWeb(G.eats(s)).map(lower).join(', ')}. ${G.eats(s).some(f => SP[f].kind === 'plant') ? 'What has to be here before your animals arrive?' : 'What do those animals eat? Start building from the bottom.'}</p>`;
       const grp = (t, kind) => `<p class="small muted lvl">${t}</p><div class="chips">${st.g.pool.filter(k => SP[k].kind === kind).map(chip).join('')}</div>`;
-      return h + cardBox(st.card, true) + `<h3>Or release a species</h3>${st.pick ? speciesCard(st.pick) : '<p class="small muted">Tap a species here or in the picture to see what it eats.</p>'}` + grp(ROWS[0][1], 'plant') + grp('Plant eaters', 'grazer') + grp('Hunters and mixed eaters', 'hunter');
+      return h + cardBox(st.card, true) + `<h3>Or release a species</h3>${st.pick ? speciesCard(st.pick) : '<p class="small muted">Tap a species here or in the picture to see what it eats.</p>'}` + grp(ROWS[0][1], 'plant') + grp(G.place.grazers || 'Plant eaters', 'grazer') + grp('Hunters and mixed eaters', 'hunter');
     }
     function moveText(r) { const w = r.who, a = r.act; if (a.type === 'event') return `<b>${G.EVENTS[a.id].name}.</b> ${G.EVENTS[a.id].text}`; return `${pname(w)} ${SP[a.id].kind === 'plant' ? G.place.sow[1] : 'released'} <b>${lower(a.id)}</b>.`; }
     function report() {
