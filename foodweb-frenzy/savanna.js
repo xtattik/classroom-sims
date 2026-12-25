@@ -66,12 +66,12 @@
     flood: { name: 'Flash flood', good: false, text: 'Burrows and nests fill with water.', mul: { termite: 0.5, hare: 0.6, mongoose: 0.6, aardvark: 0.5, warthog: 0.7, agama: 0.6, python: 0.75 } },
   };
 
-  // Where the badges sit: height on the picture, a name for the row, and the species in it from left to right.
+  // Where the badges sit: height on the picture, a name for the row, and the species in it from left to right. A fourth number staggers the row, so arrows along it miss the badges between.
   const ROWS = [
     [560, 'Plants', ['grass', 'shrub', 'acacia']],
     [428, 'Plant eaters', ['termite', 'hopper', 'hare', 'warthog', 'impala', 'zebra', 'wildebeest', 'giraffe', 'elephant']],
     [300, 'Small hunters', ['agama', 'mongoose', 'aardvark', 'baboon']],
     [172, 'Top hunters', ['martial', 'python', 'leopard', 'cheetah', 'hyena', 'lion']],
   ];
-  return { id: 'savanna', name: 'African savanna', land: 'savanna', dry: ['drought', 'fire'], cover: ['lion', 'zebra', 'elephant', 'martial', 'baboon'], SP, STARS, EVENTS, ROWS };
+  return { id: 'savanna', name: 'African savanna', one: 'one savanna', the: 'The savanna', sow: ['Plant', 'planted', 'was planted'], producer: 'A plant. It makes its own food.', ask: 'a martial eagle worth more points than a zebra', land: 'savanna', dry: ['drought', 'fire'], cover: ['lion', 'zebra', 'elephant', 'martial', 'baboon'], SP, STARS, EVENTS, ROWS };
 });

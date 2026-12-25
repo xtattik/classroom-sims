@@ -117,10 +117,12 @@
   }
   // Land and sky behind the web. kind: 'bush' (Australia) or 'savanna'. dry 0 to 1.
   function land(kind, dry) {
-    c = S.ctx; const g = c.createLinearGradient(0, 0, 0, 640), sav = kind === 'savanna'; g.addColorStop(0, sav ? '#2b2440' : '#13283c'); g.addColorStop(0.55, sav ? '#5b3a3d' : '#234a54'); g.addColorStop(1, sav ? '#6b5230' : '#3a5136'); c.fillStyle = g; c.fillRect(0, 0, 1000, 640);
+    c = S.ctx; if (LANDS[kind]) return LANDS[kind](dry); const g = c.createLinearGradient(0, 0, 0, 640), sav = kind === 'savanna'; g.addColorStop(0, sav ? '#2b2440' : '#13283c'); g.addColorStop(0.55, sav ? '#5b3a3d' : '#234a54'); g.addColorStop(1, sav ? '#6b5230' : '#3a5136'); c.fillStyle = g; c.fillRect(0, 0, 1000, 640);
     c.fillStyle = sav ? 'rgba(20,14,22,.35)' : 'rgba(8,22,26,.35)'; c.beginPath(); c.moveTo(0, 640); c.lineTo(0, 470); for (let x = 0; x <= 1000; x += 20) c.lineTo(x, 470 + Math.sin(x / 97) * 16 + Math.sin(x / 41) * 6); c.lineTo(1000, 640); c.fill();
     if (dry) { c.fillStyle = `rgba(190,130,60,${0.25 * dry})`; c.fillRect(0, 0, 1000, 640); }
     for (let i = 0; i < 90; i++) { const x = (i * 137.5) % 1000, y = 610 + (i * 53) % 30; S.line([[x, y], [x + (i % 5) - 2, y - 9 - (i % 4) * 2]], sav ? 'rgba(214,180,96,.4)' : 'rgba(150,190,110,.4)', 1.6); }
   }
-  root.WebDraw = { pic, badge, label, para, string, land, clamp, names: Object.keys(PIC) };
+  // Other pages can add pictures and backgrounds. make gets the drawing helpers and returns { pics, lands }.
+  const LANDS = {}, extend = make => { const o = make({ el, li, cu, po, eye, inside, ctx: () => c, S }); Object.assign(PIC, o.pics); Object.assign(LANDS, o.lands); };
+  root.WebDraw = { extend, pic, badge, label, para, string, land, clamp, names: Object.keys(PIC) };
 })(window);

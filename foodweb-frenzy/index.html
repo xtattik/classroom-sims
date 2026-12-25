@@ -30,7 +30,9 @@
 <script src="../shared/poe.js"></script>
 <script src="../food-web/draw.js"></script>
 <script src="rules.js"></script>
+<script src="coast-art.js"></script>
 <script src="savanna.js"></script>
+<script src="coast.js"></script>
 <script src="game.js"></script>
 </head>
 <body>
@@ -51,7 +53,7 @@
         <div class="overlay" id="startOverlay">
           <div class="panel">
             <h2>Can you keep your animal alive?</h2>
-            <p>Two animals share one savanna. Release species, play event cards, and build the web that feeds yours.</p>
+            <p>Choose the African savanna or the NSW coast. Two animals share one place. Release species, play event cards, and build the web that feeds yours.</p>
             <button class="btn" id="startBtn" type="button">Start the game</button>
           </div>
         </div>
@@ -64,7 +66,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. The web leaves out hundreds of species, and the decomposers that feed on every one of them. The numbers are made up, chosen so that they go the way real food webs go. This game was inspired by the idea behind BrainPOP’s <i>Food Fight</i>. It is an original game and isn’t connected with BrainPOP. Teacher links: <code>?mode=learn</code> (the tutorial), <code>?players=2&amp;rounds=5</code>, <code>?web=12</code> (everyone who picks the same animals gets the same web), <code>?show=labels,numbers,levels</code>.</p>
+  <p class="simple">A simplified model. The web leaves out hundreds of species, and the decomposers that feed on every one of them. The numbers are made up, chosen so that they go the way real food webs go. This game was inspired by the idea behind BrainPOP’s <i>Food Fight</i>. It is an original game and isn’t connected with BrainPOP. Teacher links: <code>?mode=learn</code> (the tutorial), <code>?players=2&amp;rounds=5</code>, <code>?place=savanna</code> or <code>?place=coast</code>, <code>?web=12</code> (everyone who picks the same place and animals gets the same web), <code>?show=labels,numbers,levels</code>.</p>
 </main>
 <script>
   { const url = new URLSearchParams(location.search); Stage.start({ modes: { play: FrenzyGame(url), learn: FrenzyGame(url, true) } }); }
