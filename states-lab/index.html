@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States of Matter Lab: build a particle model, then heat it up</title>
+<meta name="description" content="States of Matter Lab: test a solid, a liquid and a gas, build your own particle model, and use it to explain why a heating curve goes flat. Then predict everyday surprises and work out mystery substances. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#9a4420; --c-dark:#6f2f14; --c-soft:#fbeae1; --line:#ead7cb; --bg:#fdf8f4; --muted:#6f5a4e; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .parts { border-bottom: 1px solid var(--line); margin-bottom: 12px; padding-bottom: 4px; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .choice { margin: 8px 0; } .choice b { display: block; font-size: .92rem; } .choice .chips { margin: 4px 0; }
+  table.t select { font: inherit; padding: 4px; border: 1px solid var(--line); border-radius: 6px; max-width: 9.5em; }
+  table.t td.no { background: #fff1d6; } table.t td.yes { background: var(--good-soft); }
+  input[type=range] { width: 100%; accent-color: var(--c); }
+  #stage:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="particles.js"></script>
+<script src="draw.js"></script>
+<script src="rounds.js"></script>
+</head>
+<body>
+<header>
+  <h1>States of Matter Lab</h1>
+  <p>Work out what the particles are doing, then use them to explain what you see.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="squash">1. Squash it</button>
+    <button type="button" data-mode="build">2. Build the particles</button>
+    <button type="button" data-mode="heat">3. Heat it up</button>
+    <button type="button" data-mode="predict">4. Predict and test</button>
+    <button type="button" data-mode="pull">5. How strong is the pull?</button>
+    <button type="button" data-mode="curves">6. Mystery curves</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" tabindex="0" role="img" aria-label="Lab equipment and a close-up view of particles, drawn as small balls. The panel beside the picture says what happened in words and numbers."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why can you squash air, but not water?</h2>
+            <p>The answer is in the particles. They are too small to see, so you will test real things, build your own model, and find out if it works.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,particles:Particle view,pulls:Attraction,numbers:Thermometer,meter:Heat meter" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple"><b>About this model.</b> The heat added decides the temperature and the state, using real values for each substance. The particles then follow, so the melting isn’t worked out from the particles themselves. Every particle’s speed depends only on the temperature. Real particles are far smaller, and there are far more of them. In steam they are about 12 times further apart than in water, which won’t fit on this screen. Water speeds up by about 17% from 0 °C to 100 °C, and it is drawn as a bigger change so that you can see it. Ice is drawn with more open space than real ice has. Boiling points are for sea level. Teacher links: <code>?mode=start|squash|build|heat|predict|pull|curves</code>, <code>?mode=heat&amp;part=1</code> to <code>3</code>, <code>?mode=pull&amp;part=1</code> to <code>2</code>, <code>?show=labels,particles,pulls,numbers,meter</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
