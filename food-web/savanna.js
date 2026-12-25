@@ -75,7 +75,7 @@
   // ---- a different web every game ---------------------------------------------------------------------------------------------
   // The same code always gives the same random numbers, so a class can all play the same web.
   const seeded = code => { let a = (code * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-  const SIZE = 14, MAIN = 0.6; // species in each game, and how good a food must be to live on
+  const SIZE = 15, MAIN = 0.6; // species in each game, and how good a food must be to live on
   const mains = i => eats(i).filter(f => SP[i].eats[f] >= MAIN);
   // Picks the species for one game around the players' animals. Each star gets two good foods (if it has two) and something that hunts it, and
   // every animal has a chain of good foods leading back to a plant.
