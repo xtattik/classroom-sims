@@ -150,3 +150,5 @@ food-web/tests/
 foodweb-frenzy/tests/
 # Vectors and Torque Lab: publish only the page and its scripts
 vectors-torque/tests/
+# Heat Transfer Lab: publish only the page and its scripts
+heat-lab/tests/
