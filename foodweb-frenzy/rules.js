@@ -39,7 +39,7 @@
   // Players take turns. On completely bare ground the second player did much better, because they used the plants their rival had just put in.
   // Starting with a small patch of one plant makes it close to even.
   const player = g => (g.order ? g.order[Math.min(g.turn, g.plays - 1)] : g.turn % g.stars.length), over = g => g.turn >= g.plays;
-  const REACH = { plant: 1.1, animal: 0.75 }; // the share of a food that can be found in a season
+  const REACH = { plant: 1.1, animal: 1.2 }; // the share of a food that can be found in a season
   const BOOST = 0.7; // adding more of a species brings this share of a first group
 
   // One season. Returns what happened to each species: { before, after, fed (0 to 1), eaten (0 to 1), foods, hunters }.
