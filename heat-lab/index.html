@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat Transfer Lab: conduction, convection and radiation</title>
+<meta name="description" content="Heat Transfer Lab: block the path of heat to find out how it travels, race heat along five rods, make convection currents, test shiny and black cans, and design a flask that keeps soup hot and icy poles frozen, then design a house that stays cool. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#a33d1c; --c-dark:#7a2b11; --c-soft:#fcebe3; --line:#eed9cf; --bg:#fdf6f2; --muted:#6f5a51; }
+  table.t td.on { background: var(--good-soft); font-weight: 700; }
+  .choice { margin: 8px 0; } .choice b { font-size: .92rem; } .choice .chips { margin: 4px 0; }
+  input.mine { width: 5em; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  .order { font-weight: 650; margin: 6px 0; }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; border: 1px solid rgba(0,0,0,.25); }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="model.js"></script>
+<script src="house.js"></script>
+<script src="fluid.js"></script>
+<script src="draw.js"></script>
+<script src="rounds.js"></script>
+<script src="home.js"></script>
+</head>
+<body>
+<header>
+  <h1>Heat Transfer Lab</h1>
+  <p>Heat has three ways to get around. Block its path, and find out which one it took.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="block">1. Block the path</button>
+    <button type="button" data-mode="rods">2. Race along the rod</button>
+    <button type="button" data-mode="current">3. Make a current</button>
+    <button type="button" data-mode="shine">4. Shine and soak</button>
+    <button type="button" data-mode="predict">5. Predict and test</button>
+    <button type="button" data-mode="design">6. Keep it hot, keep it cold</button>
+    <button type="button" data-mode="house">Go further</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the experiment. The panel beside it says what happened in words and numbers."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How did the heat get there?</h2>
+            <p>Stand near a campfire and your face gets hot, but you aren’t touching the fire. So how did the heat reach you? Block its path, and see if it still gets through.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Thermometers,arrows:Heat arrows,camera:Heat camera,particles:Particle view" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple"><b>About this model.</b> The results are calculated, not measured, and time is sped up. The heat along each rod, the cans and the flasks use real values for each material (<a href="https://hyperphysics.gsu.edu/hbase/tables/thrcn.html" target="_blank" rel="noopener">conductivities from HyperPhysics</a>). The water and air currents are worked out from the heating, so they won’t match a real tank exactly. In activity 1, the heater is kept at one temperature, and the temperatures are chosen to be easy to compare. The heat camera shows the real temperature of everything. A real one can be fooled by shiny metal, because shiny metal gives off so little radiation. Real particles are far smaller, and their movement is drawn bigger than it is. The tent and the house are simplified: one room, one very hot day repeated until it settles, and typical values for each material. Prices and tokens are made up. Teacher links: <code>?mode=start|block|rods|current|shine|predict|design|house</code>, <code>?mode=rods&amp;part=1</code> to <code>4</code>, <code>?mode=current&amp;part=1</code> to <code>2</code>, <code>?mode=shine&amp;part=1</code> to <code>3</code>, <code>?mode=design&amp;part=1</code> to <code>2</code>, <code>?mode=house&amp;part=1</code> to <code>3</code>, <code>?show=labels,numbers,arrows,camera,particles</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

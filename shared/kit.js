@@ -43,6 +43,7 @@
     return `<h3>${ask}</h3>${chips('quiz', v === undefined ? null : `${id}:${v}:${right}`, options.map((o, i) => [`${id}:${i}:${right}`, o[0]]), { stack: true })}${v === undefined ? '' : v === right ? fb('good', because) : fb('bad', options[v][1] + ' Try again.')}`;
   }
   quiz.on = d => { if (d.quiz) { const [id, v, r] = d.quiz.split(':'); answers[id] = { v: +v, ok: v === r }; } };
+  quiz.forget = id => { delete answers[id]; };
   quiz.ok = id => !!(answers[id] && answers[id].ok);
   const parts = (cur, list) => `<div class="parts">${chips('part', cur, list.map((t, i) => [i, t]))}</div>`;
   const goal = (done, t) => `<div class="goal ${done ? 'done' : ''}">${done ? '✓' : '☐'} ${t}</div>`;
