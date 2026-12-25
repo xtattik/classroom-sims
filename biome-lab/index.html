@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biomes and Habitats Lab: adaptations and where things live</title>
+<meta name="description" content="Grow the world’s biomes from temperature and rain, keep an animal safe for 24 hours, send living things to the wrong place, survey a rocky shore and work out where mystery creatures live. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#2f6b3a; --c-dark:#1f4c28; --c-soft:#e6f3e6; --line:#cfe0cf; --bg:#f4f9f3; --muted:#55685a; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .plan { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 6px 0; } .plan th { text-align: left; font-weight: 650; padding: 5px 6px 5px 0; width: 34%; } .plan td { padding: 4px 0; } .plan tr + tr { border-top: 1px solid var(--line); }
+  .plan select { font: inherit; width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .plan tr.bad th { color: #a33a16; }
+  .data { font-size: .82rem; } .data th, .data td { padding: 4px !important; } .scroll { overflow-x: auto; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../food-web/draw.js"></script>
+<script src="model.js"></script>
+<script src="cases.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Biomes and Habitats Lab</h1>
+  <p>Put living things in the wrong place, and find out what their features are for.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="grow">1. Grow a biome</button>
+    <button type="button" data-mode="climate">2. Read the climate</button>
+    <button type="button" data-mode="spot">3. Find a safe spot</button>
+    <button type="button" data-mode="swap">4. Swap homes</button>
+    <button type="button" data-mode="shore">5. Survey a shore</button>
+    <button type="button" data-mode="mystery">6. Mystery creatures</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the place you are studying and the plants and animals in it. The panel beside the picture describes what happened in words, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why don’t polar foxes live in the desert?</h2>
+            <p>And why don’t cacti grow in the rainforest, where there is plenty of water? The best way to see what a feature is for is to put it in the wrong place. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple"><b>About this model.</b> Real places are messier than this. Soil, fire, slope and people also change what grows, and one biome fades slowly into the next. The town climates are real averages. The temperatures in each hiding spot and the animal counts on the shore are typical values, not measurements. Days and years are sped up. The mystery creatures are made up, but every feature is copied from a real living thing. <b>Safety:</b> only survey a real shore with your teacher, at low tide, with someone watching the waves. Teacher links: <code>?mode=start|grow|climate|spot|swap|shore|mystery</code>, <code>?mode=spot&amp;animal=mouse|koala|possum</code>, <code>?mode=swap&amp;case=1</code> to <code>6</code> and <code>?mode=mystery&amp;case=1</code> to <code>6</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

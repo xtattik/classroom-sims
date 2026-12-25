@@ -154,3 +154,5 @@ vectors-torque/tests/
 heat-lab/tests/
 # Where Did the Energy Go?: publish only the page and its scripts
 energy-hunt/tests/
+# Biomes and Habitats Lab: publish only the page and its scripts
+biome-lab/tests/
