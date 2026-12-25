@@ -150,3 +150,5 @@ food-web/tests/
 foodweb-frenzy/tests/
 # Vectors and Torque Lab: publish only the page and its scripts
 vectors-torque/tests/
+# Where Did the Energy Go?: publish only the page and its scripts
+energy-hunt/tests/
