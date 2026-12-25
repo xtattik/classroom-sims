@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chromatography Lab: find the colours hiding in ink</title>
+<meta name="description" content="Chromatography Lab: set up a paper strip, separate black pens, coloured pens and lollies, find out why dyes travel different distances, then work out which pen wrote a letter. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#8a2466; --c-dark:#651648; --c-soft:#f9e6f1; --line:#e8d3df; --bg:#fcf6fa; --muted:#6c5563; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .choice { margin: 10px 0; } .choice b { display: block; font-size: .92rem; } .choice .chips { margin: 4px 0; }
+  .parts { border-bottom: 1px solid var(--line); margin-bottom: 12px; padding-bottom: 4px; }
+  table.t select, .pick select { font: inherit; padding: 5px; border: 1px solid var(--line); border-radius: 6px; max-width: 100%; }
+  .pick label { display: block; margin: 6px 0; font-size: .92rem; }
+  textarea { display: block; width: 100%; font: inherit; margin-top: 4px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; }
+  label.think { display: block; margin: 8px 0; font-size: .92rem; font-weight: 650; } label.think textarea { font-weight: 400; }
+  input[type=range] { width: 100%; accent-color: var(--c); }
+  .field label { min-width: 11.5em; } .simple code { overflow-wrap: anywhere; }
+  #report { display: none; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+  @media (max-width: 1040px) and (min-height: 640px) { .grid > div:first-child { position: sticky; top: 0; z-index: 2; } }
+  @media print {
+    body.report > header, body.report > main { display: none; } body.report { background: #fff; }
+    body.report #report { display: block; font-size: 12pt; padding: 0 8mm; } #report img { max-width: 60%; max-height: 95mm; display: block; margin: 4mm 0; border: 1px solid #999; }
+    #report table { width: 100%; border-collapse: collapse; } #report th, #report td { border: 1px solid #999; padding: 2mm; text-align: left; vertical-align: top; } #report p { white-space: pre-wrap; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="rounds.js"></script>
+<script src="detective.js"></script>
+</head>
+<body>
+<header>
+  <h1>Chromatography Lab</h1>
+  <p>Find the colours hiding in ink, then use them to work out which pen wrote a letter.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="setup">1. Set up a strip</button>
+    <button type="button" data-mode="prac">2. What’s in the ink?</button>
+    <button type="button" data-mode="why">3. Why do they spread out?</button>
+    <button type="button" data-mode="predict">4. Predict and test</button>
+    <button type="button" data-mode="case">5. Who wrote it?</button>
+    <button type="button" data-mode="measure">6. Measure it (go further)</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A strip of paper hanging in a beaker of liquid. Dots of ink on a line near the bottom spread up the paper into coloured spots. The panel beside the picture says what happened in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What colour is black ink?</h2>
+            <p>Six black pens can look the same on paper, but have very different colours hiding inside. Pull them apart, then use what you find to solve a case.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,particles:Particle view" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple"><b>About this model.</b> Each spot is a cloud of particles that keep sticking to the paper and coming loose, and that alone decides where the spot ends up. Real dyes stick for several reasons, to do with their charge and shape, and results change with the paper, the liquid and the temperature. The food colours in activity 3 use measured values for slightly salty water. The pen brands and their inks are made up, and so are the amounts that lolly and marker dyes move, because real makers change their recipes. Particles are drawn far bigger than they are, and 20 minutes takes a few seconds. Never eat lollies in a lab. Teacher links: <code>?mode=start|setup|prac|why|predict|case|measure</code>, <code>?mode=prac&amp;set=black|colour|lolly|own</code>, <code>?mode=why&amp;part=1</code> to <code>2</code>, <code>?mode=case&amp;case=1</code> to <code>5</code>, <code>?mode=case&amp;test=7</code> (the forensic test: every student with the same number gets the same four cases), <code>?show=labels,particles</code>.</p>
+</main>
+<div id="report"></div>
+<script src="app.js"></script>
+</body>
+</html>
