@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Lab: series and parallel, brighter or dimmer?</title>
+<meta name="description" content="Circuit Lab: find the fault, follow the current, add lamps in series and parallel, connect meters and design circuits. Electrical circuits for Stage 5 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#8a5a00; --c-dark:#5f3e00; --c-soft:#fbf0d9; --line:#e6dac2; --bg:#fbf8f1; --muted:#6b604c; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .log { overflow-x: auto; }
+  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+  .team { border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: center; }
+  .team .n { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 1.5rem; font-weight: 800; }
+  .team button { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--c); background: #fff; color: var(--c); font-size: 1.6rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+  .team button:hover { background: var(--c-soft); } .team button:disabled { opacity: .35; cursor: default; }
+  .parts { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .slots th { white-space: nowrap; } .slot { font: inherit; min-height: 40px; padding: 6px 12px; margin: 3px; border-radius: 8px; border: 1px solid var(--c); background: #fff; color: #2b2417; cursor: pointer; }
+  .slot:hover { background: var(--c-soft); } .slot.sel { box-shadow: 0 0 0 2px var(--c); }
+  .checks { list-style: none; padding: 0; } .checks li { margin: 4px 0; padding: 6px 10px; border-radius: 8px; font-weight: 650; } .checks .ok { background: var(--good-soft); } .checks .no { background: #fdeceb; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Circuit Lab: brighter or dimmer?</h1>
+  <p>Add a lamp, move a switch, join a wire. Predict what happens, then find out why.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="light">1. Make it light</button>
+    <button type="button" data-mode="current">2. Where does the current go?</button>
+    <button type="button" data-mode="add">3. Add another lamp</button>
+    <button type="button" data-mode="measure">4. Measure it</button>
+    <button type="button" data-mode="predict">5. Predict and test</button>
+    <button type="button" data-mode="jobs">6. Design jobs</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A circuit with a power pack, wires, lamps and switches. Lamps glow more when they get more power. The panel beside it says what is happening in words, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Will the second lamp make it dimmer?</h2>
+            <p>It depends on how you join it. Light a lamp, follow the current, then build circuits that do what you want.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,charges:Moving charges,energy:Energy,meters:Meters,diagram:Circuit diagram" data-on="labels,charges"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Every ordinary lamp is a 12 V lamp with a resistance of 12 Ω that never changes. A real lamp has less resistance when it is dimmer, so two real lamps in series carry a bit more than half the current. The wires and meters are ideal, and real batteries weaken a little when more current flows. The dots are electrons, which leave the − terminal. Conventional current is drawn the other way, from + to −. The dots are far bigger, fewer and faster than real electrons. The power pack’s cut-out is set at 8 A. Teacher links: <code>?mode=start|light|current|add|measure|predict|jobs</code>, <code>?mode=light&amp;part=1|2</code>, <code>?mode=measure&amp;part=1|2|3</code>, <code>?mode=jobs&amp;job=1</code> to <code>5</code>, <code>?show=labels,charges,energy,meters,diagram</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
