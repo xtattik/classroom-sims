@@ -1,4 +1,4 @@
-// Magnets and Fields Lab pictures. North is always red, south is always blue, and both are always labelled with a letter.
+// Magnetic Forces Lab pictures. North is always red, south is always blue, and both are always labelled with a letter.
 (function (root) {
   'use strict';
   const S = root.Stage, M = root.MagnetModel, Z = root.MagnetMaze, TAU = Math.PI * 2, RED = '#e5484d', BLUE = '#3f7fe0', STEEL = '#c3ced8', GOLD = '#ffd166';
@@ -83,7 +83,6 @@
   function cart(x, y, face, other, left) { // the magnet on a cart: face is the end that points at the other cart
     const m = M.magnet(x, y - 46, (face === 'N') === left ? 0 : Math.PI, 180); S.box(x - 84, y - 22, 168, 20, 6, '#6c7f91'); [-52, 52].forEach(d => { S.dot(x + d, y + 4, 14, '#101820'); S.dot(x + d, y + 4, 6, '#9fb0be'); }); bar(m); return m;
   }
-  function balloon(x, y, r, o) { o = o || {}; c.save(); c.beginPath(); c.ellipse(x, y, r * 0.88, r, 0, 0, TAU); const g = c.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); g.addColorStop(0, '#ffd9ec'); g.addColorStop(0.35, o.col || '#f277b0'); g.addColorStop(1, '#a83a72'); c.fillStyle = g; c.fill(); path([[x, y + r - 2], [x - 7, y + r + 9], [x + 7, y + r + 9]], true); c.fillStyle = '#a83a72'; c.fill(); c.restore(); if (o.charge) for (let i = 0; i < 7; i++) S.text('−', x + Math.cos(i * 0.9 + 0.3) * r * 0.55, y + Math.sin(i * 0.9 + 0.3) * r * 0.62, r * 0.4, '#fff', 'center', 800); }
   function battery(x, y, n, flip) { for (let i = 0; i < n; i++) { const X = x + i * 78; S.box(X, y - 19, 66, 38, 5, '#2b3946'); S.box(flip ? X : X + 44, y - 19, 22, 38, 5, '#d8963a'); S.box(flip ? X - 6 : X + 66, y - 8, 7, 16, 2, STEEL); S.text('+', flip ? X + 11 : X + 55, y, 22, '#fff', 'center', 800); S.text('−', flip ? X + 52 : X + 14, y, 22, '#fff', 'center', 800); if (i) S.line([[X - 12, y], [X, y]], '#e08a4a', 4); } }
   // An upright electromagnet: a rod with a coil. Its tip is at (x, y). north: which pole is at the tip.
   function coil(x, y, turns, core, on, north) {
@@ -120,5 +119,5 @@
     if (r > 0.5) { const [hx, hy] = p.end === 'hole' ? l.holes.reduce((a, b) => (Math.hypot(b[0] - p.x, b[1] - p.y) < Math.hypot(a[0] - p.x, a[1] - p.y) ? b : a)) : [p.x, p.y], x = p.x + (hx - p.x) * (1 - k), y = p.y + (hy - p.y) * (1 - k); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 9; c.shadowOffsetY = 5; S.dot(x, y, r, '#e8eef4'); c.shadowColor = 'transparent'; S.dot(x, y, r * 0.72, RED); S.text('N', x, y + 1, 17 * k, '#fff', 'center', 800); }
     if (o.forces && !p.end) { const [fx, fy] = Z.net(l, set, p.x, p.y), F = Math.hypot(fx, fy); if (F > 0.3) { const L = Math.min(95, 26 + 34 * Math.log2(1 + F)); arrow(p.x, p.y, p.x + fx / F * L, p.y + fy / F * L, F > 1 ? '#fff' : 'rgba(255,255,255,.4)', 5); } }
   }
-  root.MagnetDraw = { begin, clamp, ease, rnd, glow, grad, put, path, chip, arrow, bench, bar, compass, needle, filings, lines, clip, nail, thing, cart, balloon, battery, coil, hang, card, maze, disc, RED, BLUE, GOLD, STEEL };
+  root.MagnetDraw = { begin, clamp, ease, rnd, glow, grad, put, path, chip, arrow, bench, bar, compass, needle, filings, lines, clip, nail, thing, cart, battery, coil, hang, card, maze, disc, RED, BLUE, GOLD, STEEL };
 })(window);

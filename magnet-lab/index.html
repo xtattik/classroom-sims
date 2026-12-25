@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Magnets and Fields Lab: forces that work without touching</title>
-<meta name="description" content="Magnets and Fields Lab: find the rule for magnets, map a field you can’t see, build an electromagnet, steer a puck through a magnetic maze, and compare magnetism with gravity and static electricity. Stage 4 science.">
+<title>Magnetic Forces Lab: magnets, fields and a magnetic maze</title>
+<meta name="description" content="Magnetic Forces Lab: find the rule for magnets, map a field you can’t see, build an electromagnet, steer a puck through a magnetic maze, and explain real machines that use magnets. Stage 4 science.">
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   :root { --c:#7a2e6b; --c-dark:#571d4b; --c-soft:#f7e8f3; --line:#e6d3e0; --bg:#fbf6fa; --muted:#695566; }
@@ -19,9 +19,6 @@
   .sites td { padding: 3px 6px; } .sites .chip { padding: 4px 10px; margin-right: 6px; }
   .chip.pole-S[aria-pressed="true"] { background: #2f68c4; border-color: #2f68c4; color: #fff; } .chip.pole-N[aria-pressed="true"] { background: #c93036; border-color: #c93036; color: #fff; }
   .levels .chip { min-width: 40px; justify-content: center; }
-  .board { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: .85rem; } .board th { font-weight: 650; text-align: center; padding: 2px; }
-  .board td { padding: 0; } .board button { width: 100%; min-height: 38px; font: inherit; font-weight: 650; border: 2px solid var(--line); border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
-  .board .got button { background: var(--good-soft); } .board .here button { border-color: var(--c); }
   details { margin-top: 10px; } summary { cursor: pointer; font-weight: 650; color: var(--c); }
   #stage:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
   @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
@@ -36,7 +33,7 @@
 </head>
 <body>
 <header>
-  <h1>Magnets and Fields Lab</h1>
+  <h1>Magnetic Forces Lab</h1>
   <p>Push, pull and steer things without touching them, and find out how it works.</p>
   <nav class="tabs" aria-label="Activities">
     <button type="button" data-mode="start" aria-current="page">Start here</button>
@@ -45,7 +42,7 @@
     <button type="button" data-mode="predict">3. Predict and test</button>
     <button type="button" data-mode="strong">4. How strong?</button>
     <button type="button" data-mode="maze">5. Magnetic maze</button>
-    <button type="button" data-mode="others">6. Other forces</button>
+    <button type="button" data-mode="real">6. Real life</button>
   </nav>
 </header>
 <main>
@@ -69,7 +66,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. Every field, compass, filing and force comes from the same sums, with a north and a south pole near the ends of each magnet. Real magnets differ in strength, and the Earth’s field is made weaker here so that the magnet’s field is easier to see. In the maze, the puck and the magnets are flat discs. The glow shows how far a magnet can reach before its force is too weak to move the puck, but a real field has no edge. Teacher links: <code>?mode=start|magnets|field|predict|strong|maze|others</code>, <code>?mode=magnets&amp;part=1</code> to <code>3</code>, <code>?mode=field&amp;part=1</code> to <code>4</code>, <code>?mode=strong&amp;part=1</code> to <code>3</code>, <code>?mode=maze&amp;level=1</code> to <code>8</code>, <code>?mode=others&amp;part=1</code> to <code>2</code>, <code>?show=labels,lines,forces,reach</code>.</p>
+  <p class="simple">A simplified model. Every field, compass, filing and force comes from the same sums, with a north and a south pole near the ends of each magnet. Real magnets differ in strength, and the Earth’s field is made weaker here so that the magnet’s field is easier to see. In the maze, the puck and the magnets are flat discs. The glow shows how far a magnet can reach before its force is too weak to move the puck, but a real field has no edge. Teacher links: <code>?mode=start|magnets|field|predict|strong|maze|real</code>, <code>?mode=magnets&amp;part=1</code> to <code>3</code>, <code>?mode=field&amp;part=1</code> to <code>4</code>, <code>?mode=strong&amp;part=1</code> to <code>3</code>, <code>?mode=maze&amp;level=1</code> to <code>8</code>, <code>?show=labels,lines,forces,reach</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>

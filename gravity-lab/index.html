@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity Lab: weight on other worlds</title>
+<meta name="description" content="Gravity Lab: weigh things on ten worlds, find the difference between mass and weight, drop and jump on other planets, throw a ball into orbit, and compare gravity with magnetic and electrostatic forces. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#4b3f9e; --c-dark:#342b75; --c-soft:#edebf9; --line:#dad6ee; --bg:#f6f5fc; --muted:#5d5875; }
+  .big { font-size: 1.3rem; font-weight: 700; margin: 4px 0; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Gravity Lab</h1>
+  <p>Weigh things on ten worlds, jump over a house on Pluto, and throw a ball that never lands.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="weigh">1. Weigh it</button>
+    <button type="button" data-mode="move">2. Drop and jump</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="orbit">4. Make an orbit</button>
+    <button type="button" data-mode="sums">5. Weight sums</button>
+    <button type="button" data-mode="compare">6. Which force?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the experiment on the world that you choose. The panel beside it says what happened in words and numbers."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What would you weigh on the Moon?</h2>
+            <p>Take a bag of rice to ten worlds and weigh it on each one. Find out what changes, what stays the same, and why.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,forces:Force arrows" data-on="labels,forces"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Gravity values are from <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener">NASA JPL</a>, rounded to one decimal place. Jupiter, Saturn, Uranus and Neptune have no solid ground, so the platform floats at the top of the clouds. Falls and jumps leave out the air, and nobody could really stand on most of these worlds. The orbit uses real speeds, sped up so that you don’t have to wait hours. Teacher links: <code>?mode=start|weigh|move|predict|orbit|sums|compare</code>, <code>?mode=weigh&amp;part=1</code> to <code>3</code>, <code>?mode=move&amp;part=1</code> to <code>2</code>, <code>?mode=compare&amp;part=1</code> to <code>2</code>, <code>?show=labels,forces</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
