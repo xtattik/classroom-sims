@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Stuff or New Stuff? Physical and chemical changes</title>
+<meta name="description" content="Same Stuff or New Stuff? Watch 14 everyday changes, test what is left, and build a rule for spotting a chemical change. Find out why bubbles, heat and colour are only clues. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#8a2f5c; --c-dark:#652042; --c-soft:#f9e8f0; --line:#e8d3de; --bg:#fcf6f9; --muted:#6d5562; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  #side h2 { margin-top: 16px; }
+  .pick .chip { font-size: .82rem; padding: 4px 8px; }
+  blockquote { margin: 8px 0; padding: 8px 14px; border-left: 4px solid var(--c); background: var(--c-soft); border-radius: 0 8px 8px 0; line-height: 1.45; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../conservation-lab/draw.js"></script>
+<script src="../conservation-lab/particles.js"></script>
+<script src="../states-lab/draw.js"></script>
+<script src="model.js"></script>
+<script src="zoom.js"></script>
+<script src="draw.js"></script>
+<script src="rounds.js"></script>
+</head>
+<body>
+<header>
+  <h1>Same Stuff or New Stuff?</h1>
+  <p>Watch things change, test what is left, and find a rule that is never fooled.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="watch">1. Watch and record</button>
+    <button type="button" data-mode="test">2. Test what’s left</button>
+    <button type="button" data-mode="rule">3. Build a rule</button>
+    <button type="button" data-mode="zoom">4. Zoom in</button>
+    <button type="button" data-mode="predict">5. Predict and test</button>
+    <button type="button" data-mode="cases">6. Case files</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A lab bench where the change or the test happens. The panel beside the picture describes what happened in words, and every choice can be made there with a button."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Has it turned into something new?</h2>
+            <p>Boiling water bubbles. So does bicarb soda in vinegar. Only one of them makes a new substance. How could you tell? Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Thermometer" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple"><b>About this model.</b> Slow changes are sped up, and the clock in the corner shows the real time. The temperatures are typical results, so yours will be a little different. Particles are drawn far bigger than they are, and only a few are shown. Dissolving counts as a physical change here, but scientists see some changes as in between. <b>Safety:</b> don’t taste anything in a lab. Only your teacher should burn sugar or heat copper sulfate. Teacher links: <code>?mode=start|watch|test|rule|zoom|predict|cases</code>, <code>?mode=watch&amp;item=boil</code>, <code>?mode=test&amp;item=candle</code>, <code>?mode=zoom&amp;item=wool</code>, <code>?mode=cases&amp;case=1</code> to <code>4</code>, and <code>&amp;all=1</code> to show all 14 changes.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
