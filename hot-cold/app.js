@@ -16,15 +16,57 @@
     if (G.on('numbers')) { box(x - 52, 24, 104, 36, 8, 'rgba(8,18,30,.85)'); text(temp.toFixed(1) + ' °C', x, 43, 19, '#fff', 'center', 800); }
   }
   function cup(o) {
-    // o: liquid depth 0..1, material, bubbles, solid (colour of bits at the bottom), tint
+    // o: liquid depth 0..1, material, bubbles, tint
     const c = G.ctx, x = 150, w = 260, top = 130, bottom = 430;
     const wall = o.material === 'metal' ? '#aab4bd' : o.material === 'glass' ? 'rgba(200,230,255,.45)' : '#f1efe8';
     const level = bottom - 60 - (o.depth === undefined ? 0.5 : o.depth) * 190;
     box(x + 8, level, w - 16, bottom - level - 8, 10, o.tint || 'rgba(110,170,220,.55)');
     for (let i = 0; i < (o.bubbles || 0); i++) { const u = (rnd(i) + G.clock * (0.25 + rnd(i + 9) * 0.3)) % 1; dot(x + 30 + rnd(i + 5) * (w - 60), bottom - 18 - u * (bottom - 24 - level), 2 + rnd(i + 2) * 4, 'rgba(255,255,255,.75)'); }
-    for (let i = 0; i < (o.bits || 0); i++) dot(x + 40 + rnd(i + 20) * (w - 80), bottom - 16 - rnd(i + 30) * 14, 4 + rnd(i) * 4, o.solid || '#c9d1d8');
     line([[x, top], [x + 8, bottom], [x + w - 8, bottom], [x + w, top]], wall, o.material === 'foam' ? 18 : 8);
     if (G.on('labels')) { c.save(); text(o.name || '', x + w / 2, bottom + 32, 18, '#eef6fb', 'center', 700); c.restore(); }
+  }
+  // What gets added: it waits above the cup, falls in (f goes 0 to 1), then sits on the bottom.
+  const FALL = 1.1; // seconds
+  const levelOf = depth => 370 - depth * 190;
+  function solid(kind, x, y, o) {
+    const c = G.ctx, spread = o.spread || 0;
+    if (kind === 'ribbon') {
+      const w = o.length * 18 * (1 - (o.used || 0) * 0.6);
+      c.save(); c.translate(x, y); c.rotate(o.tilt || 0);
+      box(-w / 2, -6, w, 12, 2, '#9aa4ad'); line([[-w / 2 + 3, -2], [w / 2 - 3, -2]], '#dfe6ec', 2);
+      c.restore();
+    } else if (kind === 'wool') {
+      for (let k = 0; k < 7; k++) {
+        const pts = [];
+        for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2 + k; pts.push([x + Math.cos(a) * (14 + rnd(k * 31 + i) * 28), y + Math.sin(a * (1 + k % 2)) * (6 + rnd(k * 17 + i) * 16)]); }
+        line(pts, o.colour || '#8d98a3', 2);
+      }
+    } else { // powder or granules: a clump that spreads into a low heap
+      for (let i = 0; i < 46; i++) {
+        const dx = (rnd(i + 3) - 0.5) * (44 + spread * 70), dy = (rnd(i + 71) - 0.5) * (26 - spread * 16) - (1 - Math.abs(dx) / 60) * spread * 6;
+        dot(x + dx, y + dy, 2.5 + rnd(i + 8) * 2.5, o.colour || '#fbfaf4');
+      }
+    }
+  }
+  function drop(kind, f, depth, o = {}) {
+    const x = 280, top = 88, level = levelOf(depth), rest = kind === 'wool' ? 398 : 410, split = 0.55;
+    if (f < split) { const u = f / split; solid(kind, x, top + (level - top) * u * u, Object.assign({ tilt: -0.25 + u * 0.5 }, o)); }
+    else { const u = Math.min(1, (f - split) / (1 - split)), e = 1 - (1 - u) * (1 - u); solid(kind, x, level + (rest - level) * e, Object.assign({ tilt: 0.25 * (1 - e), spread: e }, o)); }
+    if (f > split && f < 1) { // a gentle ripple where it went in
+      const u = (f - split) / (1 - split); G.ctx.globalAlpha = 1 - u;
+      [-1, 1].forEach(d => line([[x + d * (28 + u * 50), level], [x + d * (44 + u * 60), level - 5]], '#eef6fb', 3));
+      G.ctx.globalAlpha = 1;
+    }
+  }
+  // A solution is poured from a small beaker rather than dropped.
+  function pour(f, depth) {
+    if (f >= 1) return; // poured: the beaker is put away
+    const c = G.ctx, tilt = f > 0 ? 1.15 : 0;
+    if (f > 0 && f < 1) line([[272, 92], [279, 130], [280, levelOf(depth)]], 'rgba(190,225,255,.85)', 7);
+    c.save(); c.translate(238, 80); c.rotate(tilt);
+    box(-18, -4 + f * 24, 36, 30 - f * 24, 3, 'rgba(170,215,255,.85)');
+    line([[-22, -30], [-18, 28], [18, 28], [22, -30]], '#dfeaf2', 4);
+    c.restore();
   }
   // Heat arrows point out of an exothermic cup and into an endothermic one.
   function heat(change, strength) {
@@ -52,16 +94,21 @@
   }
 
   // ---- 1. measure reactions ----------------------------------------------------------------
-  const ms = { n: 0, guess: null, t: 0, going: false, done: false, kind: null, results: {} };
+  const ms = { n: 0, guess: null, t: 0, f: 0, going: false, done: false, kind: null, results: {} };
   const rx = () => M.REACTIONS[ms.n];
-  const pickReaction = n => Object.assign(ms, { n, guess: null, t: 0, going: false, done: false, kind: null });
+  const pickReaction = n => Object.assign(ms, { n, guess: null, t: 0, f: 0, going: false, done: false, kind: null });
   const RUN = 7;
   function msDraw(dt) {
     const r = rx();
-    if (ms.going) { ms.t += dt; if (ms.t >= RUN) { ms.t = RUN; ms.going = false; ms.done = true; G.render(); } }
-    const T = M.tempAt(r, ms.t), added = ms.t > 0;
-    cup({ name: r.liquid, material: 'glass', depth: 0.55, bubbles: added && ms.going && r.bubbles ? 34 : 0, bits: added ? (r.key === 'steel' ? 40 : 7) : 0, solid: r.key === 'steel' ? (ms.t > 4 ? '#b06a3a' : '#9aa4ad') : r.key === 'mg' ? '#d7dee4' : '#f4f1df' });
-    if (ms.going) heat(r.change, 1);
+    if (ms.going && ms.f < 1) ms.f = Math.min(1, ms.f + dt / FALL);
+    else if (ms.going) { ms.t += dt; if (ms.t >= RUN) { ms.t = RUN; ms.going = false; ms.done = true; G.render(); } }
+    const T = M.tempAt(r, ms.t), added = ms.f > 0;
+    cup({ name: r.liquid, material: 'glass', depth: 0.55, bubbles: ms.t > 0 && ms.going && r.bubbles ? 34 : 0 });
+    if (r.key === 'neutral') pour(ms.f, 0.55);
+    else if (r.key === 'mg') drop('ribbon', ms.f, 0.55, { length: 4, used: ms.t / RUN });
+    else if (r.key === 'steel') drop('wool', ms.f, 0.55, { colour: ms.t > 4 ? '#b06a3a' : '#8d98a3' });
+    else drop('powder', ms.f, 0.55, { colour: r.key === 'yeast' ? '#d9b36c' : '#fbfaf4' });
+    if (ms.going && ms.f >= 1) heat(r.change, 1);
     thermometer(536, T, 50);
     if (G.on('graph')) {
       const pts = []; for (let t = 0; t <= ms.t; t += 0.1) pts.push([t, M.tempAt(r, t)]);
@@ -111,18 +158,20 @@
     volume: { q: 'Does using more acid make a bigger temperature rise?', answers: ['More liquid gives a bigger rise', 'More liquid gives a smaller rise, because the same heat is shared out', 'It makes no difference'], right: 1 },
     cup: { q: 'Which cup gives the biggest reading?', answers: ['Metal', 'Glass', 'Foam, because it lets the least heat escape'], right: 2 },
   };
-  const fr = { factor: 'length', set: { length: 4, volume: 50, cup: 'foam' }, runs: [], answer: null, solved: {}, t: 0, going: false };
-  const newQuestion = f => Object.assign(fr, { factor: f, runs: [], answer: null, t: 0, going: false, set: { length: 4, volume: 50, cup: 'foam' } });
+  const fr = { factor: 'length', set: { length: 4, volume: 50, cup: 'foam' }, runs: [], answer: null, solved: {}, t: 0, f: 0, going: false };
+  const newQuestion = f => Object.assign(fr, { factor: f, runs: [], answer: null, t: 0, f: 0, going: false, set: { length: 4, volume: 50, cup: 'foam' } });
   const value = (k, v) => v + M.FACTORS[k].unit;
   function frDraw(dt) {
     const s = fr.set;
-    if (fr.going) {
+    if (fr.going && fr.f < 1) fr.f = Math.min(1, fr.f + dt / FALL);
+    else if (fr.going) {
       fr.t += dt;
       if (fr.t >= 3) { fr.t = 3; fr.going = false; fr.runs.push(Object.assign({ rise: M.rise(s) }, s)); G.render(); }
     }
     const grown = 1 - Math.exp(-fr.t / 0.8), T = M.START + M.rise(s) * (fr.t >= 3 ? 1 : grown);
-    cup({ name: `${s.volume} mL of acid, ${s.length} cm of magnesium, ${s.cup} cup`, material: s.cup, depth: { 25: 0.25, 50: 0.55, 100: 0.95 }[s.volume], bubbles: fr.going ? 12 + s.length * 6 : 0, bits: fr.t ? s.length : 0, solid: '#d7dee4' });
-    if (fr.going) heat(1, 1);
+    cup({ name: `${s.volume} mL of acid, ${s.length} cm of magnesium, ${s.cup} cup`, material: s.cup, depth: { 25: 0.25, 50: 0.55, 100: 0.95 }[s.volume], bubbles: fr.going && fr.f >= 1 ? 12 + s.length * 6 : 0 });
+    drop('ribbon', fr.f, { 25: 0.25, 50: 0.55, 100: 0.95 }[s.volume], { length: s.length, used: fr.t / 3 });
+    if (fr.going && fr.f >= 1) heat(1, 1);
     thermometer(536, T, 80);
     if (G.on('graph')) {
       box(596, 70, 390, 380, 10, '#0f1f30');
@@ -161,10 +210,10 @@
     draw: frDraw, side: frSide,
     click(d) {
       const set = ['length', 'volume', 'cup'].find(k => d['set' + k[0].toUpperCase() + k.slice(1)] !== undefined);
-      if (set && !fr.going) { const v = d['set' + set[0].toUpperCase() + set.slice(1)]; fr.set[set] = set === 'cup' ? v : +v; fr.t = 0; }
+      if (set && !fr.going) { const v = d['set' + set[0].toUpperCase() + set.slice(1)]; fr.set[set] = set === 'cup' ? v : +v; fr.t = 0; fr.f = 0; }
       else if (d.question) newQuestion(d.question);
-      else if (d.run) { fr.t = 0; fr.going = true; }
-      else if (d.wipe) { fr.runs = []; fr.answer = null; fr.t = 0; }
+      else if (d.run) { fr.t = 0; fr.f = 0; fr.going = true; }
+      else if (d.wipe) { fr.runs = []; fr.answer = null; fr.t = 0; fr.f = 0; }
       else if (d.answer !== undefined) { fr.answer = +d.answer; if (fr.answer === QUESTIONS[fr.factor].right && M.fairSet(fr.runs, fr.factor) >= 3) fr.solved[fr.factor] = true; }
       else if (d.nextq) newQuestion(d.nextq);
       else if (d.again) { fr.solved = {}; newQuestion('length'); }
