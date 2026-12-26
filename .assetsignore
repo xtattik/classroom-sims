@@ -161,3 +161,4 @@ scale-walk/tests/
 # Hot or Cold Lab: publish only the page and its scripts
 hot-cold/tests/
 water-cycle/tests/
+atom-lab/tests/
