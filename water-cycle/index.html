@@ -20,6 +20,11 @@
   .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
   @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
   #side .chips.stack .chip { display: block; }
+  .token { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50% 50% 50% 50%; border-top-left-radius: 2px; transform: rotate(0); color: #08121e; font-weight: 800; font-size: .8rem; margin-right: 4px; vertical-align: middle; }
+  .rolls td { vertical-align: top; } .rolls tr.hit td { background: #fff1c4; }
+  .score { margin: 8px 0; font-size: .92rem; } .pl { display: inline-block; font-size: .76rem; border: 1px solid var(--line); border-radius: 7px; padding: 1px 6px; margin: 3px 3px 0 0; color: var(--muted); }
+  .pl.got { background: var(--good-soft); border-color: #bfe0c8; color: #14502a; font-weight: 700; }
+  .field input[id^="pn"] { flex: 1; }
   .tag { display: inline-block; background: var(--good-soft); border-radius: 8px; padding: 1px 7px; margin: 2px 0; }
 </style>
 <script src="../shared/layers.js"></script>
@@ -29,6 +34,7 @@
 <script src="model.js"></script>
 <script src="lessons.js"></script>
 <script src="draw.js"></script>
+<script src="race.js"></script>
 </head>
 <body>
 <header>
@@ -40,6 +46,7 @@
     <button type="button" data-mode="predict">2. Predict and test</button>
     <button type="button" data-mode="rain">3. Where does rain go?</button>
     <button type="button" data-mode="town">4. Water in Australia</button>
+    <button type="button" data-mode="race">5. Drop Race</button>
   </nav>
 </header>
 <main>
@@ -63,7 +70,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. The numbers in “Where does rain go?” and the town are made up to show the patterns; real places differ. The figure of about 9 drops in 100 running off across Australia is from the Australian Bureau of Statistics (2004–05). Teacher links: <code>?mode=start|drop|predict|rain|town</code>, <code>?show=labels,numbers</code>.</p>
+  <p class="simple">A simplified model. The numbers in “Where does rain go?” and the town are made up to show the patterns; real places differ. The figure of about 9 drops in 100 running off across Australia is from the Australian Bureau of Statistics (2004–05). Teacher links: <code>?mode=start|drop|predict|rain|town|race</code>, <code>?show=labels,numbers</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>

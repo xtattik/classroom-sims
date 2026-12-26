@@ -64,3 +64,38 @@
   if (typeof module !== 'undefined') module.exports = api;
   root.WaterModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---- Drop Race: the board game. Each place has one outcome for each face of the die. --------
+(function (root) {
+  'use strict';
+  const M = root.WaterModel;
+  const NAMES = { cloud: 'Clouds', snow: 'Snow and ice', river: 'River', lake: 'Lake', ocean: 'Ocean', soil: 'Soil', ground: 'Groundwater', plant: 'Plants', animal: 'Animals' };
+  // [next place, what happened]; the same place means the drop stays put this turn.
+  const ROLLS = {
+    cloud: [['ocean', 'Precipitation: you rain into the sea.'], ['snow', 'Precipitation: you fall as snow on the mountains.'], ['lake', 'Precipitation: you rain into a lake.'], ['soil', 'Precipitation: you rain onto a paddock and soak in.'], ['river', 'Precipitation: you rain into a river.'], ['snow', 'Precipitation: you fall as snow on the mountains.']],
+    snow: [['river', 'The snow melts and you run off into a river.'], ['ground', 'You melt and infiltrate deep into the rock.'], ['cloud', 'The Sun turns you into water vapour and you rise.'], ['lake', 'The snow melts and you run down into a lake.'], ['snow', 'You stay frozen.'], ['river', 'Spring arrives: you melt into a river.']],
+    river: [['ocean', 'Collection: the river carries you out to sea.'], ['lake', 'You flow into a lake.'], ['ground', 'Infiltration: you seep through the river bed.'], ['cloud', 'Evaporation: you rise as water vapour.'], ['animal', 'A kangaroo stops for a drink.'], ['soil', 'A farmer pumps you onto a paddock.']],
+    lake: [['cloud', 'Evaporation: you rise as water vapour.'], ['ground', 'Infiltration: you seep through the lake bed.'], ['river', 'You spill out into a river.'], ['animal', 'A pelican scoops you up.'], ['plant', 'A reed takes you up through its roots.'], ['lake', 'You stay in the lake.']],
+    ocean: [['cloud', 'Evaporation: the Sun lifts you as vapour.'], ['cloud', 'Evaporation: a warm wind lifts you as vapour.'], ['cloud', 'Evaporation: you rise and leave the salt behind.'], ['animal', 'A fish takes you in.'], ['ocean', 'You drift on a current.'], ['ocean', 'You sink into the deep sea.']],
+    soil: [['plant', 'Roots take you up.'], ['plant', 'Roots take you up.'], ['ground', 'Infiltration: you keep seeping down.'], ['river', 'Run-off: a storm washes you into a river.'], ['cloud', 'Evaporation: the Sun dries the ground.'], ['soil', 'You cling to a grain of soil.']],
+    ground: [['river', 'A spring brings you up into a river.'], ['lake', 'You seep sideways into a lake.'], ['ocean', 'You creep through the rock to the sea.'], ['animal', 'A bore pumps you into a drinking trough.'], ['plant', 'A deep tree root reaches you.'], ['ground', 'You wait, deep in the rock.']],
+    plant: [['cloud', 'Transpiration: you leave a leaf as vapour.'], ['cloud', 'Transpiration: you leave a leaf as vapour.'], ['animal', 'A koala eats the leaf you are in.'], ['soil', 'The leaf falls and rots into the soil.'], ['animal', 'A bird eats the fruit you are in.'], ['plant', 'You help the plant make food.']],
+    animal: [['soil', 'The animal does a wee on the ground.'], ['cloud', 'The animal breathes you out as vapour.'], ['cloud', 'Sweat evaporates and you rise.'], ['river', 'The animal wees in a river.'], ['soil', 'The animal does a wee on the ground.'], ['animal', 'You stay, keeping the animal alive.']],
+  };
+  const START_AT = 'cloud';
+  const player = name => ({ name, at: START_AT, seen: [START_AT], log: [] });
+  // One roll (1 to 6) for one player; returns a new player.
+  function roll(p, face) {
+    const [to, why] = ROLLS[p.at][face - 1];
+    return { name: p.name, at: to, seen: p.seen.includes(to) ? p.seen : p.seen.concat(to), log: p.log.concat({ from: p.at, to, why, face }) };
+  }
+  // limit 0 = first to every place; otherwise most places after `limit` turns each. Returns winners' indexes, or null.
+  function winners(players, limit) {
+    const full = players.map((p, i) => i).filter(i => players[i].seen.length === Object.keys(NAMES).length);
+    if (!limit) return full.length ? full : null;
+    if (!players.every(p => p.log.length >= limit)) return null;
+    const best = Math.max(...players.map(p => p.seen.length));
+    return players.map((p, i) => i).filter(i => players[i].seen.length === best);
+  }
+  Object.assign(M, { NAMES, ROLLS, player, roll, winners });
+})(typeof window !== 'undefined' ? window : globalThis);

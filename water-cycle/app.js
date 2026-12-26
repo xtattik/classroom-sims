@@ -184,6 +184,6 @@
 
   G.start({ modes: {
     start: window.Lesson.tab(L.intro, ['Follow a drop', 'data-mode="drop"']),
-    drop: dropMode, predict, rain, town,
+    drop: dropMode, predict, rain, town, race: window.WaterRace,
   } });
 })();
