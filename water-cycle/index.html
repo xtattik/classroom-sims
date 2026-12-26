@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Cycle Lab: follow a drop of water</title>
+<meta name="description" content="Water Cycle Lab: follow a drop of water, test how the cycle works, see where rain goes, and keep an Australian town supplied through drought. Stage 4 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#14618f; --c-dark:#0d4668; --c-soft:#e3f0f8; --line:#cfe0ea; --bg:#f4f9fc; --muted:#4f6470; }
+  ul, ol { padding-left: 1.3em; line-height: 1.5; }
+  .slide { display: block; margin: 10px 0; font-weight: 650; font-size: .95rem; }
+  .slide output { float: right; font-weight: 700; color: var(--c); }
+  .slide input { display: block; width: 100%; margin: 6px 0 0; accent-color: var(--c); height: 24px; }
+  .slide .ends { display: flex; justify-content: space-between; font-weight: 400; font-size: .8rem; color: var(--muted); }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; margin: 6px 0; }
+  .log { overflow-x: auto; } .log td.ch { background: #fff1d6; font-weight: 700; }
+  .key span { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; font-size: .88rem; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+  #side .chips.stack .chip { display: block; }
+  .token { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50% 50% 50% 50%; border-top-left-radius: 2px; transform: rotate(0); color: #08121e; font-weight: 800; font-size: .8rem; margin-right: 4px; vertical-align: middle; }
+  .rolls td { vertical-align: top; } .rolls tr.hit td { background: #fff1c4; }
+  .score { margin: 8px 0; font-size: .92rem; } .pl { display: inline-block; font-size: .76rem; border: 1px solid var(--line); border-radius: 7px; padding: 1px 6px; margin: 3px 3px 0 0; color: var(--muted); }
+  .pl.got { background: var(--good-soft); border-color: #bfe0c8; color: #14502a; font-weight: 700; }
+  .field input[id^="pn"] { flex: 1; }
+  .tag { display: inline-block; background: var(--good-soft); border-radius: 8px; padding: 1px 7px; margin: 2px 0; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="lessons.js"></script>
+<script src="draw.js"></script>
+<script src="race.js"></script>
+</head>
+<body>
+<header>
+  <h1>Water Cycle Lab</h1>
+  <p>Follow a drop of water, see where the rain goes, and keep an Australian town supplied.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="drop">1. Follow a drop</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="rain">3. Where does rain go?</button>
+    <button type="button" data-mode="town">4. Water in Australia</button>
+    <button type="button" data-mode="race">5. Drop Race</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the current water activity. The panel beside it says what happened in words and numbers, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where has your water been?</h2>
+            <p>Ride along as one drop of water, then find out why some places run short.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels,numbers"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The numbers in “Where does rain go?” and the town are made up to show the patterns; real places differ. The figure of about 9 drops in 100 running off across Australia is from the Australian Bureau of Statistics (2004–05). Teacher links: <code>?mode=start|drop|predict|rain|town|race</code>, <code>?show=labels,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
