@@ -301,10 +301,13 @@
       options: ['Exothermic', 'Endothermic'], right: 0, why: 'The products hold less energy than the reactants, so the difference went out to the surroundings.' },
     { t: 'Find the activation energy', p: 'Even this reaction has to get over a hill. The <b>activation energy</b> is the energy needed to get the reaction started. Which arrow shows it?', curve: EXO, arrows: true,
       options: ['Arrow A', 'Arrow B', 'Arrow C'], right: 0, why: 'It is measured from the reactants up to the top of the hill. B is the overall energy change.' },
+    { t: 'Why do some reactions just start?', p: 'Acid and magnesium start fizzing the moment they touch. Nobody heats them. Why?', curve: { reactants: 60, peak: 70, products: 22 },
+      options: ['They have no activation energy at all', 'The heat energy already in the room is enough to get some particles over the hill', 'Mixing two chemicals creates new energy'], right: 1,
+      why: 'At room temperature the particles are already moving and bumping into each other. <b>Collision theory</b> says a collision only causes a reaction if it has at least the activation energy. When the hill is low, some collisions already do, so the reaction starts as soon as you mix.' },
     { t: 'Build: acid and magnesium', p: 'Magnesium fizzes and warms up as soon as it touches acid. Build a curve that is <b>exothermic</b> with a <b>small</b> activation energy.', build: { kind: 'exo', ea: 'small' } },
     { t: 'Build: a reaction that takes in heat', p: 'Limestone has to be kept very hot to break down. Build a curve that is <b>endothermic</b> with a <b>large</b> activation energy.', build: { kind: 'endo', ea: 'large' } },
     { t: 'Why does a candle need a match?', p: 'Burning wax is strongly exothermic, but a candle does not light by itself. Why?', curve: { reactants: 55, peak: 94, products: 12 },
-      options: ['Burning is really endothermic', 'It needs energy to get over the activation energy hill; after that its own heat keeps it going', 'The match adds the oxygen'], right: 1, why: 'The match supplies the activation energy. The reaction then gives out enough heat to start the next bit of wax.' },
+      options: ['Burning is really endothermic', 'It needs energy to get over the activation energy hill; after that its own heat keeps it going', 'The match adds the oxygen'], right: 1, why: 'At room temperature the collisions are not energetic enough. The match heats the wax, so its particles have more <b>kinetic energy</b>, and now some collisions get over the hill. The heat given out then keeps it going.<br><br>Heat is not the only way to start a reaction. Some need <b>light</b>, <b>sound</b> (such as ultrasound) or <b>electricity</b> (a spark on a gas stove). Reactions that keep taking energy in, such as splitting water with electricity, stop when you stop supplying it.' },
     { t: 'Stage 5: add a catalyst', p: 'A <b>catalyst</b> speeds up a reaction without being used up. The dashed curve has one. What has the catalyst changed?', curve: EXO, catalyst: 60 + 8,
       options: ['The energy of the products', 'The overall energy change', 'Only the activation energy: the hill is lower'], right: 2, why: 'Reactants and products are where they were. More particles now have enough energy to get over the lower hill.' },
   ];
@@ -359,7 +362,7 @@
       if (cv.pick !== null) h += cv.pick === task.right ? `<div class="fb good">Yes. ${task.why}</div>` : '<div class="fb bad">Not quite. Look at the curve again.</div>';
     }
     if (cv.done[cv.n] && doneCount() < TASKS.length) h += `<div class="row"><button type="button" class="btn" data-nexttask="1">Next task</button></div>`;
-    if (doneCount() === TASKS.length) h += G.finished('you finished the energy curves', 'Exothermic or endothermic depends on where the products end up. How easily a reaction starts depends on the height of the hill.');
+    if (doneCount() === TASKS.length) h += G.finished('you finished the energy curves', 'Exothermic or endothermic depends on where the products end up. How easily a reaction starts depends on the height of the hill: if it is low, the heat in the room is enough, and if it is high, the reaction needs extra energy first.');
     return h;
   }
   const curves = {
