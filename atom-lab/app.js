@@ -23,13 +23,13 @@
     const z = TARGETS[bd.n], want = M.shells(z);
     const over = bd.at.findIndex((v, i) => v > M.CAP[i]);
     if (total() < z) bd.msg = ['bad', `You have placed ${total()} of ${z} electrons. A neutral atom needs as many electrons as protons.`];
-    else if (over >= 0) bd.msg = ['bad', `The ${ordinal[over]} shell only has ${M.CAP[over]} seats, and you put ${bd.at[over]} in it.`];
+    else if (over >= 0) bd.msg = ['bad', `Up to element 20, the ${ordinal[over]} shell takes no more than ${M.CAP[over]}, and you put ${bd.at[over]} in it.`];
     else if (bd.at.some((v, i) => v !== (want[i] || 0))) bd.msg = ['bad', 'Right number, but an inner shell still has an empty seat. Electrons fill the closest shells first.'];
     else bd.ok = true;
   }
   function advice(z) {
     const s = M.shells(z), out = s[s.length - 1];
-    if (M.full(s)) return 'Its outer shell is full, so it is stable and hardly reacts.';
+    if (M.full(s)) return 'Its outer shell is “full” (stable), so it hardly reacts.';
     if (out <= 3) return `It has ${out} electron${out > 1 ? 's' : ''} in its outer shell. It is easiest to <b>lose</b> ${out > 1 ? 'them' : 'it'}, leaving a ${out}+ ion.`;
     if (out >= 5) return `Its outer shell has ${out}, so it needs ${8 - out} more. It can <b>gain</b> ${8 - out} to make a ${8 - out}− ion, or share.`;
     return 'With 4 outer electrons it usually <b>shares</b> electrons instead.';
@@ -47,7 +47,7 @@
       if (bd.done) return '<h2>Build an atom</h2>' + G.finished('you built six atoms', 'The outer shell decides what an atom does next. Now move some electrons and see.') + P.row(P.btn('data-mode="transfer"', 'Next: move electrons'));
       const e = M.element(TARGETS[bd.n]);
       let h = `<p class="small muted">Atom ${bd.n + 1} of ${TARGETS.length}</p><h2>${e.name}: atomic number ${e.z}</h2><p class="small">Put its electrons into shells. Use the buttons, or click a ring on the picture. Then check.</p>`;
-      h += `<table class="t"><tr><th>Shell</th><th>Electrons</th><th></th></tr>${bd.at.map((v, i) => `<tr><td>${ordinal[i]} (holds ${M.CAP[i]})</td><td><b>${v}</b></td><td><button type="button" class="chip" data-less="${i}" aria-label="Remove from shell ${i + 1}">−</button> <button type="button" class="chip" data-more="${i}" aria-label="Add to shell ${i + 1}">+</button></td></tr>`).join('')}</table>`;
+      h += `<table class="t"><tr><th>Shell</th><th>Electrons</th><th></th></tr>${bd.at.map((v, i) => `<tr><td>${ordinal[i]} (${i < 2 ? 'holds' : 'takes'} ${M.CAP[i]}${i < 2 ? '' : ' for now'})</td><td><b>${v}</b></td><td><button type="button" class="chip" data-less="${i}" aria-label="Remove from shell ${i + 1}">−</button> <button type="button" class="chip" data-more="${i}" aria-label="Add to shell ${i + 1}">+</button></td></tr>`).join('')}</table>`;
       if (!bd.ok) h += P.row(P.btn('data-check="1"', 'Check my atom'), P.btn('data-clear="1"', 'Clear', true));
       if (bd.msg && !bd.ok) h += P.fb(...bd.msg);
       if (bd.ok) h += P.fb('good', `${e.name} is <b>${M.shells(e.z).join(', ')}</b>. ${advice(e.z)}`) + P.row(P.btn('data-next="1"', bd.n < TARGETS.length - 1 ? 'Next atom' : 'Finish'));
@@ -114,7 +114,7 @@
     side() {
       const p = pair(), s = M.status(p, tr.bench), all = Object.keys(M.PAIRS).every(k => tr.made[k]);
       const m = M.bySym(p.metal), n = M.bySym(p.non);
-      let h = `<h2>Move electrons</h2><p class="small">Give every atom a full outer shell. Electrons only move <b>from the metal to the non-metal</b>. Click the metal atom or use the button.</p>`;
+      let h = `<h2>Move electrons</h2><p class="small">Give every atom a stable (“full”) outer shell. Electrons only move <b>from the metal to the non-metal</b>. Click the metal atom or use the button.</p>`;
       h += chips('pair', tr.key, Object.keys(M.PAIRS).map(k => [k, (tr.made[k] ? '✓ ' : '') + G.sub(k)]));
       h += `<p><b>${m.name}</b> (${M.shells(m.z).join(', ')}) and <b>${n.name.toLowerCase()}</b> (${M.shells(n.z).join(', ')})</p>`;
       if (tr.fly) h += '<p><b>Watch the electron…</b></p>';
@@ -122,7 +122,7 @@
       else if (s === 'needNon') h += P.fb('info', `The ${n.name.toLowerCase()} is full, but ${m.name.toLowerCase()} still has an outer electron to give. What do you need?`) + P.row(P.btn('data-add="non"', `Add another ${n.name.toLowerCase()}`), P.btn('data-add="metal"', `Add another ${m.name.toLowerCase()}`, true));
       else if (s === 'needMetal') h += P.fb('info', `The ${m.name.toLowerCase()} has nothing left to give, but ${n.name.toLowerCase()} still has an empty seat. What do you need?`) + P.row(P.btn('data-add="metal"', `Add another ${m.name.toLowerCase()}`), P.btn('data-add="non"', `Add another ${n.name.toLowerCase()}`, true));
       else {
-        h += P.fb('good', `Every outer shell is full. The ions have opposite charges and attract: <b>${G.sub(tr.key)}</b>, ${p.name} (${p.use}). The total charge is zero.`);
+        h += P.fb('good', `Every outer shell is now stable. The ions have opposite charges and attract: <b>${G.sub(tr.key)}</b>, ${p.name} (${p.use}). The total charge is zero.`);
         h += `<p class="small"><b>But this is not a molecule.</b> Each ion still pulls on any other opposite ion that comes near, so billions of them stack together.</p>${P.row(P.btn(`data-grow="${tr.key}"`, 'Grow it into a crystal'))}`;
       }
       if (tr.note) h += P.fb('bad', tr.note);
@@ -229,7 +229,7 @@
       draw(g, s) { [[300, 9, 16, 'dried fast'], [700, 3, 46, 'dried slowly']].forEach(([x, n, r, t]) => { box(x - 150, 480, 300, 14, 6, '#dfeaf2'); for (let i = 0; i < n; i++) if (s.p > 0.1) D.crystal('cube', x + (i - (n - 1) / 2) * (n > 3 ? 32 : 100), 468 - r * s.p, r * s.p, 0.5 + i, -0.5, '#dbeaf5'); tag(x, 530, t, '#eef6fb', 200); }); },
       saw: 'The slow dish had fewer, bigger crystals. Both were cubes.', why: [['time', 'Slowly arriving ions have time to join crystals that already exist'], ['more', 'The slow dish has more salt', 'Both started with the same salt water.'], ['shape', 'Heat turns cubes into other shapes', 'Both dishes grew cubes.']], whyRight: 'time', because: 'Growing conditions change the size (and sometimes which faces grow), but the lattice stays the same.' },
   ];
-  const shapes = P.predict({ title: 'Crystal shapes', rounds, done: ['you tested five ideas about crystals', 'Ratio, ion size and charge set the lattice. The lattice and the growing conditions set the crystal you can see. The <b>Stage 6</b> tabs go further inside the atom.'], next: ['Extension: sub-shells', 'sub'] });
+  const shapes = P.predict({ title: 'Crystal shapes', rounds, done: ['you tested five ideas about crystals', 'Ratio, ion size and charge set the lattice. The lattice and the growing conditions set the crystal you can see. The <b>Stage 6</b> tabs go further inside the atom.'], next: ['Extension: inside a shell', 'inside'] });
 
   // ---- 5. Stage 6: sub-shell shapes ---------------------------------------------------------
   const TYPES = {
@@ -333,5 +333,5 @@
     },
   };
 
-  G.start({ modes: { start: window.Lesson.tab(L.intro, ['Start building atoms', 'data-mode="build"']), build, transfer, lattice, shapes, sub: sub6, fill } });
+  G.start({ modes: { start: window.Lesson.tab(L.intro, ['Start building atoms', 'data-mode="build"']), build, transfer, lattice, shapes, inside: window.Lesson.tab(L.inside, ['Next: the shapes of orbitals', 'data-mode="sub"']), sub: sub6, fill } });
 })();

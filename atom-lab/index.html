@@ -13,7 +13,7 @@
   .slide input { display: block; width: 100%; margin: 6px 0 0; accent-color: var(--c); height: 24px; }
   .fb.info { background: #eeeaf8; border-left-color: #7a62b8; }
   .badge { display: inline-block; background: #412a78; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: .8rem; font-weight: 700; }
-  nav.tabs button[data-mode="sub"], nav.tabs button[data-mode="fill"] { border-style: dashed; }
+  nav.tabs button[data-mode="inside"], nav.tabs button[data-mode="sub"], nav.tabs button[data-mode="fill"] { border-style: dashed; }
   #side .chips.stack .chip { display: block; }
   #side table.t .chip { min-width: 40px; }
   .rules { margin: 10px 0; } .rules summary { cursor: pointer; font-weight: 700; }
@@ -38,6 +38,7 @@
     <button type="button" data-mode="transfer">2. Move electrons</button>
     <button type="button" data-mode="lattice">3. Grow a crystal</button>
     <button type="button" data-mode="shapes">4. Crystal shapes</button>
+    <button type="button" data-mode="inside">Stage 6: inside a shell</button>
     <button type="button" data-mode="sub">Stage 6: s p d f</button>
     <button type="button" data-mode="fill">Stage 6: filling order</button>
   </nav>
@@ -63,7 +64,7 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. Real ions are not hard balls, the lattices are drawn much looser than they are so you can see inside, and real crystals are rarely perfect. Teacher links: <code>?mode=start|build|transfer|lattice|shapes|sub|fill</code>, <code>?show=labels,numbers,links</code>.</p>
+  <p class="simple">A simplified model. Real ions are not hard balls, the lattices are drawn much looser than they are so you can see inside, and real crystals are rarely perfect. Teacher links: <code>?mode=start|build|transfer|lattice|shapes|inside|sub|fill</code>, <code>?show=labels,numbers,links</code>.</p>
 </main>
 <script src="app.js"></script>
 </body>
