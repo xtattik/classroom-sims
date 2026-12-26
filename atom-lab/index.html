@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atom and Crystal Lab: shells, ions and lattices</title>
+<meta name="description" content="Atom and Crystal Lab: build atoms shell by shell, move electrons to make ions, grow crystal lattices and see where crystal shapes come from, with a Stage 6 extension on s, p, d and f sub-shells.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#5b3fa0; --c-dark:#412a78; --c-soft:#eee9f8; --line:#d9d2ea; --bg:#f7f5fc; --muted:#5a5470; }
+  .slide { display: block; margin: 10px 0; font-weight: 650; font-size: .95rem; }
+  .slide output { float: right; font-weight: 700; color: var(--c); }
+  .slide input { display: block; width: 100%; margin: 6px 0 0; accent-color: var(--c); height: 24px; }
+  .fb.info { background: #eeeaf8; border-left-color: #7a62b8; }
+  .badge { display: inline-block; background: #412a78; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: .8rem; font-weight: 700; }
+  nav.tabs button[data-mode="inside"], nav.tabs button[data-mode="sub"], nav.tabs button[data-mode="fill"] { border-style: dashed; }
+  #side .chips.stack .chip { display: block; }
+  #side table.t .chip { min-width: 40px; }
+  .rules { margin: 10px 0; } .rules summary { cursor: pointer; font-weight: 700; }
+  #stage { touch-action: pan-y; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="lessons.js"></script>
+</head>
+<body>
+<header>
+  <h1>Atom and Crystal Lab</h1>
+  <p>Build atoms, move electrons, and see why salt grows in cubes.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="build">1. Build an atom</button>
+    <button type="button" data-mode="transfer">2. Move electrons</button>
+    <button type="button" data-mode="lattice">3. Grow a crystal</button>
+    <button type="button" data-mode="shapes">4. Crystal shapes</button>
+    <button type="button" data-mode="inside">Stage 6: inside a shell</button>
+    <button type="button" data-mode="sub">Stage 6: s p d f</button>
+    <button type="button" data-mode="fill">Stage 6: filling order</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of the current atom, lattice or crystal. The panel beside it says what is shown, and every choice can be made there."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why is salt made of tiny cubes?</h2>
+            <p>Start with one atom and work up to a whole crystal.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,numbers:Numbers,links:Attraction lines" data-on="labels,numbers,links"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real ions are not hard balls, the lattices are drawn much looser than they are so you can see inside, and real crystals are rarely perfect. Teacher links: <code>?mode=start|build|transfer|lattice|shapes|inside|sub|fill</code>, <code>?show=labels,numbers,links</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
