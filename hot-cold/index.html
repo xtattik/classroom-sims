@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot or Cold Lab: energy changes in reactions</title>
+<meta name="description" content="Hot or Cold Lab: measure reactions that give out or take in heat, run a fair test, design a hand warmer and a cold pack, and draw energy curves. Stage 4 science with a Stage 5 extension.">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="model.js"></script>
+<script src="lessons.js"></script>
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+input[type=range] { width: 100%; accent-color: var(--c); }
+ul.checks { list-style: none; padding: 0; margin: 4px 0; }
+ul.checks li::before { content: "✗ "; color: var(--bad); font-weight: 800; }
+ul.checks li.yes::before { content: "✓ "; color: var(--good); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hot or Cold Lab</h1>
+  <p>Some reactions warm you up and some cool you down. Measure them, then put one to work.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="measure">1. Measure reactions</button>
+    <button type="button" data-mode="fair">2. Fair test</button>
+    <button type="button" data-mode="design">3. Design a pack</button>
+    <button type="button" data-mode="curves">Extension: energy curves</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A cup of liquid with a thermometer, and graphs of temperature or energy. The panel beside it gives the readings and the choices."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>At the bench</h2>
+            <p>Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Temperature reading,graph:Graph" data-on="labels,numbers,graph"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: the temperatures are typical of school quantities, not measurements, and minutes are sped up. Watching this is not a safety instruction: only do reactions your teacher has set up, with safety glasses. Teacher links: <code>?mode=start|measure|fair|design|curves</code>, <code>?show=labels,numbers,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

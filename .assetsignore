@@ -158,3 +158,5 @@ energy-hunt/tests/
 biome-lab/tests/
 # Solar System Scale Walk: publish only the page and its scripts
 scale-walk/tests/
+# Hot or Cold Lab: publish only the page and its scripts
+hot-cold/tests/
