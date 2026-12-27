@@ -21,4 +21,10 @@ test('each free-body answer passes, its net force matches, and wrong answers get
   const net = M.bodyNet(b), way = net.size < 2 ? 'zero' : Math.abs(net.x) > Math.abs(net.y) ? (net.x > 0 ? 'right' : 'left') : (net.y > 0 ? 'up' : 'down'); assert.strictEqual(way, b.net, `${b.key} ${net.size}`); if (b.net === 'right') near(net.y, 0, 1);
   b.ask.forEach(k => ['none', ...b.ways].forEach(w => { if (w !== right[k]) assert(M.checkBody(b, Object.assign({}, right, { [k]: w })).length > 20); })); assert(M.checkBody(b, {}));
 }));
+{
+  const w = M.mobile([[4, 5], [7, 4], [7, 9]], 41); near(w[1], 31.89, 0.01); near(w[2], 41.65, 0.01); near(w[3], 91.63, 0.01);
+  M.mobileTorques([[4, 6], [6, 3], [4, 6]], 30, 20, 25, 50).forEach(v => near(v, 0, 1e-9));
+  near(M.centreOfMass([[2, 0], [6, 4]]), 3, 1e-9);
+  assert(!M.tipping(1, 1, 44).over); assert(M.tipping(1, 1, 46).over); near(M.tipping(1, 1, 45).rise, Math.SQRT1_2 - 0.5, 1e-9);
+}
 console.log(`${n} tests passed`);

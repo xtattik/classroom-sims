@@ -169,3 +169,6 @@ fx-apothecary/tests/
 # Trust Your Gut?: publish only the page and its scripts
 trust-your-gut/tests/
 wave-properties/tests/
+# Tension Lab and Connected Blocks Lab: publish only the pages and their scripts
+tension-lab/tests/
+connected-blocks/tests/

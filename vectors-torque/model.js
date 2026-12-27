@@ -74,6 +74,16 @@
     return null;
   }
 
-  const api = { RAD, G, vec, add, tugs, TUG_GOALS, SLED, sled, RIVER, river, torque, BOLT, turning, SEESAW, seesaw, CRANE, crane, PLANK, plank, WAYS, F, BODIES, bodyNet, checkBody };
+  // Mobiles: three massless beams. arms = [[left, right] top, middle, bottom]. The top beam carries the middle one on its left
+  // and W3 on its right; the middle carries W2 on its left and the bottom beam on its right; the bottom carries the known weight and W1.
+  function mobile(arms, known) { const [a, b, c] = arms, w1 = known * c[0] / c[1], w2 = (known + w1) * b[1] / b[0], w3 = (known + w1 + w2) * a[0] / a[1]; return [known, w1, w2, w3]; }
+  // Net torque on each beam (positive: the right side drops).
+  const mobileTorques = (arms, known, w1, w2, w3) => { const [a, b, c] = arms; return [w3 * a[1] - (known + w1 + w2) * a[0], (known + w1) * b[1] - w2 * b[0], w1 * c[1] - known * c[0]]; };
+  // points: [[mass, position], ...]
+  const centreOfMass = points => points.reduce((s, p) => s + p[0] * p[1], 0) / points.reduce((s, p) => s + p[0], 0);
+  // A w by h box tilted by deg about a bottom corner. rise: how far the centre of mass is above where it started.
+  function tipping(w, h, deg) { const limit = Math.atan2(w, h) / RAD, up = d => w / 2 * Math.sin(d * RAD) + h / 2 * Math.cos(d * RAD) - h / 2; return { limit, rise: up(deg), peak: up(Math.min(deg, limit)), over: deg > limit }; }
+
+  const api = { mobile, mobileTorques, centreOfMass, tipping, RAD, G, vec, add, tugs, TUG_GOALS, SLED, sled, RIVER, river, torque, BOLT, turning, SEESAW, seesaw, CRANE, crane, PLANK, plank, WAYS, F, BODIES, bodyNet, checkBody };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VecModel = api;
 })(typeof window === 'undefined' ? globalThis : window);
