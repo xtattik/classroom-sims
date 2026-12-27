@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tension Lab: ropes, spring balances and pulleys</title>
+<meta name="description" content="Tension Lab: what a spring balance reads in a rope, common tension mistakes, ropes at angles, three-mass pulley systems and accelerating systems. Stage 6 Physics Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .slide { display: block; margin: 10px 0; font-size: .95rem; font-weight: 650; }
+  .slide input { display: block; width: 100%; margin-top: 6px; accent-color: var(--c); }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/forcefig.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Tension Lab</h1>
+  <p>What is the pull inside a rope, and why is it so often not what you expect?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="balances">1. Spring balances</button>
+    <button type="button" data-mode="knot">2. Three masses</button>
+    <button type="button" data-mode="solve">3. Ropes at angles</button>
+    <button type="button" data-mode="moving">4. When things move</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Ropes, masses and spring balances. The panel beside the picture describes each situation and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Two people, 50 N each. What does the balance say?</h2>
+            <p>Lots of people say 100 N, or 0 N. Predict first, then test it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="forces:Force arrows,numbers:Numbers,triangle:Force triangle" data-on="forces,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: ropes don’t stretch and weigh nothing (except where one is said to be heavy), pulleys have no friction or mass, and g = 9.8 N/kg. Teacher links: <code>?mode=start|balances|knot|solve|moving</code>, <code>?show=forces,numbers,triangle</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
