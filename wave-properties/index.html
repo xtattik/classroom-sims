@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Properties Lab: displacement graphs</title>
+<meta name="description" content="Wave Properties Lab: transverse and longitudinal waves, displacement–distance and displacement–time graphs, period, frequency, wavelength and wave speed. Stage 6 Physics Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  .slide { display: block; margin: 10px 0; font-size: .95rem; font-weight: 650; }
+  .slide input { display: block; width: 100%; margin-top: 6px; accent-color: var(--c); }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; line-height: 1.4; }
+  .goal.done { background: var(--good-soft); border-color: #bfe0c8; }
+  @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../wave-lab/draw.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="lessons.js"></script>
+</head>
+<body>
+<header>
+  <h1>Wave Properties Lab</h1>
+  <p>One wave, two graphs: a photo of the whole rope, or a video of one bead.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="explore">1. Live graphs</button>
+    <button type="button" data-mode="read">2. Read the graphs</button>
+    <button type="button" data-mode="spot">3. Spot the point</button>
+    <button type="button" data-mode="match">4. Match the graphs</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A wave and its displacement graphs. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Which graph is which?</h2>
+            <p>Two graphs of a wave look almost the same and say different things. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: steady waves that don’t fade or reflect. The slinky moves much less than the rope so its coils don’t cross. Teacher links: <code>?mode=start|explore|read|spot|match</code>, <code>?show=labels,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
