@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lock-Breaker</title>
+<meta name="description" content="Lock-Breaker: crack a vault of numbered locks using factors, multiples and primes, against a friend, the computer or the alarm. Stage 4 maths.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#4b3f8f; --c-dark:#352c69; --c-soft:#eceaf8; --line:#dad6ee; --bg:#f6f5fc; --muted:#5d5878; --p0:#ff9a4d; --p1:#5cb3ff; --gold:#ffd166; }
+  .grid { grid-template-columns: minmax(0, 1fr) 380px; }
+  @media (max-width: 1040px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  ul, ol { padding-left: 1.25em; line-height: 1.5; margin: 6px 0; }
+  .vault { background: radial-gradient(circle at 50% 35%, #2b2f4d 0, #171a2e 60%, #10121f 100%); color: #eef0fb; border-radius: 14px; padding: 14px; }
+  .vault h2 { color: var(--gold); font-size: 1.25rem; } .vault h3 { color: #cfd3f2; margin: 12px 0 2px; }
+  .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .score { border-radius: 10px; padding: 7px 12px; background: rgba(255,255,255,.07); border: 2px solid transparent; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+  .score b { font-size: 1.6rem; line-height: 1.1; } .score.a { color: var(--p0); } .score.b { color: var(--p1); } .score.on { border-color: currentColor; }
+  .say { min-height: 3.1em; margin: 0 0 12px; line-height: 1.45; } .say strong { color: var(--gold); } .say.bad { border-left: 4px solid #ff8f8f; padding-left: 10px; } .say.good { border-left: 4px solid #7be09a; padding-left: 10px; }
+  .board { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 9px 8px; max-width: min(var(--wide), max(300px, (100vh - 350px) * var(--cols) / var(--rows))); margin: 0 auto; }
+  .board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .lock { position: relative; border: 0; background: none; padding: 0; font: inherit; color: #1c1e2e; cursor: pointer; aspect-ratio: 1 / 1.02; min-width: 0; }
+  .lock i { position: absolute; left: 27%; right: 27%; top: 3%; height: 40%; border: solid #aeb4d0; border-width: clamp(3px, .5vw, 6px) clamp(3px, .5vw, 6px) 0; border-radius: 40% 40% 0 0; transform-origin: 100% 100%; transition: transform .35s; }
+  .lock span { position: absolute; left: 6%; right: 6%; bottom: 2%; top: 32%; border-radius: 12%; background: linear-gradient(#eceefa, #b3b8d4); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 2px 5px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: clamp(1rem, var(--num), 1.75rem); }
+  .lock:hover:not([aria-disabled=true]) span { background: linear-gradient(#fff, #ccd1ea); }
+  .lock:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+  .lock.sel span { background: linear-gradient(#ffe9ae, var(--gold)); } .lock.sel i { border-color: var(--gold); }
+  .lock.scan span { background: linear-gradient(#d3f7df, #7be09a); }
+  .lock.open { cursor: default; } .lock.open i { transform: rotate(28deg) translateY(-12%); opacity: .55; }
+  .lock.open span { background: #262a44; color: #9aa0c4; box-shadow: none; }
+  .lock.o0 span { background: #4a2c14; color: var(--p0); } .lock.o0 i { border-color: var(--p0); } .lock.o1 span { background: #16324d; color: var(--p1); } .lock.o1 i { border-color: var(--p1); }
+  .lock.new span { box-shadow: 0 0 0 3px currentColor, 0 0 16px currentColor; }
+  .lock.gone { opacity: .35; } .lock.at span { background: var(--gold); color: #1c1e2e; box-shadow: 0 0 0 3px #fff, 0 0 18px var(--gold); }
+  .lock small { position: absolute; right: 7%; bottom: 3%; font-size: .68rem; font-weight: 700; z-index: 1; color: #fff; }
+  .lock.at small { color: #1c1e2e; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; min-height: 44px; }
+  .vault .btn { background: var(--gold); border-color: var(--gold); color: #1c1e2e; min-height: 44px; } .vault .btn:hover:not(:disabled) { background: #ffe09a; }
+  .vault .btn.ghost { background: transparent; color: #eef0fb; border-color: #8e94bd; } .vault .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  .vault .chip { background: rgba(255,255,255,.07); border-color: #555b85; color: #eef0fb; min-height: 42px; } .vault .chip[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #1c1e2e; }
+  .log { list-style: none; padding: 0; font-size: .92rem; } .log li { padding: 6px 0; border-bottom: 1px solid var(--line); } .a { color: #a84300; } .b { color: #1d5f9f; } .vault .a { color: var(--p0); } .vault .b { color: var(--p1); }
+  .stars { font-size: 1.6rem; color: var(--gold); letter-spacing: 3px; } .stars i { color: #555b85; font-style: normal; }
+  .chip .st { color: #b77900; } .vault .chip .st { color: var(--gold); } .vault .chip[aria-pressed=true] .st { color: #6b4700; }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 700; color: var(--c); padding: 6px 0; }
+  @media (max-width: 520px) { main { padding: 10px 8px 24px; } .vault { padding: 10px; } .board { gap: 6px 4px; } nav.tabs button { padding: 9px 11px; } .score { flex-wrap: wrap; } }
+  @media (prefers-reduced-motion: reduce) { .lock i { transition: none; } }
+</style>
+<script src="rules.js"></script>
+</head>
+<body>
+<header>
+  <h1>Lock-Breaker</h1>
+  <p>Every lock is a number. Factors, multiples and primes are how you crack the vault.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start">Start here</button>
+    <button type="button" data-mode="raid">Raid</button>
+    <button type="button" data-mode="chain">Chain</button>
+    <button type="button" data-mode="solo">Solo vaults</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div class="vault" id="vault"></div>
+    <div class="card" id="side"></div>
+  </div>
+  <p class="simple">Raid is based on the Factor Game and Taxman. Chain is based on the Factors and Multiples Game from NRICH. Teacher links: <code>?mode=start</code>, <code>raid</code>, <code>chain</code> or <code>solo</code>, <code>?mode=raid&amp;size=30&amp;vs=two</code> (<code>easy</code>, <code>medium</code>, <code>hard</code> or <code>two</code> players), <code>&amp;board=7</code> (the same surprise board for the whole class), <code>?mode=solo&amp;game=alarm</code> or <code>longest</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

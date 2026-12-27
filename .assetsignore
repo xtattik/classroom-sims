@@ -162,3 +162,5 @@ scale-walk/tests/
 hot-cold/tests/
 water-cycle/tests/
 atom-lab/tests/
+# Lock-Breaker: publish only the page and its scripts
+lock-breaker/tests/
