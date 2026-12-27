@@ -168,3 +168,4 @@ lock-breaker/tests/
 fx-apothecary/tests/
 # Trust Your Gut?: publish only the page and its scripts
 trust-your-gut/tests/
+wave-properties/tests/
