@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F(x) Apothecary</title>
+<meta name="description" content="F(x) Apothecary: run a potion shop with number machines. Put operations in order, work backwards, and find the rule inside a mystery machine. Stage 4 maths.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#6b3a7d; --c-dark:#4b2659; --c-soft:#f4eaf7; --line:#e3d6e8; --bg:#faf6fb; --muted:#665570; --gold:#ffd166; }
+  .grid { grid-template-columns: minmax(0, 1fr) 350px; }
+  @media (max-width: 1120px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  ul, ol { padding-left: 1.25em; line-height: 1.5; margin: 6px 0; }
+  .shop { background: radial-gradient(ellipse at 50% 0, #4a3155 0, #2a1c35 55%, #1a1222 100%); color: #f6eefa; border-radius: 14px; padding: 14px; }
+  .shop h2 { color: var(--gold); font-size: 1.2rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; margin-bottom: 10px; } .bar .chips { margin: 0; }
+  .shop .chip { background: rgba(255,255,255,.07); border-color: #75578a; color: #f6eefa; min-height: 40px; } .shop .chip[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #2a1c35; }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; } .dots button { min-width: 40px; height: 40px; border-radius: 9px; border: 2px solid #75578a; background: rgba(255,255,255,.07); color: #f6eefa; font: inherit; font-weight: 700; line-height: 1; cursor: pointer; padding: 2px; }
+  .dots button small { display: block; font-size: .62rem; color: var(--gold); min-height: .8em; margin-top: 2px; } .dots button[aria-current=true] { border-color: var(--gold); background: rgba(255,209,102,.2); }
+  .order { display: flex; gap: 12px; align-items: center; min-height: 92px; } .order > svg { width: 82px; height: 88px; flex: none; }
+  .bubble { position: relative; background: #fffaf0; color: #2a1c35; border-radius: 12px; padding: 10px 14px; line-height: 1.45; flex: 1; } .bubble::before { content: ''; position: absolute; left: -9px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 0; border-right-color: #fffaf0; border-right-width: 10px; }
+  .bubble strong { color: #7a2d93; font-size: 1.1em; } .bubble.good { box-shadow: inset 5px 0 0 #3fae63; } .bubble.bad { box-shadow: inset 5px 0 0 #e8a33d; }
+  .rig { position: relative; display: flex; align-items: center; justify-content: center; min-height: 168px; margin: 8px 0 0; padding: 0 2px; }
+  .node { flex: none; text-align: center; position: relative; }
+  .pipe { flex: 1 1 14px; max-width: 34px; min-width: 6px; height: 12px; background: linear-gradient(#f0b27a, #a8622c 60%, #7c431a); }
+  .gauge { flex: none; min-width: 50px; height: 50px; padding: 0 7px; border-radius: 25px; border: 4px solid #c07a3e; background: #150e1c; color: #7d6b88; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; }
+  .gauge.on { color: #9ff5c4; box-shadow: 0 0 14px rgba(124,240,176,.55); } .gauge.clue { color: var(--gold); font-size: .95rem; }
+  .mach { flex: none; position: relative; width: 82px; height: 112px; border: 0; background: none; padding: 0; font: inherit; color: #2a1c35; }
+  .mach svg { position: absolute; inset: 0; width: 100%; height: 100%; } .mach b { position: absolute; left: 0; right: 0; top: 47%; text-align: center; font-size: 1.4rem; line-height: 1.2; }
+  button.mach { cursor: pointer; } button.mach:hover svg { filter: brightness(1.13); } button.mach:disabled { cursor: default; filter: none; } .shelf button.mach:disabled { opacity: .22; }
+  .mach.busy { animation: shake .32s; } @keyframes shake { 25% { transform: translateX(-3px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(2deg); } }
+  .mach.jam svg { filter: saturate(.3) brightness(.8); } .mach.jam::after { content: 'Jammed'; position: absolute; left: 0; right: 0; bottom: -20px; font-size: .8rem; font-weight: 700; color: #ffb0a0; }
+  .slot { flex: none; width: 82px; height: 88px; border: 2px dashed #a988ba; border-radius: 12px; color: #d9c6e4; display: flex; align-items: center; justify-content: center; font-size: .82rem; text-align: center; line-height: 1.25; padding: 4px; }
+  .start { width: 74px; } .start .big { width: 66px; height: 74px; margin: 0 auto; } .cap { display: block; font-size: .78rem; color: #d9c6e4; margin-top: 3px; }
+  .start .big, .bottle .pic { position: relative; } .big svg, .pic svg { width: 100%; height: 100%; } .big b, .pic b { position: absolute; left: 0; right: 0; text-align: center; font-size: 1.4rem; } .big b { top: 44%; color: #12323c; }
+  .bottle .pic { width: 84px; height: 108px; margin: 0 auto; } .bottle .pic b { top: 54%; color: #fff; text-shadow: 0 1px 4px #000; } .bottle.long .pic b, .start.long b { font-size: 1.08rem; }
+  .bottle.good .pic { filter: drop-shadow(0 0 14px #7be09a); }
+  .shop input { font: inherit; font-weight: 800; font-size: 1.25rem; width: 74px; height: 52px; text-align: center; border-radius: 10px; border: 3px solid var(--gold); background: #fffaf0; color: #2a1c35; }
+  .shop select { font: inherit; font-weight: 700; height: 48px; border-radius: 10px; border: 2px solid var(--gold); background: #fffaf0; color: #2a1c35; padding: 0 8px; }
+  .blob { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50% 50% 50% 50%; background: radial-gradient(circle at 35% 30%, #fff, #7cf0b0 45%, #1f9d63); box-shadow: 0 0 18px #7cf0b0; pointer-events: none; z-index: 3; }
+  .last { min-height: 1.5em; text-align: center; color: #cbb6d6; opacity: .85; font-size: .93rem; margin: 6px 0 0; } .alg { text-align: center; margin: 4px 0; color: #ffe3a3; font-size: 1.05rem; }
+  .shelf { background: linear-gradient(transparent 0 84%, #7a4a26 84% 92%, #54301a 92%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 4px 6px 16px; margin-top: 4px; }
+  .drops { display: flex; gap: 6px; justify-content: center; margin-bottom: 4px; } .drops button { min-width: 48px; height: 44px; border-radius: 22px; border: 2px solid #8fdcec; background: #17323b; color: #c9f3fb; font: inherit; font-weight: 800; cursor: pointer; } .drops button[aria-pressed=true] { background: #8fdcec; color: #12323c; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; min-height: 46px; }
+  .shop .btn { background: var(--gold); border-color: var(--gold); color: #2a1c35; min-height: 44px; } .shop .btn:hover:not(:disabled) { background: #ffe09a; }
+  .shop .btn.ghost { background: transparent; color: #f6eefa; border-color: #a988ba; } .shop .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  .box { width: 190px; height: 128px; position: relative; flex: none; } .box svg { width: 100%; height: 100%; } .box b { position: absolute; inset: 46% 0 0; text-align: center; font-size: 1.5rem; color: #2a1c35; }
+  .tests { display: flex; justify-content: center; } .tests table { border-collapse: collapse; } .tests th, .tests td { border: 1px solid #75578a; padding: 5px 9px; min-width: 42px; text-align: center; } .tests th { color: #d9c6e4; font-weight: 600; text-align: left; } .tests td.new { background: rgba(124,240,176,.22); font-weight: 800; } .tests { overflow-x: auto; }
+  .guess { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #5b4469; } .guess > span { display: inline-flex; gap: 6px; align-items: center; } .guess input { height: 48px; }
+  .stars { font-size: 1.7rem; color: var(--gold); letter-spacing: 3px; } .stars i { color: #75578a; font-style: normal; } .sum { text-align: center; padding: 26px 8px; } .sum p { max-width: 34em; margin: 8px auto; }
+  .chain { font-weight: 700; line-height: 1.9; } .chain i { font-style: normal; background: var(--c-soft); color: var(--c); border-radius: 6px; padding: 2px 7px; margin: 0 4px; white-space: nowrap; }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 700; color: var(--c); padding: 6px 0; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; }
+  @media (min-width: 761px) and (max-width: 1260px) {
+    .pipe { min-width: 4px; } .mach { width: 66px; height: 94px; } .mach b { font-size: 1.15rem; } .gauge { min-width: 42px; height: 42px; padding: 0 4px; font-size: 1rem; } .slot { width: 72px; }
+    .start { width: 66px; } .bottle .pic { width: 74px; height: 96px; }
+  }
+  @media (max-width: 760px) {
+    main { padding: 10px 8px 24px; } .shop { padding: 10px; } nav.tabs button { padding: 9px 10px; } .order > svg { width: 58px; height: 64px; }
+    .rig { flex-direction: column; } .pipe { flex: none; width: 12px; height: 12px; background: linear-gradient(90deg, #f0b27a, #a8622c 60%, #7c431a); }
+    .mach { width: 74px; height: 84px; } .mach b { font-size: 1.2rem; } .slot { height: 54px; width: 150px; } .gauge { height: 40px; } .bottle { display: flex; align-items: center; gap: 8px; } .start { display: flex; align-items: center; gap: 8px; width: auto; } .mach.jam::after { left: 80px; right: auto; bottom: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mach.busy { animation: none; } }
+</style>
+<script src="rules.js"></script>
+</head>
+<body>
+<header>
+  <h1>F(x) Apothecary</h1>
+  <p>Drops go in, machines change them, potions come out. Can you fill every order?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start">Start here</button>
+    <button type="button" data-mode="brew">Brew</button>
+    <button type="button" data-mode="back">Work backwards</button>
+    <button type="button" data-mode="mystery">Mystery machine</button>
+    <button type="button" data-mode="shop">Busy day</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div class="shop" id="shop"></div>
+    <div class="card" id="side"></div>
+  </div>
+  <p class="simple">Teacher links: <code>?mode=start</code>, <code>brew</code>, <code>back</code>, <code>mystery</code> or <code>shop</code>, <code>&amp;level=1</code> to <code>4</code>, <code>&amp;set=7</code> (the same orders for the whole class), <code>&amp;show=algebra</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
