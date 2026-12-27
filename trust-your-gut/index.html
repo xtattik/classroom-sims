@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust Your Gut?</title>
+<meta name="description" content="Trust Your Gut? is a probability gameshow with coins, dice and cards. Lock in a gut answer, then play it 1,000 times and see who was right. Stage 4 and 5 maths.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#8a1f4b; --c-dark:#611233; --c-soft:#fbe9f0; --line:#ecd5de; --bg:#fdf7f9; --muted:#6d545e; --gold:#ffd166; --t0:#ff9a4d; --t1:#5cb3ff; }
+  .grid { grid-template-columns: minmax(0, 1fr) 370px; }
+  @media (max-width: 1080px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  ul, ol { padding-left: 1.25em; line-height: 1.5; margin: 6px 0; }
+  .show { background: radial-gradient(ellipse 45% 70% at 22% 0, #ffffff1f, transparent), radial-gradient(ellipse 45% 70% at 78% 0, #ffffff1f, transparent), linear-gradient(#4a1738, #230a22 70%, #160616); color: #fdf1f6; border-radius: 14px; padding: 12px 14px 14px; }
+  .show h2 { color: var(--gold); font-size: 1.25rem; } .show h3 { color: #f3cfdf; margin: 14px 0 2px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; margin-bottom: 8px; } .bar .chips { margin: 0; }
+  .show .chip { background: rgba(255,255,255,.08); border-color: #95567a; color: #fdf1f6; min-height: 40px; } .show .chip[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #2c0d22; }
+  .dots { display: flex; gap: 4px; flex-wrap: wrap; } .dots button { min-width: 36px; height: 40px; border-radius: 9px; border: 2px solid #95567a; background: rgba(255,255,255,.07); color: inherit; font: inherit; font-weight: 700; cursor: pointer; padding: 0 4px; } .dots button:disabled { opacity: .5; cursor: default; } .dots button[aria-current=true] { border-color: var(--gold); background: rgba(255,209,102,.22); opacity: 1; } .dots .y { background: #1f6b40; } .dots .n { background: #7d3a2a; }
+  .teams { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .team { padding: 5px 12px; border-radius: 9px; background: rgba(255,255,255,.08); border: 2px solid transparent; font-weight: 700; } .team b { font-size: 1.15rem; color: var(--gold); margin-left: 6px; } .team.on { border-color: var(--gold); }
+  .host { display: flex; gap: 12px; align-items: center; min-height: 86px; } .host > svg { width: 76px; height: 82px; flex: none; }
+  .bubble { position: relative; background: #fffaf0; color: #2c0d22; border-radius: 12px; padding: 10px 14px; line-height: 1.45; flex: 1; } .bubble::before { content: ''; position: absolute; left: -9px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 0; border-right: 10px solid #fffaf0; } .bubble strong { color: #9a1c50; } .bubble.good { box-shadow: inset 5px 0 0 #3fae63; } .bubble.bad { box-shadow: inset 5px 0 0 #e8a33d; }
+  .picks { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 12px; margin: 10px auto 0; max-width: 760px; }
+  .door { position: relative; border: 5px solid #b98a3c; border-bottom-width: 8px; border-radius: 14px 14px 4px 4px; background: linear-gradient(90deg, #7b2a50, #9c3a68 50%, #7b2a50); color: #fff; font: inherit; padding: 12px 14px; text-align: center; cursor: pointer; min-height: 138px; display: flex; flex-direction: column; justify-content: center; gap: 5px; line-height: 1.3; }
+  .door:hover:not(:disabled) { filter: brightness(1.13); } .door:disabled { cursor: default; color: #fff; } .door .act { font-size: .95rem; color: #ffdfec; } .door .win { font-size: 1.15rem; font-weight: 800; } .door .val { font-size: 1.7rem; font-weight: 800; color: var(--gold); line-height: 1.1; }
+  .door[aria-pressed=true] { border-color: var(--gold); box-shadow: 0 0 20px rgba(255,209,102,.6); } .door.right { background: linear-gradient(90deg, #1b6b3c, #2a8f54 50%, #1b6b3c); } .door.dim { opacity: .62; } .door.opt { min-height: 64px; }
+  .who { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; } .who span { background: #fff; color: #2c0d22; border-radius: 7px; font-size: .78rem; font-weight: 700; padding: 2px 8px; }
+  .icon { height: 30px; display: flex; justify-content: center; gap: 4px; }
+  .ticket { max-width: 560px; margin: 10px auto 0; background: linear-gradient(90deg, #7b2a50, #9c3a68 50%, #7b2a50); border: 4px solid #b98a3c; border-radius: 14px; padding: 12px; text-align: center; line-height: 1.35; } .ticket .win { font-size: 1.25rem; font-weight: 800; } .ticket .act { color: #ffdfec; }
+  .slide { max-width: 620px; margin: 10px auto 0; text-align: center; } .slide output { font-size: 2.3rem; font-weight: 800; color: var(--gold); line-height: 1.1; } .slide input { width: 100%; height: 40px; accent-color: var(--gold); cursor: pointer; } .scale { display: flex; justify-content: space-between; font-size: .8rem; color: #f3cfdf; }
+  .items { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; align-items: center; min-height: 40px; margin: 10px auto 0; max-width: 760px; } .items .lab { font-size: .9rem; color: #f3cfdf; margin-right: 4px; } .items .res { font-weight: 800; margin-left: 6px; } .res.y { color: #8df0b1; } .res.n { color: #ffb59c; }
+  .tk { flex: none; display: inline-block; width: 30px; height: 30px; } .tk svg { width: 100%; height: 100%; display: block; } .tk.on { filter: drop-shadow(0 0 5px #8df0b1); transform: scale(1.1); } .tk.c { width: 27px; height: 37px; }
+  .plot { display: block; width: 100%; max-width: 760px; margin: 8px auto 0; background: rgba(0,0,0,.28); border-radius: 10px; } .plot text { fill: #f3cfdf; font-size: 12px; }
+  .tally { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: center; font-size: .95rem; margin-top: 6px; } .tally b { font-size: 1.05rem; } .tally i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 12px; min-height: 46px; }
+  .show .btn { background: var(--gold); border-color: var(--gold); color: #2c0d22; min-height: 44px; } .show .btn:hover:not(:disabled) { background: #ffe09a; } .show .btn.ghost { background: transparent; color: #fdf1f6; border-color: #b77a98; } .show .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  .show select { font: inherit; font-weight: 700; height: 42px; border-radius: 9px; border: 2px solid var(--gold); background: #fffaf0; color: #2c0d22; padding: 0 8px; max-width: 100%; } .build { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; } .build label { display: inline-flex; gap: 6px; align-items: center; }
+  .hb { display: grid; grid-template-columns: auto 1fr 3.4em; gap: 5px 8px; align-items: center; font-size: .88rem; margin: 8px 0; } .hb div { height: 16px; background: var(--c-soft); border-radius: 4px; overflow: hidden; } .hb div i { display: block; height: 100%; background: #c99aae; } .hb .on i { background: var(--c); } .hb b { text-align: right; }
+  .vb { display: flex; align-items: flex-end; gap: 2px; height: 120px; margin: 8px 0; } .vb div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: .66rem; color: var(--muted); min-width: 0; } .vb i { width: 100%; background: #c99aae; border-radius: 3px 3px 0 0; min-height: 1px; } .vb .on i { background: var(--c); } .vb .on { color: var(--c); font-weight: 800; }
+  .g36 { display: grid; grid-template-columns: repeat(7, 26px); gap: 3px; margin: 8px 0; font-size: .8rem; text-align: center; } .g36 span { height: 24px; line-height: 24px; border-radius: 4px; background: var(--c-soft); } .g36 .h { background: none; font-weight: 700; } .g36 .on { background: var(--c); color: #fff; font-weight: 700; }
+  .trap { background: #fff4e5; border-left: 4px solid #e8a33d; border-radius: 8px; padding: 8px 12px; margin: 10px 0; line-height: 1.45; }
+  .over { text-align: center; padding: 14px 8px; } .over p { max-width: 36em; margin: 8px auto; } .big { font-size: 2.1rem; font-weight: 800; color: var(--gold); }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 700; color: var(--c); padding: 6px 0; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; }
+  @media (max-width: 620px) { main { padding: 10px 8px 24px; } .show { padding: 10px; } nav.tabs button { padding: 9px 10px; } .host > svg { width: 54px; height: 60px; } .door { padding: 9px 7px; min-height: 120px; } .door .win { font-size: 1rem; } .picks.many { grid-template-columns: 1fr; gap: 7px; } .door.opt { min-height: 52px; } .dots button { min-width: 32px; } }
+</style>
+<script src="rules.js"></script>
+</head>
+<body>
+<header>
+  <h1>Trust Your Gut?</h1>
+  <p>The gameshow of surprising chances. Lock in your gut answer, then play it 1,000 times.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start">Start here</button>
+    <button type="button" data-mode="show">The show</button>
+    <button type="button" data-mode="doors">Two Doors</button>
+    <button type="button" data-mode="odds">Call the Odds</button>
+    <button type="button" data-mode="risk">Bank or Risk</button>
+    <button type="button" data-mode="classics">Classics</button>
+    <button type="button" data-mode="lab">Chance lab</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div class="show" id="show"></div>
+    <div class="card" id="side"></div>
+  </div>
+  <p class="simple">Points only, no money. Teacher links: <code>?mode=start</code>, <code>show</code>, <code>doors</code>, <code>odds</code>, <code>risk</code>, <code>classics</code> or <code>lab</code>, <code>&amp;level=1</code> to <code>3</code>, <code>&amp;set=7</code> (the same questions for the whole class), <code>?mode=show&amp;teams=4</code>, <code>?mode=classics&amp;q=1</code> to <code>14</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

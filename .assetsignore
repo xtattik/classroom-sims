@@ -166,3 +166,5 @@ atom-lab/tests/
 lock-breaker/tests/
 # F(x) Apothecary: publish only the page and its scripts
 fx-apothecary/tests/
+# Trust Your Gut?: publish only the page and its scripts
+trust-your-gut/tests/
