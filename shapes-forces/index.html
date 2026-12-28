@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shapes and Forces: VSEPR, polarity and intermolecular forces</title>
+<meta name="description" content="Shapes and Forces: build molecular shapes, see why electron pairs make them, predict shape and polarity, and predict boiling points from intermolecular forces. Stage 6 Chemistry Year 11 chemical bonding.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Shapes and Forces</h1>
+  <p>Why is water bent, and why does that keep it liquid?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="build">1. Build shapes</button>
+    <button type="button" data-mode="why">2. Why that shape?</button>
+    <button type="button" data-mode="predict">3. Shape and polarity</button>
+    <button type="button" data-mode="forces">4. Forces and heat</button>
+    <button type="button" data-mode="boil">5. Which boils first?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Models of molecules, electron dot diagrams and boxes of molecules that melt and boil. The panel beside the picture describes them in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why is water bent?</h2>
+            <p>Push electron pairs apart, turn molecules around and boil them. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="lone:Lone pairs,angles:Angles,forces:Forces between,charges:δ+ and δ−" data-on="lone,angles,forces"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: VSEPR predicts shapes and rough angles, not exact ones, and the pushing apart shown here is a picture of that rule. Real molecules in solids, liquids and gases are far more numerous and move in 3D. Forces between molecules are drawn as single dotted lines. Melting and boiling points are at normal air pressure. Teacher links: <code>?mode=start|build|why|predict|forces|boil</code>, <code>?show=lone,angles,forces,charges</code>.</p>
+</main>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

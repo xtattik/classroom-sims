@@ -186,3 +186,5 @@ field-mapper/tests/
 kirchhoff-lab/tests/
 # Year 11 chemistry dilution bench: publish only the page and its scripts
 dilution-bench/tests/
+# Year 11 chemistry shapes and forces: publish only the page and its scripts
+shapes-forces/tests/
