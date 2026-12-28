@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dilution Bench: dilutions, serial dilutions and c1V1 = n = c2V2</title>
+<meta name="description" content="Dilution Bench: pipette stock into a volumetric flask, watch the moles stay the same while the concentration falls, plan serial dilutions and make a set of standards. Stage 6 Chemistry Year 11 quantitative chemistry.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Dilution Bench</h1>
+  <p>Add water and the solution gets weaker. But where did the solute go? Nowhere.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="make">1. Make a dilution</button>
+    <button type="button" data-mode="predict">2. What changes?</button>
+    <button type="button" data-mode="steps">3. Dilute in steps</button>
+    <button type="button" data-mode="standards">4. Standard series</button>
+    <button type="button" data-mode="solve">5. Calculate</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Beakers, a pipette and volumetric flasks, with dots showing the solute. The panel beside the picture gives the volumes and concentrations in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where does the solute go when you add water?</h2>
+            <p>Pipette it, fill it to the line and count it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="particles:Particles,equation:Equation,labels:Labels,tolerance:Uncertainty" data-on="particles,equation,labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: dots stand for large numbers of particles, the blue is exaggerated in weak solutions, volumes are assumed to add, and glassware tolerances are typical values (read the real one off your glassware). Percentage uncertainties are simply added. Teacher links: <code>?mode=start|make|predict|steps|standards|solve</code>, <code>?show=particles,equation,labels,tolerance</code>.</p>
+</main>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
