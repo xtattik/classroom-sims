@@ -174,3 +174,5 @@ tension-lab/tests/
 connected-blocks/tests/
 # Motion Graphs Lab: publish only the page and its scripts
 motion-graphs/tests/
+# Collision Track: publish only the page and its scripts
+collision-track/tests/
