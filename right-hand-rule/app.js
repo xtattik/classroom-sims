@@ -64,6 +64,7 @@
   const CM = 0.3; // world units for each centimetre
   // o: { dir: +1 up or -1 down, I, r (cm), hand, lines, compass, current, labels, earth, probe }
   function wireScene(view, o, dt) {
+    if (!gl) return paint();
     const d = [0, o.dir, 0];
     const cam = gl.begin(lens(view, { dist: 12 }));
     gl.draw(mesh('wire', () => D3.tube([[0, -2.75, 0], [0, 2.75, 0]], 0.075, C.wire, 14)), {});
@@ -168,6 +169,7 @@
   function linesFor(turns, len, R) { const k = `${turns}-${len.toFixed(2)}-${R}`; return lineCache[k] || (lineCache[k] = M.coilLines(turns, len, R)); }
   // o: { shape, north: +1 right or -1 left, N, I, L, hand, lines, compass, current, labels }
   function coilScene(view, o) {
+    if (!gl) return paint();
     const turns = turnsShown(o), len = turns === 1 ? 0 : lenWorld(o.L), R = turns === 1 ? 0.85 : RC, s = o.north;
     const endOn = view.name === 'end';
     const cam = gl.begin(lens(view, { dist: 12.5, target: [0, -0.25, 0] }));
@@ -326,6 +328,7 @@
     loop: `Curl your fingers ${q.sense}. Your thumb points <b>${flatName(q.answer)}</b>.`,
   })[q.type];
   function quizDraw() {
+    if (!gl) return paint();
     const q = Z.list[Z.i], v = Z.view, show = Z.shown;
     const cam = gl.begin(lens(v, { dist: 40, fov: 8.6 }));
     let symbols = [], arrows = [], pAt = null, tags = [];
