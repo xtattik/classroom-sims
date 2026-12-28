@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirchhoff Checker: junction and loop rules in series and parallel circuits</title>
+<meta name="description" content="Kirchhoff Checker: watch current split at junctions, see voltage as height round a loop, find missing values and explain real meter readings. Stage 6 Physics Year 11 electric circuits.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Kirchhoff Checker</h1>
+  <p>Current that splits, voltage that goes up and down, and two rules that never fail.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="junction">1. Junctions</button>
+    <button type="button" data-mode="loop">2. Loops</button>
+    <button type="button" data-mode="missing">3. Missing values</button>
+    <button type="button" data-mode="bench">4. Real bench</button>
+    <button type="button" data-mode="predict">5. What happens?</button>
+    <button type="button" data-mode="solve">6. Calculate</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A circuit diagram with moving charges. The panel beside it gives the currents and voltages in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where does the current go when the wire splits?</h2>
+            <p>Watch it, count it, and climb the voltage hill. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="current:Moving charge,values:Values,colour:Voltage colours,height:Voltage as height" data-on="current,values"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: ideal batteries and wires (the real bench adds internal resistance and resistor tolerance), resistors that stay the same whatever their temperature, and conventional current. The dots show how current divides, not how fast electrons really drift. Teacher links: <code>?mode=start|junction|loop|missing|bench|predict|solve</code>, <code>?show=current,values,colour,height</code>.</p>
+</main>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
