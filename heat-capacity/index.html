@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calorimeter Lab: specific heat capacity and thermal equilibrium</title>
+<meta name="description" content="Calorimeter Lab: heat substances, mix hot and cold, reach thermal equilibrium and identify a metal from its specific heat capacity. Stage 6 Physics and Chemistry.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Calorimeter Lab</h1>
+  <p>Why does the sand burn your feet while the sea stays cool?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="heat">1. Heating race</button>
+    <button type="button" data-mode="mix">2. Hot meets cold</button>
+    <button type="button" data-mode="mystery">3. Mystery metal</button>
+    <button type="button" data-mode="predict">4. What happens?</button>
+    <button type="button" data-mode="solve">5. Calculate</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Beakers and blocks with thermometers and a temperature graph. The panel beside it gives the temperatures in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Drop a red-hot bolt into a cup of water. Where do they end up?</h2>
+            <p>Much closer to the water's temperature than most people think. Find out why. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="particles:Particles,graph:Temperature graph,energy:Energy bars" data-on="particles,graph"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: each object is the same temperature all the way through, nothing boils or freezes, the cup itself soaks up no heat, and time is sped up. Teacher links: <code>?mode=start|heat|mix|mystery|predict|solve</code>, <code>?show=particles,graph,energy</code>. Chemistry students: the <a href="../calorimetry-lab/">Calorimetry Lab</a> uses the same ideas for enthalpy.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

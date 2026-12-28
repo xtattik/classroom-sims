@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superposition Bench: interference, standing waves, beats and resonance</title>
+<meta name="description" content="Superposition Bench: add two waves, find loud and quiet spots, make standing waves at resonance and hear beats. Stage 6 Physics Year 11 wave behaviours.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Superposition Bench</h1>
+  <p>Put two waves in the same place and see what they do.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="pulses">1. Pulses</button>
+    <button type="button" data-mode="sources">2. Loud and quiet</button>
+    <button type="button" data-mode="standing">3. Standing waves</button>
+    <button type="button" data-mode="beats">4. Beats</button>
+    <button type="button" data-mode="predict">5. What happens?</button>
+    <button type="button" data-mode="solve">6. Calculate</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Waves on a bench. The panel beside it describes what is happening in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can one sound plus another sound make silence?</h2>
+            <p>Yes. Find out how, and why a guitar string only likes certain notes. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="parts:Each wave on its own,nodes:Nodes and antinodes,curve:Resonance curve,paths:Path lengths" data-on="parts,paths"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: no energy is lost as waves travel, both speakers give equally strong waves, and the pattern leaves out echoes. Sound plays only when you turn it on. Teacher links: <code>?mode=start|pulses|sources|standing|beats|predict|solve</code>, <code>?show=parts,nodes,curve,paths</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
