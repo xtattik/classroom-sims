@@ -180,5 +180,6 @@ collision-track/tests/
 superposition-lab/tests/
 inverse-square/tests/
 heat-capacity/tests/
-# Year 11 Right-Hand Rule Lab: publish only the page and its scripts
+# Year 11 electricity and magnetism labs: publish only the pages and their scripts
 right-hand-rule/tests/
+field-mapper/tests/

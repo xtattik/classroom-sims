@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Mapper: electric fields of charges and parallel plates</title>
+<meta name="description" content="Field Mapper: place charges, map the electric field with a test charge, explore parallel plates, E = V/d and the energy of charged particles. Stage 6 Physics Year 11 electrostatics.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>.stagewrap canvas { touch-action: pan-y; }</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Field Mapper</h1>
+  <p>Put charges down and feel out the electric field around them.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="map">1. Map the field</button>
+    <button type="button" data-mode="plates">2. Parallel plates</button>
+    <button type="button" data-mode="energy">3. Energy and motion</button>
+    <button type="button" data-mode="predict">4. What happens?</button>
+    <button type="button" data-mode="solve">5. Calculate</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A map of electric charges with their field, or two charged plates. The panel beside it gives the readings in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How can a charge push something it never touches?</h2>
+            <p>Place some charges and use a tiny test charge to feel out the field. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="lines:Field lines,arrows:Field arrows,volts:Voltage colours,test:Test charge,pairs:Force between two" data-on="lines,test"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: small point charges in empty space, drawn on a flat slice through the field, and ideal plates with a perfectly even field between them. The force arrows are drawn to a compressed scale so that they fit. The layer switches apply to the map tab. Teacher links: <code>?mode=start|map|plates|energy|predict|solve</code>, <code>?show=lines,arrows,volts,test,pairs</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
