@@ -184,3 +184,5 @@ heat-capacity/tests/
 right-hand-rule/tests/
 field-mapper/tests/
 kirchhoff-lab/tests/
+# Year 11 chemistry dilution bench: publish only the page and its scripts
+dilution-bench/tests/
