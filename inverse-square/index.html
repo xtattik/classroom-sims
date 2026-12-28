@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inverse Square Lab: brightness, distance and the Doppler effect</title>
+<meta name="description" content="Inverse Square Lab: measure intensity against distance, graph it, and explore the Doppler effect for sound and light. Stage 6 Physics Year 11 waves.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+  <h1>Inverse Square Lab</h1>
+  <p>Why things fade with distance, and why a passing siren drops in pitch.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="meter">1. Light meter</button>
+    <button type="button" data-mode="doppler">2. Moving source</button>
+    <button type="button" data-mode="passby">3. Drive past</button>
+    <button type="button" data-mode="predict">4. What happens?</button>
+    <button type="button" data-mode="solve">5. Calculate</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A lamp and light meter, or a moving source of waves. The panel beside it gives the readings in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Stand twice as far from a lamp. Is it half as bright?</h2>
+            <p>No. Measure it and see, then find out what movement does to a wave. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="squares:Spreading squares,graph:Graph" data-on="squares,graph"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: a small source sending energy equally in all directions, with nothing absorbing or reflecting it. Sound travels at 340 m/s. Moving pictures are in slow motion. Sound plays only when you turn it on. Teacher links: <code>?mode=start|meter|doppler|passby|predict|solve</code>, <code>?show=squares,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

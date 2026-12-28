@@ -176,3 +176,7 @@ connected-blocks/tests/
 motion-graphs/tests/
 # Collision Track: publish only the page and its scripts
 collision-track/tests/
+# Year 11 waves and heat labs: publish only the pages and their scripts
+superposition-lab/tests/
+inverse-square/tests/
+heat-capacity/tests/
