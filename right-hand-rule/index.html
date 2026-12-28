@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right-Hand Rule Lab: magnetic fields of wires and solenoids in 3D</title>
+<meta name="description" content="Right-Hand Rule Lab: a 3D right hand gripping wires and coils, field lines and compasses, electromagnet cores and calculations. Stage 6 Physics Year 11 magnetism.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>.stagewrap canvas { touch-action: pan-y; cursor: grab; }</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<script src="hand.js"></script>
+<script src="gl.js"></script>
+</head>
+<body>
+<header>
+  <h1>Right-Hand Rule Lab</h1>
+  <p>Grip the wire in 3D and see where the magnetic field goes.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="wire">1. Straight wire</button>
+    <button type="button" data-mode="coil">2. Loop and solenoid</button>
+    <button type="button" data-mode="magnet">3. Electromagnet</button>
+    <button type="button" data-mode="which">4. Which way?</button>
+    <button type="button" data-mode="solve">5. Calculate</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A 3D view of a wire or coil with its magnetic field and a right hand. The panel beside it describes what is happening in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Which way does the field go around a wire?</h2>
+            <p>Your right hand can tell you. Turn it, flip the current and check yourself. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="hand:Right hand,lines:Field lines,compass:Compasses,current:Moving current,labels:Labels" data-on="hand,lines,current,labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: a long straight wire and an evenly wound coil, with conventional current (+ to −). Field line spacing is a guide, not to scale. Moving dots show the direction of the current, not the speed of the charges. Teacher links: <code>?mode=start|wire|coil|magnet|which|solve</code>, <code>?show=hand,lines,compass,current,labels</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -180,3 +180,5 @@ collision-track/tests/
 superposition-lab/tests/
 inverse-square/tests/
 heat-capacity/tests/
+# Year 11 Right-Hand Rule Lab: publish only the page and its scripts
+right-hand-rule/tests/
