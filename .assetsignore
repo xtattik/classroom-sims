@@ -172,3 +172,5 @@ wave-properties/tests/
 # Tension Lab and Connected Blocks Lab: publish only the pages and their scripts
 tension-lab/tests/
 connected-blocks/tests/
+# Motion Graphs Lab: publish only the page and its scripts
+motion-graphs/tests/
