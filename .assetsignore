@@ -183,3 +183,4 @@ heat-capacity/tests/
 # Year 11 electricity and magnetism labs: publish only the pages and their scripts
 right-hand-rule/tests/
 field-mapper/tests/
+kirchhoff-lab/tests/
