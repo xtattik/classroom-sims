@@ -30,7 +30,7 @@
       fig: () => { head('the same syrup in both'); glass(300, 0.3, 'a little water: strong'); glass(700, 0.9, 'lots of water: weak'); },
       ask: ['Which glass has more syrup in it?', ['The strong one', 'The weak one', 'They have the same'], 2, 'The same capful went into both. Only the amount of water changed.'] },
     { t: 'Concentration is how crowded', p: '<p>The white dots are <b>solute</b> (the stuff dissolved). Chemists count it in <b>moles</b>, n.</p><p><b>Concentration</b> is how crowded it is: moles in each litre.</p><p><code>c = n ÷ V</code> (V in litres)</p>',
-      fig: () => { head('same number of particles, different crowding'); flask({ x: 320, y: 500, r: 105, fill: 0.55, c: 1, n: 40, label: 'crowded: high c', line: false }); flask({ x: 690, y: 500, r: 105, fill: 1, c: 0.25, n: 40, label: 'spread out: low c', line: false }); },
+      fig: () => { head('same number of particles, different crowding'); flask({ x: 320, y: 500, r: 105, fill: 0.2, c: 1, n: 40, label: 'crowded: high c', line: false }); flask({ x: 690, y: 500, r: 105, fill: 1, c: 0.2, n: 40, label: 'spread out: low c', line: false }); },
       ask: ['0.50 mol is dissolved to make 2.0 L. What is c?', ['0.25 mol/L', '1.0 mol/L', '4.0 mol/L'], 0, '0.50 ÷ 2.0 = 0.25 mol in every litre.'] },
     { t: 'Water adds no moles', p: '<p><b>Diluting</b> means adding more solvent, usually water. Water has no solute in it, so the number of moles <b>cannot change</b>. The particles just get further apart.</p>',
       fig: (g, t) => { const k = clamp((t % 9) / 5); head('add water: watch the dots'); flask({ x: 500, y: 500, r: 120, fill: 0.3 + 0.7 * ease(k), c: 0.6 * 0.3 / (0.3 + 0.7 * k), n: 30, label: '30 particles before, 30 after', lineLabel: true }); },
