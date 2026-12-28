@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend Explorer: patterns in the periodic table</title>
+<meta name="description" content="Trend Explorer: see atomic radius, ionisation energy, electronegativity and ionic radius as bar heights on the periodic table, plot them, make ions and explain each trend. Stage 6 Chemistry Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Trend Explorer</h1>
+  <p>See the patterns in the periodic table, then explain them.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="explore">1. The table in 3D</button>
+    <button type="button" data-mode="slide">2. Slide and plot</button>
+    <button type="button" data-mode="ions">3. Make an ion</button>
+    <button type="button" data-mode="predict">4. Predict</button>
+    <button type="button" data-mode="explain">5. Explain it</button>
+    <button type="button" data-mode="place">6. Use the position</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="The periodic table drawn with bar heights, shell pictures of atoms and graphs of the trends. The panel beside the picture gives the values in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why is a sodium atom bigger than a chlorine atom?</h2>
+            <p>Chlorine has more protons and more electrons, yet it is smaller. Find out why. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="values:Numbers,pull:Pull arrows,core:Core charge" data-on="pull"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: electrons are drawn as dots on circular shells, and the pull arrows are only a picture of stronger and weaker. Only the main groups are shown (the transition metals are left out to keep the patterns clear). Data sources differ a little, especially for radius: here metals use metallic radius, non-metals covalent radius, ions their usual ionic radius, and electronegativity is on the Pauling scale. Teacher links: <code>?mode=start|explore|slide|ions|predict|explain|place</code>, <code>?show=values,pull,core</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

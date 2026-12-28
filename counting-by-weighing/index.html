@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting by Weighing: the mole and molar mass</title>
+<meta name="description" content="Counting by Weighing: weigh out one mole of different substances, compare them, build molar masses and solve mass, mole and particle problems. Stage 6 Chemistry Year 11 mole concept.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Counting by Weighing</h1>
+  <p>Atoms are too small to count, so chemists weigh them.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="count">1. Count by weighing</button>
+    <button type="button" data-mode="scoop">2. Weigh out a mole</button>
+    <button type="button" data-mode="predict">3. Predict</button>
+    <button type="button" data-mode="molar">4. Build a molar mass</button>
+    <button type="button" data-mode="solve">5. Mole problems</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A lab balance, heaps of chemicals, a measuring cylinder and a shelf of weighed samples. The panel beside the picture gives the values in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How do you count something too small to see?</h2>
+            <p>Weigh it. Scoop out chemicals, compare them and find out what a mole is. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="molar:Molar mass,volume:Volume,counter:Particle counter" data-on="molar"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: scoops here are exact, samples are pure, and heaps and volumes are for the material itself (a real powder takes up more room because of the air between its grains). Molar masses use atomic masses to two decimal places, and the Avogadro constant is 6.022 × 10²³. Teacher links: <code>?mode=start|count|scoop|predict|molar|solve</code>, <code>?show=molar,volume,counter</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
