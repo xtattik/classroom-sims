@@ -24,7 +24,7 @@
   // How the hand is turned: local y is the thumb, local z points back along the forearm. Always a rotation, never a mirror.
   function basis(thumb) {
     const y = norm(thumb);
-    let z = Math.abs(y[1]) > 0.9 ? [0.956, 0, 0.29] : Math.abs(y[0]) > 0.9 ? [0, y[0] > 0 ? -0.76 : 0.76, 0.65] : [0.6, -0.8, 0];
+    let z = Math.abs(y[1]) > 0.9 ? (y[1] > 0 ? [0.956, 0, 0.29] : [-0.18, 0, 0.98]) : Math.abs(y[0]) > 0.9 ? [0, y[0] > 0 ? -0.76 : 0.76, 0.65] : [0.6, -0.8, 0];
     z = norm(sub(z, mul(y, dot(z, y))));
     return { x: cross(y, z), y, z };
   }

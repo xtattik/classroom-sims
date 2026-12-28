@@ -108,7 +108,7 @@
     },
     input(el) { if (el.id === 'q' && F.charges[F.sel]) { F.charges[F.sel].q = +el.value; F.preset = ''; label('q', el.value + ' nC'); say('fSay', fSay()); changed(); } },
     click(d) {
-      if (d.preset) { F.preset = d.preset; F.charges = copy(d.preset); F.sel = 0; }
+      if (d.preset) { F.preset = d.preset; F.charges = copy(d.preset); F.sel = 0; Object.assign(F.test, F.charges.length > 1 ? { x: 500, y: 190 } : { x: 600, y: 340 }); }
       if (d.sign) F.sign = +d.sign;
       if (d.add && F.charges.length < 6) { const spot = [[500, 180], [500, 500], [220, 200], [780, 200], [220, 480], [780, 480]].find(s => F.charges.every(c => Math.hypot(c.x - s[0], c.y - s[1]) > 90)) || [800, 340]; F.charges.push({ x: spot[0], y: spot[1], q: F.charges.length % 2 ? -2 : 2 }); F.sel = F.charges.length - 1; F.preset = ''; }
       if (d.remove && F.charges[F.sel]) { F.charges.splice(F.sel, 1); F.sel = 0; F.preset = ''; }

@@ -213,7 +213,8 @@
         const tip = D3.project(cam, handPoint(basis, at, hs, [0.6, 1.55, 0.15]));
         tag('right thumb: north', [tip[0] + s * 60, tip[1] - 28], RED);
         const fin = D3.project(cam, handPoint(basis, at, hs, [-0.9, -0.5, 0]));
-        tag('fingers: the current', [fin[0] - s * 110, Math.max(100, Math.min(520, fin[1]))], GOLD);
+        const at2 = [fin[0] - s * 70, Math.max(84, fin[1] - 96)];
+        line([[fin[0], fin[1]], at2], GOLD + '99', 2); tag('fingers: the current', at2, GOLD);
       }
       const bat = D3.project(cam, [s > 0 ? -0.62 : 0.62, -2.35, 0]), bm = D3.project(cam, [s > 0 ? 0.62 : -0.62, -2.35, 0]);
       tag('+', bat, GOLD, 20); tag('−', bm, DIM, 20);
