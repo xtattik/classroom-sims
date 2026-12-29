@@ -196,3 +196,5 @@ trend-explorer/tests/
 activity-series/tests/
 # Gas Lab tests (not part of the site)
 gas-lab/tests/
+# Distillation Lab tests (not part of the site)
+distillation-lab/tests/

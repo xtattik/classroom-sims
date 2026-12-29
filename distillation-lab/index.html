@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distillation Lab: fractional distillation and percentage composition</title>
+<meta name="description" content="Distillation Lab: distil salt water and ethanol, run a fractionating column, sort crude oil fractions by boiling point and find the percentage composition of a mixture. Stage 6 Chemistry Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Distillation Lab</h1>
+  <p>Boil it, cool it, catch it: separating by boiling point.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="simple">1. Simple distillation</button>
+    <button type="button" data-mode="column">2. Fractionating column</button>
+    <button type="button" data-mode="oil">3. Crude oil</button>
+    <button type="button" data-mode="mass">4. Percentage by mass</button>
+    <button type="button" data-mode="which">5. Which method?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Distillation glassware with a heated flask, a thermometer, a cooled tube and receiving beakers, or a tall oil refining tower. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can boiling un-mix a mixture?</h2>
+            <p>Heat the flask, watch the thermometer and catch what comes over. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="particles:Particles,labels:Labels" data-on="particles,labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: these are not real lab results, so don't report them as your own measurements. Percentages of ethanol are by number of particles, not by volume. A real column separates less sharply than this and distillation can never make ethanol completely pure. Never heat ethanol over an open flame: use a heating mantle or water bath. The oil tower's temperatures are rounded and real fractions overlap. Teacher links: <code>?mode=start|simple|column|oil|mass|which</code>, <code>?show=particles,labels</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
