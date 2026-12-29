@@ -290,7 +290,7 @@
           const r = readings(), off = Math.abs(Q.sand * 10 - r.truth.sand);
           h += fb('good', `Your working is right: ${f(Q.sand * 10)}% sand and ${f(Q.salt * 10)}% salt.`);
           h += fb(off < 2 ? 'good' : 'info', `The sample was really made with <b>${f(r.truth.sand)}% sand</b> and <b>${f(r.truth.salt)}% salt</b>. ${off < 2 ? 'Yours is very close. The small shortfall is what stays on the paper and basin.' : !Q.did.dry ? 'Your sand was damp, so water was weighed as sand.' : 'You did not rinse, so salt stayed in the sand and was weighed as sand.'}`);
-          if (off < 2) h += G.finished('you found the composition of a mixture', 'Rinse, dry to constant mass, and say which way each error pushes your result.') + row(btn('data-mode="which"', 'Which method?'));
+          if (off < 2) h += G.finished('you found the composition of a mixture', 'Rinse, dry to constant mass, and say which way each error pushes your result. Not every mixture needs distilling: practise choosing between techniques in the <a href="../separation-lab/?mode=pick" target="_blank" rel="noopener">Separation Lab</a>.');
         }
         h += row(btn('data-new="1"', 'Try a new sample', true));
       }
@@ -313,24 +313,5 @@
     },
   };
 
-  // ---- 5. which method? ---------------------------------------------------------------------------------
-  const scene = (parts, sub) => () => {
-    box(250, 160, 500, 300, 24, '#24384c');
-    parts.forEach(([colour, n, r, band], k) => { for (let i = 0; i < n; i++) dot(270 + ((i * 0.7548777 + k * 0.31) % 1) * 460, (band === 'low' ? 335 : 180) + ((i * 0.5698403 + k * 0.17) % 1) * (band === 'low' ? 105 : band === 'top' ? 130 : 260), r, colour); });
-    text(sub, 500, 510, 24, WHITE, 'center', 800);
-  };
-  const right = (l, w) => [l, w, true];
-  const which = P.cases({
-    title: 'Which method?', word: 'Job', done: ['you can choose a separation', 'Find the property that differs, then pick the method that uses it.'], next: ['Back to the column', 'column'],
-    list: [
-      { title: 'Drinking water from the sea', story: 'A yacht has run out of fresh water.', ask: 'Which method gives water you can drink?', options: [right('distillation', 'The water boils off, leaves the salt behind and is condensed.'), ['filtration', 'Dissolved salt goes straight through filter paper.'], ['evaporation', 'That leaves you the salt, and the water floats away.'], ['separating funnel', 'Salt water is one layer.']], draw: scene([[WATER, 90, 9], [SALT, 24, 6]], 'salt dissolved in water') },
-      { title: 'Salt from a salt lake', story: 'A salt farm wants the salt, not the water.', ask: 'Which method is cheapest?', options: [right('evaporation', 'The Sun does the heating for free.'), ['distillation', 'It works, but catching water nobody wants costs money.'], ['filtration', 'Dissolved salt goes straight through.'], ['magnet', 'Salt is not magnetic.']], draw: scene([[WATER, 90, 9], [SALT, 40, 6]], 'very salty water') },
-      { title: 'Ethanol for fuel', story: 'Fermenting sugar cane leaves about 10% ethanol in water.', ask: 'How do you concentrate the ethanol?', options: [right('fractional distillation', 'The column separates liquids whose boiling points are close.'), ['simple distillation', 'One pass leaves it still mostly water.'], ['filtration', 'Both are liquids that pass through.'], ['separating funnel', 'They mix completely, so there are no layers.']], draw: scene([[WATER, 90, 9], [ETH, 16, 11]], 'two liquids that mix') },
-      { title: 'Oil spill in a bucket', story: 'Cooking oil is floating on water.', ask: 'Which method?', options: [right('separating funnel', 'The liquids don’t mix, so drain off the denser water from below.'), ['fractional distillation', 'Possible, but a lot of heating for something that already sits in layers.'], ['filtration', 'Both liquids pass through.'], ['chromatography', 'That is for tiny samples of dyes.']], draw: scene([['#e8c34a', 60, 10, 'top'], [WATER, 60, 9, 'low']], 'two liquids that don’t mix') },
-      { title: 'Blood test', story: 'A pathology lab needs the cells separated from the plasma.', ask: 'Which method?', options: [right('centrifuging', 'Spinning packs the denser cells at the bottom.'), ['distillation', 'Boiling would destroy the cells.'], ['evaporation', 'That would leave a dried mess.'], ['sieving', 'Cells are far too small for a sieve.']], draw: scene([['#e0564b', 110, 8], ['#f0d9a0', 40, 5]], 'tiny cells in liquid') },
-      { title: 'Lolly colours', story: 'Which dyes are in a green lolly coating?', ask: 'Which method?', options: [right('chromatography', 'Each dye travels a different distance up the paper.'), ['filtration', 'Dissolved dyes go through.'], ['distillation', 'The dyes stay behind together.'], ['magnet', 'Dyes are not magnetic.']], draw: scene([['#4a8fe0', 40, 10], ['#f2d64a', 40, 10]], 'two dissolved dyes') },
-    ],
-  });
-
-  G.start({ modes: { start, simple, column, oil, mass, which } });
+  G.start({ modes: { start, simple, column, oil, mass } });
 })();
