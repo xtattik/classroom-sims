@@ -241,7 +241,7 @@
     rounds: [
       { title: 'Half the room', secs: 4, intro: 'A sealed syringe is pushed slowly from 60 mL to 30 mL. The temperature stays the same.', ask: 'what happens to the pressure?', options: [['half', 'it halves'], ['same', 'it stays the same'], ['dbl', 'it doubles']], right: 'dbl', saw: 'The pressure doubled.',
         draw: (g, st) => { const dt = tick(); vessel(300, 320, 220, pg[0], 293, dt, 'before', '100 kPa'); vessel(700, mix(320, 160, st.p), 220, pg[1], 293, dt, 'squashing', `${Math.round(100 * 320 / mix(320, 160, st.p))} kPa`); },
-        why: [['often', 'Same particles, less room, so they hit the walls twice as often'], ['small', 'The particles get squashed smaller', 'The particles stay the same size. Only the space between them shrinks.'], ['fast', 'The particles move faster', 'The temperature did not change, so neither did their speed.']], whyRight: 'often', because: 'P₁V₁ = P₂V₂.' },
+        why: [['often', 'Same particles, less room, so they hit the walls twice as often'], ['small', 'The particles get squashed smaller', 'The particles stay the same size. Only the space between them shrinks.'], ['fast', 'The particles move faster', 'The temperature did not change, so neither did their speed.']], whyRight: 'often', because: 'P₁V₁ = P₂V₂. This only works because the temperature stayed the same.' },
       { title: 'Twice the Celsius', secs: 4, intro: 'A sealed, rigid can of gas is warmed from <b>20 °C to 40 °C</b>. It starts at 100 kPa.', ask: 'what will the new pressure be?', options: [['dbl', '200 kPa'], ['bit', 'about 107 kPa'], ['same', '100 kPa']], right: 'bit', saw: 'The pressure only rose to about 107 kPa.',
         draw: (g, st) => { const dt = tick(); vessel(300, 260, 220, pg[0], 293, dt, '20 °C', '100 kPa'); vessel(700, 260, 220, pg[1], mix(293, 313, st.p), dt, `${Math.round(mix(20, 40, st.p))} °C`, `${f(100 * mix(293.15, 313.15, st.p) / 293.15)} kPa`, undefined, '#ffc17a'); },
         why: [['kel', 'In kelvin it only went from 293 K to 313 K, which is 7% hotter'], ['wall', 'The can soaks up most of the pressure', 'The wall only holds the gas in. Think about which temperature scale counts.'], ['slow', 'Heating takes longer to work', 'This is the value after waiting. Think about which temperature scale counts.']], whyRight: 'kel', because: 'Pressure follows the kelvin temperature: 100 × 313 ÷ 293 = 107 kPa.' },
@@ -268,7 +268,7 @@
   const calc = P.numbers({
     title: 'Gas calculations', done: ['you can work with gases', 'Units first: kPa, L, mol and K.'], next: ['Back to the syringe', 'boyle'],
     make: [
-      r => { const v = pick(r, [2.0, 3.0, 5.0]), p = pick(r, [100, 120]), v2 = pick(r, [0.5, 1.5]), a = p * v / v2; return q('Squashing', `${v.toFixed(1)} L of gas at ${p} kPa is squashed to ${v2.toFixed(1)} L at the same temperature.`, 'What is the new pressure?', a, 'kPa', 'Temperature is constant: P₁V₁ = P₂V₂.', `P₂ = ${p} × ${v.toFixed(1)} ÷ ${v2.toFixed(1)} = <b>${f(a, 0)} kPa</b>.`, 'P₁V₁ = P₂V₂', [['P₁', `${p} kPa`], ['V₁', `${v.toFixed(1)} L`], ['V₂', `${v2.toFixed(1)} L`], ['P₂', '?']]); },
+      r => { const v = pick(r, [2.0, 3.0, 5.0]), p = pick(r, [100, 120]), v2 = pick(r, [0.5, 1.5]), a = p * v / v2; return q('Squashing', `${v.toFixed(1)} L of gas at ${p} kPa is squashed to ${v2.toFixed(1)} L at the same temperature.`, 'What is the new pressure?', a, 'kPa', 'The temperature and the amount of gas stay the same, so you can use P₁V₁ = P₂V₂.', `The temperature is constant and no gas gets in or out, so P₁V₁ = P₂V₂. P₂ = ${p} × ${v.toFixed(1)} ÷ ${v2.toFixed(1)} = <b>${f(a, 0)} kPa</b>.`, 'P₁V₁ = P₂V₂  (only at constant T)', [['P₁', `${p} kPa`], ['V₁', `${v.toFixed(1)} L`], ['V₂', `${v2.toFixed(1)} L`], ['P₂', '?']]); },
       r => { const v = pick(r, [1.5, 2.0, 4.0]), t1 = pick(r, [20, 25]), t2 = pick(r, [80, 95]), a = v * M.kelvin(t2) / M.kelvin(t1); return q('Warming', `A balloon holds ${v.toFixed(1)} L at ${t1} °C. It warms to ${t2} °C at constant pressure.`, 'What is its new volume?', a, 'L', 'Change both temperatures to kelvin, then V₁ ÷ T₁ = V₂ ÷ T₂.', `V₂ = ${v.toFixed(1)} × ${f(M.kelvin(t2), 2)} ÷ ${f(M.kelvin(t1), 2)} = <b>${f(a, 2)} L</b>.`, 'V₁ / T₁ = V₂ / T₂', [['V₁', `${v.toFixed(1)} L`], ['T₁', `${t1} °C`], ['T₂', `${t2} °C`], ['V₂', '?']]); },
       r => { const V = pick(r, [5.0, 10.0]), p = pick(r, [100, 150, 200]), a = M.moles(p, V, 298.15); return q('How many moles?', `A ${V.toFixed(1)} L container holds gas at ${p} kPa and 25 °C.`, 'How many moles of gas are in it?', a, 'mol', 'n = PV ÷ RT, with T = 298.15 K and R = 8.314.', `n = ${p} × ${V.toFixed(1)} ÷ (8.314 × 298.15) = <b>${f(a, 3)} mol</b>.`, 'n = PV / RT', [['P', `${p} kPa`], ['V', `${V.toFixed(1)} L`], ['T', '25 °C'], ['n', '?']]); },
       r => { const n = pick(r, [1.0, 2.0, 3.0]), V = pick(r, [10, 20, 25]), a = M.pressure(n, 303.15, V); return q('What pressure?', `${n.toFixed(2)} mol of gas is in a ${V}.0 L cylinder at 30 °C.`, 'What is the pressure?', a, 'kPa', 'P = nRT ÷ V, with T = 303.15 K.', `P = ${n.toFixed(2)} × 8.314 × 303.15 ÷ ${V}.0 = <b>${f(a, 0)} kPa</b>.`, 'P = nRT / V', [['n', `${n.toFixed(2)} mol`], ['V', `${V}.0 L`], ['T', '30 °C'], ['P', '?']]); },
@@ -280,12 +280,22 @@
     head('PV = nRT, step by step');
     ['1. Check the units: kPa, L, mol, K', '2. Rearrange for what you want', '3. Substitute', '4. Does the size make sense?'].forEach((t, i) => { box(150, 110 + i * 105, 700, 80, 14, hi === i ? '#2f6f8f' : '#24384c'); text(t, 500, 150 + i * 105, 26, WHITE, 'center', 800); });
   };
+  const WHICH = [['Temperature', 'P₁V₁ = P₂V₂'], ['Pressure', 'V₁ ÷ T₁ = V₂ ÷ T₂'], ['Volume', 'P₁ ÷ T₁ = P₂ ÷ T₂'], ['None of P, V or T', 'P₁V₁ ÷ T₁ = P₂V₂ ÷ T₂']];
+  const which = `<h3>Which equation can I use?</h3><p class="small"><b>P₁V₁ = P₂V₂ only works if the temperature stays the same.</b> For a “before and after” question with no gas getting in or out, check what else stays the same.</p><table class="t"><tr><th>What stays the same</th><th>Use</th></tr>${WHICH.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table><p class="small">Only one set of conditions, or asked for moles? Use <b>PV = nRT</b>. Temperatures are always in <b>kelvin</b>.</p>`;
+  const pickEq = () => {
+    head('which equation? check what stays the same');
+    text('stays the same', 370, 100, 20, DIM, 'center', 800); text('use', 700, 100, 20, DIM, 'center', 800);
+    WHICH.forEach(([a, b], i) => { const y = 125 + i * 110; box(150, y, 700, 84, 14, i === 0 ? '#2f6f8f' : '#24384c'); text(a, 370, y + 42, 24, WHITE, 'center', 700); text(b, 700, y + 42, 28, GOLD, 'center', 800); });
+  };
   const worked = [
+    { t: 'Pick the equation', p: '<p><b>P₁V₁ = P₂V₂ is only true when the temperature stays the same</b> and no gas gets in or out. Heat the gas while you squash it and the pressure ends up higher than it predicts.</p><p>So first ask: what stays the same? All four rows come from PV = nRT with n fixed: cross out whatever does not change.</p>', fig: pickEq },
     { t: 'Units first', p: '<p><em>What volume does 0.250 mol of gas fill at 20 °C and 101.3 kPa?</em></p><p>n = 0.250 mol ✓, P = 101.3 kPa ✓, T = 20 °C ✗ → <b>293.15 K</b>.</p>', fig: eq(0) },
     { t: 'Rearrange', p: '<p>We want V, so divide both sides of PV = nRT by P:</p><p><b>V = nRT ÷ P</b></p>', fig: eq(1) },
     { t: 'Substitute', p: '<p>V = 0.250 × 8.314 × 293.15 ÷ 101.3 = <b>6.01 L</b></p>', fig: eq(2) },
     { t: 'Sense check', p: '<p>A mole is about 23 to 25 L at everyday conditions, so a quarter of a mole should be about 6 L ✓</p>', fig: eq(3) },
   ];
 
-  G.start({ modes: { start, boyle, heat, charles, predict, calc: Les.withHelp(calc, worked) } });
+  const calcAll = Les.withHelp(calc, worked), calcSide = calcAll.side;
+  calcAll.side = () => calcSide() + which;
+  G.start({ modes: { start, boyle, heat, charles, predict, calc: calcAll } });
 })();
