@@ -34,23 +34,24 @@
 
   // ---- two molecules and an energy hill --------------------------------------------------------------
   function atom(x, y, r, colour, label) { dot(x, y, r, colour); text(label, x, y + 1, r * 0.9, '#10202c', 'center', 800); }
-  // p: 0 to 1 through the collision. result: react, slow, wrong, both
-  function collision(p, energy, end, result, y) {
+  // p: 0 to 1 through the collision. result: react, slow, wrong, both. turn: the angle of A–B (0 = B faces C, π = A faces C).
+  const facing = end => (end === 'B' ? 0 : Math.PI);
+  function collision(p, energy, end, result, y, turn) {
     const speed = energy / 5, hit = 0.45, done = result === 'react';
     const approach = Math.min(1, p / hit), after = Math.max(0, p - hit) / (1 - hit);
-    // the AB molecule sits in the middle; flipped so that the chosen end faces C
-    const abx = 440, gap = 76;
-    const nearB = end === 'B', first = nearB ? abx - gap / 2 : abx + gap / 2, far = nearB ? abx + gap / 2 : abx - gap / 2;
-    const nearName = nearB ? 'B' : 'A', farName = nearB ? 'A' : 'B', nearColour = nearB ? '#ff9f6f' : '#8fd0ff', farColour = nearB ? '#8fd0ff' : '#ff9f6f';
-    const meet = first - 84, start = 160;
-    let cx = start + (meet - start) * approach, bx = first, ax = far, joined = true;
+    // the AB molecule sits in the middle, and C comes in from the left
+    const abx = 440, gap = 76, a = turn === undefined ? facing(end) : turn;
+    const near = abx - gap / 2, meet = near - 84, start = 160;
+    let cx = start + (meet - start) * approach, shiftB = 0, shiftA = 0, joined = true;
     if (after > 0) {
-      if (done) { joined = false; bx = first - (first - (cx + 68)) * Math.min(1, after * 4) - 190 * Math.max(0, after - 0.25) * speed; cx = meet - 190 * Math.max(0, after - 0.25) * speed; ax = far + 160 * after; }
-      else { cx = meet - (meet - start) * after * speed; bx = first + 34 * after * speed; ax = far + 34 * after * speed; }
+      if (done) { joined = false; shiftB = -(near - (cx + 68)) * Math.min(1, after * 4) - 190 * Math.max(0, after - 0.25) * speed; cx = meet - 190 * Math.max(0, after - 0.25) * speed; shiftA = 160 * after; }
+      else { cx = meet - (meet - start) * after * speed; shiftA = shiftB = 34 * after * speed; }
     }
-    if (joined) line([[bx, y], [ax, y]], '#cfe3f3', 12);
-    else line([[cx, y], [bx, y]], '#cfe3f3', 12);
-    atom(ax, y, 42, farColour, farName); atom(bx, y, 42, nearColour, nearName); atom(cx, y, 42, '#b9f27c', 'C');
+    const bx = abx - (gap / 2) * Math.cos(a) + shiftB, by = y - (gap / 2) * Math.sin(a), ax = abx + (gap / 2) * Math.cos(a) + shiftA, ay = y + (gap / 2) * Math.sin(a);
+    if (joined) line([[bx, by], [ax, ay]], '#cfe3f3', 12);
+    else line([[cx, y], [bx, by]], '#cfe3f3', 12);
+    atom(ax, ay, 42, '#8fd0ff', 'A'); atom(bx, by, 42, '#ff9f6f', 'B'); atom(cx, y, 42, '#b9f27c', 'C');
+    if (after > 0 && (result === 'wrong' || result === 'both')) text('C hit the A end, so no new bond', abx + 30, y + 74, 20, BAD, 'center', 800);
     if (approach < 1) { const len = 30 + 60 * speed; line([[cx - 30 - len, y - 66], [cx - 30 + len * 0.3, y - 66]], GOLD, 5); const tip = cx - 30 + len * 0.3; line([[tip - 14, y - 76], [tip, y - 66], [tip - 14, y - 56]], GOLD, 5); }
   }
   function hill(p, energy, ea, result) {
@@ -88,7 +89,7 @@
   const start = Les.tab(intro, ['Make them react', 'data-mode="collide"']);
 
   // ---- 1. make them react -----------------------------------------------------------------------------
-  const C = { energy: 2, end: 'A', p: 0, run: false, result: '', got: {} };
+  const C = { energy: 2, end: 'A', turn: Math.PI, p: 0, run: false, result: '', got: {} };
   const SAY = { slow: 'Right way round, but not enough energy. They bounce.', wrong: 'Enough energy, but C hit the wrong end. They bounce.', both: 'Too gentle and the wrong end. They bounce.', react: 'Success: enough energy and the right way round. A new molecule, BC, forms.' };
   const cGoals = B.goals([
     ['slow', 'Make a collision that fails because it is <b>too gentle</b> (but the right way round).', () => C.got.slow, 'The ball rolled back down the hill.'],
@@ -97,9 +98,11 @@
   ], {});
   const collideMode = {
     draw(dt) {
+      // turn the molecule in view until the chosen end faces C
+      const want = facing(C.end); C.turn = Math.abs(want - C.turn) < 0.02 ? want : C.turn + Math.sign(want - C.turn) * Math.min(Math.abs(want - C.turn), dt * 5);
       if (C.run) { C.p = Math.min(1, C.p + dt / 3); if (C.p >= 1) { C.run = false; C.result = M.collide(C.energy, M.EA.none, C.end); C.got[C.result] = true; cGoals.check(); G.render(); } }
       head('A–B  +  C  →  A  +  B–C');
-      collision(C.p, C.energy, C.end, M.collide(C.energy, M.EA.none, C.end), 190);
+      collision(C.p, C.energy, C.end, M.collide(C.energy, M.EA.none, C.end), 190, C.p ? undefined : C.turn);
       hill(C.p, C.energy, M.EA.none, M.collide(C.energy, M.EA.none, C.end));
     },
     side() {
@@ -114,7 +117,7 @@
     input(el) { if (el.id === 'en') { C.energy = +el.value; B.label('en', C.energy >= M.EA.none ? 'fast' : C.energy > 1.8 ? 'medium' : 'slow'); C.p = 0; C.run = false; C.result = ''; } },
     click(d) {
       if (d.end) { C.end = d.end; C.p = 0; C.run = false; C.result = ''; }
-      if (d.fire && !C.run) Object.assign(C, { p: 0, run: true, result: '' });
+      if (d.fire && !C.run) Object.assign(C, { p: 0, run: true, result: '', turn: facing(C.end) });
       if (d.again) { C.got = {}; C.result = ''; C.p = 0; cGoals.reset(); }
     },
   };
