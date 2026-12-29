@@ -200,3 +200,5 @@ electron-config-lab/tests/
 gas-lab/tests/
 # Distillation Lab tests (not part of the site)
 distillation-lab/tests/
+# Vector Rally: publish only the page and its scripts
+vector-rally/tests/

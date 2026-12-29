@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector Rally</title>
+<meta name="description" content="Vector Rally: race on a grid by adding vectors. Each turn you keep your velocity and change it by at most one square each way. Sand, ice and wind change the sum. Year 11 Physics and Stage 5 extension.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#a5321a; --c-dark:#7c2411; --c-soft:#fbe9e4; --line:#ecd9d3; --bg:#fdf7f5; --muted:#6b5a55; }
+  main { max-width: 1480px; }
+  .grid { grid-template-columns: minmax(0, 1fr) 360px; }
+  @media (max-width: 1040px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .pit { background: #1b1e27; color: #f3f1ee; border-radius: 14px; padding: 12px; }
+  .pit h2 { color: #ffd23f; font-size: 1.25rem; }
+  .cars { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .carcard { flex: 1 1 130px; border: 2px solid transparent; border-radius: 10px; background: rgba(255,255,255,.07); padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+  .carcard.on { border-color: var(--p); } .carcard .n { background: var(--p); color: #10131a; border-radius: 50%; width: 1.5em; height: 1.5em; display: inline-grid; place-items: center; margin-right: 6px; }
+  .carcard small { font-weight: 500; opacity: .85; text-align: right; }
+  .say { min-height: 3em; margin: 0 0 8px; line-height: 1.45; } .say strong { color: #ffd23f; }
+  .say.bad { border-left: 4px solid #ff8f8f; padding-left: 10px; } .say.good { border-left: 4px solid #7be09a; padding-left: 10px; }
+  .map { display: block; width: 100%; border-radius: 10px; touch-action: manipulation; user-select: none; max-height: calc(100vh - 300px); min-height: 190px; }
+  .map .dot-hit { cursor: pointer; }
+  .layerbar { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .9rem; } .layerbar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 30px; } .layerbar input { width: 17px; height: 17px; accent-color: #ffd23f; }
+  .pad { display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; }
+  .pad button { width: 52px; height: 48px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 1.3rem; font-weight: 700; color: var(--c-dark); cursor: pointer; }
+  .pad button:hover:not(:disabled) { border-color: var(--c); } .pad button[aria-pressed=true] { background: #1d8f4e; border-color: #1d8f4e; color: #fff; } .pad button:disabled { opacity: .35; cursor: default; }
+  .drive { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .sum { border-collapse: collapse; line-height: 1.35; } .sum td { padding: 3px 6px 3px 0; vertical-align: top; } .sum td:first-child { font-weight: 800; width: 1em; } .sum b { white-space: nowrap; font-size: 1.05rem; } .sum tr.tot td { border-top: 2px solid var(--ink); }
+  .go { font-size: 1.1rem; min-height: 48px; min-width: 110px; }
+  .pit .btn { background: #ffd23f; border-color: #ffd23f; color: #1b1e27; min-height: 44px; } .pit .btn:hover { background: #ffe07a; } .pit .btn.ghost { background: transparent; color: #f3f1ee; border-color: #8f93a3; }
+  .tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } @media (max-width: 640px) { .tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .track { text-align: left; font: inherit; color: inherit; background: rgba(255,255,255,.07); border: 3px solid transparent; border-radius: 12px; padding: 7px; cursor: pointer; } .track:hover { background: rgba(255,255,255,.13); } .track[aria-pressed=true] { border-color: #ffd23f; }
+  .track svg { width: 100%; border-radius: 7px; display: block; margin-bottom: 5px; } .track svg .gridpts { display: none; } .track b { display: block; } .track small { display: block; opacity: .85; line-height: 1.35; } .track .st { color: #ffd23f; letter-spacing: 2px; } .track .st i { color: #6b6f7e; font-style: normal; }
+  .lv { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #ffb59f; }
+  .stars { font-size: 1.6rem; color: #ffd23f; letter-spacing: 3px; } .stars i { color: #6b6f7e; font-style: normal; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .key { display: grid; grid-template-columns: 26px 1fr; gap: 7px 9px; align-items: center; margin: 8px 0; line-height: 1.35; } .key i { width: 24px; height: 24px; border-radius: 5px; display: block; }
+  ul, ol { padding-left: 1.25em; line-height: 1.5; margin: 6px 0; } details { margin: 10px 0; } summary { cursor: pointer; font-weight: 700; color: var(--c); padding: 6px 0; }
+  .log { max-height: 230px; overflow: auto; } .chip { min-height: 42px; }
+  @media (max-width: 520px) { main { padding: 10px 8px 24px; } .pit { padding: 8px; } nav.tabs button { padding: 9px 11px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vector Rally</h1>
+  <p>Your car keeps its velocity. Each turn, you add one small vector to change it.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start">Start here</button>
+    <button type="button" data-mode="race">Race</button>
+    <button type="button" data-mode="trial">Time trial</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div class="pit" id="pit"></div>
+    <div class="card" id="side"></div>
+  </div>
+  <p class="simple">Based on the pencil-and-paper game Racetrack. Each square on the grid could be any distance and each turn any time, so speeds are in squares per turn. Teacher links: <code>?mode=start</code>, <code>race</code> or <code>trial</code>, <code>&amp;track=1</code> to <code>9</code>, <code>&amp;vs=easy</code>, <code>medium</code>, <code>hard</code>, <code>2</code>, <code>3</code> or <code>4</code> (players), <code>&amp;hide=dots,warn,numbers,trails</code> (hide the help, so students work out the vectors themselves).</p>
+</main>
+<script src="rules.js"></script>
+<script src="tracks.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
