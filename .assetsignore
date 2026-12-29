@@ -202,3 +202,5 @@ gas-lab/tests/
 distillation-lab/tests/
 # Vector Rally: publish only the page and its scripts
 vector-rally/tests/
+# Search and Rescue: publish only the page and its scripts
+search-rescue/tests/

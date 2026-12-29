@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search and Rescue</title>
+<meta name="description" content="Search and Rescue: fly a helicopter on a bearing and distance to find lost bushwalkers, then follow treasure maps with bearings, scale, grid references and contour lines. Stage 5 trigonometry and bearings.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  :root { --c:#1d4268; --c-dark:#12304e; --c-soft:#e4eef7; --line:#d3dee9; --bg:#f2f6fa; --muted:#51647a; }
+  main { max-width: 1500px; }
+  .grid { grid-template-columns: minmax(0, 1fr) 390px; }
+  @media (max-width: 1040px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .pit { background: #14202e; color: #f2f5f8; border-radius: 14px; padding: 12px; } .pit h2 { color: #ffd23f; font-size: 1.25rem; }
+  .map { display: block; width: 100%; border-radius: 10px; user-select: none; -webkit-user-select: none; max-height: calc(100vh - 225px); min-height: 230px; background: #0c1520; }
+  .map.dig { cursor: crosshair; }
+  .map text { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  .map .nm { font-size: 17px; font-weight: 750; fill: #14202e; paint-order: stroke; stroke: #fff; stroke-width: 4.5px; stroke-linejoin: round; }
+  .map .sk { font-size: 20px; font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+  .map .ht { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: rgba(255,255,255,.75); stroke-width: 4px; }
+  .map .gr { font-size: 16px; font-weight: 700; fill: #26506e; paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 4px; }
+  .map .sc { font-size: 14px; font-weight: 700; fill: #1b1e27; } .map .pr { font-size: 17px; font-weight: 800; fill: #10131a; paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 4px; } .map .ru { font-size: 13px; font-weight: 700; fill: #2b2118; }
+  .map .h { cursor: grab; } .map .h, .map .h *, .map #ex, .map #ex * { touch-action: none; } .map .h circle { fill: #c8372d; stroke: #fff; stroke-width: 3; } .map .h .fat { fill: transparent; stroke: none; } .map .h:focus { outline: none; } .map .h:focus-visible circle:not(.fat) { stroke: #ffd23f; stroke-width: 5; }
+  .rotor { animation: spin .25s linear infinite; } @keyframes spin { to { transform: rotate(180deg); } }
+  .ping { animation: ping 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes ping { from { transform: scale(.7); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .rotor, .ping { animation: none; } }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; margin-bottom: 8px; } .bar b { color: #ffd23f; }
+  .dots { display: inline-flex; gap: 5px; } .dots i { min-width: 1.9em; height: 1.9em; border-radius: 8px; background: rgba(255,255,255,.13); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .85rem; } .dots i.on { outline: 2px solid #ffd23f; } .dots i.ok { background: #2b8a3e; } .dots i.no { background: #8d3b34; }
+  .layerbar { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .92rem; } .layerbar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 30px; } .layerbar input { width: 17px; height: 17px; accent-color: #ffd23f; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pit .btn { background: #ffd23f; border-color: #ffd23f; color: #14202e; min-height: 42px; } .pit .btn:hover { background: #ffe07a; } .pit .btn.ghost { background: transparent; color: #f2f5f8; border-color: #8f9db0; }
+  .radio { background: #eef4fa; border-left: 5px solid #e8452f; border-radius: 8px; padding: 9px 12px; margin: 6px 0; line-height: 1.45; } .radio small { display: block; font-weight: 800; color: #a8301f; }
+  .fly { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 10px; } .fly label { font-weight: 700; font-size: .92rem; } .fly input { width: 100%; font: inherit; font-size: 1.25rem; font-weight: 700; padding: 8px 10px; border: 2px solid var(--line); border-radius: 9px; margin-top: 3px; } .fly .btn { min-height: 47px; min-width: 76px; font-size: 1.05rem; }
+  .card h2 + p { margin-top: 0; } .card p { margin: 7px 0; } .card ol, .card ul { padding-left: 1.3em; margin: 6px 0; line-height: 1.5; } .work li { margin: 5px 0; }
+  .stars { font-size: 1.6rem; color: #c98a00; letter-spacing: 3px; line-height: 1.2; } .stars i { color: #c5cfda; font-style: normal; } .pit .stars { color: #ffd23f; } .pit .stars i { color: #56657a; }
+  #under .card { margin-top: 12px; } .tools { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); align-items: start; } .tool { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; } .tool .row { margin-top: 7px; gap: 6px; } .tool .btn { padding: 6px 10px; font-size: .9rem; min-height: 38px; } .zoom { display: block; width: 100%; border-radius: 6px; border: 1px solid #10131a; background: #fff; margin-top: 7px; } .zoom.cm { background: #ffe9a8; } .zoom text { font: 700 14px system-ui, sans-serif; fill: #10131a; } .read { font-weight: 800; font-size: 1.05rem; margin: 5px 0 0; }
+  .clues { list-style: none; padding: 0 !important; margin: 8px 0 !important; counter-reset: c; } .clues > li { counter-increment: c; background: #fbf1d6; border: 1px solid #e2cd97; border-radius: 9px; padding: 8px 11px 8px 40px; margin: 6px 0; position: relative; line-height: 1.45; } .clues > li::before { content: counter(c); position: absolute; left: 9px; top: 8px; width: 1.55em; height: 1.55em; border-radius: 50%; background: #7a4f1d; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .85rem; } .clues details { margin: 3px 0 0; font-size: .92rem; } details summary { cursor: pointer; font-weight: 700; color: var(--c); padding: 3px 0; }
+  .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; } .picks.three { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); } .pick { display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; background: rgba(255,255,255,.08); border: 2px solid transparent; border-radius: 12px; padding: 11px 13px; cursor: pointer; } .pick:hover, .pick:focus-visible { background: rgba(255,255,255,.15); border-color: #ffd23f; } .pick b { display: block; font-size: 1.05rem; } .pick small { display: block; opacity: .9; line-height: 1.35; margin-top: 3px; } .pick .lv { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #9fd0ff; } .pick .stars { font-size: 1.05rem; }
+  .pit h3 { margin: 16px 0 8px; font-size: 1.05rem; } .pit input[type=number] { font: inherit; width: 5.5em; padding: 7px 9px; border-radius: 8px; border: 0; }
+  .pit .chip { color: #14202e; }
+  @media (max-width: 520px) { main { padding: 10px 8px 24px; } .pit { padding: 8px; } nav.tabs button { padding: 9px 11px; } .map .nm, .map .gr, .map .sc, .map .sk { font-size: 25px; } .map .ht { font-size: 20px; } .map .h circle { r: 15px; } .map .h .fat { r: 62px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Search and Rescue</h1>
+  <p>Fly on a bearing. Find the lost bushwalker. Then follow the captain’s maps to the treasure.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start">Start here</button>
+    <button type="button" data-mode="rescue">Rescue missions</button>
+    <button type="button" data-mode="treasure">Treasure maps</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div><div class="pit" id="pit"></div><div id="under"></div></div>
+    <div id="side"></div>
+  </div>
+  <p class="simple">The places and people are made up. Bearings here use true north, and the ground is treated as flat. Real crews also allow for wind, and for the small angle between true north and a compass needle. Teacher links: <code>?mode=start</code>, <code>?mode=rescue&amp;level=1</code> to <code>8</code>, <code>&amp;set=7</code> (the same missions for the whole class), <code>?mode=treasure&amp;map=1</code> to <code>12</code>, or <code>&amp;map=surprise&amp;level=1</code> to <code>4</code> with <code>&amp;set=7</code>. Add <code>&amp;hide=readings,grid,contours,tools</code> to take away help, or <code>&amp;show=readings,tools</code> to add it.</p>
+</main>
+<script src="rules.js"></script>
+<script src="maps.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
