@@ -192,3 +192,5 @@ shapes-forces/tests/
 counting-by-weighing/tests/
 # Year 11 chemistry periodic trends: publish only the page and its scripts
 trend-explorer/tests/
+# Activity Series Lab tests (not part of the site)
+activity-series/tests/
