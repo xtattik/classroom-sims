@@ -195,6 +195,7 @@ trend-explorer/tests/
 # Activity Series Lab tests (not part of the site)
 activity-series/tests/
 oxidation-lab/tests/
+electron-config-lab/tests/
 # Gas Lab tests (not part of the site)
 gas-lab/tests/
 # Distillation Lab tests (not part of the site)

@@ -30,43 +30,7 @@
   const wavelength = (hi, lo) => 1240 / gap(hi, lo);
   const visible = nm => nm >= 380 && nm <= 750;
 
-  // ---- electron configurations for Z = 1 to 36 ------------------------------------------------
-  const NAMES = 'hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton'.split(' ');
-  const SYMS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr'.split(' ');
-  // sublevels in filling order: [name, number of orbitals]
-  const SUBS = [['1s', 1], ['2s', 1], ['2p', 3], ['3s', 1], ['3p', 3], ['4s', 1], ['3d', 5], ['4p', 3]];
-  // electrons in each sublevel. charge > 0 is a positive ion: it loses from the outermost level first (4s before 3d)
-  function config(z, charge) {
-    const n = SUBS.map(() => 0);
-    let add = z + Math.max(0, -(charge || 0));
-    SUBS.forEach(([, k], i) => { n[i] = Math.min(2 * k, add); add -= n[i]; });
-    if (z === 24 || z === 29) { n[5] -= 1; n[6] += 1; }                  // chromium and copper
-    const outer = [7, 5, 6, 4, 3, 2, 1, 0];                              // 4p 4s 3d 3p 3s 2p 2s 1s
-    let lose = Math.max(0, charge || 0);
-    for (const i of outer) { const take = Math.min(n[i], lose); n[i] -= take; lose -= take; }
-    return n;
-  }
-  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  const sup = v => String(v).split('').map(d => SUP[+d]).join('');
-  const notation = counts => counts.map((c, i) => (c ? SUBS[i][0] + sup(c) : '')).filter(Boolean).join(' ');
-  // boxes: one list per sublevel, each orbital holding 0, 1 or 2 electrons, filled by Hund's rule
-  const spread = counts => SUBS.map(([, k], i) => Array.from({ length: k }, (_, j) => (counts[i] > j ? 1 : 0) + (counts[i] > j + k ? 1 : 0)));
-  // check a student's boxes. Returns '' when right, or one piece of advice.
-  function check(boxes, z, charge) {
-    const want = config(z, charge), got = boxes.map(b => b.reduce((a, c) => a + c, 0)), total = a => a.reduce((x, y) => x + y, 0);
-    if (total(got) !== total(want)) return `You have placed ${total(got)} electrons. This ${charge ? 'ion' : 'atom'} has ${total(want)}.`;
-    for (let i = 0; i < boxes.length; i++) if (boxes[i].includes(2) && boxes[i].includes(0)) return `Look at ${SUBS[i][0]}: put one electron in each orbital before pairing any (Hund’s rule).`;
-    if (got.every((c, i) => c === want[i])) return '';
-    if (z === 24 || z === 29) return `${NAMES[z - 1][0].toUpperCase() + NAMES[z - 1].slice(1)} is an exception: a half-full or full 3d is extra stable, so one 4s electron moves into 3d.`;
-    if (charge > 0 && z > 20) return 'Positive ions of the transition metals lose their 4s electrons first.';
-    const low = want.findIndex((c, i) => got[i] < c);
-    return `Fill the lowest energy first. There is still room in ${SUBS[low][0]}.`;
-  }
-  const block = z => (z === 2 ? 's' : SUBS[config(z).reduce((last, c, i) => (c ? i : last), 0)][0][1]);
-  const period = z => (z <= 2 ? 1 : z <= 10 ? 2 : z <= 18 ? 3 : 4);
-  const group = z => { if (z === 1) return 1; if (z === 2) return 18; if (z <= 18) { const k = (z - 2) % 8 || 8; return k <= 2 ? k : k + 10; } return z - 18; };
-
-  const api = { NAMES, SYMS, SUBS, config, notation, spread, check, block, period, group, METALS, flameColour, TESTS, UNKNOWNS, MIXTURES, linesFor, energy, gap, wavelength, visible };
+  const api = { METALS, flameColour, TESTS, UNKNOWNS, MIXTURES, linesFor, energy, gap, wavelength, visible };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FlameModel = api;
 })(typeof window !== 'undefined' ? window : this);
