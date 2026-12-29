@@ -41,5 +41,19 @@
       fig(g) { strip(g, 110, [[150, '#4a6cff'], [390, '#ffc41e'], [396, '#ffc41e'], [440, '#ff8a1e'], [590, '#ff2d1e']], 'sample'); strip(g, 270, [[390, '#ffc41e'], [396, '#ffc41e']], 'sodium'); strip(g, 430, [[150, '#4a6cff'], [440, '#ff8a1e'], [590, '#ff2d1e']], 'lithium'); },
       ask: ['A sample has only one of potassium’s two main lines. Is potassium present?', ['Yes', 'No, both must be there'], 1, 'Every main line of an element must appear.'] },
   ];
-  root.FlameLessons = { intro, flame, jumps, lines };
+  // iron, one sublevel at a time
+  const ladder = upto => g => {
+    g.text('iron: 26 electrons', 500, 80, 26, '#ffd166', 'center', 800);
+    [['1s', 1, 2], ['2s', 1, 2], ['2p', 3, 6], ['3s', 1, 2], ['3p', 3, 6], ['4s', 1, 2], ['3d', 5, 6]].forEach(([n, k, c], i) => {
+      const y = 560 - i * 70; g.text(n, 250, y + 25, 22, '#eef6fb', 'center', 800);
+      for (let j = 0; j < k; j++) { const v = i < upto ? (c > j ? 1 : 0) + (c > j + k ? 1 : 0) : 0; g.box(300 + j * 62, y, 54, 50, 8, v ? '#2f6f8f' : '#22344a'); if (v) g.text(v === 2 ? '↑↓' : '↑', 327 + j * 62, y + 26, 28, '#fff', 'center', 800); }
+    });
+  };
+  const orbitals = [
+    { t: 'Sublevels and orbitals', p: '<p>Each energy level is split into <b>sublevels</b> (s, p, d). Each sublevel has <b>orbitals</b>: s has 1, p has 3, d has 5. One orbital holds <b>2 electrons</b> at most.</p>', fig: ladder(0) },
+    { t: 'Lowest energy first', p: '<p>Fill in this order: <b>1s 2s 2p 3s 3p 4s 3d 4p</b>. Iron’s first 18 electrons fill up to 3p.</p><p>Note that 4s comes <b>before</b> 3d.</p>', fig: ladder(5) },
+    { t: 'Then 4s, then 3d', p: '<p>Two go into 4s, leaving 6 for 3d. In 3d, put <b>one in each orbital first</b>, then pair (Hund’s rule). Like people taking seats on a bus.</p>', fig: ladder(7) },
+    { t: 'Write it down', p: '<p>Iron: <b>1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁶</b>. The small numbers add to 26.</p><p>For an ion such as Fe²⁺, the <b>4s</b> electrons leave first.</p>', fig: ladder(7) },
+  ];
+  root.FlameLessons = { intro, flame, jumps, lines, orbitals };
 })(window);

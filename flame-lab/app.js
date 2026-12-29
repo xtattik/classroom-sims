@@ -152,5 +152,5 @@
   };
 
   const L = window.FlameLessons, H = window.Lesson.withHelp;
-  S.start({ modes: { start: window.Lesson.tab(L.intro, ['Try flame tests', 'data-mode="flame"']), flame: H(flameMode, L.flame), jumps: H(jumps, L.jumps), lines: H(lines, L.lines) } });
+  S.start({ modes: { start: window.Lesson.tab(L.intro, ['Try flame tests', 'data-mode="flame"']), flame: H(flameMode, L.flame), jumps: H(jumps, L.jumps), lines: H(lines, L.lines), orbitals: H(window.FlameOrbitals, L.orbitals) } });
 })();
