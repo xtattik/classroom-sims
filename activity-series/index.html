@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Series Lab: metal displacement and redox</title>
+<meta name="description" content="Activity Series Lab: test metals in water, acid and metal ion solutions, build the activity series, follow the electrons and balance half-equations. Stage 6 Chemistry Year 11 chemical reactions.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Activity Series Lab</h1>
+  <p>Which metal wins the fight for electrons?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="test">1. Test the metals</button>
+    <button type="button" data-mode="series">2. Build the series</button>
+    <button type="button" data-mode="mystery">3. Mystery metals</button>
+    <button type="button" data-mode="electrons">4. Follow the electrons</button>
+    <button type="button" data-mode="predict">5. Predict</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A test tube with a strip of metal, a table of results and a particle view of electrons moving. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why does zinc turn pink in blue solution?</h2>
+            <p>Drop metals into solutions, rank them and follow the electrons. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="more:More metals (Al Pb Ag),spectators:Spectator ions" data-on=""></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: these are not real lab results, so don't report them as your own measurements. Real metals need sanding first, reaction speeds depend on the size of the piece and the strength of the solution, and silver nitrate and lead nitrate are not used in every school. Potassium, sodium and calcium are left out of the testing. Particle pictures are not to scale. Teacher links: <code>?mode=start|test|series|mystery|electrons|predict</code>, <code>?show=more,spectators</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electron Configuration Lab: shells, sublevels and orbitals</title>
+<meta name="description" content="Electron Configuration Lab: s, p and d orbital shapes, filling orbitals for elements and ions up to krypton, spdf and noble gas notation, the periodic table blocks and ionisation energy evidence. Stage 6 Chemistry Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } #cfg { width: 100%; font: inherit; font-size: 1.05rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  #el { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; } .goal.done { background: var(--good-soft); border-color: #bfe0c8; }</style>
+</head>
+<body>
+<header>
+  <h1>Electron Configuration Lab</h1>
+  <p>Where exactly are an atom’s electrons?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="shapes">1. Orbital shapes</button>
+    <button type="button" data-mode="fill">2. Fill the orbitals</button>
+    <button type="button" data-mode="write">3. Write it</button>
+    <button type="button" data-mode="table">4. Periodic table</button>
+    <button type="button" data-mode="evidence">5. Evidence</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Orbital clouds, electron boxes, a periodic table or graphs of ionisation energy. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why does potassium start a new shell early?</h2>
+            <p>Look inside the shells: sublevels, orbitals and the rules for filling them. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. An orbital has no hard edge: the dots show where the electron is most likely to be found. Orbitals are not drawn to scale, the coloured lobes show direction only, and energy levels are not spaced to scale. The filling order here (4s before 3d) is the rule used in Stage 6; real transition metal atoms are more complicated. Teacher links: <code>?mode=start|shapes|fill|write|table|evidence</code>, <code>?show=labels</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

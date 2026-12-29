@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oxidation State Lab: rules, calculations and redox</title>
+<meta name="description" content="Oxidation State Lab: learn the rules for oxidation states, calculate unknown states, explore elements with several states and work out what is oxidised and reduced. Stage 6 Chemistry.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Oxidation State Lab</h1>
+  <p>Keeping score of who has lent electrons to whom.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="simple">1. Elements and ions</button>
+    <button type="button" data-mode="rules">2. The rules</button>
+    <button type="button" data-mode="work">3. Work it out</button>
+    <button type="button" data-mode="many">4. Many states</button>
+    <button type="button" data-mode="hard">5. Harder cases</button>
+    <button type="button" data-mode="redox">6. Redox</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Atoms shown as coloured circles, each with its oxidation state, and bars that must add up to the charge. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Who has the electrons?</h2>
+            <p>Give every atom a score, make the scores add up, then find out what changed in a reaction. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="equation:Equation,reminder:Rules reminder" data-on="equation"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: an oxidation state is a bookkeeping score, not a real charge. In a covalent molecule the electrons are shared, and the score pretends that each shared pair went completely to the atom that pulls harder. Atoms are not drawn to scale or in their real shapes. Teacher links: <code>?mode=start|simple|rules|work|many|hard|redox</code>, <code>?show=equation,reminder</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

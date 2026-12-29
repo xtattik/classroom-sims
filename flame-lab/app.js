@@ -102,7 +102,8 @@
         <div class="field"><label>Down to</label>${[1, 2, 3].map(n => `<button type="button" class="chip" data-to="${n}" aria-pressed="${ju.to === n}">${n}</button>`).join('')}</div>
         <div class="row"><button type="button" class="btn" data-jump="1">Let it fall</button></div>
         <div class="fb info">Challenge: find all the <b>visible</b> lines of hydrogen. You have ${vis} of 4.</div>
-        ${vis === 4 ? '<div class="fb good">All four: every one is a fall to level 2. Each element has its own levels, so its own set of lines.</div>' : ''}`;
+        ${vis === 4 ? '<div class="fb good">All four: every one is a fall to level 2. Each element has its own levels, so its own set of lines.</div>' : ''}
+        <p class="small muted">Which level is an atom’s outer electron in? See the <a href="../electron-config-lab/" target="_blank" rel="noopener">Electron Configuration Lab</a>.</p>`;
     },
     click(d) {
       if (d.from) ju.from = +d.from;
