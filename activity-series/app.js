@@ -73,7 +73,7 @@
         text('loses 2e⁻: oxidised', 240, 480, 22, BAD, 'center', 800); text('gains 2e⁻: reduced', 760, 480, 22, GOOD, 'center', 800);
       },
       ask: ['The copper ions gain electrons. They are…', ['oxidised', 'reduced', 'unchanged'], 1, 'Reduction is gain. Their charge is reduced from 2+ to 0.'] },
-    { t: 'Keeping score: oxidation states', p: '<p>An <b>oxidation state</b> is a score of electrons lost or gained. A metal on its own is <b>0</b>. A simple ion’s score is its charge.</p><p>Score goes <b>up</b>: oxidised. Score goes <b>down</b>: reduced.</p>',
+    { t: 'Keeping score: oxidation states', p: '<p>An <b>oxidation state</b> is a score of electrons lost or gained. A metal on its own is <b>0</b>. A simple ion’s score is its charge.</p><p>Score goes <b>up</b>: oxidised. Score goes <b>down</b>: reduced. The rules and calculations have their own <a href="../oxidation-lab/" target="_blank" rel="noopener">Oxidation State Lab</a>.</p>',
       fig: () => {
         head('before and after');
         [['Zn', '0', 'Zn²⁺', '+2', 'up: oxidised', BAD, 220], ['Cu²⁺', '+2', 'Cu', '0', 'down: reduced', GOOD, 420]].forEach(([a, x, b, y, note, colour, at]) => {
@@ -280,7 +280,7 @@
   const one = (metal, liquid, slow) => (g, st) => tube({ x: 500, metal, liquid, p: st.p, t: st.clock, slow, bot: 540 });
   const pairTubes = (a, b) => (g, st) => { tube({ x: 290, metal: a[0], liquid: a[1], p: st.p, t: st.clock, bot: 540 }); tube({ x: 710, metal: b[0], liquid: b[1], p: st.p, t: st.clock, bot: 540 }); };
   const predict = P.predict({
-    title: 'Predict the reaction', done: ['you can predict displacement', 'Find both metals in the series. The one that is higher ends up as ions.'], next: ['Oxidation states', 'states'],
+    title: 'Predict the reaction', done: ['you can predict displacement', 'Find both metals in the series. The one that is higher ends up as ions. Next, practise keeping score in the <a href="../oxidation-lab/" target="_blank" rel="noopener">Oxidation State Lab</a>.'], next: ['Back to the metals', 'test'],
     rounds: [
       { title: 'A copper wire', secs: 5, draw: one('Cu', 'Ag'), intro: 'A clean copper wire is placed in colourless <b>silver nitrate</b> solution.', ask: 'what will happen?', options: [['none', 'nothing: copper is unreactive'], ['grow', 'silver grows on it and the solution turns blue'], ['fizz', 'it fizzes']], right: 'grow', saw: 'Silver crystals grew and the solution turned blue.',
         why: [['above', 'Copper is above silver in the series'], ['shiny', 'Silver is attracted to shiny things', 'Shine has nothing to do with it. Compare positions in the series.'], ['heat', 'The solution was warm', 'No heating happened.']], whyRight: 'above', because: 'Copper gives its electrons to the silver ions.' },
@@ -295,32 +295,5 @@
     ],
   });
 
-  // ---- 6. oxidation states -------------------------------------------------------------------------
-  const rules = hi => () => {
-    head('the rules');
-    ['An element on its own is 0.', 'A simple ion equals its charge.', 'Oxygen in a compound is usually −2; hydrogen usually +1.', 'A compound adds to 0; an ion adds to its charge.'].forEach((t, i) => { box(90, 110 + i * 105, 820, 80, 14, hi === i ? '#2f6f8f' : '#24384c'); text(`${i + 1}. ${t}`, 500, 150 + i * 105, 24, WHITE, 'center', 800); });
-  };
-  const q = (formula, el, answer, parts, work) => () => ({
-    title: `${el} in ${formula}`, story: `Find the oxidation state of <b>${el}</b> in <b>${formula}</b>. Type it with its sign, such as +2 or -3.`, ask: `What is the oxidation state of ${el}?`, answer, unit: '', tol: 0.1,
-    tip: parts, work,
-    draw: (g, st) => { text(formula, 500, 250, 84, WHITE, 'center', 800); text(st.solved ? `${el} is ${answer > 0 ? '+' : '−'}${Math.abs(answer)}` : `${el} = x`, 500, 400, 40, st.solved ? GOOD : GOLD, 'center', 800); if (st.hint && !st.solved) text(parts, 500, 500, 20, DIM, 'center', 700); },
-  });
-  const states = P.numbers({
-    title: 'Oxidation states', done: ['you can work out oxidation states', 'Use the known ones, then make the total match.'], next: ['Back to the metals', 'test'],
-    make: [
-      q('MgO', 'Mg', 2, 'O is −2 and the total is 0.', 'x + (−2) = 0, so x = <b>+2</b>.'),
-      q('NH₃', 'N', -3, 'Three H at +1 each. The total is 0.', 'x + 3(+1) = 0, so x = <b>−3</b>.'),
-      q('Fe₂O₃', 'Fe', 3, 'Three O make −6. There are TWO iron atoms.', '2x + 3(−2) = 0, so x = <b>+3</b>.'),
-      q('SO₄²⁻', 'S', 6, 'Four O make −8. The total is the ion’s charge, −2.', 'x − 8 = −2, so x = <b>+6</b>.'),
-      q('NO₃⁻', 'N', 5, 'Three O make −6. The total is −1.', 'x − 6 = −1, so x = <b>+5</b>.'),
-      q('KMnO₄', 'Mn', 7, 'K is +1 and four O make −8. The total is 0.', '+1 + x − 8 = 0, so x = <b>+7</b>.'),
-    ],
-  });
-  const workedO = [
-    { t: 'Write what you know', p: '<p>Sulfur in SO₃²⁻. Oxygen is −2, and there are three: <b>−6</b>.</p>', fig: rules(2) },
-    { t: 'What must the total be?', p: '<p>It is an ion with charge 2−, so the total is <b>−2</b>.</p>', fig: rules(3) },
-    { t: 'Solve', p: '<p>x + (−6) = −2, so <b>x = +4</b>.</p><p>Check: +4 − 6 = −2 ✓</p>', fig: rules(3) },
-  ];
-
-  G.start({ modes: { start, test: testMode, series: build, mystery, electrons, predict, states: Les.withHelp(states, workedO) } });
+  G.start({ modes: { start, test: testMode, series: build, mystery, electrons, predict } });
 })();
