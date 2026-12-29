@@ -19,6 +19,7 @@
   nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
   nav.tabs button { color: #fff; border: 0; font: inherit; cursor: pointer; padding: 9px 14px; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.14); font-weight: 600; }
   nav.tabs button[aria-current="page"] { background: var(--bg); color: var(--c); }
+  nav.tabs a.y11 { color: #fff; font-weight: 600; padding: 9px 14px; margin-left: auto; text-decoration: underline; }
   main { max-width: 1320px; margin: 0 auto; padding: 14px 16px 30px; }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 16px; align-items: start; }
   @media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
@@ -117,6 +118,7 @@
   <nav class="tabs" aria-label="Activities">
     <button type="button" data-mode="explore" aria-current="page">Explore</button>
     <button type="button" data-mode="predict">Predict and test</button>
+    <a class="y11" href="year11/">Year 11: energy graphs</a>
   </nav>
 </header>
 <main>

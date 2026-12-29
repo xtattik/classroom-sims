@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collision Theory Lab: activation energy and the energy distribution</title>
+<meta name="description" content="Collision Theory Lab: fire particles together with the right energy and orientation, then shape the Maxwell-Boltzmann curve with temperature, catalyst and concentration. Stage 6 Chemistry Year 11 rates of reaction.">
+<link rel="stylesheet" href="../../shared/tank.css">
+<script src="../../shared/layers.js"></script>
+<script src="../../shared/stage.js"></script>
+<script src="../../shared/lesson.js"></script>
+<script src="../../shared/poe.js"></script>
+<script src="../../shared/bench.js"></script>
+<script src="../model.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Collision Theory Lab</h1>
+  <p>Year 11: why only some collisions count.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="collide">1. Make them react</button>
+    <button type="button" data-mode="curve">2. The energy curve</button>
+    <button type="button" data-mode="predict">3. Predict</button>
+    <button type="button" data-mode="explain">4. Explain it</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Two molecules colliding beside an energy hill, or a graph showing how many particles have each amount of energy with a line marking the activation energy."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Most collisions do nothing</h2>
+            <p>Find out what a collision needs, then see how many particles have it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="share:Share with enough energy,ghost:Starting curve" data-on="share,ghost"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: the temperature effect on the curve is exaggerated so it can be seen, the activation energy is drawn far lower than for most real reactions, and energies have no real units. Watching particles collide in a box is in the <a href="../">Rates Lab</a>. Teacher links: <code>?mode=start|collide|curve|predict|explain</code>, <code>?show=share,ghost</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
