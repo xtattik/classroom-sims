@@ -194,3 +194,5 @@ counting-by-weighing/tests/
 trend-explorer/tests/
 # Activity Series Lab tests (not part of the site)
 activity-series/tests/
+# Gas Lab tests (not part of the site)
+gas-lab/tests/

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas Lab: pressure, volume, temperature and PV = nRT</title>
+<meta name="description" content="Gas Lab: squash a syringe, heat a flask, plot your readings and see the particles. Boyle's and Charles's laws, absolute zero, PV = nRT and STP. Stage 6 Chemistry Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Gas Lab</h1>
+  <p>Squash it, heat it, and watch what the particles do.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="boyle">1. Pressure and volume</button>
+    <button type="button" data-mode="heat">2. Heating a sealed flask</button>
+    <button type="button" data-mode="charles">3. Heating a syringe</button>
+    <button type="button" data-mode="predict">4. Predict</button>
+    <button type="button" data-mode="calc">5. Calculations</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A syringe or flask of gas shown as moving particles, with a graph of the readings. The panel beside the picture gives the readings and questions."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why does a sealed syringe push back?</h2>
+            <p>Take readings from a trapped gas, plot them and find the pattern. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="particles:Particles,values:Working values" data-on="particles"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: the gas is treated as ideal and the readings are made by the computer, with a small scatter like real ones, so don't report them as your own measurements. Only a few particles are drawn, far bigger and slower than real ones, and drawn in two dimensions. Teacher links: <code>?mode=start|boyle|heat|charles|predict|calc</code>, <code>?show=particles,values</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
