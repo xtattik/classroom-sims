@@ -1,0 +1,10 @@
+const test = require('node:test'), assert = require('node:assert'), M = require('../model.js');
+const near = (a, b, t = 0.01) => assert.ok(Math.abs(a - b) <= Math.abs(b) * t, `${a} is not ${b}`);
+const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+test('binding energies from the notes', () => { near(M.bind(2, 2, 4.002603), 28.3); near(M.bind(3, 4, 7.016003), 39.2); near(M.gain(['U-235'], ['Ba-141', 'Kr-92']), 173); near(M.gain(['H-2', 'H-3'], ['He-4']), 17.6); });
+test('iron is the end of the line', () => { assert.ok(M.gain(['Fe-56', 'Fe-56'], ['Te-112']) < 0); assert.ok(M.gain(['Fe-56'], ['Si-28', 'Si-28']) < 0); assert.ok(M.gain(['C-12', 'C-12'], ['Mg-24']) > 0); });
+const run = (rings, share, seed) => { const r = rng(seed), s = M.lump(rings, share, r); for (let i = 0; i < 1500 && s.neutrons.length; i++) M.step(s, 0.02, r); return s.splits / s.list.length; };
+const mean = (a, b) => { let t = 0; for (let i = 1; i <= 40; i++) t += run(a, b, i * 7919); return t / 40; };
+test('a big pure lump goes off; a small one or weak fuel dies out', () => { const big = mean(6, 1), small = mean(1, 1), weak = mean(6, 0.04); console.log('big', big, 'small', small, 'weak', weak); assert.ok(big > 0.6); assert.ok(small < 0.6); assert.ok(weak < 0.03); });
+test('the reactor holds steady when k = 1', () => { const s = { P: 100, T: 310 }; for (let i = 0; i < 1000; i++) M.react(s, 0.02, { rods: 0.5, mod: true, pump: true }); near(s.P, 100); near(s.T, 310); });
+test('no moderator, no reaction; no coolant, shutdown', () => { const a = { P: 100, T: 310 }, b = { P: 100, T: 310 }; for (let i = 0; i < 500; i++) { M.react(a, 0.02, { rods: 0.5, mod: false, pump: true }); M.react(b, 0.02, { rods: 0.5, mod: true, pump: false }); } assert.ok(a.P < 1); assert.equal(b.trip, 'heat'); });

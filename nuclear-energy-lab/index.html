@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuclear Energy Lab: fission, fusion and binding energy</title>
+<meta name="description" content="Nuclear Energy Lab: read the binding energy curve, set off a chain reaction, run a reactor with control rods, make nuclei fuse, find a tumour with a PET scan, and solve mass defect problems step by step. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Nuclear Energy Lab</h1>
+  <p>Lose a little mass, gain a lot of energy.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="curve">1. Join or split?</button>
+    <button type="button" data-mode="chain">2. Chain reaction</button>
+    <button type="button" data-mode="reactor">3. Reactor</button>
+    <button type="button" data-mode="fusion">4. Fusion and PET</button>
+    <button type="button" data-mode="jobs">5. Cases</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of nuclei, a reactor and energy graphs. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where does nuclear energy come from?</h2>
+            <p>Join nuclei, split them, and run a reactor without letting it get away from you. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,valley:Valley view" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: the lump of uranium is drawn flat with far fewer nuclei than a real one, and neutrons are slowed down so you can follow them. The reactor responds in seconds and its numbers are chosen to show the ideas, not to copy a real power station. Masses and binding energies match the notes. Teacher links: <code>?mode=start|curve|chain|reactor|fusion|jobs|predict|solve</code> (add <code>&amp;part=2</code> to fusion for the PET scan), <code>?show=labels,valley</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/matter-energy-and-the-cosmos/nuclear-energy/" target="_blank" rel="noopener">Nuclear Energy</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
