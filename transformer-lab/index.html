@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformer Lab: turns ratio, power, eddy currents and power lines</title>
+<meta name="description" content="Transformer Lab: wind a step-up or step-down transformer, compare the power in and out, fix a wasteful one, send power to a town and solve problems one step at a time. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Transformer Lab</h1>
+  <p>Two coils that never touch can turn 230 volts into 5.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="wind">1. Wind a transformer</button>
+    <button type="button" data-mode="load">2. Power in, power out</button>
+    <button type="button" data-mode="real">3. Stop the waste</button>
+    <button type="button" data-mode="grid">4. Power to a town</button>
+    <button type="button" data-mode="jobs">5. Choose one</button>
+    <button type="button" data-mode="predict">6. Predict and test</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A transformer with a primary coil, an iron core and a secondary coil lighting lamps. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How does your phone charger make 5 volts out of 230?</h2>
+            <p>There is no wire joining the two sides, yet power gets across. Find out how. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,flux:Magnetic flux,numbers:Formulas" data-on="labels,flux"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: voltages and currents are the values a meter shows, the supply is slowed down so you can follow it, and small phase effects are ignored. The coils show fewer turns than the numbers say. The losses in “Stop the waste” are typical sizes, not measurements. Teacher links: <code>?mode=start|wind|load|real|grid|jobs|predict|solve</code>, <code>?show=labels,flux,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/electromagnetism/applications-of-induction/" target="_blank" rel="noopener">Applications of Electromagnetic Induction</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
