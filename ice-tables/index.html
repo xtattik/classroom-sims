@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICE Table Trainer: finding K and equilibrium concentrations</title>
+<meta name="description" content="ICE Table Trainer: fill in a reaction table one step at a time, with a check and advice at every step. Find the equilibrium constant, or find the concentrations from K. Stage 6 Chemistry Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/equilibrium.js"></script>
+<script src="model.js"></script>
+<style>
+  #stage { touch-action: pan-y; }
+  .grid { grid-template-columns: minmax(0, 1fr) 560px; }
+  @media (max-width: 1040px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .ask { background: var(--c-soft); border-radius: 10px; padding: 10px 14px; margin: 10px 0; line-height: 1.55; }
+  .scroll { overflow-x: auto; }
+  table.ice { width: 100%; border-collapse: collapse; margin: 10px 0; table-layout: fixed; }
+  table.ice th, table.ice td { border: 1px solid var(--line); padding: 8px 6px; text-align: center; font-size: 1.05rem; }
+  table.ice th:first-child { width: 7.2em; text-align: left; font-size: .92rem; background: var(--c-soft); }
+  table.ice thead th { background: var(--c-soft); }
+  table.ice tr.now th, table.ice tr.now td { background: #fff9e8; }
+  table.ice input { width: 100%; max-width: 7em; font: inherit; text-align: center; padding: 6px 4px; border: 2px solid #9db6ba; border-radius: 8px; }
+  table.ice input.no, .field input.no { border-color: #d98a1f; background: #fff4e5; }
+  table.ice .q { color: #9aabaf; }
+  .oks { list-style: none; margin: 8px 0; padding: 0; font-size: .92rem; line-height: 1.5; } .oks li { padding-left: 1.5em; text-indent: -1.5em; } .oks .frac { text-indent: 0; } .oks li::before { content: '✓ '; color: var(--good); font-weight: 800; }
+  .build { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 14px; align-items: center; margin: 8px 0; } .build .chips { margin: 0; } .build .no { color: #a65f00; }
+  .eqn { font-size: 1.1rem; margin: 10px 0; }
+  @media (max-width: 520px) { table.ice th:first-child { width: 3.4em; font-size: .8rem; } table.ice .long { display: none; } table.ice th, table.ice td { font-size: .92rem; padding: 6px 3px; } .build { grid-template-columns: auto 1fr; } .build .chips:last-child { grid-column: 2; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ICE Table Trainer</h1>
+  <p>Fill in the table one step at a time, with a check at every step.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="findk">1. Find K</button>
+    <button type="button" data-mode="findc">2. Find the concentrations</button>
+    <button type="button" data-mode="fix">3. Spot the mistake</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Bars showing how much of each substance there is at the start and at equilibrium. The same numbers are in the table."></canvas>
+        <div class="overlay" id="startOverlay" hidden><button class="btn" id="startBtn" type="button">Start</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="simple">Questions are new every time, and the numbers are chosen to work out neatly. K is written without units, as in the HSC course. Teacher links: <code>?mode=start|findk|findc|fix</code>, <code>&amp;level=1|2|3</code>, <code>&amp;set=7</code> (the same questions for a whole class). To see what these mixtures do, open the <a href="../equilibrium-lab/">Equilibrium Sandbox</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

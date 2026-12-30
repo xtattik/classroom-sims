@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equilibrium Sandbox: Le Chatelier's principle, Q and K</title>
+<meta name="description" content="Equilibrium Sandbox: let a reversible reaction settle, then add or remove a substance, heat it or squeeze it. Concentration-time graph, forward and reverse rates, Q and K. Stage 6 Chemistry Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/equilibrium.js"></script>
+<script src="vessel.js"></script>
+<style>
+  #stage { touch-action: pan-y; }
+  .amt { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 8px; align-items: center; margin: 6px 0; font-size: .95rem; }
+  .amt .btn { padding: 5px 12px; }
+  .amt i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1px solid #45586a; margin-right: 7px; vertical-align: -1px; }
+  .live { background: #10202f; color: #eef6fb; border-radius: 10px; padding: 9px 12px; margin: 10px 0; font-size: .92rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Equilibrium Sandbox</h1>
+  <p>Let a reaction settle, disturb it, and watch it find a new balance.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="sandbox">1. Sandbox</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="graph">3. Read the graph</button>
+    <button type="button" data-mode="qk">4. Q or K?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A container of reacting particles beside a graph of concentration against time. The panel beside the picture gives the readings and questions."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What does a reaction do when it can go both ways?</h2>
+            <p>It settles into a balance. Then you get to disturb it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="particles:Particles,rates:Forward and reverse rates,qk:Q and K,numbers:Numbers" data-on="particles"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Only a few particles are drawn, far bigger and slower than real ones, and time is sped up or slowed down so every mixture settles in seconds. Real reactions such as making ammonia happen in several steps; here each one happens in a single step, which gives the same equilibrium. K values are rounded textbook values. Teacher links: <code>?mode=start|sandbox|predict|graph|qk</code>, <code>?mode=sandbox&amp;sys=n2o4|hi|nh3|so3|pcl5|co|fescn</code>, <code>?show=particles,rates,qk,numbers</code>. For the calculations, try the <a href="../ice-tables/">ICE Table Trainer</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
