@@ -225,3 +225,8 @@ surface-area-lab/tests/
 transpiration-lab/tests/
 selection-lab/tests/
 field-site/tests/
+# Biology: meiosis, protein synthesis, allele drift, fire regimes: publish only the pages and their scripts
+meiosis-lab/tests/
+protein-factory/tests/
+drift-lab/tests/
+fire-lab/tests/

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire Regime Lab: wildfire, patch burning, fire intervals and cultural burning</title>
+<meta name="description" content="Fire Regime Lab: run a landscape for 40 years with and without planned burning, find the fire interval that keeps three kinds of plant, study evidence about Aboriginal fire management from sourced material, and weigh up decisions. Stage 6 Biology.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; } .goal { margin: 4px 0; } .slide { display: block; margin: 12px 0 4px; font-size: .92rem; font-weight: 650; } .slide input { width: 100%; }</style>
+</head>
+<body>
+<header>
+  <h1>Fire Regime Lab</h1>
+  <p>Can fire protect the bush?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="land">1. Run 40 years</button>
+    <button type="button" data-mode="plants">2. How often?</button>
+    <button type="button" data-mode="country">3. Fire and Country</button>
+    <button type="button" data-mode="weigh">4. Weigh it up</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A map of bushland coloured by years since fire, plants after fire, or a chart of fire data. The panel beside the picture describes it."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>No fire, big fires or small fires?</h2>
+            <p>Much of Australia’s bush has lived with fire for a very long time. The question isn’t only whether it burns, but how. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,fires:Fire years" data-on="labels,fires"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The map, plants and numbers in activities 1 and 2 are made up to show patterns, and are not for planning real burns. They model patch size and timing only, and are not a model of cultural burning. Activity 3 uses published material, linked on each page. The 8 to 10 years for heath banksia (<i>Banksia ericifolia</i>) is from <a href="https://openjournals.library.sydney.edu.au/LIN/article/view/15654/13696" target="_blank" rel="noopener">published plant research</a>; high frequency fire is a listed key threatening process in NSW. Never light a fire yourself: planned burns need permission, training and the right conditions. Teacher links: <code>?mode=start|land|plants|country|weigh</code>, <code>?show=labels,fires</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
