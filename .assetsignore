@@ -204,3 +204,6 @@ distillation-lab/tests/
 vector-rally/tests/
 # Search and Rescue: publish only the page and its scripts
 search-rescue/tests/
+# Equilibrium Sandbox and ICE Table Trainer: publish only the pages and their scripts
+equilibrium-lab/tests/
+ice-tables/tests/
