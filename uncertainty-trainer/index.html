@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty Trainer: error bars and lines of best fit</title>
+<meta name="description" content="Uncertainty Trainer: plot readings with error bars, fit the best, steepest and shallowest lines, and turn a graph into a result with its uncertainty. Stage 6 working scientifically.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Uncertainty Trainer</h1>
+  <p>How sure are you of that gradient?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="plot">1. Plot</button>
+    <button type="button" data-mode="fit">2. Fit the lines</button>
+    <button type="button" data-mode="game">3. Investigate</button>
+    <button type="button" data-mode="jobs">4. Spot the problem</button>
+    <button type="button" data-mode="predict">5. Predict</button>
+    <button type="button" data-mode="solve">6. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A graph with error bars and lines that can be moved. The panel beside it describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How sure are you?</h2>
+            <p>Put readings on a graph, show the doubt in each one, and find out how far off your result could be. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">The readings are made up by the computer, with new ones each time. Finding the steepest and shallowest lines goes a little further than the course needs. Teacher links: <code>?mode=start|plot|fit|game|jobs|predict|solve</code>, <code>?show=labels</code>. Read the notes: <a href="https://senior-science-website.pages.dev/physics-working-scientifically/precision-and-uncertainty/" target="_blank" rel="noopener">Precision and uncertainty</a>, <a href="https://senior-science-website.pages.dev/physics/beyond/uncertainty-and-graphs/" target="_blank" rel="noopener">Uncertainty and straight-line graphs</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+const test = require('node:test'), assert = require('node:assert'), M = require('../model.js');
+let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+test('every experiment gives readings that can be fitted', () => { Object.keys(M.SETS).forEach(k => { for (let i = 0; i < 40; i++) { const d = M.take(k, r); assert.ok(d.lim.lo.m < d.best.m && d.best.m < d.lim.hi.m); assert.equal(Math.abs(d.cmp - d.best.m) <= d.lim.half, d.agrees); } }); });
+test('no line through all the bars is steeper or shallower than the limits', () => { const d = M.take('spring', r); let n = 0; for (let i = 0; i < 200000; i++) { const L = { m: 2 + r() * 3, c: -4 + r() * 8 }; if (!M.missed(d.p, d.dy, L).length) { n++; assert.ok(L.m <= d.lim.hi.m + 1e-9 && L.m >= d.lim.lo.m - 1e-9); } } assert.ok(n > 100); });
+test('the right lines are accepted and swapped ones are not', () => { const d = M.take('pendulum', r); assert.ok(M.judge(d, 'best', d.best).ok); assert.ok(M.judge(d, 'hi', d.lim.hi).ok); assert.ok(M.judge(d, 'lo', d.lim.lo).ok); assert.ok(!M.judge(d, 'hi', d.lim.lo).ok); assert.ok(!M.judge(d, 'best', d.lim.hi).ok); assert.ok(M.judge(d, 'hi', { m: 9, c: 0 }).miss.length); });
+test('a curve has no line through all its bars', () => { assert.equal(M.limits([[1, 1], [2, 4], [3, 9], [4, 16], [5, 25]], 0.5), null); });
+test('best fit of an exact line', () => { const b = M.best([[0, 1], [1, 3], [2, 5]]); assert.ok(Math.abs(b.m - 2) < 1e-9 && Math.abs(b.c - 1) < 1e-9); });
