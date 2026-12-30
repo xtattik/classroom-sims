@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galvanic Cell Builder: half-cells, cell voltage and electron flow</title>
+<meta name="description" content="Galvanic Cell Builder: join two half-cells, follow the electrons and ions, work out the voltage from standard reduction potentials, and take readings in a virtual prac. Stage 6 Chemistry Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../conservation-lab/draw.js"></script>
+<script src="cell.js"></script>
+<style>
+  #stage { touch-action: manipulation; }
+  .ask { background: var(--c-soft); border-radius: 10px; padding: 10px 14px; margin: 10px 0; line-height: 1.6; font-size: 1.05rem; }
+  .scroll { overflow-x: auto; }
+  .oks { list-style: none; padding: 0; margin: 10px 0; font-size: .93rem; } .oks li { padding: 3px 0 3px 22px; position: relative; } .oks li::before { content: '✓'; position: absolute; left: 0; color: var(--good); font-weight: 800; }
+  .field input { width: 7em; } .field { margin: 8px 0; } .field label { font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Galvanic Cell Builder</h1>
+  <p>Join two half-cells, follow the electrons, and work out the voltage.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="build">1. Build a cell</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="volts">3. Work out the voltage</button>
+    <button type="button" data-mode="prac">4. Virtual prac</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Two half-cells that can be joined by a salt bridge and a wire. The panel beside the picture says what is shown."></canvas>
+        <div class="overlay" id="startOverlay" hidden><button class="btn" id="startBtn" type="button">Start</button></div>
+      </div>
+      <div class="stagebar"><div class="layers" data-title="Show in 1 and 3:" data-layers="flow:Electrons,ions:Ions,names:Anode and cathode,half:Half-equations,height:E° ladder" data-on="flow"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Electrons and ions are drawn far bigger and slower than they are, and only a few are shown. Water and the other ions in each beaker (such as sulfate or nitrate) aren’t drawn. The voltages in 1 and 3 are for 25 °C and 1 mol/L solutions; the virtual prac uses 0.10 mol/L solutions, so its readings are a little different. Teacher links: <code>?mode=start|build|predict|volts|prac</code>, <code>?mode=build&amp;a=zn&amp;b=cu&amp;on=1</code> (mg, al, zn, fe, ni, pb, h2, cu, i2, fe3, ag), <code>?mode=volts&amp;level=1|2|3</code>, <code>?show=flow,ions,names,half,height</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

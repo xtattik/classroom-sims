@@ -211,3 +211,7 @@ ice-tables/tests/
 ksp-lab/tests/
 acid-strength/tests/
 molecule-builder/tests/
+# Year 12 Chemistry: galvanic cells, esters and polymers: publish only the pages and their scripts
+galvanic-cell/tests/
+ester-lab/tests/
+polymer-builder/tests/
