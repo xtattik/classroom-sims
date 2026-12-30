@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decay Lab: radioactivity, half-life and the decay constant</title>
+<meta name="description" content="Decay Lab: see why big nuclei are unstable, balance alpha, beta and gamma decays, block radiation, link half-life to the decay constant, choose isotopes, and solve problems step by step. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Decay Lab</h1>
+  <p>You can’t say which nucleus is next. You can say how many are left.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="hold">1. Holding on</button>
+    <button type="button" data-mode="decay">2. Decays</button>
+    <button type="button" data-mode="block">3. What stops it?</button>
+    <button type="button" data-mode="half">4. Half-life and λ</button>
+    <button type="button" data-mode="jobs">5. Choose one</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A picture of nuclei, radiation and decay graphs. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why do some atoms fall apart?</h2>
+            <p>Take nuclei to pieces, balance the equations, and find out what half-life really tells you. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,curve:Expected curve" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: nuclei are drawn as flat clumps (real ones are round and packed in three dimensions), and the amounts of radiation getting through are rounded. The sample in tab 4 is random, so your numbers will be a little different each time. New to half-life? Start with the <a href="../half-life-lab/" target="_blank" rel="noopener">Half-life Lab</a> coin shaker. Teacher links: <code>?mode=start|hold|decay|block|half|jobs|predict|solve</code>, <code>?show=labels,curve</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/matter-energy-and-the-cosmos/radioactivity/" target="_blank" rel="noopener">Radioactivity</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
