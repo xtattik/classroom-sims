@@ -207,3 +207,7 @@ search-rescue/tests/
 # Equilibrium Sandbox and ICE Table Trainer: publish only the pages and their scripts
 equilibrium-lab/tests/
 ice-tables/tests/
+# Year 12 Chemistry: Ksp, acid strength and molecule builder: publish only the pages and their scripts
+ksp-lab/tests/
+acid-strength/tests/
+molecule-builder/tests/

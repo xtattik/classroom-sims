@@ -964,6 +964,7 @@ table.summary tr[data-right="false"] td:nth-child(2) { color: #d55e00; font-weig
 (function () {
   const { el, svg } = LabKit;
   const SITE = 'https://senior-science-website.pages.dev/chemistry/'; // site-link
+  const KSP = 'https://classroom-sims.xtattik.workers.dev/ksp-lab/?mode=start'; // site-link
   const LINKS = {
     predict: 'year-11/chemical-reactions/classifying-chemical-reactions/#practical-2-predicting-precipitates-with-the-solubility-rules',
     rules: 'year-12/equilibrium/solution-equilibria/#part-a-constructing-solubility-rules',
@@ -1313,7 +1314,9 @@ table.summary tr[data-right="false"] td:nth-child(2) { color: #d55e00; font-weig
         el('section', { class: 'card' }, el('h2', {}, 'Identifying an unknown'), el('p', {}, 'Year 12 Equilibrium, Part B. Find the cation and anion in an unknown solution.'),
           el('div', { class: 'field' }, el('label', { for: 'lab-code' }, 'Lab code'), code,
             el('p', { class: 'aside' }, 'Any word you like. The same word always gives the same unknown, so you can come back to it.')),
-          el('button', { type: 'button', class: 'primary', onclick: () => { stores.unknown.set('code', code.value); show('unknown'); } }, 'Start the unknown'))),
+          el('button', { type: 'button', class: 'primary', onclick: () => { stores.unknown.set('code', code.value); show('unknown'); } }, 'Start the unknown')),
+        el('section', { class: 'card' }, el('h2', {}, 'Using Ksp'), el('p', {}, 'Year 12 Equilibrium. The rules say “insoluble”, but how much really dissolves? Mix weak and strong solutions and use Ksp to tell if a solid will form.'),
+          el('p', {}, el('a', { href: KSP, target: '_blank', rel: 'noopener' }, 'Open Will It Precipitate? (new tab)')))),
       notice());
   }
 

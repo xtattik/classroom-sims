@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acid Strength and Buffer Lab: strong and weak acids, pH and buffers</title>
+<meta name="description" content="Acid Strength and Buffer Lab: see how many acid molecules split, tell strong from concentrated, add acid and base to a buffer until it breaks, and take pH readings in a virtual prac. Stage 6 Chemistry Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="acid.js"></script>
+<style>
+  #stage { touch-action: manipulation; }
+  .ask { background: var(--c-soft); border-radius: 10px; padding: 10px 14px; margin: 10px 0; line-height: 1.5; font-size: 1.05rem; }
+  .scroll { overflow-x: auto; }
+  .oks { list-style: none; padding: 0; margin: 10px 0; font-size: .93rem; } .oks li { padding: 3px 0 3px 22px; position: relative; } .oks li::before { content: '✓'; position: absolute; left: 0; color: var(--good); font-weight: 800; }
+  .field input { width: 9em; } .field { margin: 8px 0; } .field label { font-weight: 700; }
+  .eqn { font-size: 1.12rem; font-weight: 650; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Acid Strength and Buffer Lab</h1>
+  <p>Strong or concentrated? See the particles, then build a buffer and try to break it.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="compare">1. Compare acids</button>
+    <button type="button" data-mode="predict">2. Predict and test</button>
+    <button type="button" data-mode="buffer">3. Buffers</button>
+    <button type="button" data-mode="prac">4. Virtual prac</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Beakers of acid particles with pH meters. The panel beside the picture says what is shown."></canvas>
+        <div class="overlay" id="startOverlay" hidden><button class="btn" id="startBtn" type="button">Start</button></div>
+      </div>
+      <div class="stagebar"><div class="layers" data-title="Show in 1 and 3:" data-layers="ph:pH,pct:% split,bar:Amounts,graph:Buffer graph" data-on="ph,graph"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Water molecules aren’t drawn, or there would be over 50 000 of them in each beaker. H₃O⁺ is drawn as a gold dot. In the buffer picture each dot is 1 mmol, so the tiny amount of H₃O⁺ in a working buffer is too small to show. The model is for 25 °C and leaves out the way ions in stronger solutions affect each other, so a real probe can read about 0.1 different. Teacher links: <code>?mode=start|compare|predict|buffer|prac</code>, <code>?mode=compare&amp;a=hcl&amp;ca=0.001&amp;b=ethanoic&amp;cb=0.1</code>, <code>?mode=buffer&amp;pair=ethanoic|phosphate|ammonium</code>, <code>?mode=prac&amp;part=A|B|C</code>, <code>?show=ph,pct,bar,graph</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
