@@ -233,3 +233,7 @@ fire-lab/tests/
 # Biology: Koch's postulates, nephron: publish only the pages and their scripts
 koch-lab/tests/
 nephron-lab/tests/
+# Year 12 Physics: projectiles, circular motion, orbits: publish only the pages and their scripts
+projectile-lab/tests/
+circular-lab/tests/
+orbit-lab/tests/

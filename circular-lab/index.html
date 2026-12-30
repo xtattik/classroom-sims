@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circular Motion Lab: centripetal force, whirling stopper prac, bends and swinging masses</title>
+<meta name="description" content="Circular Motion Lab: see why turning needs a force, cut the string, run the whirling stopper prac, take a car around flat and banked bends and swing a conical pendulum. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Circular Motion Lab</h1>
+  <p>Going round in a circle at a steady speed still takes a force. What supplies it?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="turn">1. Which way?</button>
+    <button type="button" data-mode="jobs">2. Who does the job?</button>
+    <button type="button" data-mode="prac">3. Whirling stopper</button>
+    <button type="button" data-mode="bend">4. Car on a bend</button>
+    <button type="button" data-mode="cone">5. Swing it out</button>
+    <button type="button" data-mode="predict">6. Predict and test</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="An object moving in a circle with arrows for velocity and force. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What keeps it going round?</h2>
+            <p>Swing something on a string and you can feel yourself pulling it in. This lab shows what that pull does. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,velocity:Velocity,force:Forces,parts:Force components,numbers:Numbers" data-on="labels,velocity,force"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model with g = 9.8 m s⁻². Air resistance is left out. Friction values are typical ones, and real tyres and roads vary a lot. Virtual prac readings are made up by the model with small random errors, so don’t report them as results from a real prac. Teacher links: <code>?mode=start|turn|jobs|prac|bend|cone|predict|solve</code>, <code>?mode=prac&amp;part=1</code> to <code>3</code>, <code>?mode=bend&amp;part=2</code> for the banked track, <code>?show=labels,velocity,force,parts,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/advanced-mechanics/circular-motion/" target="_blank" rel="noopener">Circular Motion</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

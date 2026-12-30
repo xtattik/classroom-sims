@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Lab: launch satellites, Kepler’s laws, orbital energy and escape velocity</title>
+<meta name="description" content="Orbit Lab: launch a satellite, see its energy, test Kepler’s laws, weigh a planet from its moons and move between orbits. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Orbit Lab</h1>
+  <p>An orbit is a fall that keeps missing the ground.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="launch">1. Launch a satellite</button>
+    <button type="button" data-mode="areas">2. Equal areas</button>
+    <button type="button" data-mode="periods">3. Weigh a planet</button>
+    <button type="button" data-mode="energy">4. Energy in orbit</button>
+    <button type="button" data-mode="jobs">5. Which orbit?</button>
+    <button type="button" data-mode="predict">6. Predict and test</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A satellite moving around a planet, with its path and energy bars. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How fast do you have to throw something so that it never lands?</h2>
+            <p>Launch satellites, crash a few, and find the rules that every orbit follows. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,velocity:Velocity,force:Force of gravity,energy:Energy bars,numbers:Numbers" data-on="labels,velocity,energy"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: only the planet’s gravity acts, planets don’t spin or drift, and there is no air. Orbits are sped up a lot, and satellites are drawn far too big. Earth’s mass is 5.97 × 10²⁴ kg and its radius is 6.37 × 10⁶ m. Teacher links: <code>?mode=start|launch|areas|periods|energy|jobs|predict|solve</code>, <code>?mode=periods&amp;part=2</code>, <code>?mode=energy&amp;part=2</code>, <code>?show=labels,velocity,force,energy,numbers</code>. For Stage 4, try the <a href="../gravity-lab/">Gravity Lab</a>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/advanced-mechanics/motion-in-gravitational-fields/" target="_blank" rel="noopener">Motion in Gravitational Fields</a> and <a href="https://senior-science-website.pages.dev/year12-physics/advanced-mechanics/orbital-energy/" target="_blank" rel="noopener">Orbital Energy</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
