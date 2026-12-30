@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nephron Lab: filtration, reabsorption, water balance and dialysis</title>
+<meta name="description" content="Nephron Lab: filter blood in the glomerulus, follow the filtrate through the nephron, control water balance with ADH, read urine tests, mix dialysis fluid and compare dialysis with a kidney. Stage 6 Biology Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; }</style>
+</head>
+<body>
+<header>
+  <h1>Nephron Lab</h1>
+  <p>How do your kidneys clean your blood without throwing away the good parts?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="filter">1. What gets through?</button>
+    <button type="button" data-mode="walk">2. Follow the tube</button>
+    <button type="button" data-mode="water">3. Save water or lose it</button>
+    <button type="button" data-mode="cases">4. Read the urine</button>
+    <button type="button" data-mode="dialysis">5. Kidney or machine?</button>
+    <button type="button" data-mode="sums">6. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A nephron with coloured dots of water, salt, glucose and urea moving through it. The panel beside the picture describes each part."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>180 litres filtered. 2 litres lost. How?</h2>
+            <p>Every day your kidneys clean all your blood many times over. In this lab you will follow the liquid through one tiny tube. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers on the picture" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Amounts are rounded averages for a healthy adult, and real ones vary. In a real nephron, urea also moves in and out of the loop of Henle and the collecting duct; here only the overall result is shown. Acids, potassium and medicines are not shown. The water balance days and the patients are made up. This is for learning, not for medical advice. Teacher links: <code>?mode=start|filter|walk|water|cases|dialysis|sums</code>, <code>?show=labels</code>. For blood glucose and temperature control, try the <a href="../homeostasis-lab/">Homeostasis Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

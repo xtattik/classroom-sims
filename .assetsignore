@@ -230,3 +230,6 @@ meiosis-lab/tests/
 protein-factory/tests/
 drift-lab/tests/
 fire-lab/tests/
+# Biology: Koch's postulates, nephron: publish only the pages and their scripts
+koch-lab/tests/
+nephron-lab/tests/

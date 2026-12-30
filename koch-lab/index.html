@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disease Detective: Koch’s postulates and the causes of infectious disease</title>
+<meta name="description" content="Disease Detective: solve a plant disease outbreak with Koch’s postulates, follow the discovery of the bacterium behind stomach ulcers, see where the postulates fail, identify kinds of pathogen and calculate disease rates. Stage 6 Biology Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; }</style>
+</head>
+<body>
+<header>
+  <h1>Disease Detective</h1>
+  <p>How do you prove that a microbe causes a disease?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="solve">1. Solve a case</button>
+    <button type="button" data-mode="ulcer">2. A real case</button>
+    <button type="button" data-mode="limits">3. When the rules fail</button>
+    <button type="button" data-mode="kind">4. What kind of pathogen?</button>
+    <button type="button" data-mode="sums">5. Measure an outbreak</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Sick and healthy plants, agar plates and lab reports for a disease investigation. The panel beside the picture describes each step."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>It was at the scene. But did it do it?</h2>
+            <p>Microbes are everywhere, and most are harmless. In this lab you will find the one that is guilty, and prove it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">The glasshouse outbreak is made up, and its results are tidier than real ones. Koch’s wording has been shortened. Pathogens are not drawn to the same scale. The numbers in the calculations are made up. Facts about cervical cancer are from the <a href="https://www.sydney.edu.au/news-opinion/news/2025/11/20/australia-on-track-to-eliminating-cervical-cancer.html" target="_blank" rel="noopener">University of Sydney</a>. Teacher links: <code>?mode=start|solve|ulcer|limits|kind|sums</code>, <code>?show=labels</code>. To see how the body fights back, try the <a href="../immune-lab/">Immune Response Lab</a>. To see how germs spread, try the <a href="../microbe-lab/">Microbe Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
