@@ -75,11 +75,11 @@
   function checkChange(q, vals) {
     const bad = vals.map((v, i) => i).filter(i => vals[i] === null || !near(vals[i], q.chg[i])); if (!bad.length) return { bad };
     const sp = q.s.sp, k = q.known;
-    if (bad.some(i => vals[i] === null)) return { bad: bad.filter(i => vals[i] === null), msg: `Fill in every box. Start with ${sp[k][0]}: you know where it started and where it ended.` };
+    if (bad.some(i => vals[i] === null)) return { bad: bad.filter(i => vals[i] === null), msg: `Fill in every box. Start with ${sp[k][0]}: you know its initial and equilibrium concentrations.` };
     if (bad.includes(k)) {
       if (near(vals[k], -q.chg[k])) return { bad: [k], msg: `Check the sign for ${sp[k][0]}. It went from ${show(q.init[k])} to ${show(q.eq[k])}, so did it go up or down?` };
-      if (near(vals[k], q.eq[k])) return { bad: [k], msg: `That is where ${sp[k][0]} ended up. The change is how far it moved: end − start.` };
-      return { bad: [k], msg: `Start with ${sp[k][0]}. Change = end − start = ${show(q.eq[k])} − ${show(q.init[k])}.` };
+      if (near(vals[k], q.eq[k])) return { bad: [k], msg: `That is where ${sp[k][0]} ended up. The change is how far it moved: equilibrium − initial.` };
+      return { bad: [k], msg: `Start with ${sp[k][0]}. Change = equilibrium − initial = ${show(q.eq[k])} − ${show(q.init[k])}.` };
     }
     if (bad.every(i => near(vals[i], -q.chg[i]))) return { bad, msg: 'Right size, wrong sign. Everything on one side of the arrow goes up while everything on the other side goes down.' };
     const flat = Math.abs(q.chg[k]);
@@ -91,7 +91,7 @@
     const bad = vals.map((v, i) => i).filter(i => vals[i] === null || !near(vals[i], q.eq[i])); if (!bad.length) return { bad };
     if (bad.some(i => vals[i] === null)) return { bad: bad.filter(i => vals[i] === null), msg: 'Fill in every box: initial + change.' };
     if (bad.every(i => near(vals[i], q.init[i] - q.chg[i]))) return { bad, msg: 'Watch the signs. Add the change row as it is written, so a negative change makes it smaller.' };
-    if (bad.every(i => near(vals[i], Math.abs(q.chg[i])))) return { bad, msg: 'That is only the change. Add it to what was there at the start.' };
+    if (bad.every(i => near(vals[i], Math.abs(q.chg[i])))) return { bad, msg: 'That is only the change. Add it to the initial concentration.' };
     return { bad, msg: 'Go down each column: initial + change.' };
   }
   // the usual ways to get K wrong
@@ -117,7 +117,7 @@
     if (none.length) return { bad: none, msg: row === 'chg' ? 'Fill in every box with something like +x, −x or +2x.' : 'Fill in every box with something like 0.50 − x or 2x.' };
     if (row === 'chg') {
       if (bad.every(i => Math.abs(got[i][1] + want[i][1]) < 1e-6 && !got[i][0])) return { bad, msg: `Check the signs. This reaction goes ${q.back ? 'in reverse, so the products are used up' : 'forward, so the reactants are used up'}.` };
-      return { bad, msg: 'The number in front of each substance is the number in front of x. Leave the starting amounts out of this row.' };
+      return { bad, msg: 'The number in front of each substance is the number in front of x. Leave the initial amounts out of this row.' };
     }
     return { bad, msg: 'Go down each column: initial + change. Keep the x.' };
   }

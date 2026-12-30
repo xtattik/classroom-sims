@@ -11,7 +11,7 @@
   const head = t => text(t, 500, 34, 30, GOLD, 'center', 800);
 
   // ---- pictures ---------------------------------------------------------------------------------------
-  // A pair of bars for each substance: the start and the end, with an arrow for the change.
+  // A pair of bars for each substance: initial and equilibrium, with an arrow for the change.
   function bars(names, init, eq, chg, o) {
     o = o || {};
     const n = names.length, w = 940 / n, B = 520, H = 360, max = Math.max(0.001, ...init.filter(v => v !== null), ...eq.filter(v => v !== null));
@@ -24,36 +24,36 @@
       text(name, x + w / 2, B + 34, 30, WHITE, 'center', 800);
       if (chg && chg[i]) { const c = chg[i], up = c[0] !== '−'; text(`${up ? '▲' : '▼'} ${c}`, x + w / 2, B + 76, 27, up ? UP : DOWN, 'center', 800); }
     });
-    box(300, 62, 26, 20, 4, '#5d7890'); text('start', 336, 73, 22, DIM, 'left', 700); box(500, 62, 26, 20, 4, BLUE); text('equilibrium', 536, 73, 22, DIM, 'left', 700);
+    box(300, 62, 26, 20, 4, '#5d7890'); text('initial', 336, 73, 22, DIM, 'left', 700); box(500, 62, 26, 20, 4, BLUE); text('equilibrium', 536, 73, 22, DIM, 'left', 700);
     if (o.note) text(o.note, 500, 618, 24, GOLD, 'center', 700);
   }
   // the table itself, drawn big. rows: [[label, cells]], hi: lit row
   function drawTable(names, rows, hi, y0) {
-    const n = names.length, x0 = 40, lw = 150, w = (920 - lw) / n, h = 74; let y = y0 || 80;
+    const n = names.length, x0 = 40, lw = 190, w = (920 - lw) / n, h = 74; let y = y0 || 80;
     names.forEach((t, i) => text(t, x0 + lw + w * (i + 0.5), y + 22, 30, WHITE, 'center', 800)); y += 52;
     rows.forEach(([label, cells], r) => {
-      box(x0, y, 920, h - 8, 10, hi === r ? '#2f6f8f' : '#1b3045'); text(label, x0 + 18, y + 33, 25, hi === r ? '#fff' : DIM, 'left', 800);
+      box(x0, y, 920, h - 8, 10, hi === r ? '#2f6f8f' : '#1b3045'); text(label, x0 + 18, y + 33, 25, hi === r ? '#fff' : DIM, 'left', 800); text(label[0], x0 + 18, y + 33, 25, GOLD, 'left', 800);
       cells.forEach((c, i) => text(c, x0 + lw + w * (i + 0.5), y + 33, 31, c === '?' ? '#6d849a' : /^\+/.test(c) ? UP : /^−/.test(c) ? DOWN : WHITE, 'center', 800)); y += h;
     });
     return y;
   }
 
   // ---- 0. walkthrough ---------------------------------------------------------------------------------
-  const SO = ['2SO₂', 'O₂', '2SO₃'], I0 = ['start', ['0.40', '0.20', '0']], C1 = ['change', ['−0.30', '−0.15', '+0.30']];
-  const eg = (cells2, cells3, hi, note) => () => { head('2SO₂ + O₂ ⇌ 2SO₃  in a 1.0 L box'); const y = drawTable(SO, [I0, ['change', cells2], ['equil.', cells3]], hi); (note || []).forEach((t, i) => text(t, 500, y + 60 + i * 48, 30, i ? WHITE : GOLD, 'center', 800)); };
+  const SO = ['2SO₂', 'O₂', '2SO₃'], I0 = ['Initial', ['0.40', '0.20', '0']], C1 = ['Change', ['−0.30', '−0.15', '+0.30']];
+  const eg = (cells2, cells3, hi, note) => () => { head('2SO₂ + O₂ ⇌ 2SO₃  in a 1.0 L box'); const y = drawTable(SO, [I0, ['Change', cells2], ['Equilibrium', cells3]], hi); (note || []).forEach((t, i) => text(t, 500, y + 60 + i * 48, 30, i ? WHITE : GOLD, 'center', 800)); };
   const sandwich = () => {
     head('2 bread + 1 cheese → 1 toastie');
     [['bread', '20', '−6', '14'], ['cheese', '10', '−3', '7'], ['toasties', '0', '+3', '3']].forEach(([n, a, c, b], i) => {
       const x = 60 + i * 300; box(x, 90, 280, 420, 16, '#1b3045'); text(n, x + 140, 130, 32, WHITE, 'center', 800); text(a, x + 140, 215, 46, DIM, 'center', 800); text(c, x + 140, 315, 54, c[0] === '+' ? UP : DOWN, 'center', 800); text(b, x + 140, 425, 46, WHITE, 'center', 800);
     });
-    text('start, change, end: you already know how to do this', 500, 565, 27, GOLD, 'center', 700);
+    text('initial, change, end: you already know how to do this', 500, 565, 27, GOLD, 'center', 700);
   };
   const intro = [
     { t: 'You have done this before', p: '<p>You have 20 slices of bread and 10 slices of cheese. Each toastie takes <b>2 bread</b> and <b>1 cheese</b>.</p><p>Later there are <b>3 toasties</b>. Nobody told you how much bread was used, but you can work it out: 3 toasties took 6 bread and 3 cheese.</p><p>An <b>ICE table</b> is the same sum for a reaction: <b>I</b>nitial, <b>C</b>hange, <b>E</b>quilibrium.</p>', fig: sandwich,
       ask: ['Five toasties are made. How much bread was used?', ['5 slices', '10 slices', '2.5 slices'], 1, 'Two slices for each toastie: 5 × 2.'] },
     { t: 'Start with what you’re told', p: '<p>0.40 mol of SO₂ and 0.20 mol of O₂ are sealed in a 1.0 L box. At equilibrium there is 0.30 mol of SO₃.</p><p>Everything in the table is a <b>concentration</b> (mol/L). The box is 1.0 L, so here the moles and the mol/L are the same number.</p>', fig: eg(['?', '?', '?'], ['?', '?', '0.30'], 0, ['four numbers known, five to find']),
       ask: ['The box is 2.0 L instead. 0.40 mol of SO₂ goes in the table as…', ['0.40', '0.80', '0.20'], 2, 'Concentration = moles ÷ volume = 0.40 ÷ 2.0.'] },
-    { t: 'Find the one change you can', p: '<p>Look for the substance where you know the start <b>and</b> the end. Here it’s SO₃: it went from 0 to 0.30.</p><p>Change = end − start = <b>+0.30</b></p>', fig: eg(['?', '?', '+0.30'], ['?', '?', '0.30'], 1, ['0.30 − 0 = +0.30']),
+    { t: 'Find the one change you can', p: '<p>Look for the substance where you know the initial <b>and</b> the equilibrium amount. Here it’s SO₃: it went from 0 to 0.30.</p><p>Change = equilibrium − initial = <b>+0.30</b></p>', fig: eg(['?', '?', '+0.30'], ['?', '?', '0.30'], 1, ['0.30 − 0 = +0.30']),
       ask: ['A substance goes from 0.50 to 0.35. Its change is…', ['+0.15', '−0.15', '0.35'], 1, '0.35 − 0.50 = −0.15. It went down, so it is negative.'] },
     { t: 'Use the ratio for the others', p: '<p>The equation is <b>2 : 1 : 2</b>, like the toasties. SO₃ changed by 0.30 and has a 2 in front, so “1 lot” is 0.15.</p><p>SO₂ has a 2: it changes by 0.30. O₂ has a 1: it changes by 0.15. They were <b>used up</b>, so both are negative.</p>', fig: eg(C1[1], ['?', '?', '0.30'], 1, ['“1 lot” = 0.30 ÷ 2 = 0.15', '2 lots,  1 lot,  2 lots']),
       ask: ['N₂ + 3H₂ ⇌ 2NH₃. NH₃ goes up by 0.20. What happens to H₂?', ['down by 0.20', 'down by 0.30', 'down by 0.60'], 1, '“1 lot” is 0.20 ÷ 2 = 0.10. H₂ has a 3 in front, so it goes down by 0.30.'] },
@@ -104,7 +104,7 @@
     const T = {
       conc: () => ['Turn the amounts into concentrations', '<p>The table needs <b>mol/L</b>. Divide each amount by the volume.</p>'],
       expr: () => ['Write the expression for K', `<p>Put each substance on the top or the bottom, then set its power.</p><div class="build">${st.q.s.sp.map(([n], i) => `<b class="${st.bad.includes('p' + i) ? 'no' : ''}">[${n}]</b><div class="chips">${[[1, 'top'], [-1, 'bottom']].map(([v, t]) => `<button type="button" class="chip" data-side="${i}|${v}" aria-pressed="${st.side[i] === v}">${t}</button>`).join('')}</div><div class="chips"><span class="small">power</span>${[1, 2, 3].map(v => `<button type="button" class="chip" data-pow="${i}|${v}" aria-pressed="${st.pow[i] === v}" aria-label="${n} power ${v}">${v}</button>`).join('')}</div>`).join('')}</div><p class="eqn">K = ${(() => { const part = sg => st.q.s.sp.map(([n], i) => (st.side[i] === sg ? `[${n}]${st.pow[i] > 1 ? `<sup>${st.pow[i]}</sup>` : ''}` : '')).filter(Boolean).join(' ') || '&nbsp;?&nbsp;'; return E.frac(part(1), part(-1)); })()}</p>`],
-      chg: () => ['Fill in the change row', `<p>Start with the substance where you know the start <b>and</b> the end: <b>${st.q.s.sp[st.q.known][0]}</b>. Then use the mole ratio. Put a minus sign on anything that goes down.</p>`],
+      chg: () => ['Fill in the change row', `<p>Start with the substance where you know the initial <b>and</b> the equilibrium concentration: <b>${st.q.s.sp[st.q.known][0]}</b>. Then use the mole ratio. Put a minus sign on anything that goes down.</p>`],
       eq: () => ['Fill in the equilibrium row', '<p>Add down each column: initial + change.</p>'],
       K: () => ['Work out K', `<p>Use only the bottom row.</p><p class="eqn">K = ${E.expr(st.q.s)}</p>${num('K', 'K =')}<p class="small muted">2 significant figures is enough.</p>`],
       Q: () => ['Work out Q first', `<p>Everything is already in the box, so it could go either way. Put the <b>initial</b> row into the expression.</p><p class="eqn">Q = ${E.expr(st.q.s)}</p>${num('Q', 'Q =')}`],
@@ -189,7 +189,7 @@
   document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.matches('#side input[data-v]')) return; e.preventDefault(); const b = document.querySelector('#side [data-check]'); if (!b) return; b.click(); const next = document.querySelector('#side input.no') || document.querySelector('#side input[data-v]'); if (next) next.focus(); });
 
   // worked example for the version with x
-  const HI = ['H₂', 'I₂', '2HI'], xt = (c, e, hi, note) => () => { head('H₂ + I₂ ⇌ 2HI   K = 49   1.0 L'); const y = drawTable(HI, [['start', ['1.0', '1.0', '0']], ['change', c], ['equil.', e]], hi); (note || []).forEach((t, i) => text(t, 500, y + 50 + i * 50, 31, i === note.length - 1 ? GOLD : WHITE, 'center', 800)); };
+  const HI = ['H₂', 'I₂', '2HI'], xt = (c, e, hi, note) => () => { head('H₂ + I₂ ⇌ 2HI   K = 49   1.0 L'); const y = drawTable(HI, [['Initial', ['1.0', '1.0', '0']], ['Change', c], ['Equilibrium', e]], hi); (note || []).forEach((t, i) => text(t, 500, y + 50 + i * 50, 31, i === note.length - 1 ? GOLD : WHITE, 'center', 800)); };
   const cx = ['−x', '−x', '+2x'], ex = ['1.0 − x', '1.0 − x', '2x'];
   const worked = [
     { t: 'You don’t know how much reacts', p: '<p><em>1.0 mol of H₂ and 1.0 mol of I₂ are sealed in a 1.0 L flask. K = 49. Find the concentrations at equilibrium.</em></p><p>Nobody tells you any equilibrium amount. So give the change a name: <b>x</b>.</p>', fig: xt(['?', '?', '?'], ['?', '?', '?'], 1) },
@@ -207,9 +207,9 @@
     ['Ari’s table', '1.00 mol of N₂O₄ is sealed in a <b>2.0 L</b> flask. At equilibrium there is 0.40 mol of NO₂.', ['N₂O₄', '2NO₂'], [['1.00', '0'], ['−0.20', '+0.40'], ['0.80', '0.40']], 'K = 0.40² ÷ 0.80 = 0.20', 0, 'Those are moles. In a 2.0 L flask it starts at 0.50 mol/L and ends with 0.20 mol/L of NO₂. The table becomes 0.50, −0.10, 0.40, and K = 0.20² ÷ 0.40 = <b>0.10</b>.', 'That row follows correctly from the one above. Go back to the question: what volume is it?'],
     ['Bea’s table', '0.40 mol of SO₂ and 0.40 mol of O₂ are sealed in a 1.0 L box. At equilibrium there is 0.30 mol of SO₃.', ['2SO₂', 'O₂', '2SO₃'], [['0.40', '0.40', '0'], ['−0.30', '−0.30', '+0.30'], ['0.10', '0.10', '0.30']], 'K = 0.30² ÷ (0.10² × 0.10) = 90', 1, 'The ratio is 2 : 1 : 2, so O₂ only changes by half as much: −0.15. That leaves 0.25, and K = 0.30² ÷ (0.10² × 0.25) = <b>36</b>.', 'That step is done properly, but it uses a number that was already wrong. Compare the numbers in front with the changes.'],
     ['Caz’s table', '0.40 mol of N₂ and 0.50 mol of H₂ are sealed in a 1.0 L flask. At equilibrium there is 0.20 mol of NH₃.', ['N₂', '3H₂', '2NH₃'], [['0.40', '0.50', '0'], ['−0.10', '−0.30', '+0.20'], ['0.30', '0.20', '0.20']], 'K = 0.20 ÷ (0.30 × 0.20) = 3.3', 3, 'The powers are missing. K = 0.20² ÷ (0.30 × 0.20³) = <b>17</b>.', 'Check it column by column: that row is right. Keep looking.'],
-    ['Dev’s table', '0.50 mol of PCl₅ and 0.10 mol of PCl₃ are sealed in a 1.0 L flask. At equilibrium there is 0.20 mol of Cl₂.', ['PCl₅', 'PCl₃', 'Cl₂'], [['0.50', '0.10', '0'], ['−0.20', '+0.20', '+0.20'], ['0.30', '0.20', '0.20']], 'K = 0.20 × 0.20 ÷ 0.30 = 0.13', 2, 'PCl₃ started at 0.10, so it ends at 0.10 + 0.20 = 0.30. The change was written down as if it were the end. K = 0.30 × 0.20 ÷ 0.30 = <b>0.20</b>.', 'That part is fine by itself. Add down each column and compare.'],
+    ['Dev’s table', '0.50 mol of PCl₅ and 0.10 mol of PCl₃ are sealed in a 1.0 L flask. At equilibrium there is 0.20 mol of Cl₂.', ['PCl₅', 'PCl₃', 'Cl₂'], [['0.50', '0.10', '0'], ['−0.20', '+0.20', '+0.20'], ['0.30', '0.20', '0.20']], 'K = 0.20 × 0.20 ÷ 0.30 = 0.13', 2, 'PCl₃ started at 0.10, so it ends at 0.10 + 0.20 = 0.30. The change was written down as if it were the equilibrium concentration. K = 0.30 × 0.20 ÷ 0.30 = <b>0.20</b>.', 'That part is fine by itself. Add down each column and compare.'],
     ['Eli’s table', '0.60 mol of H₂ and 0.60 mol of I₂ are sealed in a <b>2.0 L</b> flask. At equilibrium there is 0.80 mol of HI.', ['H₂', 'I₂', '2HI'], [['0.30', '0.30', '0'], ['−0.20', '−0.20', '+0.40'], ['0.10', '0.10', '0.40']], 'K = 0.40² ÷ (0.10 × 0.10) = 16', 4, 'Every step is right: divided by 2.0 L, used 1 : 1 : 2, added down the columns, and used only the bottom row with its power.', 'Check that one again: work it out yourself and compare.'],
-    ['Fern’s table', '0.50 mol of H₂ and 0.50 mol of I₂ are sealed in a 1.0 L flask. At equilibrium there is 0.80 mol of HI.', ['H₂', 'I₂', '2HI'], [['0.50', '0.50', '0'], ['−0.40', '−0.40', '+0.80'], ['0.10', '0.10', '0.80']], 'K = 0.80² ÷ (0.50 × 0.50) = 2.6', 3, 'The bottom of the fraction uses the starting concentrations. Only the equilibrium row goes into K: 0.80² ÷ (0.10 × 0.10) = <b>64</b>.', 'That row is right. Keep looking.'],
+    ['Fern’s table', '0.50 mol of H₂ and 0.50 mol of I₂ are sealed in a 1.0 L flask. At equilibrium there is 0.80 mol of HI.', ['H₂', 'I₂', '2HI'], [['0.50', '0.50', '0'], ['−0.40', '−0.40', '+0.80'], ['0.10', '0.10', '0.80']], 'K = 0.80² ÷ (0.50 × 0.50) = 2.6', 3, 'The bottom of the fraction uses the initial concentrations. Only the equilibrium row goes into K: 0.80² ÷ (0.10 × 0.10) = <b>64</b>.', 'That row is right. Keep looking.'],
     ['Gus’s table', '0.30 mol each of CO and H₂O and 0.10 mol each of CO₂ and H₂ are sealed in a 1.0 L flask. At equilibrium there is 0.30 mol of CO₂.', ['CO', 'H₂O', 'CO₂', 'H₂'], [['0.30', '0.30', '0.10', '0.10'], ['−0.20', '−0.20', '+0.20', '+0.20'], ['0.10', '0.10', '0.30', '0.30']], 'K = 0.10 × 0.10 ÷ (0.30 × 0.30) = 0.11', 3, 'It’s upside down. Products go on top: 0.30 × 0.30 ÷ (0.10 × 0.10) = <b>9.0</b>.', 'That row is right. Keep looking.'],
   ];
   const fix = P.cases({
@@ -218,7 +218,7 @@
       title, story, fixed: true, ask: 'Where does it first go wrong?',
       options: lines.map((t, i) => [t, i === bad ? why : bad < 4 && i === 4 ? 'Something is wrong. Work out each row yourself and compare.' : near, i === bad, 'r' + i]),
       draw(g, st) {
-        const p = st.pick ? +st.pick[1] : -1, y = drawTable(names, [['start', rows[0]], ['change', rows[1]], ['equil.', rows[2]]], p, 90);
+        const p = st.pick ? +st.pick[1] : -1, y = drawTable(names, [['Initial', rows[0]], ['Change', rows[1]], ['Equilibrium', rows[2]]], p, 90);
         box(40, y + 20, 920, 96, 12, p === 3 ? '#2f6f8f' : '#1b3045'); text(k, 500, y + 68, 33, WHITE, 'center', 800);
         if (st.ok) text(bad === 4 ? 'all correct' : 'found it', 500, y + 170, 34, UP, 'center', 800);
       },
