@@ -247,7 +247,7 @@
           surf: [[L - 39, L + 39, 3]], mouths: [mouth(L, 3, 33, null)], tag: [L * 0.42, 4], box: [-12, -11, L + 39, 11], h: 22, reachTo: L }; } },
     rack: { n: 'Test tube rack', cat: 'Holding', order: 32,
       make: () => { const m = []; for (let i = 0; i < 6; i++) m.push(mouth(-85 + i * 34, 74, 12.2, 12)); return { parts: [box(0, 0, 222, 10, 66, 'wood'), box(0, 64, 222, 10, 66, 'wood', { holes: m.map(q => q.x), only: 3 }), line([[-111, 64], [111, 64]]), line([[-111, 74], [111, 74]]), box(-107, 10, 8, 64, 66, 'wood'), box(107, 10, 8, 64, 66, 'wood')], mouths: m, tag: [111, 36], h: 74, w: 222 }; } },
-    bung: { n: 'Bung', cat: 'Holding', v: ['solid', 'with one hole', 'with a delivery tube', 'with a straight tube'], d: 1, order: 36, plug: 1, words: 'stopper rubber delivery tube cork',
+    bung: { n: 'Stopper', cat: 'Holding', v: ['solid', 'with one hole', 'with a delivery tube', 'with a straight tube'], d: 1, order: 36, plug: 1, words: 'bung rubber delivery tube cork',
       make: (p, v) => { const r = p.r || 15, a = r * 0.86, b = r * 1.16, parts = [lathe([[0, -12], [a, -12], [b, 12], [0, 12]], 'rubber')], g = { parts, tag: [b * 0.98, 8], h: 24, floorFromParent: 1, box: [-b, -12, b, 12] };
         if (v === 1) { g.mouths = [mouth(0, 12, 4.2, null)]; parts.push(line([[-3.4, -12], [-3.4, 12]]), line([[3.4, -12], [3.4, 12]])); }
         if (v === 2) { parts.unshift(pipe([[0, -22, 0], [0, 44, 0], [3, 52, 0], [11, 55, 0], [52, 55, 0]], 3, 'glass')); g.ports = { tube: [52, 55, 1, 0] }; g.tag2 = { tube: [26, 58] }; g.box = [-b, -22, 52, 58]; }
@@ -371,7 +371,7 @@
   function defaultName(it) {
     if (LINKS[it.t]) return LINKS[it.t].n;
     const d = KIT[it.t];
-    if (it.t === 'bung') return ['Rubber bung', 'Rubber bung', 'Bung and delivery tube', 'Bung and glass tube'][it.v];
+    if (it.t === 'bung') return ['Rubber stopper', 'Rubber stopper', 'Stopper and delivery tube', 'Stopper and glass tube'][it.v];
     if (it.t === 'pipette') return it.v ? 'Dropper' : '25 mL pipette';
     if (it.t === 'carrier') { const m = 50 * (((it.p || {}).masses === undefined ? 3 : it.p.masses) + 1); return 'Masses on carrier (' + m + ' g)'; }
     if (!d.v || it.t === 'stand' || it.t === 'ramp') return d.n;
