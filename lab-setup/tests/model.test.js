@@ -23,7 +23,7 @@ test('heating stack: mat, tripod, gauze, beaker, burner', () => {
 });
 test('checks point out missing gauze, missing mat, sealed heating and a loose round flask', () => {
   let s = M.fresh(); drop(s, 'tripod', 0, 10); drop(s, 'beaker', 0, 260); drop(s, 'bunsen', 0, 5); let t = M.checks(s).map(c => c.text).join(' '); assert(/gauze/.test(t) && /heat mat/.test(t));
-  s = M.fresh(); drop(s, 'heatmat', 0, 5); drop(s, 'tripod', 0, 10); drop(s, 'gauze', 0, 220); const f = drop(s, 'conical', 0, 240, { v: 2 }); drop(s, 'bung', 0, 360, { v: 0 }); drop(s, 'bunsen', 0, 12); assert(/solid bung/.test(M.checks(s).map(c => c.text).join(' ')));
+  s = M.fresh(); drop(s, 'heatmat', 0, 5); drop(s, 'tripod', 0, 10); drop(s, 'gauze', 0, 220); const f = drop(s, 'conical', 0, 240, { v: 2 }); drop(s, 'bung', 0, 360, { v: 0 }); drop(s, 'bunsen', 0, 12); assert(/solid stopper/.test(M.checks(s).map(c => c.text).join(' ')));
   s = M.fresh(); drop(s, 'round', 0, 0); assert(/round-bottom/.test(M.checks(s)[0].text));
 });
 test('clamp slides on a stand, stretches to a flask and holds it', () => {
