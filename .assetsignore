@@ -215,6 +215,8 @@ molecule-builder/tests/
 galvanic-cell/tests/
 ester-lab/tests/
 polymer-builder/tests/
+# Lab Setup Builder: publish only the page and its scripts
+lab-setup/tests/
 # Year 11 Biology: membrane transport, enzymes, surface area to volume: publish only the pages and their scripts
 membrane-lab/tests/
 enzyme-lab/tests/
