@@ -54,6 +54,11 @@ test('tilted liquid stays level and keeps its amount', () => {
 test('tubing snaps to ports and lets go when an item is deleted', () => {
   const s = M.fresh(), b = drop(s, 'bunsen', 0, 0), l = M.add(s, 'tube', 0, -200, 10); const p = M.port(s, b.id, 'gas'); assert(M.snapEnd(s, l, 'b', p.x + 5, p.y)); assert.strictEqual(l.b.it, b.id); M.remove(s, b.id); near(l.b.x, p.x); assert.strictEqual(l.b.it, undefined);
 });
+test('a clamp arm can be made longer and carries what it holds, also when flipped', () => {
+  [false, true].forEach(flip => { const s = M.fresh(); drop(s, 'stand', 0, 0); const d = flip ? -1 : 1, c = drop(s, 'clamp', 0, 400); if (flip) { c.flip = true; } const b = drop(s, 'burette', 112 * d, 130); assert.strictEqual(b.on, c.id); const x = b.x;
+    M.setReach(s, c, 200); near(c.p.reach, 200); near(b.x, x + 90 * d, 3); M.setReach(s, c, 9999); near(c.p.reach, 300); M.setReach(s, c, 0); assert(c.p.reach >= 35 && c.p.reach < 90); });
+  const s = M.fresh(); drop(s, 'stand', 0, 0); const r = drop(s, 'ring', 0, 200), f = drop(s, 'funnel', 110, 260); assert.strictEqual(f.on, r.id); M.setReach(s, r, 180); near(f.x, 180, 2);
+});
 test('every ready-made setup builds with no warnings and nothing below the bench', () => {
   Object.keys(S).forEach(k => { const s = S[k][2](); assert(s.items.length > 2, k); assert.deepStrictEqual(M.checks(s), [], k); s.items.forEach(i => assert(M.bounds(i)[1] > -1, k + ' ' + i.t + ' ' + M.bounds(i)[1])); s.links.forEach(l => M.linkPath(s, l).forEach(p => assert(p.every(Number.isFinite), k))); });
 });

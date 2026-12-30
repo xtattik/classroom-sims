@@ -239,10 +239,10 @@
     // Holding
     stand: { n: 'Retort stand', cat: 'Holding', order: 1, v: ['60 cm', '75 cm'], d: 0, words: 'ring',
       make: (p, v) => { const H = v ? 750 : 600; return { parts: [box(0, 0, 112, 12, 190, 'iron', { z: -50 }), rod([0, 12, 0], [0, H, 0], 5, 'metal')], pole: [40, H - 10], surf: [[-50, -14, 12], [14, 50, 12]], tag: [5, H - 60], h: H, w: 112 }; } },
-    clamp: { n: 'Clamp and bosshead', cat: 'Holding', order: 40, sit: false, slide: 1, words: 'retort boss',
+    clamp: { n: 'Clamp and bosshead', cat: 'Holding', ctl: ['reach'], order: 40, sit: false, slide: 1, words: 'retort boss',
       make: p => { const L = p.reach || 110, r = p.jr || 13; return { parts: [box(0, -11, 24, 22, 24, 'metalDark'), disc(0, 0, 4, 12, 'metal', { z: 15 }), rod([12, 0, 0], [L - r - 12, 0, 0], 4, 'metal'), poly([[L - r - 14, -5], [L - r - 5, -8], [L - r, -8], [L - r, 8], [L - r - 5, 8], [L - r - 14, 5]], 10, 'metalDark'),
           { k: 'jaw', x: L, y: 0, r, m: 'metalDark', only: 3 }, box(L, -3, 2 * r, 6, 2, 'metalDark', { only: 2 }), box(L + r + 2.5, -8, 5, 16, 4, 'metalDark', { only: 2 })], jaw: [L, 0], hooks: [[L, -8]], tag: [L * 0.5, 4], box: [-12, -11, L + r + 5, 11], h: 22 }; } },
-    ring: { n: 'Ring clamp', cat: 'Holding', order: 11, sit: false, slide: 1, words: 'iron ring retort funnel support',
+    ring: { n: 'Ring clamp', cat: 'Holding', ctl: ['reach'], order: 11, sit: false, slide: 1, words: 'iron ring retort funnel support',
       make: p => { const L = p.reach || 110; return { parts: [box(0, -11, 24, 22, 24, 'metalDark'), disc(0, 0, 4, 12, 'metal', { z: 15 }), rod([12, 0, 0], [L - 38, 0, 0], 4, 'metal'), { k: 'ring', x: L, y: 0, r: 36, t: 3, m: 'iron', only: 3 }, box(L, -3, 78, 6, 6, 'iron', { only: 2 })],
           surf: [[L - 39, L + 39, 3]], mouths: [mouth(L, 3, 33, null)], tag: [L * 0.42, 4], box: [-12, -11, L + 39, 11], h: 22, reachTo: L }; } },
     rack: { n: 'Test tube rack', cat: 'Holding', order: 32,

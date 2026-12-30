@@ -35,11 +35,14 @@
   // --- Drawing -------------------------------------------------------------------
   const W = () => paper.clientWidth || 700, H = () => paper.clientHeight || 500;
   let lastDraw = null;
+  const canReach = o => (K.KIT[o.t].ctl || []).includes('reach'), armLength = o => Math.round(o.p.reach || 110);
   function draw(ghost) {
     const w = W() / view.k, h = H() / view.k; paper.setAttribute('viewBox', `${view.x - w / 2} ${-view.y - h / 2} ${w} ${h}`);
     const sw = 1.7 / view.k, d = lastDraw = D.diagram(s, Object.assign(opts(), { scale: view.k, live: true }));
     let extra = ''; const o = selItem();
     if (o && !isLink(o)) { const b = M.bounds(o), p = 7 / view.k; extra += `<rect x="${b[0] - p}" y="${-b[3] - p}" width="${b[2] - b[0] + 2 * p}" height="${b[3] - b[1] + 2 * p}" rx="${p}" fill="none" stroke="#e07b00" stroke-width="${1.6 / view.k}" stroke-dasharray="${5 / view.k} ${4 / view.k}" pointer-events="none"/>`; }
+    if (o && !isLink(o) && canReach(o)) { const g = K.geom(o), h = M.toWorld(o, g.box[2] + 12 / view.k, 0), a = 11 / view.k, v = M.toWorld(o, g.box[2] + 13 / view.k, 0), n = 5 / view.k, X = h[0], Y = -h[1];
+      extra += `<g data-reach style="cursor:ew-resize"><title>Drag to change the length of the arm</title><circle cx="${X}" cy="${Y}" r="${a}" fill="#fff" stroke="#e07b00" stroke-width="${2 / view.k}"/><path transform="translate(${X} ${Y}) rotate(${Math.atan2(h[1] - v[1], v[0] - h[0]) * 180 / Math.PI})" d="M${-n * 1.3} 0H${n * 1.3}M${-n * 0.6} ${-n * 0.7}L${-n * 1.3} 0L${-n * 0.6} ${n * 0.7}M${n * 0.6} ${-n * 0.7}L${n * 1.3} 0L${n * 0.6} ${n * 0.7}" fill="none" stroke="#b35f00" stroke-width="${2 / view.k}"/></g>`; }
     if (o && isLink(o)) { M.allPorts(s, o.t).forEach(p => { extra += `<circle cx="${p.x}" cy="${-p.y}" r="${5 / view.k}" fill="none" stroke="#1976d2" stroke-width="${1.5 / view.k}" pointer-events="none"/>`; }); ['a', 'b'].forEach(e => { const p = M.endPoint(s, o, e); extra += `<circle data-end="${e}" cx="${p[0]}" cy="${-p[1]}" r="${9 / view.k}" fill="#e07b00" fill-opacity=".45" stroke="#e07b00" stroke-width="${2 / view.k}" style="cursor:move"/>`; }); }
     paper.innerHTML = ($('bench').checked ? (s.items.length ? D.bench(d.core[0] - 12, d.core[2] + 12, sw) : D.bench(-20000, 20000, sw)) : '') + d.svg + (ghost ? `<g opacity=".35" pointer-events="none">${ghost}</g>` : '') + extra;
     $('empty').hidden = !!(s.items.length + s.links.length);
@@ -100,7 +103,8 @@
     touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { if (act && act.kind === 'item') act.from.forEach(f => { f[0].x = f[1]; f[0].y = f[2]; }); act = null; const [a, b] = [...touches.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); draw(); return; }
     paper.focus({ preventScroll: true }); try { paper.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
     const p = world(e), el = e.target, end = el.closest('[data-end]'), it = el.closest('[data-id]'), ln = el.closest('[data-link]'), tag = el.closest('[data-tag]');
-    if (end) act = { kind: 'end', l: selItem(), e: end.dataset.end, moved: false };
+    if (el.closest('[data-reach]')) { const o = selItem(); act = { kind: 'reach', it: o, p, from: o.p.reach || 110 }; }
+    else if (end) act = { kind: 'end', l: selItem(), e: end.dataset.end, moved: false };
     else if (tag) { const t = lastDraw.labels.find(k => k.key === tag.dataset.tag); if (t) { sel = t.it.id; act = { kind: 'tag', t, p, from: [t.x, -t.y] }; } }
     else if (it) { sel = +it.dataset.id; panel = 'home'; grab(M.byId(s, sel), p); }
     else if (ln) { sel = +ln.dataset.link; panel = 'home'; const l = selItem(); act = { kind: 'link', l, p, a: Object.assign({}, l.a), b: Object.assign({}, l.b) }; }
@@ -118,6 +122,7 @@
     const dx = act.p ? p[0] - act.p[0] : 0, dy = act.p ? p[1] - act.p[1] : 0;
     if (!act.moved && act.p && Math.hypot(dx, dy) * view.k < 4) return; act.moved = true;
     if (act.kind === 'item') { act.from.forEach(f => { f[0].x = f[1] + dx; f[0].y = f[2] + dy; }); draw($('snap').checked ? ghostOf(act.it) : ''); }
+    else if (act.kind === 'reach') { const o = act.it, a = M.toWorld(o, 0, 0), b = M.toWorld(o, 1, 0); M.setReach(s, o, act.from + dx * (b[0] - a[0]) + dy * (b[1] - a[1])); const r = $('props').querySelector('[data-k=reach]'); if (r) { r.value = armLength(o); $('props').querySelector('[data-out=reach]').textContent = armLength(o) + ' mm'; } draw(); }
     else if (act.kind === 'tag') { const t = act.t, key = t.key[0] === 'k' ? 'lp' : 'lp' + t.key.replace(/^\d+/, ''); const X = act.from[0] + dx, Y = act.from[1] + dy; t.it[key] = t.it.x === undefined ? [X, Y] : [X - t.it.x, Y - t.it.y]; draw(); }
     else if (act.kind === 'end') { M.snapEnd(s, act.l, act.e, p[0], p[1], 20 / view.k + 8); draw(); }
     else if (act.kind === 'link') { ['a', 'b'].forEach(k => { const o = act[k]; if (o.it === undefined) act.l[k] = { x: o.x + dx, y: o.y + dy }; }); draw(); }
@@ -128,6 +133,7 @@
     touches.delete(e.pointerId); if (touches.size < 2) pinch = null;
     const a = act; act = null; if (!a) return;
     if (a.kind === 'item' && a.moved) { if ($('snap').checked) { const was = a.it.on; a.it.on = null; M.settle(s, a.it); if (a.it.on !== was) a.it.lp = undefined; } else a.it.on = null; }
+    if (a.kind === 'reach' && a.moved && $('snap').checked) M.settle(s, a.it, 14);
     if (a.kind !== 'pan') { commit(); details(); }
   }
   paper.addEventListener('pointerup', drop); paper.addEventListener('pointercancel', drop);
@@ -181,6 +187,7 @@
       if (c.includes('note')) h.push(`<label class="f">Text</label><input type="text" data-k="note" maxlength="90" value="${esc(p.note || 'Your text')}">`);
       if (c.includes('flame')) h.push(`<label class="f">Flame</label><select data-k="flame">${Object.keys(K.FLAMES).map(k => `<option value="${k}"${(p.flame || 'blue') === k ? ' selected' : ''}>${K.FLAMES[k]}</option>`).join('')}</select>`);
       if (c.includes('read')) h.push(`<label class="f">Reading shown</label><input type="text" data-k="read" maxlength="12" value="${esc(p.read || d.read0)}">`);
+      if (canReach(o)) { const lim = M.reachLimits(o); h.push(`<label class="f">Arm length: <span data-out="reach">${armLength(o)} mm</span></label><input type="range" data-k="reach" data-u=" mm" aria-label="Arm length" min="${lim[0]}" max="${lim[1]}" value="${armLength(o)}">${is3d ? '' : '<p class="small muted">Or drag the orange arrows at the end of the arm.</p>'}`); }
       [['angle', 'Angle', 0, 45, 20, '°'], ['masses', 'Slotted masses (50 g each)', 0, 9, 3, ''], ['stretch', 'Stretch', 0, 100, 40, ''], ['push', 'Gas in the syringe', 0, 100, 30, ' mL'], ['uliq', 'Liquid', 0, 100, 90, '%']].forEach(r => { if (c.includes(r[0])) h.push(`<label class="f">${r[1]}: <span data-out="${r[0]}">${p[r[0]] === undefined ? r[4] : p[r[0]]}${r[5]}</span></label><input type="range" data-k="${r[0]}" data-u="${r[5]}" min="${r[2]}" max="${r[3]}" value="${p[r[0]] === undefined ? r[4] : p[r[0]]}">`); });
       [['lid', 'Lid', o.t === 'foamcup'], ['paper', 'Filter paper', true], ['lit', o.t === 'globe' ? 'Glowing' : 'Lit', o.t !== 'globe'], ['closed', 'Closed', true]].forEach(r => { if (c.includes(r[0])) h.push(`<label class="f"><input type="checkbox" data-b="${r[0]}"${(p[r[0]] === undefined ? r[2] : p[r[0]]) ? ' checked' : ''}> ${r[1]}</label>`); });
       if (c.includes('liq') || c.includes('uliq') || o.t === 'spirit') { const cap = g.nominal || g.cap, step = cap <= 10 ? 0.5 : cap <= 60 ? 1 : cap <= 300 ? 5 : 25;
@@ -208,7 +215,7 @@
 
   $('props').addEventListener('input', e => {
     const el = e.target, o = selItem(); if (!o || el.id) return; const p = o.p || (o.p = {});
-    if (el.dataset.k) { const k = el.dataset.k; p[k] = el.type === 'range' ? +el.value : el.value; const out = $('props').querySelector(`[data-out="${k}"]`); if (out) out.textContent = el.value + (el.dataset.u || ''); if (['stretch', 'angle'].includes(k)) resettle(o, null); }
+    if (el.dataset.k) { const k = el.dataset.k; if (k === 'reach') M.setReach(s, o, +el.value); else p[k] = el.type === 'range' ? +el.value : el.value; const out = $('props').querySelector(`[data-out="${k}"]`); if (out) out.textContent = el.value + (el.dataset.u || ''); if (['stretch', 'angle'].includes(k)) resettle(o, null); }
     else if (el.dataset.b) { const old = K.geom(o).box[3]; p[el.dataset.b] = el.checked; resettle(o, old); }
     else if ('rot' in el.dataset) { M.turn(o, +el.value); o.auto = o.auto2 = false; $('props').querySelector('[data-out=rot]').textContent = el.value + '°'; }
     else if ('name' in el.dataset) { o.name = el.value || undefined; if (el.value) { o.lab = true; $('props').querySelector('[data-lab]').checked = true; } }
@@ -222,7 +229,9 @@
   $('props').addEventListener('change', e => {
     if (e.target.id === 'ready') { if (S[e.target.value]) load(S[e.target.value][2]()); return; }
     if (e.target.id === 'open') { const f = e.target.files[0]; if (f) f.text().then(t => { load(clean(JSON.parse(t))); panel = 'home'; details(); say('Setup opened'); }).catch(() => say('That file isn’t a setup from this page.')); return; }
-    if (!selItem()) return; commit(); if ('v' in e.target.dataset || e.target.dataset.k === 'sol') details();
+    if (!selItem()) return;
+    if (e.target.dataset.k === 'reach' && $('snap').checked) { const o = selItem(); M.settle(s, o, 14); e.target.value = armLength(o); $('props').querySelector('[data-out=reach]').textContent = armLength(o) + ' mm'; }
+    commit(); if ('v' in e.target.dataset || e.target.dataset.k === 'sol') details();
   });
   $('props').addEventListener('click', e => {
     const go = e.target.closest('[data-go]'), b = e.target.closest('[data-do]'); if (go) { sel = +go.dataset.go; refresh(); details(); return; } if (!b) return; const o = selItem(), a = b.dataset.do;

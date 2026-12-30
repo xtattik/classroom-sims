@@ -59,6 +59,14 @@
     for (let i = 1; i < outer.length; i++) { const a = outer[i - 1], b = outer[i]; if (a[0] <= r && b[0] > r) y = a[1] + (b[1] - a[1]) * (r - a[0]) / (b[0] - a[0]); }
     return y;
   }
+  // The arm of a clamp or ring: how short and long it can be, and making it a new length.
+  // Whatever it holds, or hangs from it, goes with it.
+  const reachLimits = it => [it.t === 'ring' ? 60 : Math.ceil((it.p.jr || 13) + 32), 300];
+  function setReach(s, it, mm) {
+    const was = toWorld(it, it.p.reach || 110, 0), lim = reachLimits(it), L = Math.round(Math.max(lim[0], Math.min(lim[1], mm)) * 10) / 10;
+    it.p = Object.assign({}, it.p, { reach: L }); const now = toWorld(it, L, 0);
+    s.items.filter(i => i.on === it.id).forEach(i => moveBy(s, i, now[0] - was[0], now[1] - was[1]));
+  }
   const upright = it => Math.abs(it.rot || 0) < 0.5;
   // The inside bottom under a mouth, looking through bungs and still heads to the flask below.
   function floorOf(s, o, m) {
@@ -70,7 +78,7 @@
 
   // Put an item where it would really end up when you let go of it: on the bench, on a tripod, in a ring,
   // held by a clamp, in the neck of a flask, or hanging from a hook. Whatever it holds moves with it.
-  function settle(s, it) {
+  function settle(s, it, stretch) {
     const d = KIT[it.t], g = geom(it), x0 = it.x, y0 = it.y, mine = new Set([it].concat(kids(s, it.id)).map(i => i.id));
     const others = s.items.filter(o => !mine.has(o.id)), done = (on, x, y) => { it.on = on; moveBy(s, it, x - it.x, y - it.y); return it; };
     if (it.auto) { it.rot = 0; it.auto = false; }
@@ -83,7 +91,7 @@
       const q = geom(best).pole, y = Math.max(best.y + q[0], Math.min(best.y + q[1], it.y));
       it.z = best.z; done(best.id, best.x, y);
       if (g.jaw && !kids(s, it.id).length) {   // stretch the arm to reach something that can be held
-        let grab = null, gap = 45; const dir = it.flip ? -1 : 1;
+        let grab = null, gap = stretch || 45; const dir = it.flip ? -1 : 1;
         others.forEach(o => { const h = holdPoint(o, y); if (!h) return; const reach = (h[0] - it.x) * dir, off = Math.abs(reach - (it.p.reach || 110)); if (reach > 45 && reach < 230 && off < gap) { gap = off; grab = [o, reach, h[1]]; } });
         if (grab) { it.p = Object.assign({}, it.p, { reach: Math.round(grab[1] * 10) / 10, jr: grab[2] }); if (!grab[0].on) grab[0].on = it.id; }
       }
@@ -249,6 +257,6 @@
     if (s.items.length > 1 && !s.items.some(i => i.lab)) say(null, 'Your diagram has no labels yet.');
     return out;
   }
-  const api = { fresh, byId, toWorld, dirWorld, bounds, allBounds, add, kids, remove, moveBy, setDepth, turn, pivot, settle, port, endPoint, allPorts, snapEnd, linkPath, insidePolygon, clipBelow, liquid, liquidLevel, volume, checks, upright };
+  const api = { fresh, byId, toWorld, dirWorld, bounds, allBounds, add, kids, remove, moveBy, setDepth, turn, pivot, settle, setReach, reachLimits, port, endPoint, allPorts, snapEnd, linkPath, insidePolygon, clipBelow, liquid, liquidLevel, volume, checks, upright };
   if (typeof module !== 'undefined') module.exports = api; else root.LabModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);
