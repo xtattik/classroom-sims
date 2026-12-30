@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enzyme Lab: active sites, temperature, pH and substrate</title>
+<meta name="description" content="Enzyme Lab: fit substrates into active sites, compare lock and key with induced fit, run the catalase prac, see denaturing and read enzyme graphs. Stage 6 Biology Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Enzyme Lab</h1>
+  <p>How does your body make reactions happen fast enough to keep you alive?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="fit">1. Find the fit</button>
+    <button type="button" data-mode="bench">2. Catalase prac</button>
+    <button type="button" data-mode="heat">3. Cold, warm, boiled</button>
+    <button type="button" data-mode="graphs">4. Read the graphs</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="An enzyme with its active site, a flask collecting oxygen gas, or graphs of enzyme activity. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why does liver fizz in hydrogen peroxide?</h2>
+            <p>Something in every living cell is doing a very fast job. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,induced:Induced fit model" data-on="labels,induced"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Enzymes are huge folded proteins, not smooth shapes, and they move all the time. The optimum temperature and pH differ from enzyme to enzyme, and a real catalase prac gives messier results. Teacher links: <code>?mode=start|fit|bench|heat|graphs</code>, <code>?show=labels,induced</code> (switch “induced” off for the lock and key model).</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
