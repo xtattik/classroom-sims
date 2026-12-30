@@ -60,9 +60,9 @@
       const e = M.edge(w); if (w.gen) line([[X(e), 62], [X(e), 306]], GOLD, 2, [6, 6]);
       for (let i = 0; i <= 4; i++) text(`${Math.round(far * i / 4)} km`, 50 + i * 225, 328, 14, DIM, i === 0 ? 'left' : i === 4 ? 'right' : 'center', 700);
       if (G.on('labels')) { text('released here', 60, 74, 15, WHITE, 'left', 700); if (w.gen) text('the front', Math.max(95, X(e) - 8), 296, 15, GOLD, 'right', 700); }
-      graph({ x: 30, y: 350, w: 460, h: 270, title: 'Average leg length (% of body length)', xmin: 0, xmax: GENS, ymin: 36, ymax: 52, xlabel: 'generation', series: [{ pts: T.legs.map(l => [l[0], l[1]]), colour: GOLD, width: 4 }, { pts: T.legs.map(l => [l[0], l[2]]), colour: BLUE, width: 4 }] });
+      graph({ x: 30, y: 350, w: 460, h: 270, title: 'Average leg length (% of body length)', xmin: 0, xmax: GENS, xdiv: 5, ymin: 36, ymax: 52, xlabel: 'generation', series: [{ pts: T.legs.map(l => [l[0], l[1]]), colour: GOLD, width: 4 }, { pts: T.legs.map(l => [l[0], l[2]]), colour: BLUE, width: 4 }] });
       text('front', 380, 392, 16, GOLD, 'center', 800); text('release point', 370, 576 - 30, 16, BLUE, 'center', 800);
-      graph({ x: 510, y: 350, w: 460, h: 270, title: 'How far the front has reached (km)', xmin: 0, xmax: GENS, ymin: 0, ymax: Math.max(400, Math.ceil(w.front[w.front.length - 1] / 100) * 100), xlabel: 'generation', series: [{ pts: w.front.map((v, i) => [i, v]), colour: GOLD, width: 4 }].concat(T.i && T.realFront && G.on('first') ? [{ pts: T.realFront.map((v, i) => [i, v]), colour: '#6d849a', width: 2, dash: [6, 6] }] : []) });
+      graph({ x: 510, y: 350, w: 460, h: 270, title: 'How far the front has reached (km)', xmin: 0, xmax: GENS, xdiv: 5, ymin: 0, ymax: Math.max(400, Math.ceil(w.front[w.front.length - 1] / 100) * 100), xlabel: 'generation', series: [{ pts: w.front.map((v, i) => [i, v]), colour: GOLD, width: 4 }].concat(T.i && T.realFront && G.on('first') ? [{ pts: T.realFront.map((v, i) => [i, v]), colour: '#6d849a', width: 2, dash: [6, 6] }] : []) });
       if (T.i && T.realFront && G.on('first')) text('dashed: real toads', 830, 372 + 14, 14, DIM, 'center', 700);
     },
     side() {
