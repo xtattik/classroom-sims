@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Ladder Lab: energy levels, line spectra and electron waves</title>
+<meta name="description" content="Energy Ladder Lab: move an electron up and down hydrogen’s energy levels, build its spectrum, fire photons at it, wrap electron waves round the atom, and solve energy level problems step by step. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Energy Ladder Lab</h1>
+  <p>An electron can stand on a rung, but never between two.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="jump">1. Climb and drop</button>
+    <button type="button" data-mode="shoot">2. Fire photons</button>
+    <button type="button" data-mode="spectra">3. Spectra</button>
+    <button type="button" data-mode="wave">4. Electron waves</button>
+    <button type="button" data-mode="jobs">5. Which model?</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A ladder of energy levels with an electron on one rung, beside a hydrogen atom and its spectrum. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why does hydrogen glow in just four colours?</h2>
+            <p>Move an electron up and down inside a hydrogen atom and catch the light it gives out. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Energies" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: the ladder is stretched so you can read the top rungs (in real energies they are much closer together), and the rings around the atom are not to scale. Dots on rings are Bohr’s picture. In the modern picture an electron is a spread-out cloud. Level energies are rounded as in the notes, and wavelengths come from the Rydberg formula. Teacher links: <code>?mode=start|jump|shoot|spectra|wave|jobs|predict|solve</code>, <code>?show=labels,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/matter-energy-and-the-cosmos/modelling-the-atom/" target="_blank" rel="noopener">Modelling the Atom</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
