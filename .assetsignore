@@ -215,3 +215,5 @@ molecule-builder/tests/
 galvanic-cell/tests/
 ester-lab/tests/
 polymer-builder/tests/
+# Lab Setup Builder: publish only the page and its scripts
+lab-setup/tests/

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Setup Builder: scientific diagrams of science equipment</title>
+<meta name="description" content="Lab Setup Builder: drag standard school science equipment into place, get a labelled scientific diagram, see the same setup in 3D, and save both as pictures for a prac report.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="kit.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<script src="setups.js"></script>
+<script src="view3d.js"></script>
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; min-height: 560px; }
+  header { padding: 9px 16px; display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 1.2rem; }
+  header input { font: inherit; padding: 6px 10px; border: 0; border-radius: 8px; width: min(340px, 40vw); }
+  header label { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
+  header .sp { flex: 1; }
+  header .btn { background: #fff; color: var(--c); border-color: #fff; padding: 6px 12px; }
+  header .btn:hover { background: var(--c-soft); }
+  .work { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 256px; }
+  .kit, .props { background: #fff; overflow-y: auto; min-height: 0; }
+  .kit { border-right: 1px solid var(--line); padding: 10px; } .props { border-left: 1px solid var(--line); padding: 12px 14px; }
+  .kit input[type=search] { width: 100%; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .kit h2 { font-size: .86rem; margin: 12px 2px 6px; }
+  .shelf { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .shelf button { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 4px 2px 5px; font: inherit; font-size: .69rem; line-height: 1.15; cursor: grab; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 82px; touch-action: pan-y; user-select: none; }
+  .shelf button:hover, .shelf button:focus-visible { border-color: var(--c); background: var(--c-soft); }
+  .shelf svg { width: 60px; height: 50px; pointer-events: none; }
+  .mid { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 7px; padding: 7px 7px; background: #fff; border-bottom: 1px solid var(--line); align-items: center; font-size: .88rem; }
+  .bar .btn { padding: 5px 10px; font-size: .86rem; } .bar .seg button { padding: 5px 12px; }
+  .bar label { display: inline-flex; gap: 5px; align-items: center; } .bar select { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; }
+  .view { position: relative; flex: 1; min-height: 0; background: #fff; overflow: hidden; }
+  #paper { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; outline-offset: -3px; }
+  #paper [data-id], #paper [data-link] { cursor: grab; }
+  #room { position: absolute; inset: 0; } #room canvas { display: block; } #over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 5px; } .zoom .btn { padding: 4px 11px; font-size: .9rem; }
+  .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; text-align: center; color: var(--muted); padding: 20px; }
+  .toast { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #16262b; color: #fff; padding: 8px 16px; border-radius: 9px; font-size: .92rem; }
+  .props h2 { margin-bottom: 4px; } .props label.f { display: block; font-size: .86rem; font-weight: 650; margin: 10px 0 3px; }
+  .props select, .props input[type=text] { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; } .props input[type=range] { width: 100%; }
+  .props .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .props .btn { padding: 6px 10px; font-size: .87rem; }
+  .props fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px 10px; margin: 12px 0 0; } .props legend { font-weight: 700; font-size: .87rem; color: var(--c); padding: 0 4px; }
+  .props ol, .props ul { padding-left: 1.2em; line-height: 1.4; font-size: .92rem; } .props li { margin: 5px 0; }
+  .guide { list-style: none; padding: 0 !important; } .guide li { display: flex; gap: 8px; padding: 5px 7px; border-radius: 8px; } .guide li.now { background: var(--c-soft); font-weight: 600; } .guide li.ok { color: var(--good); } .guide b { width: 1.1em; flex: none; }
+  .danger { color: var(--bad) !important; border-color: var(--bad) !important; }
+  .linkish { border: 0; background: none; color: var(--c); font: inherit; text-align: left; padding: 0; cursor: pointer; text-decoration: underline; }
+  @media (max-width: 900px) { body { min-height: 0; height: auto; } .work { grid-template-columns: 1fr; } .kit { max-height: 210px; border: 0; order: 1; } .mid { height: 62vh; order: 0; } .props { border: 0; order: 2; overflow: visible; } .shelf { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lab Setup Builder</h1>
+  <label>Title <input id="title" type="text" maxlength="90" placeholder="e.g. Heating water in a beaker"></label>
+  <span class="sp"></span>
+  <button class="btn" type="button" id="bStart">Show me how</button>
+  <button class="btn" type="button" id="bFile">Open or save</button>
+</header>
+<div class="work">
+  <aside class="kit" aria-label="Equipment">
+    <input type="search" id="find" placeholder="Find equipment" aria-label="Find equipment">
+    <div id="shelves"></div>
+  </aside>
+  <section class="mid">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="View"><button type="button" id="v2" aria-pressed="true">Diagram</button><button type="button" id="v3" aria-pressed="false">3D view</button></div>
+      <label>Labels <select id="mode"><option value="names">Names</option><option value="blank">Blank lines</option><option value="numbers">Numbers</option><option value="off">Off</option></select></label>
+      <label id="lCol"><input type="checkbox" id="colour"> Colour</label>
+      <label id="lBench"><input type="checkbox" id="bench" checked> Bench</label>
+      <label id="lSnap" title="Equipment drops onto the bench, tripods, clamps and hooks"><input type="checkbox" id="snap" checked> Snap</label>
+      <button class="btn ghost" type="button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="btn ghost" type="button" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost" type="button" id="copy" title="Copy the picture, to paste into a report">Copy</button><button class="btn" type="button" id="jpg">Save as JPG</button>
+    </div>
+    <div class="view" id="view">
+      <svg id="paper" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="application" aria-label="Your diagram. Click a piece of equipment to select it. Arrow keys move it and Delete removes it."></svg>
+      <div id="room" hidden></div><canvas id="over" hidden></canvas>
+      <div class="empty" id="empty"><p>Drag equipment here, or click it to add it.<br>New here? Press <b>Show me how</b>.</p></div>
+      <div class="zoom"><button class="btn ghost" type="button" id="zo" aria-label="Zoom out">−</button><button class="btn ghost" type="button" id="zi" aria-label="Zoom in">+</button><button class="btn ghost" type="button" id="fit">Fit</button></div>
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+  </section>
+  <aside class="props" id="props" aria-label="Details"></aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
