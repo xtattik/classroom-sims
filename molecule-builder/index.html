@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecule Builder: naming organic molecules and finding isomers</title>
+<meta name="description" content="Molecule Builder: build an organic molecule and see its IUPAC name, name molecules step by step, build from a name, and hunt for isomers. Stage 6 Chemistry Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="mol.js"></script>
+<script src="draw.js"></script>
+<style>
+  #stage { touch-action: manipulation; cursor: pointer; }
+  .ask { background: var(--c-soft); border-radius: 10px; padding: 10px 14px; margin: 10px 0; line-height: 1.5; font-size: 1.05rem; }
+  .oks { list-style: none; padding: 0; margin: 10px 0; font-size: .93rem; } .oks li { padding: 3px 0 3px 22px; position: relative; } .oks li::before { content: '✓'; position: absolute; left: 0; color: var(--good); font-weight: 800; }
+  .field input.wide { width: 100%; max-width: 17em; flex: 1 1 12em; }
+  .pad .btn { min-width: 52px; font-size: 1.1rem; }
+  ul.small li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Molecule Builder</h1>
+  <p>Build a molecule, learn how its name works, then hunt for its isomers.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="build">1. Build</button>
+    <button type="button" data-mode="name">2. Name it</button>
+    <button type="button" data-mode="make">3. Build from a name</button>
+    <button type="button" data-mode="hunt">4. Isomer hunt</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A molecule on a grid, with its skeletal structure and name below. The panel beside the picture has buttons that build the same molecule."></canvas>
+        <div class="overlay" id="startOverlay" hidden><button class="btn" id="startBtn" type="button">Start</button></div>
+      </div>
+      <div class="stagebar"><div class="layers" data-title="Show in Build:" data-layers="name:Name,skel:Skeletal,form:Formulas,number:Numbering" data-on="name,skel"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">The grid draws every bond at right angles so there is room for all the atoms. Real carbons are tetrahedral, flat around a C=C, and straight around a C≡C. It names chains with up to 8 carbons and one kind of functional group: alkanes, alkenes, alkynes, haloalkanes, alcohols, aldehydes, ketones, carboxylic acids and esters. There are no rings, and mirror-image forms aren’t counted. Teacher links: <code>?mode=start|build|name|make|hunt</code>, <code>&amp;level=1|2|3|4</code>, <code>?mode=hunt&amp;hunt=1</code> to <code>8</code>, <code>?show=name,skel,form,number</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
