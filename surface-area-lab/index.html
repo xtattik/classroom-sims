@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface Area to Volume Lab: why cells are small</title>
+<meta name="description" content="Surface Area to Volume Lab: work out ratios for cubes, run the agar cube prac, reshape the same volume and see how villi, alveoli and root hairs add surface. Stage 6 Biology Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }
+  .goal { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; } .goal.done { background: var(--good-soft); border-color: #bfe0c8; }</style>
+</head>
+<body>
+<header>
+  <h1>Surface Area to Volume Lab</h1>
+  <p>Why are you made of trillions of tiny cells and not one big one?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="cubes">1. Measure cubes</button>
+    <button type="button" data-mode="soak">2. Agar cube prac</button>
+    <button type="button" data-mode="shape">3. Reshape it</button>
+    <button type="button" data-mode="nature">4. In living things</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Cubes and other shapes, cut agar cubes, or body surfaces. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why do chips cook faster than a whole potato?</h2>
+            <p>The same idea limits how big a cell can be. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="squares:1 cm squares,numbers:Numbers" data-on="squares,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real cells are not cubes, they have folds and moving contents that help carry things around, and the speed of acid through agar depends on the strength of the acid and the temperature. Teacher links: <code>?mode=start|cubes|soak|shape|nature</code>, <code>?show=squares,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
