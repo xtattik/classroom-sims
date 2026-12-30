@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selection Pressure Lab: cane toads, snakes, parrots and blowflies</title>
+<meta name="description" content="Selection Pressure Lab: watch cane toads spread and evolve, put Australian animals under biotic, abiotic and human pressures, slow down insecticide resistance, and tell learned from inherited and convergent from divergent. Stage 6 Biology Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; }</style>
+</head>
+<body>
+<header>
+  <h1>Selection Pressure Lab</h1>
+  <p>What makes a whole population change, when no single animal does?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="front">1. The toad front</button>
+    <button type="button" data-mode="press">2. Put on the pressure</button>
+    <button type="button" data-mode="flies">3. Beat the blowflies</button>
+    <button type="button" data-mode="learn">4. Learned or inherited?</button>
+    <button type="button" data-mode="paths">5. Same shape, different family</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Animals in a population, coloured by a trait, or graphs of the trait over generations. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why are cane toads getting faster?</h2>
+            <p>Cane toads used to spread about 10 km a year. Now they cover more than 50 km a year. Nobody trained them. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,first:Where it started" data-on="labels,first"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real traits depend on many genes and on the environment, and populations are far bigger than the ones here. The number of generations and the size of each change are for the model, not measurements. Sources: toad speed and legs, Phillips and others (Nature, 2006) and the Australian Research Council; black snakes, Phillips and Shine (Proceedings of the Royal Society B, 2006); parrot bills, Ryding and others (2021); blowflies, McKenzie and others (Heredity, 1987); cockatoos, Klump and others (Science, 2021). Teacher links: <code>?mode=start|front|press|flies|learn|paths</code>, <code>?show=labels,first</code>. For the Stage 5 version, see the <a href="../natural-selection/">Natural Selection Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

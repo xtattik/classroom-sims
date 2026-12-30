@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transpiration Lab: stomata, cohesion-tension and the potometer</title>
+<meta name="description" content="Transpiration Lab: see how leaves pull water up a tree, run the potometer prac with light, temperature, wind and humidity, keep a leaf alive on a hot day and design a leaf for the desert. Stage 6 Biology Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; } .plan td .chips { margin: 0; gap: 4px; } .plan .chip { padding: 4px 8px; font-size: .84rem; }</style>
+</head>
+<body>
+<header>
+  <h1>Transpiration Lab</h1>
+  <p>How does a tree lift water to its top leaves without a pump?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="pull">1. The pull</button>
+    <button type="button" data-mode="bench">2. Potometer prac</button>
+    <button type="button" data-mode="sums">3. Work out the rate</button>
+    <button type="button" data-mode="day">4. A leaf’s day</button>
+    <button type="button" data-mode="leaf">5. Design a leaf</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A leaf, a column of water in a xylem vessel, a potometer with a graph, or a leaf’s day. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>A tree with no pump</h2>
+            <p>A tall eucalypt lifts hundreds of litres of water on a hot day, silently, with no moving parts. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,close:Stoma close-up" data-on="labels,close"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The rates are set so that a typical shoot moves the bubble about 30 mm in 5 minutes; real shoots vary a lot. The leaf’s day and leaf design use made-up scales for water and sugar. Teacher links: <code>?mode=start|pull|bench|sums|day|leaf</code>, <code>?show=labels,close</code>. For the Stage 4 version, see the <a href="../plant-transport/">Plant Transport Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
