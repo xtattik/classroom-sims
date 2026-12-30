@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meiosis Lab: crossing over, independent assortment and non-disjunction</title>
+<meta name="description" content="Meiosis Lab: walk a cell through meiosis, make different gametes with crossing over and independent assortment, see what non-disjunction does, read karyotypes and compare meiosis with mitosis. Stage 6 Biology Years 11 and 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; }</style>
+</head>
+<body>
+<header>
+  <h1>Meiosis Lab</h1>
+  <p>How can two parents have children who are all different?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="walk">1. Walk through meiosis</button>
+    <button type="button" data-mode="mix">2. Make them different</button>
+    <button type="button" data-mode="fault">3. When it goes wrong</button>
+    <button type="button" data-mode="versus">4. Meiosis or mitosis?</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A cell with coloured chromosomes dividing by meiosis. The panel beside the picture describes each stage."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Same parents. Different children. Why?</h2>
+            <p>Every egg and sperm cell gets a different mix of chromosomes. In this lab you will make that mix yourself. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,letters:Gene letters,spindle:Spindle fibres" data-on="labels,spindle"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The cell has 2 pairs of chromosomes so that you can follow each one; human body cells have 23 pairs. Only one crossover is shown, on the long pair, but real chromosomes usually cross over at least once per pair. In people, meiosis in the ovary makes one large egg cell and small polar bodies instead of four equal cells. Teacher links: <code>?mode=start|walk|mix|fault|versus</code>, <code>?show=labels,spindle</code>. For ordinary body cell division, see the <a href="../mitosis-lab/">Mitosis Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

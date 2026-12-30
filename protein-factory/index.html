@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein Factory: transcription, translation, splicing and mutation</title>
+<meta name="description" content="Protein Factory: copy a gene into mRNA, translate it with tRNA and a codon table, splice exons, change the DNA to make silent, missense, nonsense and frameshift mutations, and link genes to traits. Stage 6 Biology Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; }</style>
+</head>
+<body>
+<header>
+  <h1>Protein Factory</h1>
+  <p>How does a cell turn a gene into a protein?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="copy">1. Copy the gene</button>
+    <button type="button" data-mode="build">2. Build the protein</button>
+    <button type="button" data-mode="splice">3. One gene, two proteins</button>
+    <button type="button" data-mode="mut">4. Change a letter</button>
+    <button type="button" data-mode="trait">5. From gene to trait</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="DNA, mRNA, a ribosome and a growing chain of amino acids. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>One wrong letter can change a life</h2>
+            <p>Your cells read genes three letters at a time to build proteins. Here you will run the factory by hand, using the start of a real human gene. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Codon numbers" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The gene is the real start of the human beta-globin gene (9 codons, including the start), with a stop codon added so that the protein is short; the real one has 147 codons including the start. The cell removes the first amino acid (Met) later. Introns are left out until activity 3. Colours and shapes are not real. Teacher links: <code>?mode=start|copy|build|splice|mut|trait</code>, <code>?show=labels,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

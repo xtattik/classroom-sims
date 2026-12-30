@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allele Drift Lab: genetic drift, bottlenecks, founders and gene flow</title>
+<meta name="description" content="Allele Drift Lab: draw beads to model genetic drift, test population size, run a bottleneck and a founder event, try genetic rescue, tell drift from selection, gene flow and mutation, and calculate allele frequencies. Stage 6 Biology Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; }</style>
+</head>
+<body>
+<header>
+  <h1>Allele Drift Lab</h1>
+  <p>Can a population change when no version of a gene is better?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="beads">1. Draw the beads</button>
+    <button type="button" data-mode="size">2. Does size matter?</button>
+    <button type="button" data-mode="neck">3. Bottleneck and founders</button>
+    <button type="button" data-mode="force">4. Which force?</button>
+    <button type="button" data-mode="sums">5. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Coloured dots that stand for gene copies in a population, and graphs of allele frequency over generations. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can luck make a species change?</h2>
+            <p>When only a few animals are left, chance can wipe out a gene version for good. You will see how, and how people have reversed it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real populations have uneven numbers of young, males and females, and generations that overlap, so real drift is usually faster than this for the same number of animals. Graphs in Which force? are drawn to show clear patterns and are not data. Sources: mountain pygmy-possums, University of Melbourne (2017); Tasmanian devils, a 2019 research review (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6759055" target="_blank" rel="noopener">PMC6759055</a>). Teacher links: <code>?mode=start|beads|size|neck|force|sums</code>, <code>?show=labels</code>. For selection, see the <a href="../selection-lab/">Selection Pressure Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
