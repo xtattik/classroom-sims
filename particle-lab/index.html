@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particles in Fields Lab: electron guns, bending beams and mass spectrometers</title>
+<meta name="description" content="Particles in Fields Lab: speed up a charge with a voltage, bend it with electric and magnetic fields, weigh atoms in a mass spectrometer and solve problems one step at a time. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Particles in Fields Lab</h1>
+  <p>Electric fields push. Magnetic fields turn. Together they can weigh an atom.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="gun">1. Particle gun</button>
+    <button type="button" data-mode="bend">2. Bend the beam</button>
+    <button type="button" data-mode="spec">3. Weigh an atom</button>
+    <button type="button" data-mode="jobs">4. Which path?</button>
+    <button type="button" data-mode="predict">5. Predict and test</button>
+    <button type="button" data-mode="solve">6. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A charged particle moving through an electric or magnetic field, with arrows for its velocity and the force on it. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How do you weigh something as small as an atom?</h2>
+            <p>You can’t put it on scales. But you can fire it through a magnetic field and see how much it bends. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,velocity:Velocity,force:Force,field:Field,numbers:Formulas" data-on="labels,velocity,force,field"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: particles move in a perfect vacuum, fields stop sharply at their edges, gravity is ignored (it is far too weak to matter here), and Einstein’s corrections for very fast electrons are left out. Particles are drawn far too big and far too slow. Teacher links: <code>?mode=start|gun|bend|spec|jobs|predict|solve</code>, <code>?mode=bend&amp;part=2</code>, <code>?mode=spec&amp;part=2</code>, <code>?show=labels,velocity,force,field,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/electromagnetism/charged-particles-in-fields/" target="_blank" rel="noopener">Charged Particles in Fields</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
