@@ -128,7 +128,7 @@
       if (A.first === null || !A.deep) return h + '<p class="small muted">Make both predictions first.</p>';
       h += `<h3>3. Soak, then cut (minutes)</h3>${chips('t', A.t, TIMES.map(t => [t, `${A.seen[t] ? '✓ ' : ''}${t} min`]), { off: running })}`;
       if (!A.seen[10] || n < 3) return h + `<p class="small muted">Try at least three times, including 10 minutes (${n} done).</p>`;
-      h += fb(+A.first === 1 ? 'good' : 'info', `The <b>1 cm</b> cube is clear right through by 10 minutes, and the others are not.`) + fb(A.deep === 'same' ? 'good' : 'info', 'The clear layer is the <b>same thickness</b> in all three: acid diffuses at the same speed, whatever the size.');
+      h += fb(+A.first === 1 ? 'good' : 'bad', `${+A.first === 1 ? 'Your first prediction was right.' : 'Your first prediction was not right this time.'} The <b>1 cm</b> cube is clear right through by 10 minutes, and the others are not.`) + fb(A.deep === 'same' ? 'good' : 'bad', `${A.deep === 'same' ? 'Your second prediction was right.' : 'Your second prediction was not right this time.'} The clear layer is the <b>same thickness</b> in all three: acid diffuses at the same speed, whatever the size.`);
       h += `<h3>4. Explain: so why does the small cube finish first?</h3>${chips('why', A.why, [['a', 'Acid moves faster into small cubes'], ['b', 'Its middle is closer to the surface, and it has more surface for its volume'], ['c', 'It contains more acid']], { stack: true, off: A.why === 'b' })}`;
       if (A.why === 'a') h += fb('bad', 'Compare the clear layers: they are the same thickness.');
       if (A.why === 'c') h += fb('bad', 'All the acid came from the same beaker, from outside.');

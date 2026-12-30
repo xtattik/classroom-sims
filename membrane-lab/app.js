@@ -208,11 +208,16 @@
       h += `<h3>2. Measure</h3>${chips('sub2', R.sub, [['o2', 'Oxygen'], ['glucose', 'Glucose']])}${R.sub === 'glucose' ? chips('n', R.carriers, [[1, '1 carrier'], [2, '2 carriers']]) : ''}<p class="small">Concentration outside:</p>${chips('c', R.c, CONC.map(c => [c, c]))}${row(btn('data-measure="1"', 'Measure the rate'), btn('data-clear="1"', 'Clear graph', true))}`;
       h += (R.data[k] && R.data[k][R.c] !== undefined) ? fb('info', `At ${R.c} units, ${SERIES[k][0]} enters at <b>${R.data[k][R.c].toFixed(1)}</b> particles per second.`) : '';
       h += `<p class="small muted">Points so far: oxygen ${has('o2')}, glucose ${has('g1')}${has('g2') ? `, 2 carriers ${has('g2')}` : ''}. You need 5 oxygen and 5 glucose.</p>`;
+      // Say plainly, for each substance, whether the prediction matched what was measured.
+      const PICK = { up: 'keep doubling', level: 'level off', same: 'not change' };
+      const verdict = (name, guess, right, happened) => fb(guess === right ? 'good' : 'bad', `<b>${name}</b>: you predicted “${PICK[guess]}”. ${guess === right ? 'Your prediction was right' : 'Your prediction was not right this time'}: ${happened}.`);
+      if (has('o2') >= 5) h += verdict('Oxygen', R.guess.o2, 'up', 'the rate doubles every time the concentration doubles, so it is a straight line');
+      if (has('g1') >= 5) h += verdict('Glucose', R.guess.glucose, 'level', 'the rate climbs at first, then levels off');
       if (has('o2') >= 5 && has('g1') >= 5) {
         h += `<h3>3. Explain: why does the glucose line flatten?</h3>${chips('why', R.why, [['busy', 'The carriers are all busy, like every checkout at the supermarket being full'], ['tired', 'The carriers run out of ATP'], ['full', 'The inside of the cell fills up']], { off: R.why === 'busy' })}`;
         if (R.why === 'tired') h += fb('bad', 'Facilitated diffusion uses no ATP.');
         if (R.why === 'full') h += fb('bad', 'In this test the inside is kept nearly empty.');
-        if (R.why === 'busy') h += fb('good', `Each carrier can only work so fast. Once they are all busy, more glucose outside makes little difference. Try 2 carriers and see the ceiling rise. Your predictions: oxygen ${R.guess.o2 === 'up' ? 'was right' : 'actually keeps doubling'}, glucose ${R.guess.glucose === 'level' ? 'was right' : 'actually levels off'}.`) + G.finished('you can tell simple and facilitated diffusion apart from a graph', 'A straight line keeps rising. A curve that levels off means something is being used to capacity.') + row(btn('data-mode="water"', 'Next: water on the move'));
+        if (R.why === 'busy') h += fb('good', `Each carrier can only work so fast. Once they are all busy, more glucose outside makes little difference. Try 2 carriers and see the ceiling rise.`) + G.finished('you can tell simple and facilitated diffusion apart from a graph', 'A straight line keeps rising. A curve that levels off means something is being used to capacity.') + row(btn('data-mode="water"', 'Next: water on the move'));
       }
       return h;
     },
