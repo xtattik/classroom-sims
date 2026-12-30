@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Lab: the H-R diagram and the lives of stars</title>
+<meta name="description" content="Star Lab: place real stars on the H-R diagram, read temperature and motion from starlight, change a star’s mass, follow its life across the diagram, and solve problems step by step. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Star Lab</h1>
+  <p>One graph, and the life story of every star.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="place">1. Place stars</button>
+    <button type="button" data-mode="light">2. Starlight</button>
+    <button type="button" data-mode="mass">3. Mass</button>
+    <button type="button" data-mode="life">4. Life story</button>
+    <button type="button" data-mode="jobs">5. Cases</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="An H-R diagram and pictures of stars. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What can one dot of light tell you?</h2>
+            <p>Put real stars on the most useful graph in astronomy, then watch them move across it as they age. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,sizes:Star sizes" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: pictures of stars are squeezed so that tiny and huge ones both fit, paths across the diagram are smoothed, and masses, lifetimes and temperatures are rounded as in the notes. Colours are stronger than your eye would see. For a gentler introduction, try the <a href="../star-life/" target="_blank" rel="noopener">Star Life Lab</a>. Teacher links: <code>?mode=start|place|light|mass|life|jobs|predict|solve</code> (add <code>&amp;part=2</code> to light for redshift), <code>?show=labels,sizes</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/matter-energy-and-the-cosmos/astrophysics/" target="_blank" rel="noopener">Astrophysics</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
