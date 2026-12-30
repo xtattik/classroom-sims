@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC Motor Lab: torque on a coil, split-ring commutators and the motor effect</title>
+<meta name="description" content="DC Motor Lab: turn a coil in a magnetic field, fit a commutator, design a motor that lifts a load, measure the force on a wire and solve problems one step at a time. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>DC Motor Lab</h1>
+  <p>A magnet pushes on a current. Bend the wire into a coil and it turns.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="turn">1. Turn the coil</button>
+    <button type="button" data-mode="run">2. Make it spin</button>
+    <button type="button" data-mode="more">3. Get more torque</button>
+    <button type="button" data-mode="jobs">4. Fix the motor</button>
+    <button type="button" data-mode="prac">5. Virtual prac</button>
+    <button type="button" data-mode="predict">6. Predict and test</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A coil of wire turning between two magnets, with arrows for the current and the force on each side. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How do a magnet and a coil of wire make something spin?</h2>
+            <p>Build a motor one piece at a time, and find out why it needs a ring with a gap in it. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,current:Current,force:Force,field:Field,numbers:Formulas" data-on="labels,current,force,field"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: the field is uniform, the brushes have no friction, and the coil is slowed down so you can follow it. Current arrows show conventional current. Back emf, which limits the speed of a real motor, is left out here. Virtual prac readings are made up by the model with small random errors, so don’t report them as results from a real prac. Teacher links: <code>?mode=start|turn|run|more|jobs|prac|predict|solve</code>, <code>?show=labels,current,force,field,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/electromagnetism/motor-effect/" target="_blank" rel="noopener">The Motor Effect and Electric Motors</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
