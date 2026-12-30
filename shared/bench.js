@@ -19,16 +19,20 @@
     };
   }
 
-  // o: { x, y, w, h, title, xmin, xmax, ymin, ymax, xlabel, series: [{ pts, colour, width, dash, dots }], ticks }
+  // o: { x, y, w, h, title, xmin, xmax, ymin, ymax, xlabel, series: [{ pts, colour, width, dash, dots }], ticks, xdiv (x steps, default 4) }
   function graph(o) {
     const c = G.ctx, L = o.x + 58, R = o.x + o.w - 16, T = o.y + 30, B = o.y + o.h - 34;
     const X = v => L + (v - o.xmin) / (o.xmax - o.xmin) * (R - L), Y = v => B - (v - o.ymin) / (o.ymax - o.ymin) * (B - T);
     G.box(o.x, o.y, o.w, o.h, 10, '#16283a');
     G.text(o.title, o.x + 14, o.y + 16, 15, '#cfe3f3', 'left', 700);
+    const nx = o.xdiv || 4;
     for (let i = 0; i <= 4; i++) {
-      const xv = o.xmin + (o.xmax - o.xmin) * i / 4, yv = o.ymin + (o.ymax - o.ymin) * i / 4;
-      G.line([[X(xv), T], [X(xv), B]], '#2b4158', 1); G.line([[L, Y(yv)], [R, Y(yv)]], '#2b4158', 1);
-      if (o.ticks !== false) { G.text(String(f(yv, Math.abs(o.ymax - o.ymin) < 5 ? 2 : 0)), L - 8, Y(yv), 12, '#9fb4c6', 'right'); G.text(String(f(xv, Math.abs(o.xmax - o.xmin) < 5 ? 2 : 0)), X(xv), B + 12, 12, '#9fb4c6'); }
+      const yv = o.ymin + (o.ymax - o.ymin) * i / 4; G.line([[L, Y(yv)], [R, Y(yv)]], '#2b4158', 1);
+      if (o.ticks !== false) G.text(String(f(yv, Math.abs(o.ymax - o.ymin) < 5 ? 2 : 0)), L - 8, Y(yv), 12, '#9fb4c6', 'right');
+    }
+    for (let i = 0; i <= nx; i++) {
+      const xv = o.xmin + (o.xmax - o.xmin) * i / nx; G.line([[X(xv), T], [X(xv), B]], '#2b4158', 1);
+      if (o.ticks !== false) G.text(String(f(xv, Math.abs(o.xmax - o.xmin) < 5 ? 2 : 0)), X(xv), B + 12, 12, '#9fb4c6');
     }
     if (o.ymin < 0 && o.ymax > 0) G.line([[L, Y(0)], [R, Y(0)]], '#6d849a', 2);
     G.text(o.xlabel || '', (L + R) / 2, o.y + o.h - 8, 13, '#9fb4c6');

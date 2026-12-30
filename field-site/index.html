@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Field Site: quadrats, transects, mark and recapture, populations</title>
+<meta name="description" content="Virtual Field Site: estimate plants with quadrats, run a belt transect up a creek bank, mark and recapture skinks, and predict what predators, prey and competitors do over time. Stage 6 Biology Year 11.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; } .fb.info { background: #fff4e5; border-left-color: #e8a33d; }</style>
+</head>
+<body>
+<header>
+  <h1>Virtual Field Site</h1>
+  <p>How do you count living things when there are too many, or they won’t sit still?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="quads">1. Quadrats</button>
+    <button type="button" data-mode="belt">2. Transect</button>
+    <button type="button" data-mode="mark">3. Mark and recapture</button>
+    <button type="button" data-mode="pops">4. Boom and bust</button>
+    <button type="button" data-mode="pick">5. Plan the survey</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A field plot seen from above, a creek bank from the side, skinks in a paddock, or graphs of population size. The panel beside the picture describes what happens."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Hundreds of flowers. Ten minutes.</h2>
+            <p>You can’t count every plant in a paddock, and lizards run away. Ecologists get good answers anyway. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,grid:Grid lines" data-on="labels,grid"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The site and its numbers are made up, and new every time. Real surveys need more care: plants on the edge of a quadrat, weather, safety, and permission and training to handle wildlife. The kite and rat story is real; the graph is a model of it, not data. Teacher links: <code>?mode=start|quads|belt|mark|pops|pick</code>, <code>?show=labels,grid</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

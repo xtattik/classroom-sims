@@ -221,3 +221,7 @@ lab-setup/tests/
 membrane-lab/tests/
 enzyme-lab/tests/
 surface-area-lab/tests/
+# Year 11 Biology: transpiration, selection pressure, field site: publish only the pages and their scripts
+transpiration-lab/tests/
+selection-lab/tests/
+field-site/tests/
