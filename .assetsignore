@@ -241,3 +241,4 @@ particle-lab/tests/
 motor-lab/tests/
 transformer-lab/tests/
 interference-lab/tests/
+photoelectric-lab/tests/

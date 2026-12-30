@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photoelectric Lab: photons, stopping voltage and Planck’s constant</title>
+<meta name="description" content="Photoelectric Lab: shine light of any colour and brightness on four metals, stop the electrons with a reversed voltage, read the graphs, and measure Planck’s constant with a mercury lamp. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Photoelectric Lab</h1>
+  <p>Dim violet light can do what the brightest red light can’t.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="knock">1. Knock out electrons</button>
+    <button type="button" data-mode="stop">2. Stop them</button>
+    <button type="button" data-mode="prac">3. Virtual prac</button>
+    <button type="button" data-mode="jobs">4. Wave or photon?</button>
+    <button type="button" data-mode="predict">5. Predict</button>
+    <button type="button" data-mode="solve">6. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A glass tube with light shining on a metal plate. Electrons may leave the plate and cross to a collector. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Can light knock things loose?</h2>
+            <p>The brightest red light does nothing to a sodium plate. The dimmest violet light works straight away. That puzzle changed physics. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: photons and electrons are drawn huge and few, every photon with enough energy frees an electron (in real metals only a small fraction do), and the currents are made-up sizes. The brightness slider sets the number of photons each second. Photon energies, work functions and stopping voltages use the values in the notes. The small contact voltage between real plates is left out. Teacher links: <code>?mode=start|knock|stop|prac|jobs|predict|solve</code>, <code>?show=labels,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/nature-of-light/quantum-model-of-light/" target="_blank" rel="noopener">The Quantum Model of Light</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
