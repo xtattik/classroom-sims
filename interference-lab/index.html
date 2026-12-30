@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interference Lab: double slit, gratings and polarisers</title>
+<meta name="description" content="Interference Lab: change the slits, the light and the screen in Young’s double-slit experiment, see why fringes are bright or dark, use diffraction gratings and polarisers, and measure the wavelength of a mystery laser. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Interference Lab</h1>
+  <p>Add light to light and get darkness. Only a wave can do that.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="slits">1. Double slit</button>
+    <button type="button" data-mode="path">2. Bright or dark?</button>
+    <button type="button" data-mode="grating">3. Gratings</button>
+    <button type="button" data-mode="polar">4. Polarisers</button>
+    <button type="button" data-mode="prac">5. Virtual prac</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Laser light passing through slits and making bright and dark fringes on a screen. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How can two beams of light make darkness?</h2>
+            <p>Send light through two tiny slits and you don’t get two bright patches. You get stripes. Find out why. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,graph:Brightness graph,numbers:Numbers" data-on="labels,graph"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: waves and slits are drawn far bigger than they really are, colours on a computer screen only roughly match real wavelengths, and the polarisers are perfect ones. The fringe positions and angles use the exact equations. Readings in the virtual prac come from the model. Teacher links: <code>?mode=start|slits|path|grating|polar|prac|predict|solve</code>, <code>?show=labels,graph,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/nature-of-light/wave-model-of-light/" target="_blank" rel="noopener">The Wave Model of Light</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
