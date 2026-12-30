@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relativity Lab: light clocks, muons and the speed limit</title>
+<meta name="description" content="Relativity Lab: race light clocks, flash a lamp in a moving ship, fly to a star, follow a muon to the ground and try to break the speed of light. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Relativity Lab</h1>
+  <p>Everyone agrees on the speed of light. So they can’t agree on time.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="clock">1. Light clocks</button>
+    <button type="button" data-mode="flash">2. Same time?</button>
+    <button type="button" data-mode="trip">3. Trips and muons</button>
+    <button type="button" data-mode="limit">4. Speed limit</button>
+    <button type="button" data-mode="jobs">5. Who measures?</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Two light clocks, one still and one flying past, with light bouncing between their mirrors. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>What happens to time when you go really fast?</h2>
+            <p>A clock that flies past you ticks slowly. A ship that flies past you is shorter. Find out why. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Formulas" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: light is slowed down enormously so you can follow it, and every picture shows what is <b>measured</b> in a frame, not what a camera would see. Ships start and stop instantly, and gravity is left out. The muon is an average one. Teacher links: <code>?mode=start|clock|flash|trip|limit|jobs|predict|solve</code>, <code>?show=labels,numbers</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/nature-of-light/special-relativity/" target="_blank" rel="noopener">Light and Special Relativity</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
