@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projectile Lab: launch angle, components and landing predictions</title>
+<meta name="description" content="Projectile Lab: compare a dropped ball with a thrown one, change launch speed, angle and height, predict and test, and solve projectile problems one step at a time. Stage 6 Physics Year 12.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>#stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Projectile Lab</h1>
+  <p>One ball, two motions. Sideways it never changes. Up and down, gravity is in charge.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="drop">1. Drop and throw</button>
+    <button type="button" data-mode="fly">2. Launch it</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="solve">4. Work it out</button>
+    <button type="button" data-mode="prac">5. Virtual prac</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A ball flying along a curved path, with arrows for its velocity. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where will it land?</h2>
+            <p>A ball in the air looks complicated. In this lab you’ll split its motion into two easy parts. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,components:Velocity arrows,force:Force on the ball,strobe:Strobe dots,numbers:Numbers,graphs:Velocity graphs" data-on="labels,components"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model: gravity is 9.8 m s⁻² everywhere, the ground is flat, and there is no air resistance unless you turn it on. Virtual prac readings are made up by the model with small random errors, so don’t report them as results from a real prac. Teacher links: <code>?mode=start|drop|fly|predict|solve|prac</code>, <code>?mode=fly&amp;u=20&amp;a=45&amp;h=0</code>, <code>?show=labels,components,force,strobe,numbers,graphs</code>. Read the notes: <a href="https://senior-science-website.pages.dev/year12-physics/advanced-mechanics/projectile-motion/" target="_blank" rel="noopener">Projectile Motion</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
