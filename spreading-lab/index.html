@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seafloor Spreading Lab: magnetic stripes, sea floor age and hotspots</title>
+<meta name="description" content="Seafloor Spreading Lab: grow an ocean, match real magnetic stripes to find how fast plates move, drill the sea floor for its age, use hotspot volcanoes in Hawaii and eastern Australia, test what drives the plates, and weigh up the evidence for plate tectonics. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<script src="land.js"></script>
+<style>:root { --c:#1d5c8f; --c-dark:#143f63; --c-soft:#e3eef7; --line:#d0dde8; --bg:#f1f6fa; } #stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Seafloor Spreading Lab</h1>
+  <p>The sea floor kept a tape recording. Learn to play it back.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="grow">1. Grow an ocean</button>
+    <button type="button" data-mode="read">2. Read the stripes</button>
+    <button type="button" data-mode="drill">3. Drill</button>
+    <button type="button" data-mode="hot">4. Hotspots</button>
+    <button type="button" data-mode="drive">5. Driving forces</button>
+    <button type="button" data-mode="weigh">6. Evidence</button>
+    <button type="button" data-mode="predict">7. Predict</button>
+    <button type="button" data-mode="solve">8. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A map and a slice through a mid-ocean ridge, with stripes of magnetised rock on each side. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How do you prove that an ocean is growing?</h2>
+            <p>It moves about as fast as your fingernails grow. Nobody can watch it happen, so scientists had to find where the Earth wrote it down. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Ages,compass:Compass arrows" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Heights are stretched, and millions of years pass in seconds. Real stripes are bent and broken by faults, and real ridges change speed. The reversal dates are real (2020 time scale, with two very short flips left out), and so are the hotspot ages: Hawaii from <a href="https://www.oceanexplorer.noaa.gov/edu/materials/hawaiian-map-data-table.pdf" target="_blank" rel="noopener">NOAA</a>, eastern Australia from <a href="https://frontiersin.org/articles/10.3389/feart.2020.544496/full" target="_blank" rel="noopener">published research</a>. Coastlines are from Natural Earth. The drill cores and the tug of war in activity 5 are made up to show the pattern. Teacher links: <code>?mode=start|grow|read|drill|hot|drive|weigh|predict|solve</code>, <code>?show=labels,numbers,compass</code>. For plate boundaries, try the <a href="../plate-lab/" target="_blank" rel="noopener">Plate Boundary Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

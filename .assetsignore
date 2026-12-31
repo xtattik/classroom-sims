@@ -248,3 +248,5 @@ decay-lab/tests/
 nuclear-energy-lab/tests/
 star-lab/tests/
 uncertainty-trainer/tests/
+mineral-lab/tests/
+spreading-lab/tests/

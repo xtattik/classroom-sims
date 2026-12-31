@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mineral ID Kit: test, name and sort minerals</title>
+<meta name="description" content="Mineral ID Kit: scratch, streak, split, weigh and acid-test minerals, name rock-forming minerals with a dichotomous key, mix mafic and felsic magmas, solve mystery samples and decide what counts as an ore. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+<style>
+#stage { touch-action: pan-y; }
+.kitbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; } .kitbtns .chip { justify-content: flex-start; }
+.scoops { display: grid; grid-template-columns: 1fr auto auto auto; gap: 5px 8px; align-items: center; font-size: .92rem; margin: 8px 0; } .scoops b { min-width: 1.4em; text-align: center; } .scoops button { width: 36px; height: 34px; font: inherit; font-weight: 800; border: 2px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; } .scoops button:disabled { opacity: .35; } .scoops .dot { margin-right: 6px; vertical-align: -2px; }
+.chart { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; } .chart table.t { margin: 0; font-size: .8rem; } .chart th { position: sticky; top: 0; background: var(--c-soft); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mineral ID Kit</h1>
+  <p>Colour can fool you. A scratch, a streak and a drop of acid are harder to fool.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="bench">1. Test bench</button>
+    <button type="button" data-mode="key">2. Use a key</button>
+    <button type="button" data-mode="magma">3. Mix a magma</button>
+    <button type="button" data-mode="mystery">4. Mystery samples</button>
+    <button type="button" data-mode="ore">5. Is it an ore?</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A mineral sample on a test bench with a record sheet. The panel beside the picture describes the results."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Gold, or fool’s gold?</h2>
+            <p>Geologists don’t trust their eyes alone. Run the same quick tests they use in the field, and name a rock’s minerals from the evidence. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,formula:Formulas" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Hardness and density are typical textbook values, and real samples vary, so geologists use several tests together. The mineral shapes are drawn to show how each one breaks. Silica percentages are rounded. Mining prices and costs are made up. In a real lab, wear safety glasses when you split samples or use acid, and never taste a sample. Teacher links: <code>?mode=start|bench|key|magma|mystery|ore|predict|solve</code> (add <code>&amp;part=2</code> to ore for the mine), <code>?show=labels,formula</code>. For how rocks change, try the <a href="../rock-cycle/" target="_blank" rel="noopener">Rock Cycle Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

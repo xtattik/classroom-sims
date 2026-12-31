@@ -1,0 +1,7 @@
+const test = require('node:test'), assert = require('node:assert'), M = require('../model.js');
+test('scratch tests bracket each hardness', () => { Object.keys(M.MIN).forEach(k => { const [lo, hi] = M.range(Object.keys(M.TOOL), k); assert.ok(lo <= M.MIN[k].h && M.MIN[k].h <= hi || k === 'quartz', k); }); });
+test('only minerals harder than the tile have no streak', () => { Object.values(M.MIN).forEach(m => assert.equal(!m.streak, m.h > M.TILE, m.n)); });
+test('the key finds all eight minerals', () => { ['quartz', 'kspar', 'plag', 'muscovite', 'biotite', 'hornblende', 'augite', 'olivine'].forEach(k => assert.equal(M.walk(k).end, k)); });
+test('all tests together separate every mystery mineral', () => { const L = ['quartz', 'calcite', 'halite', 'gypsum', 'talc', 'haematite', 'magnetite', 'pyrite', 'chalcopyrite', 'galena', 'sphalerite'], T = ['look', 'nail', 'copper', 'steel', 'qtz', 'streak', 'split', 'acid', 'magnet', 'weigh']; L.forEach(k => assert.deepEqual(L.filter(j => M.fits(j, k, T)), [k])); });
+test('rock recipes land in the right group', () => { assert.equal(M.mix({ qz: 3, ks: 3, na: 3, hb: 1 }).type, 'felsic'); assert.equal(M.mix({ na: 3, ca: 3, hb: 4 }).type, 'intermediate'); assert.equal(M.mix({ ca: 5, py: 4, ol: 1 }).type, 'mafic'); assert.equal(M.mix({ ol: 8, py: 2 }).type, 'ultramafic'); });
+test('cut-off grade is where the profit is zero', () => { const c = M.mine(1, 12, 60).cut; assert.ok(Math.abs(M.mine(c, 12, 60).profit) < 1e-9); });
