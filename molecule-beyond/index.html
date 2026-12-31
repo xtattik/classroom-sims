@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecule Builder, Beyond the HSC: naming rings, ethers, ketones, amines and more</title>
+<meta name="description" content="Extension for Stage 6 Chemistry: build and name molecules from families beyond the NSW HSC course. Rings, ketones, aldehydes, ethers, peroxides, amines, amides, nitriles, thiols, benzene rings and dienes.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="mol.js"></script>
+<script src="data.js"></script>
+<script src="draw.js"></script>
+<style>
+  #stage { touch-action: manipulation; cursor: pointer; }
+  .ask { background: var(--c-soft); border-radius: 10px; padding: 10px 14px; margin: 10px 0; line-height: 1.5; font-size: 1.05rem; }
+  .oks { list-style: none; padding: 0; margin: 10px 0; font-size: .93rem; } .oks li { padding: 3px 0 3px 22px; position: relative; } .oks li::before { content: '✓'; position: absolute; left: 0; color: var(--good); font-weight: 800; }
+  .field input.wide { width: 100%; max-width: 17em; flex: 1 1 12em; }
+  .pad .btn { min-width: 52px; font-size: 1.1rem; }
+  .beyond { background: #ffd166; color: #3a2a00; border-radius: 10px; padding: 9px 14px; margin: 10px 0 0; line-height: 1.45; font-size: .95rem; }
+  .lad td, .lad th { font-size: .88rem; } .lad .hi td { background: #d8f5e3; font-weight: 700; } .lad .lo td { background: #dcecfa; font-weight: 700; }
+  ul.small li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Molecule Builder: Beyond the HSC</h1>
+  <p>Rings, ethers, ketones, peroxides and more: build them, name them, and find them in your kitchen.</p>
+  <p class="beyond"><b>Extension: this goes past the HSC course.</b> It’s here because it’s interesting. If you’re sitting HSC Chemistry before 2029, your course does include naming ketones, aldehydes, amines and amides. For the course families, use the <a href="../molecule-builder/">Molecule Builder</a>.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="meet">1. Meet the families</button>
+    <button type="button" data-mode="build">2. Build</button>
+    <button type="button" data-mode="name">3. Name it</button>
+    <button type="button" data-mode="make">4. Build from a name</button>
+    <button type="button" data-mode="two">5. Two groups</button>
+    <button type="button" data-mode="known">6. Molecules you know</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="The skeletal structure of a molecule. The panel beside the picture has buttons that do everything the picture does."></canvas>
+        <div class="overlay" id="startOverlay" hidden><button class="btn" id="startBtn" type="button">Start</button></div>
+      </div>
+      <div class="stagebar"><div class="layers" data-title="Show:" data-layers="every:Every C and H,number:Numbering,name:Name in Build" data-on="name"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">Skeletal structures are flat drawings of 3D molecules. This page names molecules with up to 9 carbons and one ring made of carbon. It leaves out joined rings, rings with other atoms in them, and mirror-image and E/Z forms. Names follow the IUPAC 2013 recommendations, except that a C=C or C≡C always stays in the main chain, the way the course does it. Teacher links: <code>?mode=start|meet|build|name|make|two|known</code>, <code>&amp;set=1</code> to <code>8</code> (name and make), <code>?mode=meet&amp;fam=ring|one|al|ether|peroxide|amine|amide|nitrile|sh|benz|diene</code>, <code>?show=every,number,name</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
