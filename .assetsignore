@@ -259,3 +259,5 @@ ice-core/tests/
 molecule-beyond/tests/
 flash-cards/tests/
 flash-cards/sync-cards.js
+# Black Box Circuits: publish only the page and its scripts
+black-box/tests/
