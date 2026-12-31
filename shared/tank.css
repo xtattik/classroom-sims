@@ -9,6 +9,9 @@ header p { margin: 4px 0 10px; opacity: .92; }
 nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 nav.tabs button { color: #fff; border: 0; font: inherit; cursor: pointer; padding: 9px 14px; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.14); font-weight: 600; }
 nav.tabs button[aria-current="page"] { background: var(--bg); color: var(--c); }
+/* Marks Stage 6 parts inside a sim made for a younger stage. */
+.s6tag { display: inline-block; background: #ffd166; color: #3a2a00; border-radius: 99px; padding: 1px 9px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.s6note { background: #fff6dc; border: 1px solid #ecc65a; border-radius: 9px; padding: 8px 10px; margin: 0 0 12px; font-size: .88rem; }
 main { max-width: 1320px; margin: 0 auto; padding: 14px 16px 30px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
 @media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
