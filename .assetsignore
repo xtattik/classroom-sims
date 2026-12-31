@@ -256,3 +256,4 @@ carbon-cycle/tests/
 hazard-lab/tests/
 groundwater-lab/tests/
 ice-core/tests/
+molecule-beyond/tests/
