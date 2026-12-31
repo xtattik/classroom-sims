@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rock Cycle Lab: take a rock on a journey</title>
-<meta name="description" content="Rock Cycle Lab: weather, bury, squeeze, melt and lift a rock, see what it turns into, and build your own map of the rock cycle. Stage 4 science.">
+<meta name="description" content="Rock Cycle Lab: weather, bury, squeeze, melt and lift a rock, see what it turns into, and build your own map of the rock cycle. Stage 4 science, with a Stage 6 part on metamorphism and classifying rocks.">
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   :root { --c:#8a4520; --c-dark:#653013; --c-soft:#f8ebe1; --line:#e6d6ca; --bg:#fbf6f2; --muted:#6d5b50; }
@@ -19,7 +19,7 @@
   .pickm { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 10px; }
   .pickm button { border: 2px solid var(--line); background: #fff; border-radius: 8px; font: inherit; font-weight: 700; padding: 4px 0; min-height: 44px; cursor: pointer; color: var(--ink); line-height: 1.1; }
   .pickm button[aria-pressed="true"] { border-color: var(--c); background: var(--c-soft); } .pickm small { display: block; color: #a86a00; font-size: .72rem; }
-  .goal { border-left: 4px solid var(--c); padding-left: 10px; }
+  .yourgoal { border-left: 4px solid var(--c); padding-left: 10px; }
   .flow { font-size: .9rem; margin: 4px 0; } .flow span { color: var(--muted); } .flow span::after { content: ' →'; }
   .bigstars { font-size: 2rem; line-height: 1; margin: 6px 0; color: #c98200; letter-spacing: 3px; }
   .photo { margin: 10px 0; } .photo img { display: block; max-width: 100%; max-height: 230px; border-radius: 10px; } .photo figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; }
@@ -30,7 +30,10 @@
 <script src="../shared/stage.js"></script>
 <script src="../shared/lesson.js"></script>
 <script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
 <script src="model.js"></script>
+<script src="deep.js"></script>
 <script src="draw.js"></script>
 </head>
 <body>
@@ -43,6 +46,7 @@
     <button type="button" data-mode="predict">2. Predict and test</button>
     <button type="button" data-mode="read">3. Rock detective</button>
     <button type="button" data-mode="missions">4. Journeys</button>
+    <button type="button" data-mode="deep">5. Heat and pressure <span class="s6tag">Stage 6</span></button>
   </nav>
 </header>
 <main>
@@ -66,8 +70,9 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. The land isn’t drawn to scale, and the depths, temperatures and times are rough guides. Real changes can be much faster or slower. Real rocks are more varied: there are many kinds of sediment and magma, and rocks often melt only partly. The close-ups are drawings, and their colours can vary in real rocks. Teacher links: <code>?mode=start|explore|predict|read|missions</code>, <code>?mode=explore&amp;rock=basalt</code>, <code>?mode=missions&amp;mission=1</code> to <code>12</code>, <code>?show=labels,numbers</code>.</p>
+  <p class="simple">A simplified model. The land isn’t drawn to scale, and the depths, temperatures and times are rough guides. Real changes can be much faster or slower. Real rocks are more varied: there are many kinds of sediment and magma, and rocks often melt only partly. In the Stage 6 part, the edges between rocks on the graph are really gradual, and depend on the rock. The close-ups are drawings, and their colours can vary in real rocks. Teacher links: <code>?mode=start|explore|predict|read|missions|deep</code> (add <code>&amp;part=2</code> to deep for the rock key), <code>?mode=explore&amp;rock=basalt</code>, <code>?mode=missions&amp;mission=1</code> to <code>12</code>, <code>?show=labels,numbers</code>.</p>
 </main>
+<script src="stage6.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

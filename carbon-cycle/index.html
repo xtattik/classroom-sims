@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Cycle Lab: stores, flows, sources and sinks of carbon</title>
+<meta name="description" content="Carbon Cycle Lab: compare the Earth’s carbon stores, follow one atom of carbon, run emissions from 1850 to 2100, acidify the sea and test the slow cycle of volcanoes and weathering. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>:root { --c:#2f6b3a; --c-dark:#1f4a28; --c-soft:#e4f2e6; --line:#cfe0d2; --bg:#f3f8f3; } #stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Carbon Cycle Lab</h1>
+  <p>Where is all the carbon, how does it move, and what happens when we move it faster?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="stores">1. The stores</button>
+    <button type="button" data-mode="ride">2. Follow an atom</button>
+    <button type="button" data-mode="years">3. Run the years</button>
+    <button type="button" data-mode="ocean">4. Into the sea</button>
+    <button type="button" data-mode="slow">5. The slow cycle</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A slice through land and sea, with carbon in the air, plants, soil, water and rocks. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where has the carbon in your lunch been?</h2>
+            <p>In the air, in the sea, maybe in a dinosaur. Carbon never gets used up. It only moves. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The sizes of the stores are rounded, and scientists’ estimates vary, most of all for soil, fossil fuels and rock. Today’s flows are from the <a href="https://essd.copernicus.org/articles/18/3211/2026/essd-18-3211-2026.html" target="_blank" rel="noopener">Global Carbon Budget 2025</a>, and the ocean pH figures are based on <a href="https://www.csiro.au/en/news/all/articles/2020/november/the-state-of-ocean-acidification" target="_blank" rel="noopener">CSIRO’s</a>. Times on the atom’s journey are rough: right to about ten times bigger or smaller. Coral growth and the speed of the slow cycle are made up to show the pattern. Teacher links: <code>?mode=start|stores|ride|years|ocean|slow|predict|solve</code> (add <code>&amp;part=2</code> to ocean for the reef), <code>?show=labels,numbers</code>. For what the extra carbon dioxide does to the temperature, try the <a href="../energy-budget/" target="_blank" rel="noopener">Energy Budget Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

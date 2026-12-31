@@ -252,3 +252,5 @@ mineral-lab/tests/
 spreading-lab/tests/
 energy-budget/tests/
 global-winds/tests/
+carbon-cycle/tests/
+hazard-lab/tests/

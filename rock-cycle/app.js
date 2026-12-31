@@ -142,7 +142,7 @@
     draw(dt) { tick(J.R, dt, () => { const m = cur(); if (M.met(m.goal, J.R.s, J.seen)) { J.done = true; J.got = M.stars(m, J.R.steps.length, J.hints); J.best[J.i] = Math.max(J.best[J.i] || 0, J.got); } }); world(J.R, { goal: cur().goal.k || null, found: arrowsOf(), fresh: J.fresh }); },
     side() {
       const m = cur(), n = J.R.steps.length;
-      let h = `<div class="pickm" role="group" aria-label="Choose a journey">${M.MISSIONS.map((x, i) => `<button type="button" data-mission="${i}" aria-pressed="${i === J.i}" aria-label="Journey ${x.n}: ${x.title}${J.best[i] ? `, ${J.best[i]} stars` : ''}">${x.n}${J.best[i] ? `<small>${'★'.repeat(J.best[i])}</small>` : ''}</button>`).join('')}</div><p class="small muted">${LEVELS[m.level]}</p><h2>${m.n}. ${m.title}</h2><p>${m.story}</p><p class="goal"><b>Your goal:</b> ${m.want}</p>`;
+      let h = `<div class="pickm" role="group" aria-label="Choose a journey">${M.MISSIONS.map((x, i) => `<button type="button" data-mission="${i}" aria-pressed="${i === J.i}" aria-label="Journey ${x.n}: ${x.title}${J.best[i] ? `, ${J.best[i]} stars` : ''}">${x.n}${J.best[i] ? `<small>${'★'.repeat(J.best[i])}</small>` : ''}</button>`).join('')}</div><p class="small muted">${LEVELS[m.level]}</p><h2>${m.n}. ${m.title}</h2><p>${m.story}</p><p class="yourgoal"><b>Your goal:</b> ${m.want}</p>`;
       if (J.done) {
         h += `<p class="bigstars" aria-label="${J.got} out of 3 stars">${star(J.got)}</p>${S.finished('journey complete', `You took ${n} steps${n <= m.par ? ', and that is the fewest possible' : `. It can be done in ${m.par}`}. In real life, it might take ${M.ago(J.R.years)}.${J.hints ? ' (Using a hint costs one star.)' : ''}`)}<p>${m.why}</p><h3>The path you took</h3>${flow(m.start.k, J.R.steps)}`;
         const all = Object.keys(J.best).length === M.MISSIONS.length; if (all) h += fb('good', `You have finished all 12 journeys, with ${Object.values(J.best).reduce((x, y) => x + y, 0)} of 36 stars. Now draw the rock cycle from memory, and check it against your map.`);
@@ -167,5 +167,5 @@
     { t: 'Step 3: lift it up', p: '<p>The goal says “at the surface”, so there is one more step. The rock doesn’t change. It only moves.</p><p>That is 3 steps, and 3 stars.</p>', fig: wx(['bury', 'squeeze', 'lift']), ask: ['What should you ask before each step?', ['What colour is my rock?', 'Where is my rock now, and where does it need to be?'], 1, 'Weathering only works at the surface. Squeezing and melting only work underground.'] },
   ];
 
-  S.start({ modes: { start: window.Lesson.tab(intro, ['Next: change a rock', 'data-mode="explore"']), explore: exploreMode, predict: predictMode, read: readMode, missions: window.Lesson.withHelp(missionMode, worked) } });
+  S.start({ modes: { start: window.Lesson.tab(intro, ['Next: change a rock', 'data-mode="explore"']), explore: exploreMode, predict: predictMode, read: readMode, missions: window.Lesson.withHelp(missionMode, worked), deep: window.RockDeep } });
 })();
