@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsunami and Cyclone Lab: how they work, and how we warn people</title>
+<meta name="description" content="Tsunami and Cyclone Lab: time waves in deep and shallow water, send a tsunami across an ocean, grow a tropical cyclone, read a forecast cone and issue warnings. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="land.js"></script>
+<script src="model.js"></script>
+<style>:root { --c:#26508a; --c-dark:#183760; --c-soft:#e5eef9; --line:#cfdcec; --bg:#f2f6fb; } #stage { touch-action: pan-y; } .town { margin: 8px 0; } .town .chips { margin: 4px 0; } .town b { font-size: .95rem; }</style>
+</head>
+<body>
+<header>
+  <h1>Tsunami and Cyclone Lab</h1>
+  <p>How do they get so big, how fast do they come, and how much warning can we give?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="tank">1. Time a wave</button>
+    <button type="button" data-mode="cross">2. Cross an ocean</button>
+    <button type="button" data-mode="shore">3. Coming ashore</button>
+    <button type="button" data-mode="grow">4. Grow a cyclone</button>
+    <button type="button" data-mode="warn">5. Track and warn</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A wave crossing the sea, a map of an ocean, or a cyclone seen from a satellite. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How much warning would you get?</h2>
+            <p>We can’t stop a tsunami or a cyclone. We can know that one is coming. Find out how they work, then try giving the warnings yourself. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels,numbers"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">This is a learning tool, not a warning service. For real warnings, use the <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Bureau of Meteorology</a> and your state’s emergency service. A simplified model: ocean depth is one typical value for each crossing, and islands don’t get in the way. Wave heights are stretched so that you can see them. Cyclone categories and warning rules are the Bureau’s. The forecast errors are <a href="https://www.metoffice.gov.uk/" target="_blank" rel="noopener">Met Office</a> averages for 2024–25. The cyclone in “Track and warn” is made up, and so is the exact link between sea temperature and wind speed. Coastlines are from Natural Earth. Teacher links: <code>?mode=start|tank|cross|shore|grow|warn|predict|solve</code>, <code>?show=labels,numbers</code>. For the earthquakes behind most tsunamis, try the <a href="../earthquake-lab/" target="_blank" rel="noopener">Earthquake Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

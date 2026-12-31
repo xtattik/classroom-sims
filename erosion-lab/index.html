@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Erosion Table: make a storm and see where the soil goes</title>
-<meta name="description" content="Erosion Table: change the slope, rain and plants on a hill of soil, run a storm, and find out what gets carried away and where it lands. Stage 4 science.">
+<meta name="description" content="Erosion Table: change the slope, rain and plants on a hill of soil, run a storm, and find out what gets carried away and where it lands. Stage 4 science, with a Stage 6 part on soil texture and saving a paddock.">
 <link rel="stylesheet" href="../shared/tank.css">
 <style>
   :root { --c:#8a4b1f; --c-dark:#643210; --c-soft:#f8ebe0; --line:#e6d8cb; --bg:#fbf7f2; --muted:#6b5a4c; }
@@ -17,14 +17,18 @@
   .goal.done { background: var(--good-soft); border-color: #bfe0c8; margin: 6px 0; }
   .log { overflow-x: auto; } .log td.ch { background: #fff1d6; font-weight: 700; }
   .key span { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; font-size: .88rem; }
-  .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
+  .card .fb.info { background: #e8f1f8; border-left-color: #3b7ea8; }
   @media (min-width: 1041px) { .grid > div:first-child { position: sticky; top: 8px; } }
 </style>
 <script src="../shared/layers.js"></script>
 <script src="../shared/stage.js"></script>
 <script src="../shared/lesson.js"></script>
 <script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
 <script src="model.js"></script>
+<script src="soil.js"></script>
 <script src="draw.js"></script>
 </head>
 <body>
@@ -38,6 +42,7 @@
     <button type="button" data-mode="river">3. Where does it drop?</button>
     <button type="button" data-mode="protect">4. Protect the creek</button>
     <button type="button" data-mode="real">5. Real places</button>
+    <button type="button" data-mode="soil">6. Stage 6: soil</button>
   </nav>
 </header>
 <main>
@@ -61,8 +66,9 @@
       <div class="card" id="side"></div>
     </div>
   </div>
-  <p class="simple">A simplified model. The hill is a tray of loose soil about a metre long, and an hour of rain takes a few seconds. Real soil is held together better than this, so a real hill usually loses far less in one storm, but the patterns are the same. How much rain runs off is matched to measurements from a real storm near Ipswich, Queensland. Costs in “Protect the creek” are made up. Teacher links: <code>?mode=start|table|predict|river|protect|real</code>, <code>?mode=table&amp;slope=20&amp;rain=60&amp;plants=50</code>, <code>?mode=protect&amp;mission=1</code> to <code>3</code>, <code>?show=labels,numbers,before</code>.</p>
+  <p class="simple">A simplified model. The hill is a tray of loose soil about a metre long, and an hour of rain takes a few seconds. Real soil is held together better than this, so a real hill usually loses far less in one storm, but the patterns are the same. How much rain runs off is matched to measurements from a real storm near Ipswich, Queensland. Costs in “Protect the creek” are made up. In the Stage 6 part, soil texture is simplified to six groups, and yearly soil loss is matched to measurements from Queensland farms. The crop figures are made up. Teacher links: <code>?mode=start|table|predict|river|protect|real|soil</code> (add <code>&amp;part=2</code> to soil for the paddock), <code>?mode=table&amp;slope=20&amp;rain=60&amp;plants=50</code>, <code>?mode=protect&amp;mission=1</code> to <code>3</code>, <code>?show=labels,numbers,before</code>.</p>
 </main>
+<script src="stage6.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

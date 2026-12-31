@@ -247,6 +247,6 @@
   });
 
   window.addEventListener('DOMContentLoaded', () => {
-    S.start({ modes: { start: window.Lesson.tab(intro, ['Run a storm', 'data-mode="table"']), table, predict, river, protect, real } });
+    S.start({ modes: { start: window.Lesson.tab(intro, ['Run a storm', 'data-mode="table"']), table, predict, river, protect, real, soil: window.SoilTab } });
   });
 })();

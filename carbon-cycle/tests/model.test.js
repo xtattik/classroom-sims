@@ -1,0 +1,9 @@
+const test = require('node:test'), assert = require('node:assert'), M = require('../model.js');
+const near = (a, b, t) => assert.ok(Math.abs(a - b) <= t, `${a} is not ${b}`), at = (r, y) => r.find(x => x.y === y);
+test('the run of years follows the measured record', () => { const r = M.years({ cut: 0, land: 1.3 }); M.REAL.forEach(([y, p]) => near(at(r, y).ppm, p, 8)); near(M.STORES.air.gt, 423 * M.PPM, 20); });
+test('steady emissions still raise CO2, and stopping lets it fall slowly', () => { const s = M.years({ cut: 0, land: 1.3 }), z = M.years({ cut: 0, land: 0, stop: true }); assert.ok(at(s, 2100).ppm > at(s, 2050).ppm + 60); assert.ok(at(z, 2100).ppm < at(z, 2024).ppm - 20); assert.ok(at(z, 2100).ppm > 340); });
+test('carbon is never lost', () => M.years({ cut: -5, land: -1 }).forEach(x => near(x.air + x.sea + x.green, x.given, 1e-6)));
+test('about half of what we add stays in the air', () => { const r = at(M.years({ cut: 0, land: 1.3 }), 2024); near(r.air / r.given, 0.48, 0.06); });
+test('sea water pH', () => { near(M.seaPH(290) - M.seaPH(400), 0.12, 0.01); near(M.purePH(420), 5.6, 0.05); near(M.acid(8.2, 8.1), 1.259, 0.001); assert.ok(M.coral(280) === 1 && M.coral(1000) < 0.5); });
+test('the slow cycle settles where volcanoes and weathering match', () => { const o = { volc: 2, rock: 1 }, r = M.slow(o, 2000); near(r[r.length - 1][1], M.settle(o), 5); assert.ok(M.settle({ volc: 1, rock: 1.5 }) < 180); const p = M.slow({ volc: 1, rock: 1, puff: 1500 }, 2000); assert.ok(Math.max(...p.map(x => x[1])) > 1500); near(p[p.length - 1][1], 280, 5); });
+test('every journey step leads somewhere, and every place can be left without people', () => { Object.values(M.PLACES).forEach(p => { p.out.forEach(o => assert.ok(M.PLACES[o[2]], o[2])); assert.ok(p.out.some(o => !o[5])); }); });
