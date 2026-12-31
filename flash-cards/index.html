@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Flash Cards: Stage 4 and Stage 5</title>
+<meta name="description" content="Choose your topics, then go through 10 to 50 science flash cards one at a time. Mark the ones you got, and go over the ones you missed. Stage 4 and Stage 5 science.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Science Flash Cards</h1></header>
+<main>
+  <section id="setup">
+    <div id="resume" class="box note" hidden></div>
+    <div id="missedBox" class="box note" hidden></div>
+    <h2 id="pickTitle">1. Choose your topics</h2>
+    <div class="seg" id="stages" role="group" aria-label="Stage"></div>
+    <div id="units" aria-labelledby="pickTitle"></div>
+    <h2 id="nTitle">2. How many cards?</h2>
+    <div class="seg wide" id="sizes" role="group" aria-labelledby="nTitle"></div>
+    <h2 id="kTitle">3. Which kinds of question?</h2>
+    <div class="seg wide" id="kinds" role="group" aria-labelledby="kTitle"></div>
+    <div class="go"><p id="summary" role="status"></p><button class="main" id="start">Start</button></div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="top"><button class="link" id="quit">← Topics</button><span id="where"></span><button class="link" id="undo">Back a card</button></div>
+    <div class="track" aria-hidden="true"><div id="bar"></div></div>
+    <div id="card"></div>
+    <div class="buttons" id="ask"><button class="main" id="reveal">Show answer</button></div>
+    <div class="buttons" id="judge" hidden><button class="no" id="no">Not yet</button><button class="yes" id="yes">Got it</button></div>
+    <p class="tip"><button class="link" id="skip">We haven’t learnt this yet, skip it</button><span class="keys">Keys: Space to flip, 1 for not yet, 2 for got it</span></p>
+  </section>
+
+  <section id="end" hidden></section>
+</main>
+<script src="cards/engine.js"></script>
+<script src="cards/s4-biology.js"></script>
+<script src="cards/s4-chemistry.js"></script>
+<script src="cards/s4-physics.js"></script>
+<script src="cards/s4-earth-space.js"></script>
+<script src="cards/s5-biology.js"></script>
+<script src="cards/s5-chemistry.js"></script>
+<script src="cards/s5-physics.js"></script>
+<script src="cards/s5-earth-space.js"></script>
+<script src="deck.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
