@@ -250,3 +250,5 @@ star-lab/tests/
 uncertainty-trainer/tests/
 mineral-lab/tests/
 spreading-lab/tests/
+energy-budget/tests/
+global-winds/tests/
