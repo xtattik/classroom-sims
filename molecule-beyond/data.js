@@ -1,8 +1,8 @@
 // The families, the quiz names and the stories. Every name here is checked by tests/model.test.js.
 (function (root) {
   'use strict';
-  // tag: 'new' = beyond the course, 'met' = the family comes up as a product of alcohols, but naming it doesn't, 'old' = was in the older course
-  const TAG = { new: 'Beyond the HSC', met: 'Naming these goes past the new HSC course', old: 'In the older HSC course (exams before 2029), not the new one' };
+  // tag: 'new' = beyond the course, 'met' = the 2025 syllabus has them as products of alcohol oxidation, with no point about naming them, 'old' = was in the older course
+  const TAG = { new: 'Beyond the HSC', met: 'In the course as products of alcohols', old: 'In the older HSC course (exams before 2029), not the new one' };
   const FAM = [
     { k: 'ring', end: 'cyclo-  in front', t: 'Rings', sing: 'ring compound', tag: 'new', show: ['cyclopropane', 'cyclohexane', 'methylcyclohexane'], sign: 'carbons joined in a loop', p: 'Put <b>cyclo-</b> in front, then count the corners. A ring has no end to count from, so carbon 1 is wherever gives the lowest numbers. With only one thing attached, it doesn’t need a number.', where: 'Cyclohexane is a starting material for nylon. Rings of six carbons turn up in cholesterol and many scents, like menthol.', ask: ['A square of carbon atoms is called…', ['butane', 'cyclobutane', 'cyclotetrane'], 1, 'Four corners is but-, and cyclo- says they’re in a loop.'] },
     { k: 'one', end: 'ending:  -one', t: 'Ketones', sing: 'ketone', tag: 'met', show: ['propanone', 'pentan-3-one', 'cyclohexanone'], sign: 'C=O with a carbon on both sides', p: 'Ending <b>-one</b> (say “own”). Another word for them is <b>alkanones</b>. Number the chain from the end closest to the C=O. You’ve met them already: oxidising a secondary alcohol makes one.', where: 'Propanone is acetone, the main ingredient in many nail polish removers.', ask: ['Which name can’t be right?', ['pentan-2-one', 'pentan-3-one', 'pentan-1-one'], 2, 'On carbon 1 the C=O would be at the end of the chain. That’s an aldehyde.'] },
