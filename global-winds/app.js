@@ -120,9 +120,9 @@
   ], Sa.got);
   const sail = {
     draw(dt) {
-      const m = map(20, 56, 960, 570, 10, 138, -66, 3), q = M.sail(Sa.lat), L = [[18.4, -34], [22, -Sa.lat], [106, -Sa.lat], [105, -7]], T = q.legs[0] + q.legs[1] + q.legs[2]; if (Sa.on) { Sa.u = Math.min(1, Sa.u + dt / 7); if (Sa.u >= 1) { Sa.on = false; Sa.last = { lat: Sa.lat, days: q.days, ice: q.ice }; Sa.log.push(Sa.last); saGoals.check(); G.render(); } }
+      const m = map(20, 56, 960, 570, 10, 138, -66, 3), q = M.sail(Sa.lat), L = q.route, T = q.days; if (Sa.on) { Sa.u = Math.min(1, Sa.u + dt / 7); if (Sa.u >= 1) { Sa.on = false; Sa.last = { lat: Sa.lat, days: q.days, ice: q.ice }; Sa.log.push(Sa.last); saGoals.check(); G.render(); } }
       head(Sa.u ? `day ${Math.round(Sa.u * T)}` : 'Cape of Good Hope to Java, 1611'); for (let la = -62; la <= -2; la += 7.5) for (let lo = 16; lo <= 136; lo += 12) { const w = M.wind(la); windArrow(m.X(lo + ((la * 2) % 6)), m.Y(la), w[0], w[1], 40, 'rgba(255,255,255,.42)'); }
-      for (let i = 0; i < 10; i++) path([[m.X(14 + i * 13), m.Y(-60 - rnd(i) * 3)], [m.X(17 + i * 13), m.Y(-57 - rnd(i) * 3)], [m.X(20 + i * 13), m.Y(-60 - rnd(i) * 3)]], '#eef6ff'); line(L.map(p => [m.X(p[0]), m.Y(p[1])]), GOLD, 3, [9, 8]); let t = Sa.u * T, k = 0; while (k < 2 && t > q.legs[k]) { t -= q.legs[k]; k++; } const f = clamp(t / (q.legs[k] || 1)), a = L[k], b = L[k + 1]; ship(m.X(a[0] + (b[0] - a[0]) * f), m.Y(a[1] + (b[1] - a[1]) * f) - 6 + Math.sin(G.clock * 3) * 2, 1.3);
+      for (let i = 0; i < 10; i++) path([[m.X(14 + i * 13), m.Y(-60 - rnd(i) * 3)], [m.X(17 + i * 13), m.Y(-57 - rnd(i) * 3)], [m.X(20 + i * 13), m.Y(-60 - rnd(i) * 3)]], '#eef6ff'); line(L.map(p => [m.X(p[0]), m.Y(p[1])]), GOLD, 3, [9, 8]); let t = Sa.u * T, k = 0; while (k < q.legs.length - 1 && t > q.legs[k]) { t -= q.legs[k]; k++; } const f = clamp(t / (q.legs[k] || 1)), a = L[k], b = L[k + 1]; ship(m.X(a[0] + (b[0] - a[0]) * f), m.Y(a[1] + (b[1] - a[1]) * f) - 6 + Math.sin(G.clock * 3) * 2, 1.3);
       if (lab()) { chip('Cape of Good Hope', m.X(27), m.Y(-30), { size: 15 }); chip('Java', m.X(109), m.Y(-3.5), { size: 15 }); text('Australia', m.X(127), m.Y(-25), 16, WHITE, 'center', 700); text('ice', m.X(66), m.Y(-55.5), 16, WHITE); chip(`${Sa.lat}° S`, m.X(64), m.Y(-Sa.lat) - 22, { size: 16 }); }
       if (Sa.u >= 1 && q.ice) chip('sunk by an iceberg', 500, 330, { size: 24, col: '#8d2f22' });
     },
@@ -158,16 +158,15 @@
   };
 
   // ---- 5. ocean currents --------------------------------------------------------------------------
-  // The South Pacific gyre as a loop of [longitude, latitude]. It turns anticlockwise.
-  const GY = [[154, -20], [153.6, -28], [152.5, -33], [160, -38], [180, -44], [215, -46], [250, -45], [278, -42], [284, -34], [285, -22], [278, -14], [255, -11], [225, -10], [195, -11], [170, -14]], Gy = { u: 0, on: false, laps: 0, g: null };
-  const gyAt = u => { const n = GY.length, f = (((u % 1) + 1) % 1) * n, i = Math.floor(f), t = f - i, p = k => GY[(i + k + n) % n], cr = d => { const [a, b, c, e] = [p(-1)[d], p(0)[d], p(1)[d], p(2)[d]]; return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t * t * t); }; return [cr(0), cr(1)]; };
+  const Gy = { u: 0, on: false, laps: 0, g: null };
+  const gyAt = M.gyreAt;
   const duck = (x, y) => { K.oval(x, y + 3, 12, 8, '#ffd23f'); dot(x + 8, y - 6, 7, '#ffd23f'); path([[x + 14, y - 7], [x + 21, y - 4], [x + 14, y - 2]], '#ff8a3c'); dot(x + 10, y - 8, 1.5, '#222'); };
   const eac = St.ask('eac', 'km a day', () => 77.8, 0.03, v => (Math.abs(v - 0.9) < 0.01 ? 'That is metres per second. How many seconds in a day?' : '90 cm/s is 0.9 m/s. Multiply by 86 400 seconds in a day, then divide by 1000 for kilometres.'));
   const gyre = {
     draw(dt) {
       if (Gy.on) { Gy.u += dt * 0.075; if (Gy.u >= 1) { Gy.u = 1; Gy.on = false; Gy.laps++; G.render(); } } head('the South Pacific'); const m = map(20, 56, 960, 570, 112, 300, -68, 18); for (let i = 0; i < 90; i++) { const a = gyAt(i / 90 + G.clock * 0.012), b = gyAt(i / 90 + 0.011 + G.clock * 0.012), w = a[0] < 170 && a[1] > -37 && a[1] < -17; if (i % 2) continue; const t = a[1] > -25 ? WARM : a[0] < 200 && a[1] > -40 ? WARM : COLD; arrow(m.X(a[0]), m.Y(a[1]), m.X(b[0]) + (m.X(b[0]) - m.X(a[0])) * 0.5, m.Y(b[1]) + (m.Y(b[1]) - m.Y(a[1])) * 0.5, t, w ? 7 : 4); }
       if (G.on('winds')) for (let la = -58; la < 0; la += 7) for (let lo = 170; lo < 280; lo += 22) { const w = M.wind(la); windArrow(m.X(lo), m.Y(la), w[0], w[1], 40, 'rgba(255,255,255,.55)'); }
-      if (lab()) { chip('East Australian Current: warm', m.X(176), m.Y(-30), { size: 15, col: '#7a3413' }); chip('Peru Current: cold', m.X(262), m.Y(-28), { size: 15, col: '#1c4f86' }); text('Australia', m.X(134), m.Y(-25), 17, WHITE, 'center', 700); text('South America', m.X(291), m.Y(-8), 14, WHITE, 'center', 700); } const d = gyAt(Gy.u); duck(m.X(d[0]), m.Y(d[1]) + Math.sin(G.clock * 3) * 2);
+      if (lab()) { chip('East Australian Current: warm', m.X(180), m.Y(-23), { size: 15, col: '#7a3413' }); chip('Peru Current: cold', m.X(262), m.Y(-28), { size: 15, col: '#1c4f86' }); text('Australia', m.X(134), m.Y(-25), 17, WHITE, 'center', 700); text('South America', m.X(291), m.Y(-8), 14, WHITE, 'center', 700); } const d = gyAt(Gy.u); duck(m.X(d[0]), m.Y(d[1]) + Math.sin(G.clock * 3) * 2);
     },
     side() {
       let h = `<h2>Ocean currents</h2><p>In 1992 a container of 28 800 bath toys fell off a ship in the North Pacific. Beachcombers reported them for years, and scientists used them to track the currents. Drop your own duck off Queensland.</p><h3>Predict: which way will it go round the South Pacific?</h3>${chips('gg', Gy.g, [['anti', 'Anticlockwise: south past Sydney first'], ['clock', 'Clockwise: towards Papua New Guinea first']], { stack: true, off: Gy.on || Gy.laps })}${row(btn('data-go="1"', Gy.on ? 'Drifting…' : Gy.laps ? 'Go round again' : 'Drop the duck', !!Gy.laps, !Gy.g || Gy.on))}`;

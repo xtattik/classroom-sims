@@ -16,3 +16,9 @@ test('checked against free motion in 3D: north from Sydney drifts west, south dr
   [[151, -34], [140, 36]].forEach(([lo, la]) => [0, 90, 180, 270].forEach(d => { const a = run(lo, la, d), q = M.shot(lo, la, d, 1500, 1, 2.5), b = q.pts[q.pts.length - 1]; near(Math.cos((a.lon - b[0]) * D), 1, 0.001); near(a.lat, b[1], 0.5); assert.ok(la < 0 ? a.left > 300 && q.turn < -6 : a.left < -300 && q.turn > 6, `${la} ${d}`); }));
   const N = M.shot(151, -34, 0, 1500, 1, 2.5).pts.pop(), S = M.shot(151, -34, 180, 1500, 1, 2.5).pts.pop(), T = M.shot(140, 36, 0, 1500, 1, 2.5).pts.pop(); assert.ok(N[0] < 150 && N[1] < 0); assert.ok(S[0] > 152); assert.ok(T[0] > 141);
 });
+test('no route crosses land: every sailing latitude, and the drifting duck', () => {
+  global.window = {}; require('../land.js'); const LAND = global.window.WindLand, inside = (x, y) => LAND.some(p => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [d, e] = p[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; });
+  assert.ok(inside(25, -25) && inside(47, -19) && inside(134, -25) && !inside(80, -40));
+  for (let s = 10; s <= 60; s++) { const r = M.sail(s).route; for (let k = 1; k < r.length; k++) for (let i = 0; i <= 200; i++) { const x = r[k - 1][0] + (r[k][0] - r[k - 1][0]) * i / 200, y = r[k - 1][1] + (r[k][1] - r[k - 1][1]) * i / 200; if (y < -8) assert.ok(!inside(x, y), `${s} S crosses land at ${x.toFixed(1)}, ${y.toFixed(1)}`); } }
+  for (let i = 0; i < 2000; i++) { const [x, y] = M.gyreAt(i / 2000); assert.ok(!inside(x > 180 ? x - 360 : x, y), `duck on land at ${x.toFixed(1)}, ${y.toFixed(1)}`); }
+});
