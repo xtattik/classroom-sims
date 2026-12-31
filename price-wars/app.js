@@ -6,7 +6,7 @@
   const whole = (k, lo, hi, other) => { const v = Math.floor(+url.get(k)); return url.get(k) && v >= lo && v <= hi ? v : other; };
   const known = (o, v, other) => (Object.prototype.hasOwnProperty.call(o, v) ? v : other);
   let mode = MODES.includes(url.get('mode')) ? url.get('mode') : 'start', timer = 0;
-  const lvl = whole('level', 1, 4, 1), opt = { vs: known(VS, url.get('vs'), 'easy'), ask: known(ASK, url.get('ask'), 'choose'), rounds: 4, first: 0, level: { war: Math.min(lvl, 3), hit: lvl, deal: Math.min(lvl, 3), undo: Math.min(lvl, 3) }, set: whole('set', 1, 9999, 0) };
+  const lvl = whole('level', 1, 4, 1), opt = { game: url.get('game') === 'race' ? 'race' : 'items', target: R.RACE.targets.includes(+url.get('target')) ? +url.get('target') : 500, vs: known(VS, url.get('vs'), 'easy'), ask: known(ASK, url.get('ask'), 'choose'), rounds: 4, first: 0, level: { war: Math.min(lvl, 3), hit: lvl, deal: Math.min(lvl, 3), undo: Math.min(lvl, 3) }, set: whole('set', 1, 9999, 0) };
   const shown = (url.get('show') || '').split(','), show = { tenths: shown.includes('tenths') || shown.includes('all'), multipliers: shown.includes('multipliers') || shown.includes('all') };
   const LEVEL = { war: ['', 'Friendly numbers', 'Any percentage', 'Dollar cards too'], hit: ['', 'Two cards', 'Two cards, trickier numbers', 'Three cards', 'Dollar cards too'], deal: ['', 'Discounts', 'Up and down', 'Dollar cards too'], undo: ['', 'Discounts', 'Up or down', 'Two cards'] };
   const rnd = () => 1 + Math.floor(Math.random() * 999), any = Math.random;
@@ -19,7 +19,7 @@
   const price = (c, note, goal) => `<div class="price${goal ? ' goal' : ''}">${c}<small>${note}</small></div>`;
   // A strip for each step, with the part taken off or added marked.
   function bars(start, cards, o = {}) {
-    const l = R.run(start, cards), top = o.top || Math.max(...l), pc = v => v / top * 100;
+    const l = R.run(start, cards, o.step), top = o.top || Math.max(...l), pc = v => v / top * 100;
     const ticks = v => (show.tenths ? Array.from({ length: 9 }, (_, i) => `<i class="tn" style="left:${pc(v * (i + 1) / 10)}%"></i>`).join('') : '');
     return `<div class="bars" style="--k:${o.k || '#2f8f7c'}">${o.title ? `<b style="grid-column:span 2">${o.title}</b>` : ''}<b>Start</b><div class="tr"><div class="now" style="width:${pc(start)}%">${M(start)}</div>${ticks(start)}</div>${cards.map((c, i) => {
       const a = l[i], b = l[i + 1], down = b < a;
@@ -119,25 +119,57 @@
     clearTimeout(timer); const seed = opt.set || rnd(), lv = opt.level.war;
     G = { vs: opt.vs, lv, seed, r: R.random(`war${lv}-${seed}`), items: R.stock(lv, opt.rounds, seed), i: -1, hands: [[], []], bank: [0, 0], books: [], turns: [], right: 0, asked: 0 }; nextItem();
   }
+  // ---- Race to a target: one item, tags that stay up, and shoppers who come when they like ----
+  function beginRace() {
+    clearTimeout(timer); const seed = opt.set || rnd(), lv = opt.level.war, r = R.random(`race${lv}-${seed}`), it = R.raceItem(seed);
+    G = { vs: opt.vs, lv, seed, r, target: opt.target, race: { since: 0, next: R.between(1, R.RACE.gap, r), count: 0, rush: false, serving: false, n: 0 }, items: [it], i: 0, hands: [[], []], bank: [0, 0], books: [], turns: [], right: 0, asked: 0, log: [], sel: null };
+    G.hands = G.hands.map(h => R.fill(lv, r, h)); G.st = { it, price: [it.start, it.start], hand: G.hands, left: [1e6, 1e6], who: opt.first };
+    G.msg = ['', `Today’s item: <b>${it.name}</b>. Both shops start at ${M(it.start)}. The first shoppers could turn up after any turn.`]; turn();
+  }
+  const round = () => Math.floor(G.race.count / 2) + 1;
+  function passed() { // one more turn has gone by: is the rush on, and has anyone turned up?
+    const c = G.race; c.count++; c.since++;
+    if (c.count % 2 === 0 && R.rushDue(c.count / 2)) { c.rush = true; G.log.push('<b>Holiday Rush</b> is on its way.'); }
+    if (c.since >= c.next) { c.n = c.rush ? R.between(...R.RACE.rush, G.r) : R.between(1, R.RACE.group, G.r); c.serving = true; }
+  }
+  function raceSale() {
+    const c = G.race, st = G.st, s = R.serve(st.it, ...st.price, c.n, G.r() < 0.5 ? 1 : 0); G.sale = s.p; G.sold = s.sold; G.bank = G.bank.map((b, k) => b + s.p[k]); G.hot = null; G.phase = 'sale';
+    G.books.push({ name: `Round ${Math.ceil(c.count / 2)}: ${people(c.n)}`, p: s.p }); G.log.push(s.sold[0] + s.sold[1] ? s.sold.map((n, k) => (n ? `${tint(k)} sold ${n}: ${M(s.p[k])}` : '')).filter(Boolean).join('<br>') : `${people(c.n)} came, but nobody bought.`);
+  }
+  function raceOn() {
+    if (R.raceOver(G.bank, G.target)) { G.phase = 'over'; G.review = raceReview(); return; }
+    const c = G.race, st = G.st, back = G.sold.map((n, k) => (n ? k : -1)).filter(k => k >= 0); if (c.n >= R.RACE.rush[0]) c.rush = false;
+    c.since = 0; c.serving = false; c.next = R.between(1, R.RACE.gap, G.r); G.hands = st.hand.map(h => R.fill(G.lv, G.r, h));
+    G.st = { ...st, price: st.price.map((p, k) => (G.sold[k] ? st.it.start : p)), hand: G.hands };
+    G.msg = ['', `${back.length ? `${back.map(tint).join(' and ')} restocked, so ${back.length > 1 ? 'both tags are' : 'its tag is'} back to ${M(st.it.start)}. ` : 'Nobody sold anything, so both tags stay as they are. '}Both hands are back up to ${R.HAND} cards.`]; turn();
+  }
+  function raceReview() {
+    let worst = null; for (const t of G.turns) { const l = R.raceRank(t.st, t.since, 4), key = m => (m.hold ? 'hold' : m.card + m.on), d = l[0].v - l.find(m => key(m) === key(t.m)).v; if (d > 1 && (!worst || d > worst.d)) worst = { d, t, best: l[0] }; }
+    if (!worst) return 'With the cards on the table, every card you played was the strongest one. That takes real planning.';
+    const duo = G.vs === 'two', t = worst.t, b = worst.best, tag = m => (m.on === t.w ? (duo ? 'its own price' : 'your own price') : duo ? 'the rival’s price' : 'your rival’s price');
+    return `<b>The turn that mattered most:</b> round ${t.round}, with prices of ${M(t.st.price[0])} and ${M(t.st.price[1])}. ${duo ? shopName(t.w) : 'You'} ${t.m.hold ? 'held' : `played ${R.label(t.m.card)} on ${tag(t.m)}`}. ${b.hold ? 'Holding' : `<b>${R.label(b.card)}</b> on ${tag(b)}`} looked stronger, in case shoppers came. Can you see why?`;
+  }
+  const people = n => `${n} shopper${n > 1 ? 's' : ''}`;
   function nextItem() {
+    if (G.race) { raceOn(); return; }
     G.i++; if (G.i >= G.items.length) { G.phase = 'over'; G.review = review(); return; }
     G.hands = G.hands.map(h => R.fill(G.lv, G.r, h)); const it = G.items[G.i];
     G.st = { it, price: [it.start, it.start], hand: G.hands, left: [R.TURNS, R.TURNS], who: (opt.first + G.i) % 2 }; G.log = []; G.sel = null; G.msg = ['', `New item: <b>${it.name}</b>. Both shops start at ${M(it.start)}.`]; turn();
   }
-  function turn() { G.sel = null; G.q = null; if (!G.st.left[G.st.who]) { G.phase = 'ready'; return; } if (bot(G.st.who)) { G.phase = 'think'; clearTimeout(timer); timer = setTimeout(botMove, 1300); } else G.phase = 'pick'; }
+  function turn() { G.sel = null; G.q = null; if (G.race && G.race.serving) { G.phase = 'ready'; return; } if (!G.st.left[G.st.who]) { G.phase = 'ready'; return; } if (bot(G.st.who)) { G.phase = 'think'; clearTimeout(timer); timer = setTimeout(botMove, 1300); } else G.phase = 'pick'; }
   function commit(m, draw) {
-    const w = G.st.who, was = m.hold ? 0 : G.st.price[m.on]; if (!bot(w)) G.turns.push({ st: G.st, m, w, i: G.i });
-    G.st = R.play(G.st, m); if (!m.hold && draw) G.st.hand[w] = [...G.st.hand[w], R.deal(G.lv, G.r, G.st.hand[w])]; G.hands = G.st.hand;
-    G.hot = m.hold ? null : m.on; G.log.push(m.hold ? `${tint(w)} held.` : `${tint(w)} played <b>${R.label(m.card)}</b> on ${whose(w, m.on)}: ${M(was)} → ${M(G.st.price[m.on])}`); return was;
+    const w = G.st.who, was = m.hold ? 0 : G.st.price[m.on]; if (!bot(w)) G.turns.push({ st: G.st, m, w, i: G.i, since: G.race && G.race.since, round: G.race && round() });
+    G.st = R.play(G.st, m); if (m.hold ? G.race && G.st.hand[w].length < R.HAND : draw) G.st.hand[w] = [...G.st.hand[w], R.deal(G.lv, G.r, G.st.hand[w])]; G.hands = G.st.hand;
+    G.hot = m.hold ? null : m.on; G.log.push(m.hold ? `${tint(w)} held.` : `${tint(w)} played <b>${R.label(m.card)}</b> on ${whose(w, m.on)}: ${M(was)} → ${M(G.st.price[m.on])}`); if (G.race) passed(); return was;
   }
   function botMove() {
     if (mode !== 'war' || !G || G.phase !== 'think') return;
-    const m = R.choose(G.st, opt.vs, any), was = commit(m, true); G.msg = m.hold ? ['', `${tint(1)} holds. It doesn’t play a card.`] : ['', `${tint(1)} plays <b>${R.label(m.card)}</b> on ${whose(1, m.on)}. ${R.work(was, m.card)}`]; turn(); render();
+    const m = R.choose(G.st, opt.vs, any), was = commit(m, true); G.msg = m.hold ? ['', `${tint(1)} holds. It doesn’t play a card.`] : ['', `${tint(1)} plays <b>${R.label(m.card)}</b> on ${whose(1, m.on)}. ${R.work(was, m.card, G.st.it.step)}`]; turn(); render();
   }
   function lay(on) {
     const c = G.st.hand[G.st.who][G.sel]; G.on = on; G.card = c; G.was = G.st.price[on];
-    if (opt.ask === 'till') { commit({ card: c, on }, true); G.msg = ['good', R.work(G.was, c)]; G.phase = 'told'; return; }
-    G.q = { ...R.priceQuestion(G.was, c, G.st.it.start, any), tried: [], fb: null }; G.phase = 'price';
+    if (opt.ask === 'till') { commit({ card: c, on }, true); G.msg = ['good', R.work(G.was, c, G.st.it.step)]; G.phase = 'told'; return; }
+    G.q = { ...R.priceQuestion(G.was, c, G.st.it.start, any, G.st.it.step), tried: [], fb: null }; G.phase = 'price';
   }
   function settle(cents) { // the player's answer for the new price
     const q = G.q, a = R.reply(q, cents), first = !q.tried.length; q.tried.push(cents);
@@ -145,7 +177,7 @@
     G.asked++; if (a.ok && first) G.right++;
     commit({ card: G.card, on: G.on }, a.ok && first); G.msg = [a.ok ? 'good' : 'bad', `${a.ok ? (first ? '<b>Yes.</b> You draw a new card. ' : '<b>Yes.</b> ') : 'Here’s how it works. '}${q.work}`]; G.phase = 'told';
   }
-  function sale() { const p = R.profit(G.st.it, ...G.st.price); G.sale = p; G.bank = G.bank.map((b, k) => b + p[k]); G.books.push({ it: G.st.it, price: G.st.price, p }); G.hot = null; G.phase = 'sale'; }
+  function sale() { if (G.race) { raceSale(); return; } const p = R.profit(G.st.it, ...G.st.price); G.sale = p; { const [a, b] = G.st.price, n = R.BUYERS; G.sold = Math.min(a, b) > G.st.it.budget ? [0, 0] : a === b ? [n / 2, n / 2] : a < b ? [n, 0] : [0, n]; } G.bank = G.bank.map((b, k) => b + p[k]); G.books.push({ it: G.st.it, price: G.st.price, p }); G.hot = null; G.phase = 'sale'; }
   function review() { // the turn where another card would have helped most
     let worst = null; for (const t of G.turns) { const l = R.rank(t.st), key = m => (m.hold ? 'hold' : m.card + m.on), v = l.find(m => key(m) === key(t.m)).v, d = l[0].v - v; if (d > 0 && (!worst || d > worst.d)) worst = { d, t, best: l[0], n: R.TURNS - t.st.left[t.w] + 1 }; }
     if (!worst) return 'With the cards on the table, every card you played was the strongest one. That takes real planning.';
@@ -153,39 +185,42 @@
     return `<b>The turn that mattered most:</b> ${t.st.it.name.toLowerCase()}, turn ${worst.n}. ${G.vs === 'two' ? shopName(t.w) : 'You'} ${say(t.m, t.w)}. ${b.hold ? 'Holding' : `Playing <b>${R.label(b.card)}</b> on ${b.on === t.w ? my : their}`} could have left ${G.vs === 'two' ? 'it' : 'you'} ${M(worst.d)} better off against ${G.vs === 'two' ? 'the' : 'your'} rival. Can you see why?`;
   }
   const RULES = '<ol><li>Both shops start with the same item at the same price.</li><li>Take turns. Play one card on <b>your price tag or your rival’s</b>, or hold.</li><li>Work out the new price. Get it on your first go and you draw a new card.</li><li>After three turns each, the doors open. All ten customers go to the <b>cheaper shop</b>. If the prices are equal, they split five and five.</li><li>Profit = price − cost, for every customer. Below the cost, you <b>lose</b> money.</li><li>Above their budget, customers buy nothing.</li></ol>';
+  const RACERULES = () => `<ol><li>Both shops sell the same item all day. Take turns to play one card on <b>your price tag or your rival’s</b>, or hold. If you’re short of cards, holding draws one.</li><li>Work out the new price, to the nearest dollar. Get it on your first go and you draw a new card.</li><li>A group of <b>1 to 5 shoppers</b> turns up after 1 to 6 turns. Nobody knows when, or how many. They all go to the <b>cheaper shop</b>, if they can afford it.</li><li>A shop that sells has to restock, so its tag goes back to ${M(R.RACE.start)}. Both hands fill up again.</li><li>After round 10 comes the <b>Holiday Rush</b>. The next group is 10 to 15 shoppers. There’s another every five rounds after that.</li><li>First to the target wins. A shop that loses half the target goes broke.</li></ol>`;
+  const RACEPLAN = '<details><summary>Stuck for a plan? One idea at a time</summary><ol><li>Shoppers could come after any turn. If they came right now, who would sell, and for how much?</li><li>Count the turns since the last group. After five turns with nobody, they must come on the next one.</li><li>Is it better to be a little cheaper than your rival, or to push their price below the cost?</li><li>Is the Holiday Rush close? Which cards are worth saving for it?</li></ol></details>';
   const PLAN = '<details><summary>Stuck for a plan? One idea at a time</summary><ol><li>Who has the last turn on this item? How much can they change?</li><li>You don’t need to be much cheaper than your rival. What does each extra dollar off cost you?</li><li>How far is your rival’s price above the cost? Could one card push it below?</li><li>All the cards are on show. Before you play, look for your rival’s best reply.</li></ol></details>';
   function line() {
     const { it, price: p } = G.st, top = Math.max(it.budget * 1.3, p[0] * 1.08, p[1] * 1.08), x = v => Math.min(97, Math.max(3, v / top * 100)), close = Math.abs(x(p[0]) - x(p[1])) < 13;
     return `<div class="line${close ? ' two' : ''}" role="img" aria-label="Price line. Cost ${M(it.cost)}, customers’ budget ${M(it.budget)}, Mango Mart ${M(p[0])}, Blue Gum Goods ${M(p[1])}."><div class="bar"><i class="loss" style="left:0;width:${it.cost / top * 100}%"></i><i class="gain" style="left:${it.cost / top * 100}%;width:${(it.budget - it.cost) / top * 100}%"></i></div><span class="m" style="left:${it.cost / top * 100}%">Cost ${M(it.cost)}</span><span class="m" style="left:${it.budget / top * 100}%">Budget ${M(it.budget)}</span><span class="tag t0" style="left:${x(p[0])}%">${M(p[0])}</span><span class="tag t1${close ? ' low' : ''}" style="left:${x(p[1])}%">${M(p[1])}</span></div>`;
   }
-  const till = w => `<div class="till ${w ? 'b' : 'a'}${G.phase !== 'over' && G.phase !== 'sale' && G.phase !== 'ready' && G.st.who === w ? ' on' : ''}"><span>${shopName(w)}<small>${opt.vs === 'two' ? `Player ${w + 1}` : w ? VS[G.vs] : 'You'}</small></span><b>${M(G.bank[w])}</b></div>`;
+  const till = w => `<div class="till ${w ? 'b' : 'a'}${G.phase !== 'over' && G.phase !== 'sale' && G.phase !== 'ready' && G.st.who === w ? ' on' : ''}"><span>${shopName(w)}<small>${opt.vs === 'two' ? `Player ${w + 1}` : w ? VS[G.vs] : 'You'}</small></span><b>${M(G.bank[w])}</b>${G.race ? track(G.bank[w]) : ''}</div>`;
+  function track(b) { const T = G.target * 100, x = Math.min(66.67, Math.abs(b) / T * 66.67), neg = Math.min(33.33, x); return `<span class="track"><i class="${b < 0 ? 'neg' : ''}" style="left:${b < 0 ? 33.33 - neg : 33.33}%;width:${b < 0 ? neg : x}%"></i></span><span class="ends"><span>Broke ${M(-T / 2)}</span><span>Target ${M(T)}</span></span>`; }
   const handOf = w => `<div class="hand"><span class="lab">${opt.vs === 'two' || w ? `${of(w)} cards` : 'Your cards'}</span>${G.st.hand[w].map(c => card(c, { mini: true })).join('') || 'None left'}</div>`;
-  function book() { return `<table class="rcpt"><tr><th>Item</th><th class="a">Mango Mart</th><th class="b">Blue Gum Goods</th></tr>${G.books.map(b => `<tr><td>${b.it.name}</td><td>${M(b.p[0])}</td><td>${M(b.p[1])}</td></tr>`).join('')}<tr><th>Total profit</th><th>${M(G.bank[0])}</th><th>${M(G.bank[1])}</th></tr></table>`; }
+  function book() { return `<table class="rcpt"><tr><th>${G.race ? 'Shoppers' : 'Item'}</th><th class="a">Mango Mart</th><th class="b">Blue Gum Goods</th></tr>${G.books.map(b => `<tr><td>${b.name || b.it.name}</td><td>${M(b.p[0])}</td><td>${M(b.p[1])}</td></tr>`).join('')}<tr><th>Total profit</th><th>${M(G.bank[0])}</th><th>${M(G.bank[1])}</th></tr></table>`; }
   function drawWar() {
     if (!G) {
-      const duo = opt.vs === 'two';
-      $('street').innerHTML = `${A.street('sneakers', ['$80', '$80'])}<h2 style="margin-top:12px">Price War</h2><h3>Who runs the other shop?</h3>${chips('vs', opt.vs, Object.entries(VS))}<h3>Cards</h3>${levels('war')}<h3>Working out each new price</h3>${chips('ask', opt.ask, Object.entries(ASK))}<h3>Items to sell</h3>${chips('rounds', opt.rounds, [[2, '2 items'], [4, '4 items'], [6, '6 items']])}<h3>Who starts?</h3>${chips('first', opt.first, [[0, duo ? 'Player 1' : 'You'], [1, duo ? 'Player 2' : 'Your rival']])}<div class="acts">${btn('begin', 'Open the shops')}</div>`;
-      $('side').innerHTML = `<h2>How to play</h2>${RULES}<p class="small muted">The most profit at the end wins. New to percentages off? Try the <b>Start here</b> tab first.</p>`; return;
+      const duo = opt.vs === 'two', race = opt.game === 'race';
+      $('street').innerHTML = `${A.street('sneakers', ['$80', '$80'])}<h2 style="margin-top:12px">Price War</h2><h3>Game</h3>${chips('game', opt.game, [['items', 'Item by item'], ['race', 'Race to a target']])}<h3>Who runs the other shop?</h3>${chips('vs', opt.vs, Object.entries(VS))}<h3>Cards</h3>${levels('war')}<h3>Working out each new price</h3>${chips('ask', opt.ask, Object.entries(ASK))}${race ? `<h3>Target</h3>${chips('target', opt.target, [[300, '$300, about 10 rounds'], [500, '$500, about 13 rounds'], [800, '$800, about 20 rounds']])}` : `<h3>Items to sell</h3>${chips('rounds', opt.rounds, [[2, '2 items'], [4, '4 items'], [6, '6 items']])}`}<h3>Who starts?</h3>${chips('first', opt.first, [[0, duo ? 'Player 1' : 'You'], [1, duo ? 'Player 2' : 'Your rival']])}<div class="acts">${btn('begin', 'Open the shops')}</div>`;
+      $('side').innerHTML = `<h2>How to play</h2>${race ? RACERULES() : RULES}<p class="small muted">${race ? '' : 'The most profit at the end wins. '} New to percentages off? Try the <b>Start here</b> tab first.</p>`; return;
     }
     const g = G, st = g.st, w = st.who, me = !bot(w), duo = opt.vs === 'two', head = `<div class="tills">${till(0)}${till(1)}</div>`; let v = '';
     if (g.phase === 'over') {
-      const [a, b] = g.bank, tie = a === b, win = a > b ? 0 : 1;
-      v = `${head}<h2>${tie ? 'Both shops made the same profit' : duo ? `${shopName(win)} wins the street` : win ? 'Your rival made more this time' : 'You win the street'}</h2>${book()}<div class="say">${g.review}</div>${g.asked ? `<p>${duo ? 'Between you, you' : 'You'} worked out ${g.right} of ${g.asked} new prices on the first go.</p>` : ''}<div class="acts">${btn('begin', 'Play again')}${btn('quit', 'Change the settings', true)}</div>`;
+      const [a, b] = g.bank, tie = a === b, win = a > b ? 0 : 1, how = !g.race || tie ? '' : g.bank[win] >= g.target * 100 ? `${duo ? shopName(win) : win ? 'Your rival' : 'You'} reached ${M(g.target * 100)} in ${Math.ceil(g.race.count / 2)} rounds.` : `${duo ? shopName(1 - win) : win ? 'You' : 'Your rival'} lost ${M(Math.abs(g.bank[1 - win]))} and went broke in round ${Math.ceil(g.race.count / 2)}.`;
+      v = `${head}<h2>${tie ? 'Both shops made the same profit' : duo ? `${shopName(win)} wins the street` : win ? 'Your rival made more this time' : 'You win the street'}</h2>${how ? `<p>${how}</p>` : ''}${book()}<div class="say">${g.review}</div>${g.asked ? `<p>${duo ? 'Between you, you' : 'You'} worked out ${g.right} of ${g.asked} new prices on the first go.</p>` : ''}<div class="acts">${btn('begin', 'Play again')}${btn('quit', 'Change the settings', true)}</div>`;
     } else if (g.phase === 'sale') {
-      const p = g.sale, [a, b] = st.price, none = Math.min(a, b) > st.it.budget, go = Array.from({ length: 10 }, (_, i) => (none ? 0 : a < b ? -1 : b < a ? 1 : i % 2 ? 1 : -1)), mood = p.map((x, i) => (x > 0 ? 'glad' : x < 0 || p[1 - i] > 0 ? 'sad' : ''));
-      const sum = k => { const n = a === b ? 5 : 10, each = st.price[k] - st.it.cost; return `${tint(k)} sells ${n} at ${M(st.price[k])}. Each one cost ${M(st.it.cost)}. ${n} × (${M(st.price[k])} − ${M(st.it.cost)}) = ${n} × ${M(each)} = <b>${M(p[k])}</b>.${each < 0 ? ' It loses money on every sale.' : each === 0 ? ' It only breaks even.' : ''}`; };
-      v = `${head}${A.street(st.it.id, [M(a), M(b)], { go, mood, note: none ? ['Too dear!', `We only have ${M(st.it.budget)}.`] : null })}${line()}<div class="say" role="status">${none ? `Both prices are over the customers’ budget of ${M(st.it.budget)}, so nobody buys.` : a === b ? `The prices are equal, so the customers split.<p>${sum(0)}</p><p>${sum(1)}</p>` : sum(a < b ? 0 : 1)}</div><div class="acts">${btn('item', g.i < g.items.length - 1 ? 'Next item' : 'See how the day went')}</div>`;
+      const p = g.sale, [a, b] = st.price, none = Math.min(a, b) > st.it.budget, size = g.race ? g.race.n : R.BUYERS, go = Array.from({ length: size }, (_, i) => (none ? 0 : i < g.sold[0] ? -1 : 1)), done = g.race && R.raceOver(g.bank, g.target), mood = p.map((x, i) => (x > 0 ? 'glad' : x < 0 || p[1 - i] > 0 ? 'sad' : ''));
+      const sum = k => { const n = g.sold[k], each = st.price[k] - st.it.cost; return `${tint(k)} sells ${n} at ${M(st.price[k])}. Each one cost ${M(st.it.cost)}. ${n} × (${M(st.price[k])} − ${M(st.it.cost)}) = ${n} × ${M(each)} = <b>${M(p[k])}</b>.${each < 0 ? ' It loses money on every sale.' : each === 0 ? ' It only breaks even.' : ''}`; };
+      v = `${head}${A.street(st.it.id, [M(a), M(b)], { go, mood, n: size, rush: size >= R.RACE.rush[0] && !!g.race, note: none ? ['Too dear!', `We only have ${M(st.it.budget)}.`] : null })}${line()}<div class="say" role="status">${none ? `Both prices are over the customers’ budget of ${M(st.it.budget)}, so nobody buys.` : a === b ? `The prices are equal, so the customers split.${[0, 1].filter(k => g.sold[k]).map(k => `<p>${sum(k)}</p>`).join('')}` : sum(a < b ? 0 : 1)}</div><div class="acts">${btn('item', g.race ? (done ? 'See how the day went' : 'Keep trading') : g.i < g.items.length - 1 ? 'Next item' : 'See how the day went')}</div>`;
     } else {
       const c = g.sel === null ? null : st.hand[w][g.sel], name = duo ? shopName(w) : 'You'; let body = '';
-      if (g.phase === 'pick') body = `<div class="hand"><span class="lab">${duo ? `${tint(w)}: choose a card` : 'Your turn. Choose a card'} (${st.left[w]} ${st.left[w] > 1 ? 'turns' : 'turn'} left)</span>${st.hand[w].map((x, i) => card(x, { act: 'card', v: i, on: g.sel === i })).join('')}</div><div class="acts">${c ? btn('on', `Play it on ${duo ? shopName(w) : 'your price'}, ${M(st.price[w])}`, false, w) + btn('on', `Play it on ${shopName(1 - w)}, ${M(st.price[1 - w])}`, false, 1 - w) : ''}${btn('hold', 'Hold (no card)', true)}</div>`;
-      else if (g.phase === 'price') { const q = g.q; body = `<div class="say${q.fb ? ' bad' : ''}" role="status">${q.fb ? `${q.fb} Try again.` : `<b>${R.label(g.card)}</b> on ${g.on === w && !duo ? 'your' : of(g.on)} price of <b>${M(g.was)}</b>. What’s the new price?${R.exact(g.was, g.card) ? '' : ' Round to the nearest cent.'}`}</div>${show.tenths && R.isPct(g.card) ? tenths(g.was) : ''}${show.multipliers && R.isPct(g.card) ? `<p>${R.label(g.card)} is the same as ${R.mult(g.card)}.</p>` : ''}${opt.ask === 'type' ? `<form class="type"><label for="ans">New price $</label><input id="ans" inputmode="decimal" autocomplete="off"><button class="btn" type="submit">Check</button></form>` : `<div class="opts">${q.options.map(o => `<button type="button" class="opt${q.tried.includes(o.v) ? ' wrong' : ''}" data-act="price" data-v="${o.v}" ${q.tried.includes(o.v) ? 'disabled' : ''}>${M(o.v)}</button>`).join('')}</div>`}${q.tried.length ? '' : `<div class="acts">${btn('back', 'Choose a different card', true)}</div>`}`; }
-      else if (g.phase === 'told') body = `${bars(g.was, [g.card])}<div class="acts">${btn('turn', 'Next')}</div>`;
-      else if (g.phase === 'ready') body = `<div class="acts">${btn('sale', 'Open the doors')}</div>`;
+      if (g.phase === 'pick') body = `<div class="hand"><span class="lab">${duo ? `${tint(w)}: choose a card` : 'Your turn. Choose a card'} ${g.race ? '' : `(${st.left[w]} ${st.left[w] > 1 ? 'turns' : 'turn'} left)`}</span>${st.hand[w].map((x, i) => card(x, { act: 'card', v: i, on: g.sel === i })).join('')}</div><div class="acts">${c ? btn('on', `Play it on ${duo ? shopName(w) : 'your price'}, ${M(st.price[w])}`, false, w) + btn('on', `Play it on ${shopName(1 - w)}, ${M(st.price[1 - w])}`, false, 1 - w) : ''}${btn('hold', g.race && st.hand[w].length < R.HAND ? 'Hold and draw a card' : 'Hold (no card)', true)}</div>`;
+      else if (g.phase === 'price') { const q = g.q; body = `<div class="say${q.fb ? ' bad' : ''}" role="status">${q.fb ? `${q.fb} Try again.` : `<b>${R.label(g.card)}</b> on ${g.on === w && !duo ? 'your' : of(g.on)} price of <b>${M(g.was)}</b>. What’s the new price?${st.it.step ? (R.raw(g.was, g.card) % st.it.step ? ' Round to the nearest dollar.' : '') : R.exact(g.was, g.card) ? '' : ' Round to the nearest cent.'}`}</div>${show.tenths && R.isPct(g.card) ? tenths(g.was) : ''}${show.multipliers && R.isPct(g.card) ? `<p>${R.label(g.card)} is the same as ${R.mult(g.card)}.</p>` : ''}${opt.ask === 'type' ? `<form class="type"><label for="ans">New price $</label><input id="ans" inputmode="decimal" autocomplete="off"><button class="btn" type="submit">Check</button></form>` : `<div class="opts">${q.options.map(o => `<button type="button" class="opt${q.tried.includes(o.v) ? ' wrong' : ''}" data-act="price" data-v="${o.v}" ${q.tried.includes(o.v) ? 'disabled' : ''}>${M(o.v)}</button>`).join('')}</div>`}${q.tried.length ? '' : `<div class="acts">${btn('back', 'Choose a different card', true)}</div>`}`; }
+      else if (g.phase === 'told') body = `${bars(g.was, [g.card], { step: st.it.step })}<div class="acts">${btn('turn', 'Next')}</div>`;
+      else if (g.phase === 'ready') body = `<div class="acts">${btn('sale', g.race ? 'See where they go' : 'Open the doors')}</div>`;
       else body = `<div class="acts"><span>${shopName(1)} is choosing a card…</span></div>`;
-      v = `${head}${A.street(st.it.id, st.price.map(M), { hot: g.phase === 'price' ? g.on : g.hot })}${line()}${g.phase === 'price' ? '' : `<div class="say ${g.msg[0]}" role="status">${g.msg[1]}${g.phase === 'ready' ? ' <b>Both shops are out of turns.</b> Who will the customers choose?' : ''}</div>`}${body}${g.phase === 'price' ? '' : g.phase === 'pick' ? handOf(1 - w) : handOf(0) + handOf(1)}`;
+      v = `${head}${A.street(st.it.id, st.price.map(M), { hot: g.phase === 'price' ? g.on : g.hot, ...(g.race ? { n: g.phase === 'ready' ? g.race.n : 0, rush: g.race.rush } : {}) })}${g.race && g.race.rush && g.phase !== 'ready' ? '<div class="rushing">Holiday Rush! The next group is 10 to 15 shoppers.</div>' : ''}${line()}${g.phase === 'price' ? '' : `<div class="say ${g.msg[0]}" role="status">${g.msg[1]}${g.phase === 'ready' ? g.race ? `<p><b>${g.race.rush ? `The Holiday Rush is here! ${people(g.race.n)} arrive.` : `${people(g.race.n)} ${g.race.n > 1 ? 'turn' : 'turns'} up!`}</b> Who will ${g.race.n > 1 ? 'they' : 'this one'} buy from?</p>` : ' <b>Both shops are out of turns.</b> Who will the customers choose?' : ''}</div>`}${body}${g.phase === 'price' ? '' : g.phase === 'pick' ? handOf(1 - w) : handOf(0) + handOf(1)}`;
     }
     $('street').innerHTML = v;
-    $('side').innerHTML = `<h2>${g.phase === 'over' ? 'The day’s sales' : `Item ${g.i + 1} of ${g.items.length}: ${st.it.name}`}</h2>${g.phase === 'over' ? '<p>Shops really do watch each other’s prices like this. A real shop also pays for rent, wages and power out of its profit.</p>' : `<ul class="log">${g.log.map(l => `<li>${l}</li>`).join('') || '<li>No cards played yet.</li>'}</ul>`}${helpers()}${g.phase === 'over' ? '' : `<details><summary>How to play</summary>${RULES}</details>${PLAN}${btn('quit', 'Stop this game', true)}`}`;
+    $('side').innerHTML = `<h2>${g.phase === 'over' ? 'The day’s sales' : g.race ? `Round ${g.phase === 'pick' || g.phase === 'price' || g.phase === 'think' ? round() : Math.ceil(g.race.count / 2)}: ${st.it.name}` : `Item ${g.i + 1} of ${g.items.length}: ${st.it.name}`}</h2>${g.phase === 'over' ? '<p>Shops really do watch each other’s prices like this. A real shop also pays for rent, wages and power out of its profit.</p>' : `${g.race ? `<p>${g.race.since ? `<b>${g.race.since} ${g.race.since > 1 ? 'turns' : 'turn'}</b> since the last shoppers` : 'Shoppers could come after this turn'}. They never take more than ${R.RACE.gap}.</p>` : ''}<ul class="log">${g.log.slice(-8).map(l => `<li>${l}</li>`).join('') || '<li>No cards played yet.</li>'}</ul>`}${helpers()}${g.phase === 'over' ? '' : `<details><summary>How to play</summary>${g.race ? RACERULES() : RULES}</details>${g.race ? RACEPLAN : PLAN}${btn('quit', 'Stop this game', true)}`}`;
   }
 
   // ---- Drawing and clicks ----
@@ -201,7 +236,7 @@
     again: () => { opt.set = 0; if (mode === 'hit') newHit(); else Q[mode] = null; },
     step: v => { const S = mode === 'hit' ? H : Q[mode]; S.i = +v; S.end = false; }, end: () => { if (mode === 'hit') { const i = H.list.findIndex((_, k) => H.done[k] === undefined); if (i >= 0) H.i = i; else H.end = true; } else Q[mode].end = true; }, answer: v => answer(+v),
     put: v => { const s = at(); s.path.push(+v); s.out = null; }, pull: v => { const s = at(); s.path.splice(+v, 1); s.out = null; }, clear: () => { const s = at(); s.path = []; s.out = null; }, check: checkHit, tell: () => { const p = H.list[H.i], s = at(); s.told = true; s.out = { path: p.way, end: p.target }; s.path = p.way.map(c => p.cards.indexOf(c)); H.done[H.i] = false; },
-    vs: v => { opt.vs = v; }, ask: v => { opt.ask = v; }, rounds: v => { opt.rounds = +v; }, first: v => { opt.first = +v; }, begin, quit: () => { clearTimeout(timer); G = null; },
+    vs: v => { opt.vs = v; }, ask: v => { opt.ask = v; }, rounds: v => { opt.rounds = +v; }, first: v => { opt.first = +v; }, game: v => { opt.game = v; }, target: v => { opt.target = +v; }, begin: () => (opt.game === 'race' ? beginRace() : begin()), quit: () => { clearTimeout(timer); G = null; },
     card: v => { G.sel = G.sel === +v ? null : +v; }, on: v => lay(+v), hold: () => { const w = G.st.who; commit({ hold: true }, false); G.msg = ['', `${opt.vs === 'two' ? tint(w) : 'You'} held.`]; turn(); }, back: () => { G.q = null; G.phase = 'pick'; }, price: v => settle(+v), turn, sale, item: nextItem
   };
   document.addEventListener('click', e => {

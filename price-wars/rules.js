@@ -9,9 +9,11 @@
 
   // ---- Cards: 'p-20' is 20% off, 'p25' adds 25%, 'd-10' is $10 off, 'd10' adds $10 ----
   const val = c => +c.slice(1), isPct = c => c[0] === 'p';
-  const apply = (price, c) => Math.max(0, isPct(c) ? Math.round(price * (100 + val(c)) / 100) : price + val(c) * 100);
+  const raw = (price, c) => Math.max(0, isPct(c) ? price * (100 + val(c)) / 100 : price + val(c) * 100);
+  // step: what prices are rounded to, in cents (1, or 100 for whole dollars in a race). A whole-dollar price never drops below $1.
+  const apply = (price, c, step = 1) => { const v = Math.round(raw(price, c) / step) * step; return step > 1 ? Math.max(step, v) : v; };
   const exact = (price, c) => !isPct(c) || price * (100 + val(c)) % 100 === 0; // no rounding needed
-  const run = (price, cards) => cards.reduce((l, c) => [...l, apply(l[l.length - 1], c)], [price]);
+  const run = (price, cards, step = 1) => cards.reduce((l, c) => [...l, apply(l[l.length - 1], c, step)], [price]);
   const last = l => l[l.length - 1], end = (price, cards) => last(run(price, cards));
   const label = c => { const v = val(c), n = isPct(c) ? `${Math.abs(v)}%` : `$${Math.abs(v)}`; return v < 0 ? `${n} off` : `${n} more`; };
   const mult = c => (isPct(c) ? `× ${(100 + val(c)) / 100}` : `${val(c) < 0 ? '−' : '+'} ${Math.abs(val(c))}`);
@@ -20,14 +22,16 @@
   const DECK = { 1: FRIENDLY, 2: [...FRIENDLY, 'p-40', 'p-30', 'p-15', 'p-5', 'p40', 'p30', 'p15', 'p5'], 3: ['p-50', 'p-40', 'p-35', 'p-30', 'p-25', 'p-20', 'p-15', 'p-5', 'p5', 'p15', 'p20', 'p25', 'p30', 'p35', 'p40', 'd-10', 'd-20', 'd10', 'd20'] };
 
   // ---- What does the price become? Right answer, and wrong answers that each come from a real slip ----
-  const work = (price, c) => {
+  const work = (price, c, step = 1) => {
+    if (step > 1 && raw(price, c) < step) return `${money(price)} less ${label(c).replace(' off', '')} would be under $1, but a price tag here never goes below <b>${money(step)}</b>.`;
+    if (step > 1 && raw(price, c) !== apply(price, c, step) && raw(price, c) > 0) { const x = Math.round(raw(price, c)), up = val(c) > 0; return `${isPct(c) ? `${Math.abs(val(c))}% of ${money(price)} is ${money(Math.abs(x - price))}. ` : ''}${money(price)} ${up ? '+' : '−'} ${money(Math.abs(x - price))} = ${money(x)}. To the nearest dollar, that is <b>${money(apply(price, c, step))}</b>.`; }
     const v = val(c), n = Math.abs(v), to = apply(price, c), part = Math.abs(to - price);
     if (!isPct(c)) return `${money(price)} ${v < 0 ? '−' : '+'} $${n} = <b>${money(to)}</b>.`;
     return `${n}% of ${money(price)} is ${money(part)}${exact(price, c) ? '' : ' (to the nearest cent)'}. ${money(price)} ${v < 0 ? '−' : '+'} ${money(part)} = <b>${money(to)}</b>.`;
   };
-  function slips(price, c, first) {
-    const v = val(c), n = Math.abs(v), s = Math.sign(v), to = apply(price, c), l = [];
-    const add = (x, why) => { if (x > 0 && Math.abs(x - to) > 1 && !l.some(e => Math.abs(e.v - x) <= 1)) l.push({ v: Math.round(x), why }); };
+  function slips(price, c, first, step = 1) {
+    const v = val(c), n = Math.abs(v), s = Math.sign(v), to = apply(price, c, step), l = [];
+    const add = (x, why) => { x = Math.round(x / step) * step; if (x > 0 && Math.abs(x - to) > 1 && !l.some(e => Math.abs(e.v - x) <= 1)) l.push({ v: x, why }); };
     if (isPct(c)) {
       if (first && first !== price) add(price + s * first * n / 100, `That uses ${n}% of the starting price, ${money(first)}. The card works on the price now, ${money(price)}.`);
       add(price + s * n * 100, `That changes the price by $${n}. The card says ${n}%, which means ${n} for every 100, so it depends on the price.`);
@@ -40,11 +44,12 @@
       add(price - v * 100, v < 0 ? 'That makes the price go up. “Off” means the price goes down.' : 'That makes the price go down. “More” means the price goes up.');
       add(price + v * 10, `That changes the price by $${n / 10}, not $${n}.`); add(price + v * 200, `That changes the price by $${n * 2}, not $${n}.`);
     }
+    if (step > 1) for (const k of [1, -1, 2, 3, 4]) add(to + k * step * Math.max(1, Math.round(price / 2000)), 'Close, but check the last step.');
     return l;
   }
   const options = (to, wrong, r) => shuffle([{ v: to, ok: true }, ...wrong.slice(0, 3)], r);
-  const priceQuestion = (price, c, first, r) => ({ to: apply(price, c), options: options(apply(price, c), slips(price, c, first), r), slips: slips(price, c, first), work: work(price, c) });
-  const reply = (q, cents) => { if (Math.abs(cents - q.to) <= 1) return { ok: true }; const s = q.slips.find(x => Math.abs(x.v - cents) <= 1); return { ok: false, why: s ? s.why : `${money(cents)} isn’t it.` }; };
+  const priceQuestion = (price, c, first, r, step = 1) => { const to = apply(price, c, step), wrong = slips(price, c, first, step); return { to, raw: raw(price, c), options: options(to, wrong, r), slips: wrong, work: work(price, c, step) }; };
+  const reply = (q, cents) => { if (Math.abs(cents - q.to) <= 1 || Math.abs(cents - q.raw) <= 1) return { ok: true }; const s = q.slips.find(x => Math.abs(x.v - cents) <= 1); return { ok: false, why: s ? s.why : `${money(cents)} isn’t it.` }; };
 
   // ---- Price War ----
   // Both shops sell the same item. The ten customers all go to the cheaper shop, if they can afford it.
@@ -65,7 +70,7 @@
   const play = (st, m) => {
     const w = st.who, left = [...st.left]; left[w]--;
     const price = [...st.price], hand = [...st.hand];
-    if (!m.hold) { price[m.on] = apply(price[m.on], m.card); const h = [...hand[w]]; h.splice(h.indexOf(m.card), 1); hand[w] = h; }
+    if (!m.hold) { price[m.on] = apply(price[m.on], m.card, st.it.step); const h = [...hand[w]]; h.splice(h.indexOf(m.card), 1); hand[w] = h; }
     return { it: st.it, price, hand, left, who: 1 - w };
   };
   const lead = st => { const p = profit(st.it, st.price[0], st.price[1]); return p[0] - p[1]; };
@@ -85,6 +90,36 @@
     if (level === 'easy' && r() < 0.5) return pick(l.slice(0, 6), r);
     return pick(l.filter(m => m.v === l[0].v), r);
   }
+
+  // ---- Race to a target: one item all day, and small groups of shoppers who turn up without warning ----
+  // The numbers come from simulated games between computer players. Without the new tag after a sale, or with a
+  // higher cost, pushing the rival into a loss always won and nobody reached the target. With these numbers $300,
+  // $500 and $800 usually take about 10, 13 and 20 rounds, and either shop can still go broke.
+  const RACE = { gap: 6, group: 5, rush: [10, 15], rushRound: 10, rushAgain: 5, targets: [300, 500, 800], start: 10000, cost: 5000, budget: 12500 };
+  const raceItem = seed => { const [id, name] = pick(ITEMS, random(`race${seed}`)); return { id, name, start: RACE.start, cost: RACE.cost, budget: RACE.budget, step: 100 }; };
+  const raceOver = (bank, target) => bank.some(b => b >= target * 100 || b <= -target * 50);
+  const rushDue = round => round >= RACE.rushRound && (round - RACE.rushRound) % RACE.rushAgain === 0;
+  const between = (lo, hi, r) => lo + Math.floor(r() * (hi - lo + 1));
+  // Profit from n shoppers. With equal prices they split, and an odd shopper goes to shop "odd".
+  const serve = (it, a, b, n, odd) => { const lo = Math.min(a, b); if (lo > it.budget) return { sold: [0, 0], p: [0, 0] }; const h = Math.floor(n / 2), sold = a < b ? [n, 0] : b < a ? [0, n] : [h + (n % 2 && !odd ? 1 : 0), h + (n % 2 && odd ? 1 : 0)]; return { sold, p: [sold[0] * (a - it.cost), sold[1] * (b - it.cost)] }; };
+  // Chance that shoppers turn up after each of the next turns, when "since" turns have gone by without any.
+  function arrivals(since, depth) {
+    const w = Array(depth).fill(0), left = RACE.gap - since;
+    for (let k = 0; k < depth; k++) { if (k < left) w[k] += 1 / left; for (let j = Math.max(0, k - RACE.gap); j < k; j++) w[k] += w[j] / RACE.gap; }
+    return w;
+  }
+  function raceRank(st, since, depth) { // a move is worth what it earns on each coming turn, times the chance of shoppers then
+    const w = arrivals(since, depth); w[depth - 1] += 0.35; const sign = st.who ? -1 : 1;
+    const go = (s, k, a, b) => {
+      if (k === depth) return 0; const max = s.who === 0; let best = max ? -Infinity : Infinity;
+      const next = moves(s).map(m => { const n = play(s, m); return { n, v: w[k] * lead(n) }; }).sort((x, y) => (max ? y.v - x.v : x.v - y.v));
+      for (const { n, v } of next) { const t = v + go(n, k + 1, a - v, b - v); if (max) { if (t > best) best = t; if (best > a) a = best; } else { if (t < best) best = t; if (best < b) b = best; } if (a >= b) break; }
+      return best;
+    };
+    return moves(st).map(m => { const n = play(st, m); return { ...m, v: sign * (w[0] * lead(n) + go(n, 1, -Infinity, Infinity)) }; }).sort((x, y) => y.v - x.v);
+  }
+  const RACELOOK = { easy: 1, medium: 2, hard: 4 };
+  function raceChoose(st, since, level, r) { const l = raceRank(st, since, RACELOOK[level]); if (level === 'easy' && r() < 0.5) return pick(l.slice(0, 6), r); return pick(l.filter(m => m.v > l[0].v - 1e-6), r); }
 
   // ---- Hit the Price: play some of the cards to land exactly on the target ----
   const RUN = 6;
@@ -172,6 +207,6 @@
     return list;
   }
 
-  const api = { random, pick, shuffle, money, val, isPct, apply, exact, run, end, label, mult, DECK, work, slips, priceQuestion, reply, ITEMS, BUYERS, TURNS, HAND, profit, stock, fill, deal, moves, play, lead, search, rank, choose, HIT, RUN, routes, hit, UNDO, undo, deals };
+  const api = { random, pick, shuffle, money, val, isPct, apply, exact, run, end, label, mult, DECK, work, slips, priceQuestion, reply, ITEMS, BUYERS, TURNS, HAND, profit, stock, fill, deal, moves, play, lead, search, rank, choose, RACE, raceItem, raceOver, rushDue, between, serve, arrivals, raceRank, raceChoose, raw, HIT, RUN, routes, hit, UNDO, undo, deals };
   if (typeof module !== 'undefined') module.exports = api; else root.PriceRules = api;
 })(this);

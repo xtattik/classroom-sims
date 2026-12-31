@@ -37,3 +37,30 @@ test('Best Deal: two of each answer, and the answer is right', () => {
   for (const level of [1, 2, 3]) for (let set = 1; set <= 100; set++) { const l = R.deals(level, set); assert.deepEqual(l.map(d => d.answer).sort(), [0, 0, 1, 1, 2, 2]);
     for (const d of l) { const [a, b] = d.shops.map(s => R.end(s.start, s.cards)); assert.equal(d.answer, a === b ? 2 : a < b ? 0 : 1); } }
 });
+test('race prices: whole dollars, never below $1, and four different answers', () => {
+  assert.equal(R.apply(7300, 'p-15', 100), 6200); assert.equal(R.apply(500, 'd-10', 100), 100);
+  for (const level of [1, 2, 3]) for (const c of R.DECK[level]) for (let p = 100; p <= 25000; p += 700) {
+    const q = R.priceQuestion(p, c, 10000, R.random(c + p), 100), v = q.options.map(o => o.v); assert.equal(v.length, 4, `${c} ${p}`); assert.equal(new Set(v).size, 4);
+    for (const x of v) assert.ok(x > 0 && x % 100 === 0); assert.ok(R.reply(q, q.to).ok); assert.ok(R.reply(q, q.raw).ok); assert.ok(q.work.includes(R.money(q.to)));
+  }
+});
+test('race shoppers: the cheaper shop sells to all of them, and an odd one out picks a side', () => {
+  const it = R.raceItem(3); assert.deepEqual(R.serve(it, 8000, 9000, 3, 0), { sold: [3, 0], p: [9000, 0] }); assert.deepEqual(R.serve(it, 8000, 8000, 3, 1), { sold: [1, 2], p: [3000, 6000] });
+  assert.deepEqual(R.serve(it, 9000, 4000, 5, 0).p, [0, -5000]); assert.deepEqual(R.serve(it, 12600, 13000, 5, 0).p, [0, 0]);
+  assert.ok(R.raceOver([50000, 0], 500) && R.raceOver([0, -25000], 500) && !R.raceOver([49999, -24999], 500)); assert.deepEqual([9, 10, 11, 14, 15, 20].map(R.rushDue), [false, true, false, false, true, true]);
+});
+test('race: the chance of shoppers on each coming turn matches playing it out', () => {
+  for (const since of [0, 3, 5]) { const w = R.arrivals(since, 8), hit = Array(8).fill(0), r = R.random(since), n = 40000; for (let i = 0; i < n; i++) { let k = R.between(1, 6 - since, r) - 1; while (k < 8) { hit[k]++; k += R.between(1, 6, r); } } w.forEach((x, k) => assert.ok(Math.abs(x - hit[k] / n) < 0.012, `${since} ${k} ${x} ${hit[k] / n}`)); }
+});
+test('race: games are a fair length, and most reach the target', () => {
+  const rounds = []; let reached = 0; const N = 80;
+  for (let seed = 0; seed < N; seed++) {
+    const r = R.random(`t${seed}`), it = R.raceItem(seed); let st = { it, price: [it.start, it.start], hand: [R.fill(1, r, []), R.fill(1, r, [])], left: [1e6, 1e6], who: seed % 2 }, since = 0, next = R.between(1, 6, r), bank = [0, 0], turns = 0, rush = false;
+    while (!R.raceOver(bank, 500) && turns < 200) {
+      const w = st.who; st = R.play(st, R.raceChoose(st, since, 'medium', r)); if (st.hand[w].length < 5) st.hand[w] = [...st.hand[w], R.deal(1, r, st.hand[w])]; turns++; since++; if (turns % 2 === 0 && R.rushDue(turns / 2)) rush = true;
+      if (since >= next) { const s = R.serve(it, ...st.price, rush ? R.between(10, 15, r) : R.between(1, 5, r), 0); rush = false; bank = bank.map((b, k) => b + s.p[k]); st.price = st.price.map((p, k) => (s.sold[k] ? it.start : p)); since = 0; next = R.between(1, 6, r); }
+    }
+    rounds.push(turns / 2); if (Math.max(...bank) >= 50000) reached++;
+  }
+  rounds.sort((a, b) => a - b); console.log('rounds', rounds[8], rounds[40], rounds[71], 'reached', reached); assert.ok(rounds[40] >= 8 && rounds[40] <= 16); assert.ok(reached / N > 0.7);
+});

@@ -24,16 +24,19 @@
   }
   const SKIN = ['#f0c39c', '#8d5a3b', '#d9a066', '#5c3a26', '#f6d3b3'], TOP = ['#e4572e', '#f2c14e', '#6fcf97', '#b07ce8', '#ff8fb3', '#7cc4ff', '#f6f2e7', '#e08f3d', '#58c7bd', '#c9ced8'], HAIR = ['#2a1c14', '#7a4a1e', '#1b1b22', '#c98d3a', '#5a2d1a'];
   // go: one number for each customer, -1 left shop, 1 right shop, 0 stays put
-  function buyers(go) {
-    return Array.from({ length: 10 }, (_, i) => {
-      const row = i % 2, x = 374 + i * 19, y = 222 + row * 22, g = go ? go[i] : 0, place = go ? go.slice(0, i).filter(v => v === g).length : 0, tx = g < 0 ? 40 + place * 25 : g > 0 ? 652 + place * 25 : x, ty = g ? 244 : y;
-      return `<g class="${go ? 'buyer' : ''}" style="--dx:${tx - x}px;--dy:${ty - y}px;--w:${i * 0.07}s"><g transform="translate(${x} ${y})"><path d="M-10 32v-14q0-10 10-10t10 10v14z" fill="${TOP[i]}"/><rect x="-8" y="30" width="6" height="14" rx="2" fill="#2b2f52"/><rect x="2" y="30" width="6" height="14" rx="2" fill="#2b2f52"/><circle r="9.5" fill="${SKIN[i % 5]}"/><path d="M-10 0q0-11 10-11t10 11q-5-6-10-6t-10 6z" fill="${HAIR[(i * 2) % 5]}"/><circle cx="-3" cy="1" r="1.3" fill="#111"/><circle cx="3" cy="1" r="1.3" fill="#111"/></g></g>`;
+  function buyers(n, go) {
+    const gap = Math.min(19, 190 / Math.max(1, n - 1)), rows = n > 10 ? 8 : 10;
+    return Array.from({ length: n }, (_, i) => {
+      const x = 460 + (i - (n - 1) / 2) * gap, y = 222 + i % 2 * 22, g = go ? go[i] : 0, place = go ? go.slice(0, i).filter(v => v === g).length : 0, back = n > 10 && place < rows, tx = g ? (g < 0 ? 40 : 652) + place % rows * (n > 10 ? 31 : 25) + (n > 10 && !back ? 15 : 0) : x, ty = g ? (n > 10 ? (back ? 232 : 250) : 244) : y;
+      return `<g class="${go ? 'buyer' : ''}" style="--dx:${tx - x}px;--dy:${ty - y}px;--w:${i * 0.07}s"><g transform="translate(${x} ${y})"><path d="M-10 32v-14q0-10 10-10t10 10v14z" fill="${TOP[i % 10]}"/><rect x="-8" y="30" width="6" height="14" rx="2" fill="#2b2f52"/><rect x="2" y="30" width="6" height="14" rx="2" fill="#2b2f52"/><circle r="9.5" fill="${SKIN[i % 5]}"/><path d="M-10 0q0-11 10-11t10 11q-5-6-10-6t-10 6z" fill="${HAIR[(i * 2) % 5]}"/><circle cx="-3" cy="1" r="1.3" fill="#111"/><circle cx="3" cy="1" r="1.3" fill="#111"/></g></g>`;
     }).join('');
   }
+  // Coloured lights across the street for the Holiday Rush.
+  const lights = () => `<path d="M320 60q70 44 140 0t140 0" fill="none" stroke="#1c1e3a" stroke-width="2"/>${Array.from({ length: 13 }, (_, i) => { const x = 320 + i * 280 / 12, u = ((x - 320) % 140) / 140, y = i === 12 ? 60 : x < 460 ? 60 + 88 * u * (1 - u) : 60 - 88 * u * (1 - u); return `<circle cx="${x}" cy="${y + 5}" r="5.5" fill="${['#ff6b5e', '#ffd166', '#6fe39a', '#7cc4ff'][i % 4]}"/>`; }).join('')}`;
   function street(id, prices, o = {}) {
     return `<svg class="scene" viewBox="0 22 920 272" role="img" aria-label="Two shops across the street from each other. Mango Mart’s price is ${prices[0]}. Blue Gum Goods’ price is ${prices[1]}."><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d4b"/><stop offset=".7" stop-color="#6a3f77"/><stop offset="1" stop-color="#e07a5a"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf6b" stop-opacity=".35"/></radialGradient></defs><rect x="-900" width="2720" height="232" fill="url(#sky)"/>`
       + [[330, 24], [372, 60], [420, 18], [505, 44], [560, 20], [590, 74], [470, 88], [20, 14], [890, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" opacity=".85"/>`).join('') + `<path d="M332 230v-66h34v-24h30v44h26v-30h36v40h30v-54h32v70h26v-34h42v54z" fill="#2a2250" opacity=".75"/><rect x="-900" y="228" width="2720" height="80" fill="#4a4d70"/><rect x="-900" y="228" width="2720" height="7" fill="#8b8fb8"/>`
-      + shop(14, 0, id, prices[0], o) + shop(606, 1, id, prices[1], o) + buyers(o.go) + (o.note ? `<g><rect x="330" y="108" width="260" height="58" rx="12" fill="#fffaf0"/>${o.note.map((t, i) => `<text x="460" y="${132 + i * 23}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2140">${t}</text>`).join('')}</g>` : '') + '</svg>';
+      + shop(14, 0, id, prices[0], o) + shop(606, 1, id, prices[1], o) + (o.rush ? lights() : '') + buyers(o.n === undefined ? 10 : o.n, o.go) + (o.note ? `<g><rect x="330" y="108" width="260" height="58" rx="12" fill="#fffaf0"/>${o.note.map((t, i) => `<text x="460" y="${132 + i * 23}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2140">${t}</text>`).join('')}</g>` : '') + '</svg>';
   }
   root.PriceArt = { item, street, SHOP };
 })(this);
