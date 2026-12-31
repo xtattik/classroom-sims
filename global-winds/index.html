@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Winds Lab: circulation cells, the Coriolis effect and ocean currents</title>
+<meta name="description" content="Global Winds Lab: fire balls across a turning Earth, build the circulation cells, sail the Roaring Forties, move the rain belt over Australia through the year, follow ocean currents and sink water into the ocean conveyor. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<script src="land.js"></script>
+<style>:root { --c:#0f6670; --c-dark:#0a464d; --c-soft:#e0f1f2; --line:#cbdfe1; --bg:#f0f7f7; } #stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Global Winds Lab</h1>
+  <p>Heat the middle, spin the planet, and see where the wind goes.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="spin">1. Spin the Earth</button>
+    <button type="button" data-mode="cells">2. Build the cells</button>
+    <button type="button" data-mode="sail">3. Sail the winds</button>
+    <button type="button" data-mode="season">4. Australia’s seasons</button>
+    <button type="button" data-mode="sea">5. Ocean currents</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A turning globe or a map, with arrows for winds and currents. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why is the middle of Australia so dry?</h2>
+            <p>The answer starts at the equator, thousands of kilometres away, and depends on the Earth spinning. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,lats:Latitude lines,winds:Surface winds" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Real winds wobble, and storms, mountains and land all change them. Rainfall figures are Bureau of Meteorology monthly averages. Coastlines are from Natural Earth. How cells change with spin is based on <a href="https://arxiv.org/abs/1906.07561" target="_blank" rel="noopener">computer models of slower and faster planets</a>. Facts about the high pressure belt are from the <a href="https://www.bom.gov.au/resources/learn-and-explore/climate-knowledge-centre/climate-factors/subtropical-ridge" target="_blank" rel="noopener">Bureau of Meteorology</a>. Sailing speeds, the exact position of the belts each month, and the effect of meltwater on the conveyor are made up to show the pattern. Teacher links: <code>?mode=start|spin|cells|sail|season|sea|predict|solve</code> (add <code>&amp;part=2</code> to sea for the conveyor), <code>?show=labels,lats,winds</code>. For where the heat comes from, try the <a href="../energy-budget/" target="_blank" rel="noopener">Energy Budget Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

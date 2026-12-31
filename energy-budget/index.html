@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Budget Lab: albedo, greenhouse gases, energy in and energy out</title>
+<meta name="description" content="Energy Budget Lab: balance the energy coming in from the Sun with the energy going out to space. Change albedo and greenhouse gases, test surfaces under a lamp, follow 100 units of sunlight, tip a planet into a snowball, and repeat Eunice Newton Foote's 1856 experiment. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>:root { --c:#9a4a12; --c-dark:#6d320a; --c-soft:#fbeee2; --line:#ead8c6; --bg:#fbf6f0; } #stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Energy Budget Lab</h1>
+  <p>Sunlight in, heat out. The temperature is whatever makes them match.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="balance">1. Balance a planet</button>
+    <button type="button" data-mode="surface">2. Test surfaces</button>
+    <button type="button" data-mode="budget">3. Follow the energy</button>
+    <button type="button" data-mode="ice">4. Ice feedback</button>
+    <button type="button" data-mode="foote">5. Foote’s jars</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Arrows show sunlight reaching the Earth, sunlight reflected, and heat leaving for space. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Why isn’t the Earth getting hotter every day?</h2>
+            <p>The Sun never switches off. So where does all that energy go? Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The whole Earth is one average, with no days, seasons or weather, and the years are sped up. The sunlight figures are from <a href="https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/" target="_blank" rel="noopener">NASA</a>. Surface albedos are <a href="https://en.wikipedia.org/wiki/Albedo" target="_blank" rel="noopener">typical values</a>. Foote’s four final temperatures are <a href="https://www.davidmorrow.net/eunice-foote" target="_blank" rel="noopener">her own</a>. The lamp test, the ice planet and the curves inside Foote’s jars are made up to show the pattern. Teacher links: <code>?mode=start|balance|surface|budget|ice|foote|predict|solve</code>, <code>?show=labels,numbers</code>. For emissions and the future, try the <a href="../climate-lab/" target="_blank" rel="noopener">Climate Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
