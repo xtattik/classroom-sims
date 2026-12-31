@@ -257,3 +257,5 @@ hazard-lab/tests/
 groundwater-lab/tests/
 ice-core/tests/
 molecule-beyond/tests/
+flash-cards/tests/
+flash-cards/sync-cards.js
