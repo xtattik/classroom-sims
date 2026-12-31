@@ -261,3 +261,5 @@ flash-cards/tests/
 flash-cards/sync-cards.js
 # Price Wars: publish only the page and its scripts
 price-wars/tests/
+# Black Box Circuits: publish only the page and its scripts
+black-box/tests/
