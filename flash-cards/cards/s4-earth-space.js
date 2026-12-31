@@ -22,7 +22,27 @@
     explain('Yolŋu People knew long ago that the highest tides come at new Moon and full Moon. How could they know this?', 'By <b>careful observation</b> of the Moon and the sea over a long time.', 'The knowledge was passed on through stories.'),
     calc(r => { const d = r.int(1, 14); return [`There is a new Moon on ${d} May. About when is the next <b>full Moon</b>?`, 'A full cycle is about 29.5 days, so full Moon is about 15 days later.', `${d} + 15 = ${d + 15}, so about <b>${d + 15} May</b>`]; }),
     calc(r => { const w = r.int(5, 14) * 60; return [`A person weighs ${w} N on Earth. What do they weigh on the Moon, where gravity is one-sixth as strong?`, `${w} ÷ 6`, `<b>${w / 6} N</b>`]; }),
-    calc(r => { const p = r.pick([['Sydney', 'July', 'Winter', 'Southern', 'away from'], ['London', 'July', 'Summer', 'Northern', 'towards'], ['Sydney', 'January', 'Summer', 'Southern', 'towards'], ['London', 'January', 'Winter', 'Northern', 'away from']]); return [`Is it summer or winter in <b>${p[0]}</b> in <b>${p[1]}</b>? Explain.`, `<b>${p[2]}</b>`, `The ${p[3]} Hemisphere tilts ${p[4]} the Sun then.`]; })
+    calc(r => { const p = r.pick([['Sydney', 'July', 'Winter', 'Southern', 'away from'], ['London', 'July', 'Summer', 'Northern', 'towards'], ['Sydney', 'January', 'Summer', 'Southern', 'towards'], ['London', 'January', 'Winter', 'Northern', 'away from']]); return [`Is it summer or winter in <b>${p[0]}</b> in <b>${p[1]}</b>? Explain.`, `<b>${p[2]}</b>`, `The ${p[3]} Hemisphere tilts ${p[4]} the Sun then.`]; }),
+    recall('What is <b>gravity</b>?', 'A <b>pull</b> between all things that have <b>mass</b>.'),
+    recall('How long does Earth take to <b>spin</b> once? How long does it take to go around the Sun?', 'Spin: about <b>24 hours</b>.', 'Around the Sun: about <b>365¼ days</b>.'),
+    recall('What is Earth’s <b>axis</b>?', 'The imaginary line that Earth <b>spins around</b>.', 'It is tilted by about 23.5°.'),
+    recall('What is a <b>satellite</b>? Give a natural one and an artificial one.', 'Something that <b>orbits</b> another object.', 'Natural: the <b>Moon</b>. Artificial: the International Space Station.'),
+    recall('What does <b>orbit</b> mean?', 'To travel <b>around</b> another object in space.', 'It is also the name of the path.'),
+    recall('Which hemisphere is Australia in?', 'The <b>Southern</b> Hemisphere.'),
+    recall('Where does <b>moonlight</b> come from?', 'It is <b>sunlight</b> reflected by the Moon.', 'The Moon makes no light of its own.'),
+    recall('What do you see at <b>new Moon</b> and at <b>full Moon</b>?', 'New Moon: <b>nothing</b>, because the lit side faces away from us.', 'Full Moon: the <b>whole lit side</b>.'),
+    recall('About how many high tides and low tides do most beaches get in a day?', '<b>Two high</b> tides and <b>two low</b> tides.', 'The full pattern takes about 24 hours and 50 minutes.'),
+    recall('What are <b>neap tides</b>, and when do they happen?', 'The <b>smallest</b> difference between high and low tide.', 'They happen at the <b>quarter</b> Moons.'),
+    recall('Why do we have a <b>leap year</b>?', 'A year is about 365 and a <b>quarter</b> days.', 'The four quarters add up to one extra day every four years.'),
+    recall('What is the difference between <b>mass</b> and <b>weight</b>?', 'Mass: how much <b>matter</b> is in you (kg). It stays the same everywhere.', 'Weight: how hard <b>gravity pulls</b> on you (N).'),
+    explain('Are the phases of the Moon caused by Earth’s shadow?', '<b>No.</b> They depend on how much of the <b>sunlit half</b> we can see.', 'Earth’s shadow on the Moon is a lunar eclipse.'),
+    explain('Is there a side of the Moon that is <b>always dark</b>?', '<b>No.</b> Every side gets sunlight.', 'We never see the <b>far side</b>, but it is not always dark.'),
+    explain('Why is it never safe to look at a <b>solar</b> eclipse without special glasses?', 'The Sun’s light can <b>damage your eyes</b> for good.', 'A <b>lunar</b> eclipse is safe to watch.'),
+    explain('Why are days <b>shorter</b> in winter?', 'Your half of Earth is tilted <b>away</b> from the Sun.', 'So you spend less of each spin in the sunlight.'),
+    explain('A lamp, a tennis ball and a marble can model the Sun, Earth and Moon. Name one thing that this model gets wrong.', 'The <b>sizes and distances</b> are not to scale.', 'The real Sun is far bigger and much further away.'),
+    explain('People near the equator don’t have a cold winter. Why?', 'Sunlight there is <b>direct all year</b>.', 'Earth’s tilt changes it very little.'),
+    explain('In the Torres Strait, the stars of <b>Baidam</b>, the shark, are used as a calendar. How can stars do this?', 'Different stars appear at <b>different times of the year</b>.', 'When Baidam appears in the right place, people know that the shark mating season is starting.'),
+    calc(r => { const p = r.pick([['The Moon blocks the Sun, and the sky goes dark in the daytime.', 'solar eclipse', 'Sun, Moon, Earth'], ['The full Moon turns a dull red.', 'lunar eclipse', 'Sun, Earth, Moon']]); return [`${p[0]} Which eclipse is it? What is the order?`, `A <b>${p[1]}</b>`, `Order: ${p[2]}`]; })
   ] });
 
   unit({ id: 's4-solar-system', stage: S, branch: B, title: 'The Solar System', page: 'earth-and-space/solar-system/', cards: [
@@ -42,7 +62,28 @@
     calc(r => { const p = r.pick([['Earth', 13000], ['Jupiter', 140000], ['Mars', 7000], ['Saturn', 120000], ['Neptune', 49000]]); return [`In a model, 1 mm stands for 1000 km. ${p[0]} is about ${num(p[1])} km wide. How wide is it in the model?`, `${num(p[1])} ÷ 1000`, `<b>${p[1] / 1000} mm</b>`]; }),
     calc(r => { const n = r.pick([1, 2]), last = 1986; return [`Halley’s Comet comes back about every 76 years. It was last seen in ${last}. When should it come back${n > 1 ? ' for the <b>second</b> time after that' : ''}?`, n > 1 ? `${last} + 76 + 76` : `${last} + 76`, `About <b>${last + 76 * n}</b>`, 'The planets tug on it, so each trip is a little different.']; }),
     calc(r => { const k = r.pick([2, 5, 10]); return [`A year on Mercury is 88 Earth days. How many Earth days do ${k} Mercury years take?`, `${k} × 88`, `<b>${k * 88} Earth days</b>`]; }),
-    calc(r => { const p = r.pick([['I am the hottest planet.', 'Venus'], ['I am the biggest planet, with a storm called the Great Red Spot.', 'Jupiter'], ['I am red because of rusty iron, and I have the biggest volcano.', 'Mars'], ['I spin on my side.', 'Uranus'], ['I am the smallest planet and the closest to the Sun.', 'Mercury'], ['I am less dense than water, and my rings are easy to see.', 'Saturn'], ['I am the furthest planet, with the fastest winds.', 'Neptune']]); return [`Which planet am I? “${p[0]}”`, `<b>${p[1]}</b>`]; })
+    calc(r => { const p = r.pick([['I am the hottest planet.', 'Venus'], ['I am the biggest planet, with a storm called the Great Red Spot.', 'Jupiter'], ['I am red because of rusty iron, and I have the biggest volcano.', 'Mars'], ['I spin on my side.', 'Uranus'], ['I am the smallest planet and the closest to the Sun.', 'Mercury'], ['I am less dense than water, and my rings are easy to see.', 'Saturn'], ['I am the furthest planet, with the fastest winds.', 'Neptune']]); return [`Which planet am I? “${p[0]}”`, `<b>${p[1]}</b>`]; }),
+    recall('What is the Sun mostly made of?', '<b>Hydrogen</b> and <b>helium</b>.', 'It has about 99.8% of all the mass in the Solar System.'),
+    recall('About how long does sunlight take to reach Earth?', 'About <b>8 minutes</b>'),
+    recall('What is an <b>asteroid</b>?', 'A <b>rocky or metal</b> object that orbits the Sun.', 'Most are between Mars and Jupiter.'),
+    recall('What is the difference between a <b>gas giant</b> and an <b>ice giant</b>? Name them.', 'Gas giants: <b>Jupiter and Saturn</b>, mostly hydrogen and helium.', 'Ice giants: <b>Uranus and Neptune</b>, with more water, ammonia and methane.'),
+    recall('What is a <b>dwarf planet</b>? Name one.', 'A round object that orbits the Sun but has <b>not cleared its path</b>.', 'Example: <b>Pluto</b>. Ceres is another.'),
+    recall('What is an <b>exoplanet</b>?', 'A planet that orbits a <b>star other than the Sun</b>.', 'Thousands have been found.'),
+    recall('What shape is a planet’s <b>orbit</b>? Who worked this out?', 'An <b>ellipse</b> (a stretched circle).', '<b>Johannes Kepler</b>'),
+    recall('What did <b>Copernicus</b> suggest?', 'That the planets go around the <b>Sun</b>, not Earth.', 'This is the heliocentric model.'),
+    recall('What did <b>Isaac Newton</b> explain about the planets?', '<b>Gravity</b> keeps them in orbit around the Sun.'),
+    recall('Which planet spins <b>on its side</b>?', '<b>Uranus</b>', 'A huge collision may have knocked it over.'),
+    recall('Which planets have <b>rings</b>?', 'All four giants: <b>Jupiter, Saturn, Uranus and Neptune</b>.', 'Saturn’s are the brightest.'),
+    recall('What is a <b>shooting star</b>?', 'A <b>meteor</b>: a small piece of space rock burning up in the air.', 'It is not a star.'),
+    explain('Why is Mars <b>red</b>?', 'Its soil is full of <b>iron oxide</b>, which is rust.'),
+    explain('A spacecraft flies through the Asteroid Belt. Will it probably hit something?', '<b>No.</b> The rocks are usually <b>very far apart</b>.', 'Films make it look much more crowded.'),
+    explain('Mercury is close to the Sun, but its nights are freezing. Why?', 'It has almost <b>no atmosphere</b> to hold the heat in.'),
+    explain('Neptune was found by using maths first. How?', 'Uranus’s orbit had a strange <b>wobble</b>.', 'Scientists worked out where another planet must be pulling on it.'),
+    explain('Give one reason why people once thought the Sun goes around Earth.', 'It <b>looks</b> as if the Sun moves across the sky.', 'We can’t feel that Earth is spinning.'),
+    explain('Why do scientists change their models?', 'They find <b>new evidence</b> that the old model can’t explain.', 'Example: moons around Jupiter don’t fit an Earth-centred model.'),
+    explain('Why can’t people live on <b>Venus</b>? Give two reasons.', 'It is about <b>465 °C</b>.', 'Its air is thick <b>carbon dioxide</b>, with crushing pressure.'),
+    explain('How did the ancient Greeks know that Earth is <b>round</b>? Give one clue.', 'Ships disappeared <b>bottom first</b> over the horizon.', 'Earth’s shadow on the Moon is also round.'),
+    calc(r => { const p = r.pick([['Jupiter', 11], ['Saturn', 9], ['Neptune', 4], ['Uranus', 4]]), m = r.pick([1, 2, 3]); return [`${p[0]} is about ${p[1]} times as wide as Earth. In a model, Earth is ${m} cm wide. How wide is ${p[0]}?`, `${p[1]} × ${m}`, `<b>About ${p[1] * m} cm</b>`]; })
   ] });
 
   unit({ id: 's4-stars', stage: S, branch: B, title: 'Stars and exploring space', page: 'earth-and-space/stars-and-exploration/', cards: [
@@ -62,7 +103,27 @@
     explain('Do radio telescopes like Murriyang (Parkes) listen to <b>sounds</b> from space?', '<b>No.</b> Radio waves are a kind of <b>light</b>.', 'Sound can’t travel through empty space.'),
     calc(r => { const p = r.pick([['Proxima Centauri', 4.2], ['Sirius', 8.6], ['Vega', 25]]); return [`${p[0]} is ${p[1]} light-years away. How long ago did the light that we see tonight leave it? How far is that in km?<br><small>1 light-year is about 9.5 trillion km.</small>`, `It left <b>${p[1]} years ago</b>.`, `${p[1]} × 9.5 = <b>${num(p[1] * 9.5)} trillion km</b>`]; }),
     calc(r => { const m = r.int(4, 20); return [`A radio signal takes ${m} minutes to reach Mars. How long must you wait for a reply?`, `There and back: ${m} × 2`, `<b>${m * 2} minutes</b>`]; }),
-    calc(r => { const p = r.pick([['a star like the Sun', 'red giant', 'white dwarf'], ['a massive star', 'red supergiant, then supernova', 'neutron star or black hole']]); return [`What happens at the end of the life of <b>${p[0]}</b>?`, `First: <b>${p[1]}</b>`, `What is left: <b>${p[2]}</b>`]; })
+    calc(r => { const p = r.pick([['a star like the Sun', 'red giant', 'white dwarf'], ['a massive star', 'red supergiant, then supernova', 'neutron star or black hole']]); return [`What happens at the end of the life of <b>${p[0]}</b>?`, `First: <b>${p[1]}</b>`, `What is left: <b>${p[2]}</b>`]; }),
+    recall('What makes a star <b>shine</b>?', '<b>Nuclear fusion</b>: small atoms join to make bigger ones.', 'This releases a huge amount of energy.'),
+    recall('What is a <b>nebula</b>?', 'A cloud of <b>gas and dust</b> in space.', 'Stars are born in them.'),
+    recall('What is a <b>supernova</b>?', 'The huge <b>explosion</b> of a massive star at the end of its life.'),
+    recall('What is a <b>black hole</b>?', 'An object with gravity so strong that <b>not even light</b> can escape.'),
+    recall('What is a <b>neutron star</b>?', 'The very <b>dense core</b> left after some supernovae.', 'A teaspoon of it would weigh about a billion tonnes.'),
+    recall('Name the three main shapes of <b>galaxy</b>. Which is ours?', '<b>Spiral, elliptical</b> and <b>irregular</b>', 'The Milky Way is a spiral.'),
+    recall('What is the closest star to Earth? What is the next closest?', 'The <b>Sun</b>', 'Then <b>Proxima Centauri</b>, 4.2 light-years away.'),
+    recall('Name the two best-known space telescopes.', '<b>Hubble</b> and <b>James Webb</b>'),
+    recall('What does a <b>flyby</b> probe do? Give an example.', 'It <b>passes</b> a planet, taking photos on the way.', 'Example: Voyager 2.'),
+    recall('Which mission put the first people on the <b>Moon</b>? When?', '<b>Apollo 11</b>, in <b>1969</b>', 'The Parkes telescope helped to show it on TV.'),
+    recall('Name two <b>Mars rovers</b>.', 'Examples: <b>Curiosity</b> and <b>Perseverance</b>.', 'Spirit and Opportunity are others.'),
+    recall('What kind of light does the <b>James Webb</b> telescope mostly see?', '<b>Infrared</b>', 'It can see through dust, and see very distant galaxies.'),
+    recall('What is the <b>Emu in the Sky</b>?', 'An emu shape made by the <b>dark dust clouds</b> in the Milky Way.', 'Many Aboriginal Peoples use it, for example to know when emus lay eggs.'),
+    explain('Will the Sun end in a <b>supernova</b>?', '<b>No.</b> It is not massive enough.', 'It will become a red giant and then a white dwarf.'),
+    explain('Is a light-year a measure of <b>time</b>?', '<b>No.</b> It is a <b>distance</b>.', 'It is how far light travels in one year.'),
+    explain('Why do stars <b>twinkle</b>?', 'Their light passes through Earth’s <b>moving air</b>.', 'The air bends it, so the light seems to flicker.'),
+    explain('Space telescopes are not much closer to the stars. So why are their pictures better?', 'They are <b>above the atmosphere</b>.', 'Air blurs light and blocks some kinds of it.'),
+    explain('Give one reason to send <b>robots</b> to Mars and one reason to send <b>people</b>.', 'Robots: cheaper, and <b>no lives are at risk</b>.', 'People: they can <b>think and change plans</b> quickly.'),
+    explain('Why are big telescopes built on dark, high mountains?', 'There is less <b>light</b> from cities.', 'There is also less <b>air</b> above them to blur the view.'),
+    calc(r => { const p = r.pick([['drives across Mars and studies rocks', 'Rover'], ['circles Saturn for years', 'Orbiter'], ['lands on a comet and stays in one place', 'Lander'], ['zooms past Pluto and keeps going', 'Flyby probe'], ['brings pieces of an asteroid back to Earth', 'Sample return']]); return [`A spacecraft ${p[0]}. What type of mission is it?`, `<b>${p[1]}</b>`]; })
   ] });
 
   unit({ id: 's4-rocks', stage: S, branch: B, title: 'Rock cycle', page: 'earth-and-space/rock-cycle/', cards: [
@@ -83,7 +144,29 @@
     calc(r => { const v = r.pick([2, 5, 7]), t = r.pick([10, 50, 100, 1000]); return [`A plate moves ${v} cm each year. How far does it move in ${num(t)} years?`, `${v} × ${num(t)} = ${num(v * t)} cm`, `<b>${num(v * t / 100)} m</b>`]; }),
     calc(r => { const p = r.pick([['Large crystals, locked together, with no layers', 'Igneous', 'It cooled slowly underground, like granite.'], ['Sandy layers with a shell in one of them', 'Sedimentary', 'Layers, grains and fossils are the clues.'], ['Wavy light and dark stripes of flat crystals', 'Metamorphic', 'Heat and pressure squashed the crystals, as in gneiss.'], ['Full of gas bubbles, and it floats on water', 'Igneous', 'It is pumice, from lava that cooled quickly.'], ['Pebbles stuck together', 'Sedimentary', 'It is conglomerate.']]); return [`Which type of rock is this? “${p[0]}.”`, `<b>${p[1]}</b>`, p[2]]; }),
     calc(r => { const p = r.pick([['limestone', 'marble'], ['shale', 'slate'], ['sandstone', 'quartzite'], ['granite', 'gneiss']]); return [`Heat and pressure change <b>${p[0]}</b>. What does it become, and which type of rock is that?`, `<b>${cap(p[1])}</b>`, 'It is <b>metamorphic</b>.']; }),
-    calc(r => { const f = r.shuffle(['shells', 'ferns', 'fish', 'trilobites']); return ['These rock layers have not been disturbed. Which fossil is the oldest? Which is the youngest?' + table([['Layer', 'Fossil'], ['Top', f[0]], ['2nd', f[1]], ['3rd', f[2]], ['Bottom', f[3]]], 'data'), `Oldest: <b>${f[3]}</b>, at the bottom.`, `Youngest: <b>${f[0]}</b>, at the top.`]; })
+    calc(r => { const f = r.shuffle(['shells', 'ferns', 'fish', 'trilobites']); return ['These rock layers have not been disturbed. Which fossil is the oldest? Which is the youngest?' + table([['Layer', 'Fossil'], ['Top', f[0]], ['2nd', f[1]], ['3rd', f[2]], ['Bottom', f[3]]], 'data'), `Oldest: <b>${f[3]}</b>, at the bottom.`, `Youngest: <b>${f[0]}</b>, at the top.`]; }),
+    recall('What is the difference between a <b>rock</b> and a <b>mineral</b>?', 'A mineral is <b>one natural substance</b>, such as quartz.', 'A rock is made of <b>one or more minerals</b>.'),
+    recall('Which layer of Earth is <b>liquid</b>? What is it made of?', 'The <b>outer core</b>.', 'It is iron and nickel.'),
+    recall('What was <b>Pangaea</b>?', 'One <b>giant continent</b> that later broke up.', 'Today’s continents are its pieces.'),
+    recall('Who suggested that the continents move?', '<b>Alfred Wegener</b>', 'His idea was called continental drift.'),
+    recall('What is the difference between <b>intrusive</b> and <b>extrusive</b> igneous rock?', 'Intrusive: cooled <b>underground</b>, with big crystals.', 'Extrusive: cooled <b>on the surface</b>, with small crystals.'),
+    recall('Name the three types of <b>weathering</b>.', '<b>Physical, chemical and biological</b>'),
+    recall('What are <b>compaction</b> and <b>cementation</b>?', 'Compaction: sediment is <b>squashed</b> by the layers above.', 'Cementation: minerals <b>glue</b> the pieces together.'),
+    recall('Name three <b>sedimentary</b> rocks.', 'Examples: <b>sandstone, shale, limestone</b>', 'Conglomerate and coal are others.'),
+    recall('What is a <b>fossil</b>?', 'The remains or traces of an <b>ancient living thing</b>, kept in rock.', 'A footprint counts too.'),
+    recall('What is <b>soil</b> made of?', '<b>Weathered rock</b>, <b>humus</b> (rotting plants and animals), water and air.', 'It is also full of living things.'),
+    recall('What is an <b>ore</b>?', 'Rock with <b>enough of a useful mineral</b> to be worth mining.', 'Example: iron ore.'),
+    recall('Name four things that cause <b>erosion</b>.', '<b>Water, wind, ice and gravity</b>'),
+    explain('“The mantle is a sea of liquid lava.” What is wrong with this?', 'The mantle is mostly <b>solid rock</b>.', 'It flows very, very slowly.'),
+    explain('Why is Earth’s <b>inner core</b> solid, even though it is so hot?', 'The <b>pressure</b> there is enormous.', 'It squeezes the iron and nickel into a solid.'),
+    explain('Why does <b>pumice</b> float on water?', 'It is full of <b>gas bubbles</b>, trapped when the lava cooled fast.', 'So it is less dense than water.'),
+    explain('Do rocks always go around the rock cycle in the <b>same order</b>?', '<b>No.</b> Any rock can change into any type.', 'Example: igneous rock can become metamorphic, or be weathered into sediment.'),
+    explain('Glossopteris fossils are found in Australia, India and Antarctica. What does this suggest?', 'These lands were once <b>joined together</b>.', 'The plant’s seeds were too heavy to cross a wide ocean.'),
+    explain('What happens where two plates <b>slide past</b> each other?', 'They <b>stick, then slip</b> suddenly.', 'This causes <b>earthquakes</b>.'),
+    explain('Why does <b>acid rain</b> damage a limestone statue faster than a granite one?', 'Acid <b>reacts</b> with limestone and slowly dissolves it.', 'This is <b>chemical</b> weathering. Granite reacts much less.'),
+    explain('How do <b>tree roots</b> break up rock?', 'They grow into cracks and <b>push them wider</b>.', 'This is biological weathering.'),
+    explain('What is <b>rehabilitation</b> after mining, and why do it?', '<b>Repairing the land</b>: putting back soil and replanting.', 'It lets plants and animals come back, and stops erosion.'),
+    calc(r => { const p = r.pick([['a river carries sand to the sea', 'Erosion'], ['water freezes in a crack and splits a rock', 'Weathering'], ['a river slows down and drops its mud', 'Deposition'], ['wind blows dust across a desert', 'Erosion'], ['rainwater slowly dissolves limestone', 'Weathering'], ['sand settles on the sea floor', 'Deposition']]); return [`Weathering, erosion or deposition? <b>${p[0][0].toUpperCase() + p[0].slice(1)}.</b>`, `<b>${p[1]}</b>`]; })
   ] });
 
   unit({ id: 's4-water', stage: S, branch: B, title: 'Water cycle (extension)', page: 'earth-and-space/water-cycle/', cards: [
@@ -101,7 +184,27 @@
     explain('Why should you never tip paint down a <b>stormwater drain</b>?', 'Stormwater usually goes <b>straight to creeks and the sea</b>.', 'It is not cleaned at a treatment plant first.'),
     calc(r => { const a = r.int(8, 15), b = r.int(3, 5); return [`A shower uses 9 L a minute. You cut your shower from ${a} minutes to ${b}. How much water do you save?`, `${a} − ${b} = ${a - b} minutes`, `${a - b} × 9 = <b>${(a - b) * 9} L</b>`]; }),
     calc(r => { const m = r.int(2, 4); return [`A tap runs at 10 L a minute. You leave it on for ${m} minutes, twice a day. How much water is that in a week?`, `${m} × 10 × 2 = ${m * 20} L a day`, `${m * 20} × 7 = <b>${m * 140} L</b>`]; }),
-    calc(r => { const p = r.pick([['A puddle dries up in the sun.', 'Evaporation'], ['Drops form on a cold can.', 'Condensation'], ['Hail falls on a car.', 'Precipitation'], ['Rain soaks into a garden.', 'Infiltration'], ['Water flows down a hill to a creek.', 'Run-off'], ['A gum tree’s leaves lose water vapour.', 'Transpiration'], ['The bathroom mirror goes foggy.', 'Condensation']]); return [`Which stage of the water cycle is this like? “${p[0]}”`, `<b>${p[1]}</b>`]; })
+    calc(r => { const p = r.pick([['A puddle dries up in the sun.', 'Evaporation'], ['Drops form on a cold can.', 'Condensation'], ['Hail falls on a car.', 'Precipitation'], ['Rain soaks into a garden.', 'Infiltration'], ['Water flows down a hill to a creek.', 'Run-off'], ['A gum tree’s leaves lose water vapour.', 'Transpiration'], ['The bathroom mirror goes foggy.', 'Condensation']]); return [`Which stage of the water cycle is this like? “${p[0]}”`, `<b>${p[1]}</b>`]; }),
+    recall('Out of every 100 cups of water on Earth, about how many are <b>salty sea water</b>?', 'About <b>97</b>'),
+    recall('Where is most of Earth’s <b>fresh</b> water?', '<b>Frozen</b> in ice caps and glaciers.', 'Most of the rest is underground.'),
+    recall('What is <b>precipitation</b>? Name three kinds.', 'Water <b>falling from clouds</b>.', '<b>Rain, hail and snow</b>'),
+    recall('What is <b>run-off</b>?', 'Water that <b>flows over the ground</b> into creeks, rivers and the sea.'),
+    recall('What is an <b>aquifer</b>? Name a famous one in Australia.', 'A layer of rock that <b>holds groundwater</b>.', 'The <b>Great Artesian Basin</b>'),
+    recall('What is a <b>catchment</b>?', 'All the land where rain <b>drains into the same river</b>.'),
+    recall('What is a <b>drought</b>?', 'A long time with <b>much less rain</b> than usual.'),
+    recall('What is <b>desalination</b>?', 'Taking the <b>salt out of sea water</b> to make fresh water.'),
+    recall('Name four places that Australians get their water from.', '<b>Rivers, dams, groundwater</b> and <b>desalination plants</b>', 'Rainwater tanks also count.'),
+    recall('What does <b>chlorine</b> do to drinking water?', 'It <b>kills harmful germs</b>.'),
+    explain('Does the water cycle have a <b>start</b>?', '<b>No.</b> It is a cycle, so it never starts or stops.', 'You can begin to describe it at any stage.'),
+    explain('Is groundwater mostly in <b>underground lakes</b>?', '<b>No.</b> It is in tiny spaces and cracks in rock.', 'It is like water in a sponge.'),
+    explain('Some water is sealed in a bag and taped to a sunny window. Drops run down the inside. Why?', 'The Sun makes water <b>evaporate</b>.', 'It <b>condenses</b> on the cooler plastic and runs down, like rain.'),
+    explain('Why doesn’t Australia just use <b>desalination</b> for all its water?', 'It uses a lot of <b>energy</b> and costs a lot.', 'It works best alongside saving water.'),
+    explain('What can happen if too much water is taken from a river for farms?', 'Fish, plants and wetlands downstream <b>may die</b>.', 'Towns further down may run short.'),
+    explain('Could the water in your glass once have been in a <b>dinosaur</b>?', '<b>Yes.</b> The same water keeps moving through the cycle.', 'Very little water is made or lost.'),
+    explain('Trace a drop of water from the soil, through a tree, to a cloud.', 'Roots → stem → leaves → <b>transpiration</b>', 'The vapour rises, cools and <b>condenses</b> into a cloud.'),
+    explain('Why is so much of Australia’s rain lost before it reaches a river?', 'It is hot, so much of it <b>evaporates</b>.', 'Plants and dry soil also take up a lot.'),
+    calc(r => { const n = r.int(2, 5), l = r.int(3, 6); return [`A family runs ${l} loads of washing a week. Each load uses 60 L. How much water is that in ${n} weeks?`, `${l} × 60 × ${n}`, `<b>${num(l * 60 * n)} L</b>`]; }),
+    calc(r => { const a = r.int(4, 12) * 5, m = r.pick([2, 3, 4]); return [`${a} mm of rain falls on a flat roof of ${m * 50} m². 1 mm on 1 m² is 1 L. How much water could a tank collect?`, `${a} × ${m * 50}`, `<b>${num(a * m * 50)} L</b>`]; })
   ] });
 
   unit({ id: 's4-climate', stage: S, branch: B, title: 'Climate (extension)', page: 'earth-and-space/climate/', cards: [
@@ -119,7 +222,27 @@
     explain('Why is it wetter on the coast side of the <b>Great Dividing Range</b>?', 'Moist sea air rises over the mountains, <b>cools and rains</b>.', 'Dry air is left for the inland side. This is a <b>rain shadow</b>.'),
     calc(r => { const t = r.int(20, 32), k = r.int(1, 3); return [`It gets about 6 °C cooler for every 1000 m you climb. It is ${t} °C at sea level. How warm is it at ${num(k * 1000)} m?`, `${k} × 6 = ${k * 6} °C cooler`, `${t} − ${k * 6} = <b>${t - k * 6} °C</b>`]; }),
     calc(r => { const m = r.int(18, 28), d = r.pick([1, 2, 3, 4]), v = r.shuffle([m - d, m, m + d]); return [`The top temperatures over three days were ${v[0]} °C, ${v[1]} °C and ${v[2]} °C. What is the average?`, `${v.join(' + ')} = ${3 * m}`, `${3 * m} ÷ 3 = <b>${m} °C</b>`]; }),
-    calc(r => { const p = r.shuffle([['It will rain this afternoon.', 'Weather'], ['Hobart has cool winters.', 'Climate'], ['Darwin has a wet season and a dry season.', 'Climate'], ['It was 41 °C on Tuesday.', 'Weather'], ['A storm is coming tonight.', 'Weather'], ['Alice Springs is usually dry.', 'Climate']]).slice(0, 3); return [`Weather or climate?<br>${p.map((x, i) => `${i + 1}. ${x[0]}`).join('<br>')}`, ...p.map((x, i) => `${i + 1}. <b>${x[1]}</b>`)]; })
+    calc(r => { const p = r.shuffle([['It will rain this afternoon.', 'Weather'], ['Hobart has cool winters.', 'Climate'], ['Darwin has a wet season and a dry season.', 'Climate'], ['It was 41 °C on Tuesday.', 'Weather'], ['A storm is coming tonight.', 'Weather'], ['Alice Springs is usually dry.', 'Climate']]).slice(0, 3); return [`Weather or climate?<br>${p.map((x, i) => `${i + 1}. ${x[0]}`).join('<br>')}`, ...p.map((x, i) => `${i + 1}. <b>${x[1]}</b>`)]; }),
+    recall('What is the <b>atmosphere</b>?', 'The layer of <b>gases</b> around Earth.'),
+    recall('What does a <b>meteorologist</b> study?', 'The <b>weather</b>.', 'They don’t study meteors.'),
+    recall('What is <b>humidity</b>?', 'How much <b>water vapour</b> is in the air.', 'We measure it with a hygrometer.'),
+    recall('What do <b>latitude</b> and <b>altitude</b> mean?', 'Latitude: how far <b>north or south of the equator</b>.', 'Altitude: how <b>high above sea level</b>.'),
+    recall('What often happens when a <b>cold front</b> arrives?', 'The temperature <b>drops suddenly</b>.', 'The wind changes, and there are often storms.'),
+    recall('On a <b>climate graph</b>, what do the bars and the line show?', 'Bars: <b>rainfall</b> each month.', 'Line: <b>temperature</b>.'),
+    recall('Name Australia’s three main climate zones.', '<b>Tropical</b> in the north.', '<b>Arid</b> (dry) in the middle.', '<b>Temperate</b> in the south and east.'),
+    recall('What are <b>fossil fuels</b>? Name three.', 'Fuels made from <b>ancient living things</b>.', '<b>Coal, oil and natural gas</b>'),
+    recall('What is <b>renewable energy</b>? Name three kinds.', 'Energy from sources that <b>don’t run out</b>.', '<b>Solar, wind and hydro</b>'),
+    recall('Name two human sources of <b>methane</b>.', '<b>Cattle and sheep</b> burps, and <b>rubbish tips</b>.', 'Gas leaks and rice farms are others.'),
+    recall('What is a <b>rain shadow</b>?', 'The <b>dry side</b> of a mountain range.', 'The rain has already fallen on the other side.'),
+    explain('Why is it hotter near the <b>equator</b>?', 'Sunlight hits it more <b>directly</b>.', 'Further away, the same light is spread over more ground.'),
+    explain('Why is there snow on some mountains near the equator?', 'Higher air is <b>thinner and holds less heat</b>.', 'It gets about 6 °C cooler for every 1000 m.'),
+    explain('What is the <b>enhanced</b> greenhouse effect?', '<b>Extra warming</b> from the greenhouse gases that people add.', 'The main cause is burning fossil fuels.'),
+    explain('Is the <b>ozone hole</b> the main cause of global warming?', '<b>No.</b> It lets in more <b>UV light</b>.', 'Extra greenhouse gases cause most of the warming.'),
+    explain('Why does the sea level rise as Earth warms? Give two reasons.', 'Water <b>expands</b> when it warms.', '<b>Ice on land</b> melts and runs into the sea.'),
+    explain('“The climate has always changed, so this is natural.” What is different now?', 'Today’s warming is happening <b>much faster</b>, over decades.', 'The evidence shows that people are the main cause.'),
+    explain('How do bubbles in <b>Antarctic ice</b> tell us about the past?', 'They hold tiny samples of <b>ancient air</b>.', 'Scientists measure how much carbon dioxide was in it.'),
+    calc(r => { const d = r.pick([[12, 14, 19, 15], [10, 20, 30, 20], [5, 8, 12, 7], [25, 28, 31, 24]]); const s = d.reduce((a, b) => a + b); return [`Rainfall over four weeks was ${d.join(', ')} mm. What was the total? What was the average each week?`, `Total: ${d.join(' + ')} = ${s} mm`, `Average: ${s} ÷ 4 = <b>${num(s / 4)} mm</b>`]; }),
+    calc(r => { const p = r.pick([['temperature', 'Thermometer', '°C'], ['rainfall', 'Rain gauge', 'mm'], ['wind speed', 'Anemometer', 'km/h'], ['air pressure', 'Barometer', 'hPa'], ['wind direction', 'Wind vane', 'a compass direction']]); return [`Which instrument measures <b>${p[0]}</b>? What is the unit?`, `<b>${p[1]}</b>`, p[2]]; })
   ] });
 
   unit({ id: 's4-biomes', stage: S, branch: B, title: 'Biomes', page: 'earth-and-space/biomes/', cards: [
@@ -137,6 +260,26 @@
     explain('An animal has thick white fur, small ears and wide flat feet. Where might it live? Explain.', 'In the <b>tundra</b> or another snowy place.', 'Fur and small ears <b>keep heat in</b>. White hides it. Wide feet don’t sink into snow.'),
     calc(r => { const p = r.pick([['hot and very wet all year', 'Tropical rainforest', 'Tall trees, vines and ferns grow there.'], ['very dry, with hot days and cold nights', 'Desert', 'Plants are few and far apart.'], ['hot all year, with a wet season and a long dry season', 'Savanna', 'Grass grows there, with scattered trees.'], ['mild, with four seasons and medium rain', 'Temperate forest', 'In Australia, this is often gum tree forest.'], ['extremely cold, with frozen ground', 'Tundra', 'Mosses and low shrubs grow there, but no trees.']]); return [`A place is <b>${p[0]}</b>. Which biome is it?`, `<b>${p[1]}</b>`, p[2]]; }),
     calc(r => { const s = [['a cactus has spines', 'Structural'], ['a thorny devil has grooves in its skin', 'Structural'], ['a kangaroo licks its arms to cool down', 'Behavioural'], ['a hopping mouse stays in its burrow by day', 'Behavioural'], ['a hopping mouse makes very little urine', 'Physiological'], ['a snake makes venom', 'Physiological']], p = r.shuffle(['Structural', 'Behavioural', 'Physiological']).map(k => r.pick(s.filter(x => x[1] === k))); return [`Structural, behavioural or physiological?<br>${p.map((x, i) => `${i + 1}. ${cap(x[0])}`).join('<br>')}`, ...p.map((x, i) => `${i + 1}. <b>${x[1]}</b>`)]; }),
-    calc(r => { const m = r.pick([10, 15, 60, 150]); return [`A place gets about ${m} mm of rain each month. Is it a desert?<br><small>A desert gets less than 250 mm a year.</small>`, `${m} × 12 = ${num(m * 12)} mm a year`, m * 12 < 250 ? '<b>Yes</b>, it is a desert.' : '<b>No</b>, it gets too much rain.']; })
+    calc(r => { const m = r.pick([10, 15, 60, 150]); return [`A place gets about ${m} mm of rain each month. Is it a desert?<br><small>A desert gets less than 250 mm a year.</small>`, `${m} × 12 = ${num(m * 12)} mm a year`, m * 12 < 250 ? '<b>Yes</b>, it is a desert.' : '<b>No</b>, it gets too much rain.']; }),
+    recall('What do <b>biotic</b> and <b>abiotic</b> mean?', 'Biotic: <b>living</b>, like plants and fungi.', 'Abiotic: <b>non-living</b>, like sunlight and water.'),
+    recall('What is an <b>adaptation</b>?', 'A feature that helps a living thing <b>survive where it lives</b>.'),
+    recall('What is a <b>savanna</b>? Where is it in Australia?', '<b>Grassland with scattered trees</b>, and a long dry season.', 'It is across <b>northern</b> Australia.'),
+    recall('What is the <b>taiga</b>?', 'A cold forest of <b>conifers</b>, such as pine and spruce.', 'It has long, freezing winters.'),
+    recall('What does <b>temperate</b> mean?', '<b>Mild</b>: not extremely hot or cold.'),
+    recall('What is an <b>estuary</b>?', 'The place where a <b>river meets the sea</b>.', 'Fresh and salt water mix there. Many young fish grow up in estuaries.'),
+    recall('What are <b>phytoplankton</b>? Why do they matter?', 'Tiny drifting <b>producers</b> in the ocean.', 'They start ocean food chains and make much of our <b>oxygen</b>.'),
+    recall('What is <b>camouflage</b>? Give an example.', 'Colours or patterns that help an animal to <b>blend in</b>.', 'Example: a white Arctic fox in snow.'),
+    recall('Name two jobs that <b>wetlands</b> do for us.', 'They <b>filter water</b>.', 'They help to <b>prevent floods</b>, and are homes for birds and fish.'),
+    recall('What does <b>nocturnal</b> mean? Why is it useful in a desert?', 'Active at <b>night</b>.', 'It is cooler then, so animals lose less water.'),
+    explain('Are all deserts <b>hot and sandy</b>?', '<b>No.</b> A desert is a place with very <b>little rain</b>.', 'Many are rocky, and some are cold.'),
+    explain('Why do <b>mangroves</b> matter to people on the coast?', 'Their roots <b>protect the shore</b> from erosion.', 'They also shelter young fish and crabs.'),
+    explain('How do <b>small ears</b> help an Arctic fox?', 'Less skin is open to the cold air.', 'So it <b>loses less heat</b>.'),
+    explain('A water-holding frog stays underground for months. How does this help it?', 'It is <b>cooler and damper</b> there.', 'It stores water in its body until the rain comes.'),
+    explain('Why does planting native trees between two forests help animals?', 'It makes a <b>wildlife corridor</b>.', 'Animals can move safely to find food and mates.'),
+    explain('How can small, <b>cool burns</b> care for Country?', 'They clear dry fuel, so there are fewer <b>huge, hot fires</b>.', 'Animals can escape, and many plants grow back. Aboriginal Peoples have done this for thousands of years.'),
+    explain('What is <b>coral bleaching</b>, and what causes it?', 'Coral turns <b>white</b> when it is stressed.', 'The main cause is <b>water that is too warm</b>.'),
+    explain('Why are there no tall trees in the <b>tundra</b>?', 'The ground below stays <b>frozen</b>, so deep roots can’t grow.', 'It is also cold, windy and has a short summer.'),
+    calc(r => { const p = r.pick([['hot', 'low', 'Hot desert'], ['hot', 'high', 'Tropical rainforest'], ['hot', 'medium', 'Savanna'], ['mild', 'medium', 'Temperate forest'], ['cold', 'low', 'Tundra']]); return [`A place is <b>${p[0]}</b> and gets <b>${p[1]}</b> rainfall. Which biome is it probably in?`, `<b>${p[2]}</b>`]; }),
+    calc(r => { const p = r.pick([['A crab hides under rocks at low tide', 'Behavioural', 'It is something the animal does.'], ['A mangrove gets rid of salt through its leaves', 'Physiological', 'It happens inside the living thing.'], ['A polar bear has thick fur', 'Structural', 'It is a body part.'], ['Birds fly north for the winter', 'Behavioural', 'It is something the animal does.'], ['A gum tree has waxy leaves', 'Structural', 'It is a body part.']]); return [`Structural, behavioural or physiological? <b>${p[0]}.</b>`, `<b>${p[1]}</b>`, p[2]]; })
   ] });
 })();
