@@ -24,7 +24,28 @@
     explain('You smell dinner and your mouth waters. Name the stimulus, receptor and effector.', 'Stimulus: the <b>smell</b> of food.', 'Receptor: smell receptors in your <b>nose</b>.', 'Effector: your <b>salivary glands</b>.'),
     explain('What goes wrong in <b>type 1 diabetes</b>, and how is it treated?', 'The pancreas <b>can’t make insulin</b>, so blood sugar stays too high.', 'People inject insulin or use a pump.'),
     calc(r => { const m = r.int(14, 22), a = r.int(1, 3), t = r.shuffle([m - a, m, m + a]); return [`In a ruler drop test, the ruler falls ${t.join(' cm, ')} cm. Find the average.`, `${t.join(' + ')} = ${3 * m}`, `${3 * m} ÷ 3 = <b>${m} cm</b>`]; }),
-    calc(r => { const v = r.pick([50, 100]), d = r.pick([0.5, 1, 2]); return [`A nerve signal travels at ${v} m/s. How long does it take to go ${d} m?`, `t = ${frac('d', 'v')} = ${frac(d, v)}`, `<b>${num(d / v)} s</b>`]; })
+    calc(r => { const v = r.pick([50, 100]), d = r.pick([0.5, 1, 2]); return [`A nerve signal travels at ${v} m/s. How long does it take to go ${d} m?`, `t = ${frac('d', 'v')} = ${frac(d, v)}`, `<b>${num(d / v)} s</b>`]; }),
+    recall('What is a <b>hormone</b>?', 'A <b>chemical messenger</b> made by a gland.', 'It travels in the <b>blood</b>.'),
+    recall('What are the two parts of the <b>central nervous system</b>?', 'The <b>brain</b> and the <b>spinal cord</b>.'),
+    recall('What is the <b>peripheral</b> nervous system?', 'All the <b>nerves</b> that branch out from the brain and spinal cord.'),
+    recall('What is an <b>effector</b>? Name the two types.', 'A part of the body that <b>carries out a response</b>.', '<b>Muscles</b> and <b>glands</b>'),
+    recall('What does the <b>hypothalamus</b> do?', 'It is the part of the brain that controls <b>temperature</b> and water balance.', 'It also controls many hormones.'),
+    recall('What does <b>adrenaline</b> do? Where is it made?', 'It gets you ready for <b>“fight or flight”</b>: your heart and breathing speed up.', 'It is made in the <b>adrenal glands</b>, on top of the kidneys.'),
+    recall('Which gland is called the <b>“master gland”</b>? Why?', 'The <b>pituitary</b> gland.', 'Its hormones control many other glands.'),
+    recall('What does <b>thyroxine</b> control?', 'How fast your cells <b>use energy</b> (metabolism).', 'The thyroid gland makes it.'),
+    recall('What is a normal human <b>body temperature</b>?', 'About <b>37 °C</b>'),
+    recall('What do <b>vasodilation</b> and <b>vasoconstriction</b> mean?', 'Vasodilation: blood vessels get <b>wider</b>, so you lose more heat.', 'Vasoconstriction: they get <b>narrower</b>, so you keep heat in.'),
+    recall('Name four conditions that your body keeps stable.', '<b>Temperature, blood sugar, water</b> and <b>oxygen</b>', 'Carbon dioxide levels count too.'),
+    recall('List the parts of a <b>reflex arc</b> in order.', 'Receptor, <b>sensory neuron, spinal cord, motor neuron</b>, effector'),
+    explain('Why does your face go red when you are hot?', 'Blood vessels near your skin <b>widen</b>.', 'More warm blood flows near the surface and <b>loses heat</b>.'),
+    explain('How does <b>sweating</b> cool you down?', 'Sweat <b>evaporates</b> from your skin.', 'This takes heat away from your body.'),
+    explain('How does <b>shivering</b> warm you up?', 'Your muscles contract quickly.', 'They use more energy, which <b>releases heat</b>.'),
+    explain('You eat a big bowl of pasta. How does your body bring your <b>blood sugar</b> back to normal?', 'The pancreas detects the rise and releases <b>insulin</b>.', 'The liver and muscles take in glucose and store it.'),
+    explain('You go for a long run without eating. How does your body keep its blood sugar up?', 'The pancreas releases <b>glucagon</b>.', 'It tells the liver to <b>release stored glucose</b>.'),
+    explain('Growing taller is controlled by hormones, not nerves. Why does this make sense?', 'Growth affects the <b>whole body</b> and takes <b>years</b>.', 'Hormones are slower, but their effects last longer.'),
+    explain('Why is <b>heatstroke</b> so dangerous?', 'The body gets hotter than it can cool itself.', 'Above about 40 °C, the control system can <b>stop working</b>.'),
+    explain('How is a room heater with a thermostat like <b>negative feedback</b>?', 'When it gets too cold, the heater turns <b>on</b>. When it is warm enough, it turns <b>off</b>.', 'The response <b>reverses the change</b>.'),
+    calc(r => { const p = r.pick([['Your body temperature rises', 'You sweat, and blood vessels near the skin widen.'], ['Your body temperature falls', 'You shiver, and blood vessels near the skin narrow.'], ['Your blood sugar rises', 'The pancreas releases insulin.'], ['Your blood sugar falls', 'The pancreas releases glucagon.']]); return [`<b>${p[0]}.</b> How does your body respond?`, p[1], 'This is negative feedback, because it reverses the change.']; })
   ] });
 
   unit({ id: 's5-disease', stage: S, branch: B, title: 'Disease', page: 'biology/disease/', cards: [
@@ -42,7 +63,28 @@
     explain('Give two reasons a new flu could spread quickly around the world.', 'Any two: nobody is <b>immune</b> yet, it spreads through the <b>air</b>, people pass it on before they feel sick, or people <b>travel by plane</b>.'),
     calc(r => { const k = r.int(2, 3), n = r.int(3, 4), rows = []; let c = 1; for (let i = 0; i < n; i++) { c *= k; rows.push(c); } return [`One person has a virus. Each infected person infects ${k} new people per round. How many <b>new</b> people are infected in round ${n}?`, `Multiply by ${k} each round: 1 → ${rows.join(' → ')}`, `<b>${c} people</b>`]; }),
     calc(r => { const n = r.pick([500, 1000, 2000]), p = r.int(2, 18); return [`${num(n * p / 100)} of ${num(n)} people surveyed have a disease. What percentage is that?`, `${frac(num(n * p / 100), num(n))} × 100`, `<b>${p}%</b>`]; }),
-    calc(r => { const a = r.int(100, 300, 50), k = r.int(5, 9); return [`A region usually has about ${a} cases of dengue a year. This year it has ${num(a * k)}. No other country is affected. How many times higher is this, and what is it called?`, `${num(a * k)} ÷ ${a} = <b>${k} times higher</b>`, 'A sudden rise in one region is an <b>epidemic</b>.']; })
+    calc(r => { const a = r.int(100, 300, 50), k = r.int(5, 9); return [`A region usually has about ${a} cases of dengue a year. This year it has ${num(a * k)}. No other country is affected. How many times higher is this, and what is it called?`, `${num(a * k)} ÷ ${a} = <b>${k} times higher</b>`, 'A sudden rise in one region is an <b>epidemic</b>.']; }),
+    recall('What is a <b>pathogen</b>?', 'Something that <b>causes disease</b>, such as a bacterium or a virus.'),
+    recall('How do <b>bacteria</b> make you sick?', 'They multiply quickly, and many make <b>toxins</b> (poisons) that damage your cells.'),
+    recall('How do <b>viruses</b> make you sick?', 'They get inside your cells and make them <b>copy the virus</b>.', 'The cells are damaged or burst.'),
+    recall('Name two diseases caused by <b>fungi</b>.', '<b>Tinea</b> (athlete’s foot) and <b>ringworm</b>.', 'Thrush is another.'),
+    recall('What causes <b>malaria</b>, and how does it spread?', 'A single-celled <b>protist</b>.', '<b>Mosquitoes</b> carry it from person to person.'),
+    recall('Name three diseases that are <b>non-infectious</b>.', 'Examples: <b>heart disease, asthma, type 2 diabetes</b>.', 'Most cancers are too.'),
+    recall('What is a <b>genetic disease</b>? Give an example.', 'A disease caused by a <b>faulty gene</b> from your parents.', 'Example: cystic fibrosis.'),
+    recall('What is a <b>deficiency</b> disease? Give an example.', 'A disease caused by <b>not getting enough of a nutrient</b>.', 'Example: scurvy, from too little vitamin C.'),
+    recall('What is <b>indirect contact</b>? Give an example.', 'Catching a germ from an <b>object</b>, not from a person.', 'Example: touching a door handle.'),
+    recall('What is an <b>outbreak</b>?', 'A <b>sudden rise</b> in cases of a disease in <b>one place</b>.'),
+    recall('What happens in <b>type 2 diabetes</b>?', 'The body stops <b>responding properly to insulin</b>.', 'So blood sugar stays too high.'),
+    recall('Name four causes of <b>non-infectious</b> disease.', '<b>Genes, lifestyle, environment</b> and <b>age</b>'),
+    explain('Is a virus a <b>living thing</b>? Give a reason.', 'Most scientists say <b>no</b>.', 'It isn’t made of cells, and it can only copy itself <b>inside a living cell</b>.'),
+    explain('Why do some diseases become more common as people get <b>older</b>?', '<b>Damage builds up</b> in cells over many years.', 'Mutations add up too, so cancer is more likely.'),
+    explain('Each infected person passes a disease to less than one other person. What will happen?', 'Cases will <b>go down</b>, and the outbreak will end.', 'If the number is more than 1, cases grow.'),
+    explain('A class uses dice to model how disease spreads. Name one thing that this shows well and one thing it leaves out.', 'It shows <b>chance</b>: not every contact passes on the disease.', 'It leaves out that some people <b>meet more people</b> than others.'),
+    explain('Town A has 200 cases and Town B has 100 cases. Can you say that the risk is higher in Town A?', '<b>Not yet.</b> Town A may have many more people.', 'Compare <b>percentages</b>, not raw numbers.'),
+    explain('Why does staying home when you are sick help your whole school?', 'You <b>meet fewer people</b> while you can spread the germ.', 'So each case leads to fewer new ones.'),
+    explain('Ross River virus is always present in parts of Australia. Is it endemic, epidemic or pandemic there?', '<b>Endemic.</b>', 'It stays at a fairly steady level in a region.'),
+    calc(r => { const p = r.pick([['malaria', 'Vector', 'Mosquitoes carry it.'], ['cholera', 'Contaminated water', 'People drink dirty water.'], ['measles', 'Through the air', 'It spreads in droplets from coughs.'], ['food poisoning from <i>Salmonella</i>', 'Contaminated food', 'The food was not cooked or stored well.'], ['hepatitis C', 'Body fluids', 'It spreads in infected blood.']]); return [`What is the main way that <b>${p[0]}</b> spreads?`, `<b>${p[1]}</b>`, p[2]]; }),
+    calc(r => { const n = r.pick([500, 1000, 2000]), a = r.int(2, 5), b = a * r.int(2, 4); return [`In a survey, ${num(n * a / 100)} of ${num(n)} younger people and ${num(n * b / 100)} of ${num(n)} older people have a disease. Compare the percentages.`, `Younger: ${num(n * a / 100)} ÷ ${num(n)} × 100 = <b>${a}%</b>`, `Older: ${num(n * b / 100)} ÷ ${num(n)} × 100 = <b>${b}%</b>`, `The risk is ${b / a} times higher in the older group.`]; })
   ] });
 
   unit({ id: 's5-immunity', stage: S, branch: B, title: 'Immunity and preventing disease', page: 'biology/immunity-and-prevention/', cards: [
@@ -60,7 +102,28 @@
     explain('Why do we need a new flu vaccine each year?', 'Flu viruses <b>mutate</b> quickly, so their antigens change shape.', 'Last year’s antibodies may not fit.'),
     calc(r => { const n = r.int(2000, 9000, 1000), p = r.pick([80, 90, 95]); return [`A disease stops spreading when ${p}% of people are immune. How many is that in a town of ${num(n)}?`, `${num(p / 100)} × ${num(n)}`, `<b>${num(n * p / 100)} people</b>`]; }),
     calc(r => { const a = r.int(88, 94), n = r.pick([200, 300, 500]); return [`${a}% of ${n} children in a town are fully immunised. How many are <b>not</b>?`, `100 − ${a} = ${100 - a}%`, `${num((100 - a) / 100)} × ${n} = <b>${num(n * (100 - a) / 100)} children</b>`]; }),
-    calc(r => { const lo = r.int(2, 6), hi = r.int(30, 45); return ['Describe the link in this practice data.' + table([['Year', 'Immunised', 'Measles cases'], ['1', '94%', lo], ['2', '91%', lo + 8], ['3', '88%', hi]], 'data'), 'As immunisation <b>fell</b>, measles cases <b>rose</b>.', 'A link doesn’t prove a cause on its own.']; })
+    calc(r => { const lo = r.int(2, 6), hi = r.int(30, 45); return ['Describe the link in this practice data.' + table([['Year', 'Immunised', 'Measles cases'], ['1', '94%', lo], ['2', '91%', lo + 8], ['3', '88%', hi]], 'data'), 'As immunisation <b>fell</b>, measles cases <b>rose</b>.', 'A link doesn’t prove a cause on its own.']; }),
+    recall('What is a <b>vaccine</b>?', 'A <b>harmless form or part</b> of a pathogen.', 'It trains your immune system.'),
+    recall('What does <b>immune</b> mean?', '<b>Protected</b> from a disease.', 'Your body can fight it off before you get sick.'),
+    recall('What is <b>herd immunity</b>?', 'When most people are immune, the disease <b>can’t spread easily</b>.', 'This protects people who can’t be vaccinated.'),
+    recall('What does a <b>memory cell</b> do?', 'It <b>remembers a pathogen</b>.', 'If it comes back, the response is much faster.'),
+    recall('What does <b>stomach acid</b> do for your defence?', 'It <b>kills most pathogens</b> in your food and drink.'),
+    recall('How do <b>mucus and cilia</b> protect your lungs?', 'Sticky mucus <b>traps</b> germs.', 'Tiny hairs called cilia <b>sweep</b> it up and out.'),
+    recall('What is a <b>booster</b>?', 'An <b>extra dose</b> of a vaccine.', 'It raises your antibody levels again.'),
+    recall('What is <b>quarantine</b>?', 'Keeping people who <b>may be infected</b> away from others.'),
+    recall('Name three ways to lower your risk of <b>heart disease</b>.', '<b>Don’t smoke</b> or vape.', '<b>Eat well</b> and <b>be active</b>.'),
+    recall('What did <b>Ian Frazer</b> and <b>Jian Zhou</b> help to develop?', 'The <b>HPV vaccine</b>.', 'It protects against cervical cancer and some other cancers.'),
+    recall('What did <b>Graeme Clark</b> develop?', 'The multi-channel <b>cochlear implant</b> (bionic ear).', 'It helps many deaf people to hear.'),
+    recall('What did <b>Fiona Wood</b> and Marie Stoner develop?', '<b>Spray-on skin</b> for people with burns.'),
+    explain('Why do you feel sick for days the <b>first</b> time you catch a virus, but not the second time?', 'The first time, it takes days to make <b>antibodies</b> that fit.', '<b>Memory cells</b> make them much faster the second time.'),
+    explain('Being vaccinated against measles doesn’t protect you from the flu. Why?', 'Each antibody fits only <b>one kind of antigen</b>.', 'It is like a key that fits one lock.'),
+    explain('Both a vaccine and an infection give you memory cells. Why is the vaccine <b>safer</b>?', 'The virus <b>doesn’t multiply</b> in your cells or damage them.', 'You also can’t pass the disease on.'),
+    explain('Your arm is sore after a vaccine. Does this mean that you have the disease?', '<b>No.</b> It is a sign that your <b>immune system is responding</b>.'),
+    explain('Why do people empty <b>still water</b> from pots to prevent dengue?', 'Mosquitoes <b>breed</b> in still water.', 'Fewer mosquitoes means that the disease spreads less.'),
+    explain('Bundjalung People crushed <b>tea tree</b> leaves to treat cuts. What did scientists find later?', 'Tea tree oil can <b>kill some bacteria and fungi</b>.', 'The Bundjalung People had this knowledge long before.'),
+    explain('A government posts free bowel cancer tests to people’s homes. Give one strength and one limit.', 'Strength: it finds cancer <b>early</b>, when it is easier to treat.', 'Limit: many people <b>never send it back</b>.'),
+    explain('Why must you never share <b>needles</b>?', 'Blood left on them can carry germs such as <b>hepatitis C</b> and <b>HIV</b>.', 'They go straight past your skin barrier.'),
+    calc(r => { const k = r.pick([5, 10, 20]), a = r.int(3, 9); return [`After a first infection, antibodies peak at ${a} units. After a second, they peak at ${a * k} units. How many times higher is this? Why?`, `${a * k} ÷ ${a} = <b>${k} times</b>`, '<b>Memory cells</b> respond faster and make more antibodies.']; })
   ] });
 
   unit({ id: 's5-dna', stage: S, branch: B, title: 'DNA and genes', page: 'biology/dna-and-genes/', cards: [
@@ -78,7 +141,28 @@
     calc(r => { const s = strand(r, 6); return [`One strand of DNA reads<br><b class="dna">${s.join(' ')}</b><br>Write the matching strand.`, 'A pairs with T. G pairs with C.', `<b class="dna">${s.map(b => PAIR[b]).join(' ')}</b>`]; }),
     calc(r => { const s = strand(r, 5), i = r.int(0, 4), m = s.map(b => PAIR[b]), right = m[i]; m[i] = r.pick(['A', 'T', 'G', 'C'].filter(b => b !== right)); return [`Find the mistake in these strands.<br><b class="dna">${s.join(' ')}<br>${m.join(' ')}</b>`, `Look at pair ${i + 1}: ${s[i]} with ${m[i]}.`, `${s[i]} pairs with <b>${right}</b>, not ${m[i]}.`]; }),
     calc(r => { const a = r.int(10, 40, 5), b = r.pick(['A', 'G']), o = b === 'A' ? ['G', 'C'] : ['A', 'T']; return [`In some DNA, ${a}% of the bases are ${b}. What percentage are ${PAIR[b]}, ${o[0]} and ${o[1]}?`, `${PAIR[b]} pairs with ${b}, so ${PAIR[b]} = <b>${a}%</b>`, `Left over: 100 − ${a} − ${a} = ${100 - 2 * a}%`, `${o[0]} and ${o[1]} share it: <b>${50 - a}% each</b>`]; }),
-    calc(r => { const n = r.int(20, 50, 10), at = r.int(6, n - 6); return [`A piece of DNA has ${n} base pairs. ${at} of them are A–T. How many G bases does it have?`, `G–C pairs: ${n} − ${at} = ${n - at}`, `Each has one G, so <b>${n - at}</b>`]; })
+    calc(r => { const n = r.int(20, 50, 10), at = r.int(6, n - 6); return [`A piece of DNA has ${n} base pairs. ${at} of them are A–T. How many G bases does it have?`, `G–C pairs: ${n} − ${at} = ${n - at}`, `Each has one G, so <b>${n - at}</b>`]; }),
+    recall('What does <b>DNA</b> stand for?', '<b>Deoxyribonucleic acid</b>', 'It carries genetic information.'),
+    recall('Name the four <b>bases</b> in DNA.', '<b>Adenine, thymine, guanine, cytosine</b>', 'We write them as A, T, G and C.'),
+    recall('How many <b>chromosomes</b> are in most human cells?', '<b>46</b>, in 23 pairs'),
+    recall('What is a <b>chromosome</b>?', 'A long, tightly <b>coiled strand of DNA</b>.', 'It carries many genes.'),
+    recall('What is a <b>genome</b>?', '<b>All</b> of the genetic information in a living thing.'),
+    recall('Where is DNA found in a plant or animal cell?', 'Mostly in the <b>nucleus</b>.'),
+    recall('About how many <b>genes</b> do humans have?', 'About <b>20 000</b>'),
+    recall('What did <b>Chargaff</b> discover?', 'In DNA, the amount of <b>A equals T</b>, and the amount of <b>G equals C</b>.'),
+    recall('What is a <b>trait</b>? Give an example.', 'A <b>feature</b> of a living thing.', 'Example: flower colour.'),
+    recall('What was <b>Photo 51</b>?', 'A very clear <b>X-ray image of DNA</b>, taken in Rosalind Franklin’s research.', 'It gave strong evidence for the double helix.'),
+    recall('What does <b>complementary base pairs</b> mean?', 'Each base always has the <b>same partner</b>.', 'A with T, and G with C.'),
+    recall('What does a gene hold the instructions for?', 'Making a <b>protein</b>.', 'Proteins build your body and make it work.'),
+    explain('How does the <b>order of bases</b> store information?', 'It works like the order of <b>letters in a word</b>.', 'A different order gives a different protein.'),
+    explain('How does the shape of DNA keep its code <b>safe</b>?', 'The bases are tucked <b>inside</b> the helix.', 'The strong backbone protects them from the outside.'),
+    explain('A cell is about to divide. Why must it <b>copy its DNA</b> first?', 'So that each new cell gets a <b>full set of instructions</b>.'),
+    explain('Did Watson and Crick work out the structure of DNA by themselves?', '<b>No.</b> They used <b>Franklin’s</b> X-ray data and <b>Chargaff’s</b> rules.', 'Science often builds on other people’s work.'),
+    explain('What was unfair about how Rosalind Franklin was treated?', 'Her image was shown to Watson <b>without her knowing</b>.', 'She did not get proper credit at the time.'),
+    explain('Your muscle cells and skin cells have the same DNA. Why are they different?', 'Different genes are <b>switched on</b> in each type of cell.', 'So they make different proteins.'),
+    explain('All living things use the same four bases. What does this suggest?', 'All life may share a <b>common ancestor</b>.', 'It also means that a gene from one species can work in another.'),
+    calc(r => { const g = r.int(12, 38); return [`In a sample of DNA, ${g}% of the bases are G. What percentage are A?`, `C is also ${g}%, so G + C = ${2 * g}%`, `A + T = 100 − ${2 * g} = ${100 - 2 * g}%`, `A = ${100 - 2 * g} ÷ 2 = <b>${50 - g}%</b>`]; }),
+    calc(r => { const n = r.int(2, 9) * 100; return [`A gene has ${n} base pairs. How many bases is this altogether?`, `Each pair has 2 bases: ${n} × 2`, `<b>${num(n * 2)} bases</b>`]; })
   ] });
 
   unit({ id: 's5-inheritance', stage: S, branch: B, title: 'Inheritance and variation', page: 'biology/inheritance/', cards: [
@@ -97,7 +181,28 @@
     calc(r => { const t = r.pick(TRAITS), [p, q] = r.pick([[t.D + t.d, t.D + t.d], [t.D + t.d, t.d + t.d], [t.D + t.D, t.d + t.d], [t.D + t.D, t.D + t.d]]), w = offspring(p, q).flat().filter(g => g === t.d + t.d).length; return [`In ${t.many}, ${t.what}. Cross <b>${p} × ${q}</b>. What percentage of the offspring should be ${t.rec}?`, punnett(p, q), `${w} in 4 are ${t.d + t.d}, so <b>${w * 25}%</b>`]; }),
     calc(r => { const a = r.pick([['human', 46], ['dog', 78], ['cat', 38], ['horse', 64], ['koala', 16]]); return [`A ${a[0]} has ${a[1]} chromosomes in most cells. How many are in its sperm or egg cells?`, `Sex cells have half: ${a[1]} ÷ 2`, `<b>${a[1] / 2}</b>`]; }),
     calc(r => { const t = r.pick(TRAITS), n = r.int(20, 200, 20); return [`Two <b>${t.D + t.d}</b> ${t.many} have ${n} offspring over time. About how many should be ${t.rec}?`, `${t.D + t.d} × ${t.D + t.d} gives 1 in 4 ${t.d + t.d}`, `${n} ÷ 4 = about <b>${n / 4}</b>`]; }),
-    calc(r => { const t = r.pick(TRAITS); return [`In ${t.many}, ${t.what}. A ${t.dom} ${t.one} has one ${t.rec} parent. What is its genotype?`, `It is ${t.dom}, so it has a ${t.D}.`, `Its ${t.rec} parent (${t.d + t.d}) could only pass on ${t.d}.`, `<b>${t.D + t.d}</b>`]; })
+    calc(r => { const t = r.pick(TRAITS); return [`In ${t.many}, ${t.what}. A ${t.dom} ${t.one} has one ${t.rec} parent. What is its genotype?`, `It is ${t.dom}, so it has a ${t.D}.`, `Its ${t.rec} parent (${t.d + t.d}) could only pass on ${t.d}.`, `<b>${t.D + t.d}</b>`]; }),
+    recall('What is an <b>allele</b>?', 'A <b>version of a gene</b>.', 'Example: P for purple flowers and p for white.'),
+    recall('What is a <b>carrier</b>?', 'A person with <b>one recessive allele</b> for a disease.', 'They don’t have the disease, but can pass the allele on.'),
+    recall('How many parents are needed for <b>asexual</b> and <b>sexual</b> reproduction?', 'Asexual: <b>one</b>.', 'Sexual: <b>two</b>.'),
+    recall('What is <b>variation</b>?', '<b>Differences</b> between members of the same species.'),
+    recall('Name two living things that can reproduce <b>asexually</b>.', 'Examples: <b>bacteria</b> and <b>strawberry plants</b> (runners).', 'Potatoes and some sea stars can too.'),
+    recall('What is <b>fertilisation</b>?', 'When a <b>sperm and an egg join</b>.', 'The new cell has a full set of chromosomes.'),
+    recall('What is a <b>Punnett square</b> for?', '<b>Predicting</b> the genotypes of the offspring.', 'It shows chances, not certainties.'),
+    recall('Name a trait that is set mostly by genes, one set by the environment, and one set by both.', 'Genes: <b>blood group</b>. Environment: a <b>scar</b>.', 'Both: <b>height</b>.'),
+    recall('Name three effects that a <b>mutation</b> can have.', '<b>Harmful, helpful</b> or <b>no effect</b>', 'Most have little or no effect.'),
+    recall('Which type of cell division makes <b>sperm and eggs</b>?', '<b>Meiosis</b>', 'It halves the number of chromosomes.'),
+    explain('Why do brothers and sisters look different, even with the same parents?', 'Each child gets a <b>different mix</b> of their parents’ alleles.', 'Which ones they get is down to <b>chance</b>.'),
+    explain('Why do strawberry plants grown from runners all look alike?', 'Runners are <b>asexual</b> reproduction.', 'Each new plant is a <b>clone</b>, with the same genes.'),
+    explain('Why must sex cells have <b>half</b> the number of chromosomes?', 'Two of them join at fertilisation.', '23 + 23 = <b>46</b>, so the number stays the same in each generation.'),
+    explain('Give an example of a mutation that is <b>helpful</b>.', 'One that lets a bacterium <b>survive an antibiotic</b>.', 'It helps the bacterium, but not us.'),
+    explain('Most mutations have no effect. Why?', 'Many are in parts of the DNA that <b>don’t code for a protein</b>.', 'Others don’t change the protein, or only change it a little.'),
+    explain('A hydrangea has blue flowers in acidic soil and pink flowers in alkaline soil. What does this show?', 'The <b>environment</b> can change a trait.', 'The plant’s genes stayed the same.'),
+    explain('Can two brown-eyed parents have a blue-eyed child?', '<b>Yes.</b> They can carry <b>hidden</b> alleles for blue eyes.', 'Many genes affect eye colour, so it is not a simple Punnett square.'),
+    explain('Both parents have a trait, but their child doesn’t. Is the allele for the trait dominant or recessive?', '<b>Dominant.</b>', 'Both parents must also carry a hidden recessive allele. The child got two of those.'),
+    explain('In a new environment, why might a sexually reproducing species survive better?', 'It has more <b>variation</b>.', 'Some individuals may already have features that suit the change.'),
+    calc(r => { const t = r.pick(TRAITS), g = r.pick([0, 1, 2]), s = [t.D + t.D, t.D + t.d, t.d + t.d][g]; return [`In ${t.many}, ${t.what}. What is the phenotype of <b>${s}</b>? Is it homozygous or heterozygous?`, `Phenotype: <b>${g < 2 ? t.dom : t.rec}</b>`, `<b>${g === 1 ? 'Heterozygous' : 'Homozygous'}</b>: its two alleles are ${g === 1 ? 'different' : 'the same'}.`]; }),
+    calc(r => { const t = r.pick(TRAITS), D = t.D + t.d; return [`In ${t.many}, ${t.what}. Cross <b>${D} × ${D}</b>. What percentage should be ${t.dom}?`, punnett(D, D), `3 in 4 have at least one ${t.D}: <b>75%</b>`]; })
   ] });
 
   unit({ id: 's5-genetech', stage: S, branch: B, title: 'Genetic technologies', page: 'biology/genetic-technologies/', cards: [
@@ -115,7 +220,27 @@
     explain('What was unfair about how Henrietta Lacks’ cells were used?', 'They were taken <b>without her consent</b>.', 'Companies made money, but her family got nothing and weren’t told for decades.'),
     explain('Give one argument for and one against a police DNA database of everyone.', 'For: <b>crimes</b> could be solved faster.', 'Against: everyone loses <b>privacy</b>, without having agreed to it.'),
     calc(r => { const m = r.pick([20, 30]), h = r.int(1, 2), n = h * 60 / m; return [`One GM bacterium divides every ${m} minutes. How many are there after ${h} hour${h > 1 ? 's' : ''}?`, `${h * 60} ÷ ${m} = ${n} divisions`, `Double 1, ${n} times: <b>${2 ** n}</b>`]; }),
-    calc(r => { const n = r.pick([10, 20]), k = r.pick([50, 60, 80]); return [`A cotton farm sprays insecticide ${n} times a year. After it changes to GM cotton, this falls by ${k}%. How many times does it spray now?`, `${k}% of ${n} = ${n * k / 100}`, `${n} − ${n * k / 100} = <b>${n - n * k / 100} times</b>`]; })
+    calc(r => { const n = r.pick([10, 20]), k = r.pick([50, 60, 80]); return [`A cotton farm sprays insecticide ${n} times a year. After it changes to GM cotton, this falls by ${k}%. How many times does it spray now?`, `${k}% of ${n} = ${n * k / 100}`, `${n} − ${n * k / 100} = <b>${n - n * k / 100} times</b>`]; }),
+    recall('What is <b>selective breeding</b>?', 'People <b>choose parents</b> with the traits they want.', 'They breed them over many generations.'),
+    recall('What is a <b>GMO</b>?', 'A <b>genetically modified organism</b>.', 'It has a gene added or changed in a lab.'),
+    recall('What is <b>gene therapy</b>?', 'Adding a <b>working gene</b> to a person’s cells to treat a genetic disease.'),
+    recall('What is <b>genetic testing</b>?', 'Reading a person’s DNA to look for <b>alleles linked to disease</b>.'),
+    recall('What is <b>eDNA</b>?', '<b>Environmental DNA</b>: DNA that living things leave in water or soil.'),
+    recall('What does <b>consent</b> mean?', '<b>Agreeing</b> to something after you are told what it involves.'),
+    recall('What are <b>ethics</b>?', 'Ideas about what is <b>right, wrong and fair</b>.'),
+    recall('Name a use of genetic technology in <b>farming</b>, in <b>medicine</b> and in <b>conservation</b>.', 'Farming: <b>GM cotton</b>. Medicine: <b>insulin</b> from bacteria.', 'Conservation: checking the <b>variation</b> left in endangered species.'),
+    recall('In CRISPR, what do the <b>guide RNA</b> and <b>Cas9</b> do?', 'Guide RNA: <b>finds</b> the right place in the DNA.', 'Cas9: <b>cuts</b> it, like scissors.'),
+    explain('Why can a human gene work inside a <b>bacterium</b>?', 'All living things use the <b>same DNA code</b>.', 'The bacterium reads the gene and makes the same protein.'),
+    explain('Insulin for diabetes used to come from pigs and cows. Give two reasons why GM bacteria are better.', 'They make <b>human</b> insulin, so fewer people react to it.', 'They make <b>lots</b> of it, and no animals are needed.'),
+    explain('Is <b>selective breeding</b> a type of genetic modification in a lab?', '<b>No.</b> It only mixes genes that are <b>already in the species</b>.', 'GM can bring in a gene from a different species.'),
+    explain('Why could breeding only from the <b>best</b> cows cause problems later?', 'The herd loses <b>variation</b>.', 'One disease could affect them all, and inherited problems can become common.'),
+    explain('A genetic test shows something about your <b>family</b> too. Why?', 'You <b>share genes</b> with your relatives.', 'They may not have agreed to be tested.'),
+    explain('A GM wheat grows well in dry years. Give one benefit and one concern.', 'Benefit: <b>more food</b> from less land in a drought.', 'Concern: the gene could <b>spread to wild plants</b>, or the seed may cost more.'),
+    explain('How did <b>HeLa cells</b> help medicine?', 'They keep dividing in the lab, so scientists can test ideas on them.', 'They helped to develop the <b>polio vaccine</b>.'),
+    explain('How is a <b>fact</b> different from an <b>ethical opinion</b>? Use CRISPR as an example.', 'Fact: CRISPR can cut DNA at an exact place.', 'Ethical opinion: we <b>should</b> or <b>shouldn’t</b> use it on embryos.'),
+    explain('A website that sells DNA tests says they are 100% accurate. Why should you check another source?', 'The company <b>makes money</b> if you believe it.', 'Look for independent evidence, such as a health service.'),
+    calc(r => { const p = r.pick([['choosing the woolliest sheep to breed from each year', 'Selective breeding'], ['putting a gene from a bacterium into cotton', 'Genetic modification'], ['matching DNA from a crime scene to a suspect', 'DNA profiling'], ['checking a baby’s DNA for cystic fibrosis', 'Genetic testing'], ['cutting out a faulty gene at an exact place', 'Gene editing (CRISPR)'], ['making a genetically identical copy of a sheep', 'Cloning']]); return [`Which technology is this: <b>${p[0]}</b>?`, `<b>${p[1]}</b>`]; }),
+    calc(r => { const a = r.pick([40, 80, 120]), p = r.pick([25, 50, 75]), b = a + a * p / 100; return [`Farmers select wheat for a bigger harvest. It goes from ${a} to ${b} bags per field. What is the percentage increase?`, `${b} − ${a} = ${b - a}`, `${b - a} ÷ ${a} × 100 = <b>${p}%</b>`]; })
   ] });
 
   unit({ id: 's5-evolution', stage: S, branch: B, title: 'Evolution and natural selection', page: 'biology/evolution/', cards: [
@@ -133,6 +258,27 @@
     explain('“Evolution is just a theory.” How would you reply?', 'In science, a theory is a <b>well-tested explanation</b> with lots of evidence.', 'It is not a guess.'),
     explain('Why did myxomatosis kill fewer rabbits as the years passed?', 'A few rabbits had genes that helped them <b>survive</b> it.', 'They bred and passed on those genes, so more rabbits were resistant.'),
     calc(r => { const n = r.pick([1000, 2000, 5000]), p = r.pick([1, 2]); return [`${p}% of ${num(n)} head lice are resistant to a chemical. It kills all the others. How many survive? What will their offspring be like?`, `${num(p / 100)} × ${num(n)} = <b>${num(n * p / 100)} lice</b>`, 'Most offspring will inherit the <b>resistance</b>.']; }),
-    calc(r => { const a = r.int(10, 30, 5), b = r.int(60, 90, 5); return [`Dark moths went from ${a} in 100 to ${b} in 100 after smoke darkened the trees. By how much did the percentage change, and why?`, `${b} − ${a} = <b>up ${b - a} percentage points</b>`, 'Dark moths were harder for birds to see, so <b>more survived to breed</b>.']; })
+    calc(r => { const a = r.int(10, 30, 5), b = r.int(60, 90, 5); return [`Dark moths went from ${a} in 100 to ${b} in 100 after smoke darkened the trees. By how much did the percentage change, and why?`, `${b} − ${a} = <b>up ${b - a} percentage points</b>`, 'Dark moths were harder for birds to see, so <b>more survived to breed</b>.']; }),
+    recall('What is <b>natural selection</b>?', 'Individuals that are <b>best suited</b> to their environment survive and have more young.', 'Their helpful features become more common.'),
+    recall('What is a <b>species</b>?', 'A group of living things that can <b>breed together</b> and have <b>fertile</b> young.'),
+    recall('What is a <b>common ancestor</b>?', 'A species that <b>two or more later species</b> came from.'),
+    recall('What is a <b>transitional fossil</b>?', 'A fossil with features of <b>both an older and a newer group</b>.'),
+    recall('What does <b>extinct</b> mean?', '<b>Every member</b> of the species has died out.'),
+    recall('What were Australia’s <b>megafauna</b>? Name one.', '<b>Giant animals</b> that died out about 40 000 years ago.', 'Example: <i>Diprotodon</i>, like a giant wombat.'),
+    recall('Where does new <b>variation</b> come from?', '<b>Mutations</b> make new alleles.', 'Sexual reproduction mixes them.'),
+    recall('Whose work on peas helped to explain <b>how features are inherited</b>?', '<b>Gregor Mendel</b>', 'Darwin did not know how it worked.'),
+    recall('What does <b>isolation</b> mean in evolution?', 'Groups of a species are <b>separated</b> and can’t breed together.'),
+    recall('In layers of rock, where are the <b>oldest</b> fossils usually found?', 'In the <b>deepest</b> layers.'),
+    explain('Can one <b>animal</b> evolve during its life?', '<b>No.</b> <b>Populations</b> evolve, over many generations.'),
+    explain('What was wrong with <b>Lamarck’s</b> idea?', 'He thought that features gained by <b>use</b> were passed on.', 'But only changes in the <b>DNA of sex cells</b> are inherited.'),
+    explain('Some prey can run faster than others. Use natural selection to explain why the population gets faster.', 'Faster prey <b>survive</b> more often and have more young.', 'The young <b>inherit</b> the genes for speed.'),
+    explain('Human and chimpanzee DNA is about 98% the same. What does this tell us?', 'We share a <b>recent common ancestor</b>.', 'It does <b>not</b> mean that we came from chimpanzees.'),
+    explain('Why are there <b>gaps</b> in the fossil record?', 'Most living things <b>rot or are eaten</b> before they can become fossils.', 'Many fossils have not been found yet, too.'),
+    explain('Cane toads at the front of their spread across Australia have longer legs. Why?', 'Toads with longer legs <b>move faster</b>, so they reach new places first.', 'They breed with each other, so their young have long legs too.'),
+    explain('Which is more likely to survive a new disease: a population with lots of variation or one with little? Why?', 'One with <b>lots</b> of variation.', 'Some individuals may already be <b>resistant</b>.'),
+    explain('Give one idea about why the <b>megafauna</b> died out, and one problem with it.', 'Idea: <b>people</b> hunted them or changed the land with fire.', 'Problem: there is little direct evidence of hunting. A drier climate may also have played a part.'),
+    explain('How can <b>rock art</b> help scientists to learn about extinct animals?', 'It can show animals that <b>people saw</b>, such as thylacines in Arnhem Land.', 'It shows how they looked, which bones can’t always tell us.'),
+    explain('How is <b>artificial</b> selection different from natural selection?', 'Artificial: <b>people</b> choose which ones breed.', 'Natural: the <b>environment</b> decides which ones survive.'),
+    calc(r => { const L = r.shuffle([['A', 98], ['B', r.int(80, 92)], ['C', r.int(50, 72)]]); return [`A species shares ${L.map(x => `${x[1]}% of its DNA with species ${x[0]}`).join(', ')}. Which is its closest relative?`, 'Closer relatives have <b>more similar DNA</b>.', '<b>Species A</b>, with 98%']; })
   ] });
 })();

@@ -53,7 +53,26 @@
     calc(r => {
       const [melt, solid, melted, type, why] = r.pick([[r.pick([772, 801, 993]), 'No', 'Yes', 'Ionic', 'It only conducts once its ions can move.'], [r.pick([80, 114, 146]), 'No', 'No', 'Covalent molecules', 'It melts easily and never conducts.'], [r.pick([660, 1085, 1538]), 'Yes', 'Yes', 'Metallic', 'It conducts even as a solid.']]);
       return [`What type of bonding does this substance have?${table([['Melting point', 'Conducts as a solid?', 'Conducts when melted?'], [melt + ' °C', solid, melted]], 'data')}`, `<b>${type}</b>`, why];
-    })
+    }),
+    recall('What is an <b>ion</b>?', 'An atom that has <b>lost or gained electrons</b>, so it has a charge.'),
+    recall('What is a <b>covalent bond</b>?', 'A <b>shared pair</b> of electrons between two non-metal atoms.'),
+    recall('What is an <b>ionic bond</b>?', 'The <b>attraction</b> between positive and negative ions.'),
+    recall('What is a <b>metallic bond</b>?', 'The attraction between <b>positive metal ions</b> and a “sea” of <b>free electrons</b>.'),
+    recall('What is a <b>lattice</b>?', 'A regular, <b>repeating 3D pattern</b> of particles.', 'Salt and metals are both lattices.'),
+    recall('How many outer electrons do elements in Groups <b>1, 2, 17 and 18</b> have?', 'Group 1: <b>1</b>. Group 2: <b>2</b>.', 'Group 17: <b>7</b>. Group 18: <b>8</b> (helium has 2).'),
+    recall('What do <b>malleable</b> and <b>ductile</b> mean?', 'Malleable: can be <b>hammered into shape</b>.', 'Ductile: can be <b>pulled into a wire</b>.'),
+    recall('What does an <b>electron dot diagram</b> show?', 'Only the <b>outer shell electrons</b>, as dots around the symbol.'),
+    recall('How does the name of a non-metal change when it becomes an ion?', 'The ending becomes <b>-ide</b>.', 'Example: chlorine → <b>chloride</b>'),
+    explain('Why do atoms <b>bond</b>?', 'To get a <b>full outer shell</b>, like a noble gas.', 'They lose, gain or share electrons.'),
+    explain('Why does chlorine form a <b>1−</b> ion?', 'It has <b>7</b> outer electrons (2, 8, 7).', 'It gains <b>1</b> to fill the shell, so it has one more electron than protons.'),
+    explain('Why do elements in the <b>same group</b> react in similar ways?', 'They have the <b>same number of outer electrons</b>.'),
+    explain('Hit a salt crystal and it shatters. Hit copper and it bends. Why?', 'In salt, the layers slip and <b>like charges line up and repel</b>.', 'In copper, the layers slide, and the free electrons still hold them together.'),
+    explain('Why does sugar water <b>not</b> conduct electricity, when salt water does?', 'Sugar is covalent, so it dissolves as <b>neutral molecules</b>.', 'Salt gives <b>ions</b>, which carry the charge.'),
+    explain('Carbon is in Group 14. Why does it share electrons instead of losing them?', 'It has 4 outer electrons.', 'Losing or gaining <b>4</b> takes too much energy, so it <b>shares</b>.'),
+    explain('Umbrellas can model bonding. Which type is it when two people <b>share one</b> umbrella?', '<b>Covalent</b>, because the electrons are shared.', 'Ionic is like giving yours away. Metallic is a pool that anyone can use.'),
+    explain('Why are saucepans and wires made from <b>metals</b>?', 'Free electrons carry <b>heat</b> and <b>electricity</b> easily.', 'Metals also bend into shape without breaking.'),
+    calc(r => { const p = r.pick([['magnesium and oxygen', 'Ionic', 'metal + non-metal'], ['carbon and hydrogen', 'Covalent', 'non-metal + non-metal'], ['copper and zinc', 'Metallic', 'metal + metal'], ['sodium and fluorine', 'Ionic', 'metal + non-metal'], ['sulfur and oxygen', 'Covalent', 'non-metal + non-metal'], ['nitrogen and hydrogen', 'Covalent', 'non-metal + non-metal']]); return [`What type of bonding would you expect between <b>${p[0]}</b>?`, `<b>${p[1]}</b>`, `They are ${p[2]}.`]; }),
+    calc(r => { const p = r.pick([['hydrogen', 1, 1], ['oxygen', 6, 2], ['nitrogen', 5, 3], ['carbon', 4, 4], ['chlorine', 7, 1]]), full = p[0] === 'hydrogen' ? 2 : 8; return [`${cap(p[0])} has ${p[1]} outer electron${p[1] > 1 ? 's' : ''}. How many covalent bonds does it usually make?`, `A full shell needs ${full}: ${full} − ${p[1]} = ${p[2]}`, `<b>${p[2]} bond${p[2] > 1 ? 's' : ''}</b>`]; })
   ] });
 
   unit({ id: 's5-formulas', stage: S, branch: B, title: 'Chemical formulas and naming', page: 'chemistry/formulas-and-naming/', cards: [
@@ -72,7 +91,26 @@
     calc(r => { const m = r.pick([...METAL_IONS, ['copper(II)', 'Cu', 2], ['iron(III)', 'Fe', 3]]), n = r.pick(GROUP_IONS); return [`Write the formula of <b>${m[0]} ${n[0]}</b>.<br><small>${cap(n[0])} is ${ion(n)}.</small>`, ...balance(m, n)]; }),
     calc(r => { const m = r.pick(METAL_IONS), n = r.pick([...NONMETAL_IONS, ...GROUP_IONS]); return [`Name this compound: <b>${sub(compound(m, n).formula)}</b>`, `<b>${m[0]} ${n[0]}</b>`, 'It is ionic, so there are no prefixes.']; }),
     calc(r => { const [f, n] = r.pick([['CO', 'carbon monoxide'], ['SO2', 'sulfur dioxide'], ['SO3', 'sulfur trioxide'], ['N2O4', 'dinitrogen tetroxide'], ['CCl4', 'carbon tetrachloride'], ['PCl3', 'phosphorus trichloride'], ['P2O5', 'diphosphorus pentoxide'], ['SF6', 'sulfur hexafluoride'], ['CS2', 'carbon disulfide']]); return r.pick([0, 1]) ? [`Name this compound: <b>${sub(f)}</b>`, 'Both are non-metals, so use prefixes.', `<b>${n}</b>`] : [`Write the formula of <b>${n}</b>.`, 'The prefixes give the numbers.', `<b>${sub(f)}</b>`]; }),
-    calc(r => { const [f, n] = r.pick([['Mg(NO3)2', { Mg: 1, N: 2, O: 6 }], ['(NH4)2S', { N: 2, H: 8, S: 1 }], ['Al2(SO4)3', { Al: 2, S: 3, O: 12 }], ['Na2CO3', { Na: 2, C: 1, O: 3 }], ['Ca(OH)2', { Ca: 1, O: 2, H: 2 }], ['Fe(OH)3', { Fe: 1, O: 3, H: 3 }]]), v = Object.values(n); return [`How many atoms are in one unit of <b>${sub(f)}</b>?`, Object.entries(n).map(([e, c]) => `${c} ${e}`).join(', '), `${v.join(' + ')} = <b>${v.reduce((a, b) => a + b)} atoms</b>`]; })
+    calc(r => { const [f, n] = r.pick([['Mg(NO3)2', { Mg: 1, N: 2, O: 6 }], ['(NH4)2S', { N: 2, H: 8, S: 1 }], ['Al2(SO4)3', { Al: 2, S: 3, O: 12 }], ['Na2CO3', { Na: 2, C: 1, O: 3 }], ['Ca(OH)2', { Ca: 1, O: 2, H: 2 }], ['Fe(OH)3', { Fe: 1, O: 3, H: 3 }]]), v = Object.values(n); return [`How many atoms are in one unit of <b>${sub(f)}</b>?`, Object.entries(n).map(([e, c]) => `${c} ${e}`).join(', '), `${v.join(' + ')} = <b>${v.reduce((a, b) => a + b)} atoms</b>`]; }),
+    recall('What is a <b>subscript</b>?', 'The <b>small, low number</b> after a symbol.', 'It tells you how many of that atom there are.'),
+    recall('Give the formula and charge of the <b>hydroxide</b> ion and the <b>nitrate</b> ion.', 'Hydroxide: <b>OH<sup>−</sup></b>', 'Nitrate: <b>NO<sub>3</sub><sup>−</sup></b>'),
+    recall('Give the formula and charge of the <b>sulfate</b> ion and the <b>carbonate</b> ion.', 'Sulfate: <b>SO<sub>4</sub><sup>2−</sup></b>', 'Carbonate: <b>CO<sub>3</sub><sup>2−</sup></b>'),
+    recall('Give the formula and charge of the <b>ammonium</b> ion. What is unusual about it?', '<b>NH<sub>4</sub><sup>+</sup></b>', 'It is <b>positive</b>, but has no metal in it.'),
+    recall('What do the formulas <b>HCl</b>, <b>H<sub>2</sub>SO<sub>4</sub></b> and <b>HNO<sub>3</sub></b> stand for?', '<b>Hydrochloric</b> acid, <b>sulfuric</b> acid and <b>nitric</b> acid'),
+    recall('How do you name a <b>covalent</b> compound such as N<sub>2</sub>O<sub>4</sub>?', 'Use <b>prefixes</b> for the numbers, and end in -ide.', '<b>Dinitrogen tetroxide</b>'),
+    recall('In a formula, what does it mean if there is <b>no number</b> after a symbol?', 'There is just <b>one</b> of that atom.'),
+    recall('What does <b>IUPAC</b> do?', 'It sets the <b>rules for naming chemicals</b>, so that everyone uses the same names.'),
+    recall('Which charge does each metal ion have: <b>sodium, magnesium, aluminium</b>?', 'Na<sup>+</sup>, Mg<sup>2+</sup>, Al<sup>3+</sup>', 'They match Groups 1, 2 and 13.'),
+    explain('When do you need <b>brackets</b> in a formula?', 'When there is <b>more than one</b> of the same polyatomic ion.', 'Example: Mg(NO<sub>3</sub>)<sub>2</sub>'),
+    explain('Is CO<sub>2</sub> ionic or covalent? How can you tell?', '<b>Covalent.</b>', 'Carbon and oxygen are both <b>non-metals</b>.'),
+    explain('Why does copper chloride need a <b>Roman numeral</b> in its name?', 'Copper can form <b>Cu<sup>+</sup></b> or <b>Cu<sup>2+</sup></b>.', 'The numeral tells you which one it is.'),
+    explain('A student names CO “carbon oxide”. Why is this not clear enough?', 'It could mean <b>CO</b> or <b>CO<sub>2</sub></b>.', 'The right name is carbon <b>mon</b>oxide. One is poisonous, so it matters.'),
+    explain('What is the difference between <b>sulfide</b> and <b>sulfate</b>?', 'Sulfide is <b>S<sup>2−</sup></b>: just sulfur.', 'Sulfate is <b>SO<sub>4</sub><sup>2−</sup></b>: sulfur and oxygen.'),
+    explain('How does the <b>criss-cross</b> shortcut work for Al<sup>3+</sup> and O<sup>2−</sup>?', 'Each ion’s charge number becomes the <b>other one’s subscript</b>.', '<b>Al<sub>2</sub>O<sub>3</sub></b>. Simplify the numbers if you can.'),
+    explain('What is the difference between <b>2O</b> and <b>O<sub>2</sub></b>?', '2O: two <b>separate</b> oxygen atoms.', 'O<sub>2</sub>: two oxygen atoms <b>joined</b> in one molecule.'),
+    calc(r => { const p = r.pick([['phosphorus trichloride', 'PCl3', 'tri- means 3'], ['carbon tetrachloride', 'CCl4', 'tetra- means 4'], ['sulfur hexafluoride', 'SF6', 'hexa- means 6'], ['nitrogen dioxide', 'NO2', 'di- means 2'], ['dinitrogen monoxide', 'N2O', 'di- means 2 and mono- means 1'], ['phosphorus pentachloride', 'PCl5', 'penta- means 5']]); return [`Write the formula of <b>${p[0]}</b>.`, `${p[2]}.`, `<b>${sub(p[1])}</b>`]; }),
+    calc(r => { const p = r.pick([['calcium carbonate', 'CaCO3', 'Ca is 2+ and CO3 is 2−'], ['sodium carbonate', 'Na2CO3', 'Na is 1+ and CO3 is 2−'], ['potassium sulfide', 'K2S', 'K is 1+ and S is 2−'], ['ammonium chloride', 'NH4Cl', 'NH4 is 1+ and Cl is 1−'], ['silver nitrate', 'AgNO3', 'Ag is 1+ and NO3 is 1−'], ['copper(II) sulfate', 'CuSO4', 'Cu is 2+ and SO4 is 2−']]); return [`Write the formula of <b>${p[0]}</b>.`, `${sub(p[2])}. The charges must balance.`, `<b>${sub(p[1])}</b>`]; }),
+    calc(r => { const p = r.pick([['NaCl', 'Ionic', 'sodium is a metal'], ['CO2', 'Covalent', 'both are non-metals'], ['MgO', 'Ionic', 'magnesium is a metal'], ['NH3', 'Covalent', 'both are non-metals'], ['CaCl2', 'Ionic', 'calcium is a metal'], ['SO2', 'Covalent', 'both are non-metals']]); return [`Is <b>${sub(p[0])}</b> ionic or covalent? Does its name need prefixes like di-?`, `<b>${p[1]}</b>, because ${p[2]}.`, p[1] === 'Ionic' ? 'Its name has <b>no prefixes</b>.' : 'Covalent names <b>use prefixes</b> (a few, like ammonia, have common names).']; })
   ] });
 
   unit({ id: 's5-reactions', stage: S, branch: B, title: 'Chemical reactions and equations', page: 'chemistry/chemical-reactions/', equations: EQUATIONS, cards: [
@@ -92,7 +130,25 @@
     calc(r => { const k = r.int(1, 5), m = num(2.4 * k), o = num(1.6 * k), t = num(4 * k); return [`${m} g of magnesium burns to make ${t} g of magnesium oxide. What mass of oxygen joined it?`, `${m} + oxygen = ${t}`, `${t} − ${m} = <b>${o} g</b>`]; }),
     calc(r => { const k = r.int(1, 5), a = num(12.4 * k), b = num(8 * k); return [`${a} g of copper carbonate is heated and leaves ${b} g of copper oxide. What mass of carbon dioxide escaped?`, `${a} = ${b} + carbon dioxide`, `${a} − ${b} = <b>${num(4.4 * k)} g</b>`]; }),
     calc(r => { const [f, n] = r.pick([['Ca(OH)2', { calcium: 1, oxygen: 2, hydrogen: 2 }], ['Cu(NO3)2', { copper: 1, nitrogen: 2, oxygen: 6 }], ['H2SO4', { hydrogen: 2, sulfur: 1, oxygen: 4 }], ['CuSO4', { copper: 1, sulfur: 1, oxygen: 4 }]]), k = r.int(2, 3); return [`How many atoms of each element are in ${k}${sub(f)}?`, `Multiply the whole formula by ${k}.`, `<b>${Object.entries(n).map(([e, c]) => `${c * k} ${e}`).join(', ')}</b>`]; }),
-    calc(r => { let i = r.int(0, 5), j = r.int(0, 5); if (i === j) j = (j + 1) % 6; const a = METALS[i], b = METALS[j]; return [`Will ${a} react with ${b} nitrate solution? If so, what is made?<br><small>Most reactive: Mg &gt; Zn &gt; Fe &gt; Pb &gt; Cu &gt; Ag</small>`, ...(i < j ? [`<b>Yes.</b> ${cap(a)} is more reactive than ${b}.`, `It makes <b>${a} nitrate and ${b}</b>.`] : [`<b>No reaction.</b>`, `${cap(a)} is less reactive than ${b}, so it can’t push it out.`])]; })
+    calc(r => { let i = r.int(0, 5), j = r.int(0, 5); if (i === j) j = (j + 1) % 6; const a = METALS[i], b = METALS[j]; return [`Will ${a} react with ${b} nitrate solution? If so, what is made?<br><small>Most reactive: Mg &gt; Zn &gt; Fe &gt; Pb &gt; Cu &gt; Ag</small>`, ...(i < j ? [`<b>Yes.</b> ${cap(a)} is more reactive than ${b}.`, `It makes <b>${a} nitrate and ${b}</b>.`] : [`<b>No reaction.</b>`, `${cap(a)} is less reactive than ${b}, so it can’t push it out.`])]; }),
+    recall('What is a <b>coefficient</b> in an equation?', 'The <b>big number in front</b> of a formula.', 'It is the only number you can change when you balance.'),
+    recall('What is the difference between an <b>open</b> and a <b>closed</b> system?', 'Open: substances <b>can get in or out</b>.', 'Closed: <b>sealed</b>, so the mass stays the same.'),
+    recall('Name the four main <b>types of reaction</b> you have studied.', '<b>Synthesis, decomposition</b>,', '<b>displacement and neutralisation</b>'),
+    recall('What does the <b>reactivity series</b> show?', 'Metals listed from <b>most to least reactive</b>.', 'It helps you to predict displacement reactions.'),
+    recall('Which gas turns <b>limewater milky</b>?', '<b>Carbon dioxide</b>'),
+    recall('How do you test for <b>hydrogen</b> and <b>oxygen</b> gas?', 'Hydrogen: a lit splint makes a <b>pop</b>.', 'Oxygen: a glowing splint <b>relights</b>.'),
+    recall('What are the products when a <b>metal carbonate</b> is heated?', 'A <b>metal oxide</b> and <b>carbon dioxide</b>'),
+    recall('What does the <b>Haber process</b> make, and what from?', '<b>Ammonia</b>, from nitrogen and hydrogen.', 'Most of it goes into fertiliser.'),
+    recall('What does the <b>⇌</b> arrow mean?', 'The reaction is <b>reversible</b>.', 'It can go both ways.'),
+    recall('What do you see when <b>magnesium</b> burns? What is the product?', 'A very <b>bright white light</b>. Don’t look straight at it.', 'White powder: <b>magnesium oxide</b>.'),
+    explain('A sealed bag holds vinegar and bicarb soda. It puffs up, but its mass stays the same. Why?', 'The <b>carbon dioxide</b> is trapped inside.', 'No atoms can get in or out.'),
+    explain('Copper is put in zinc sulfate solution. Will it react?', '<b>No.</b> Copper is <b>less reactive</b> than zinc.', 'It can’t push the zinc out.'),
+    explain('Why must a chemical equation be <b>balanced</b>?', 'Atoms are <b>not made or destroyed</b>.', 'So each side must have the same number of each type of atom.'),
+    explain('Why is making ammonia the usual way bad for the climate?', 'Its hydrogen comes from <b>natural gas</b>, which releases <b>carbon dioxide</b>.', 'Green hydrogen, made with renewable energy, could fix this.'),
+    explain('Green copper carbonate turns black when heated. What type of reaction is this? Why?', '<b>Decomposition.</b>', 'One substance breaks into two: <b>copper oxide</b> and carbon dioxide.'),
+    explain('Gold is found as pure metal, but iron is found in ores. Why?', 'Gold is very <b>unreactive</b>, so it doesn’t join with other elements.', 'Iron reacts with oxygen to make iron oxides.'),
+    calc(r => { const p = r.pick([['2Na + Cl2 → 2NaCl', 'Synthesis', 'Two substances join to make one.'], ['CaCO3 → CaO + CO2', 'Decomposition', 'One substance breaks down into two.'], ['Zn + CuSO4 → ZnSO4 + Cu', 'Displacement', 'Zinc pushes copper out of its compound.'], ['HCl + NaOH → NaCl + H2O', 'Neutralisation', 'An acid and a base make a salt and water.'], ['2H2O2 → 2H2O + O2', 'Decomposition', 'One substance breaks down into two.'], ['Mg + 2AgNO3 → Mg(NO3)2 + 2Ag', 'Displacement', 'Magnesium pushes silver out of its compound.']]); return [`What type of reaction is this?<br><b>${sub(p[0])}</b>`, `<b>${p[1]}</b>`, p[2]]; }),
+    calc(r => { const a = r.int(10, 40), b = r.int(10, 40), c = r.int(5, a + b - 5); return [`${a} g of A reacts completely with ${b} g of B. They make ${c} g of C and some D. What mass of D is made?`, `Total mass in = ${a} + ${b} = ${a + b} g`, `${a + b} − ${c} = <b>${a + b - c} g</b>`]; })
   ] });
 
   const BASES = ['sodium', 'potassium', 'calcium', 'magnesium', 'lithium'], ACIDS = [['hydrochloric', 'chloride'], ['sulfuric', 'sulfate'], ['nitric', 'nitrate']];
@@ -114,7 +170,27 @@
     calc(r => { const [a, s] = r.pick(ACIDS), m = r.pick(BASES); return [`Complete the word equation:<br>${a} acid + ${m} hydroxide → ?`, `The metal is ${m}. ${cap(a)} acid makes a ${s}.`, `<b>${m} ${s} + water</b>`]; }),
     calc(r => { const [a, s] = r.pick(ACIDS), m = r.pick(BASES); return [`Which acid and which base would you mix to make <b>${m} ${s}</b>?`, `<b>${cap(a)} acid</b> and <b>${m} hydroxide</b>`, `A ${s} comes from ${a} acid.`]; }),
     calc(r => { const [n, p] = r.pick(PH), litmus = p < 7 ? 'red' : 'blue'; return [`${cap(n)} has a pH of about ${p}. Is it an acid, a base or neutral? What does it do to litmus paper?`, `<b>${p < 7 ? 'Acid' : p > 7 ? 'Base' : 'Neutral'}</b>, because its pH is ${p < 7 ? 'below 7' : p > 7 ? 'above 7' : '7'}.`, p === 7 ? 'Litmus paper <b>doesn’t change</b> colour.' : `Litmus paper turns <b>${litmus}</b>.`]; }),
-    calc(r => { const l = r.shuffle(PH).slice(0, 4), o = l.slice().sort((a, b) => a[1] - b[1]); return [`Put these in order, from most acidic to most basic:<br>${l.map(x => x[0]).join(', ')}`, `<b>${o.map(x => x[0]).join(', ')}</b>`, `pH: about ${o.map(x => x[1]).join(', ')}`]; })
+    calc(r => { const l = r.shuffle(PH).slice(0, 4), o = l.slice().sort((a, b) => a[1] - b[1]); return [`Put these in order, from most acidic to most basic:<br>${l.map(x => x[0]).join(', ')}`, `<b>${o.map(x => x[0]).join(', ')}</b>`, `pH: about ${o.map(x => x[1]).join(', ')}`]; }),
+    recall('What is an <b>indicator</b>?', 'A substance that <b>changes colour with pH</b>.', 'Examples: litmus and red cabbage juice.'),
+    recall('In chemistry, what is a <b>salt</b>?', 'An <b>ionic compound</b> made when an acid reacts with a base.', 'Table salt is just one example.'),
+    recall('What does <b>corrosive</b> mean?', 'Able to <b>damage skin</b> and other materials.'),
+    recall('Which salt does each acid make: <b>hydrochloric, sulfuric, nitric</b>?', 'Hydrochloric: <b>chloride</b>. Sulfuric: <b>sulfate</b>.', 'Nitric: <b>nitrate</b>.'),
+    recall('Complete the word equation:<br>acid + metal → ?', 'acid + metal → <b>salt + hydrogen</b>'),
+    recall('Complete the word equation:<br>acid + carbonate → ?', 'acid + carbonate → <b>salt + water + carbon dioxide</b>'),
+    recall('What colour is <b>universal indicator</b> in a strong acid, in a neutral solution and in a strong base?', 'Strong acid: <b>red</b>. Neutral: <b>green</b>.', 'Strong base: <b>purple</b>.'),
+    recall('Give two properties of <b>acids</b> and two of <b>bases</b>.', 'Acids: taste <b>sour</b>, and turn litmus <b>red</b>.', 'Bases: feel <b>soapy</b>, and turn litmus <b>blue</b>. (Never taste or touch lab chemicals.)'),
+    recall('What is the most <b>accurate</b> way to measure pH?', 'A <b>pH meter</b> or probe.', 'You need to calibrate it first.'),
+    recall('What do <b>dilute</b> and <b>concentrated</b> mean for an acid?', 'Dilute: <b>a little acid</b> in lots of water.', 'Concentrated: <b>a lot of acid</b> in the water.'),
+    explain('Acid is spilled on a lab bench. Why do we put <b>bicarb soda</b> on it?', 'It is a <b>weak base</b>, so it neutralises the acid.', 'It is safer than a strong base, which could burn you.'),
+    explain('How does <b>toothpaste</b> protect your teeth from acid?', 'It is slightly <b>basic</b>.', 'It neutralises the acid that bacteria make.'),
+    explain('Why does <b>acid rain</b> damage marble statues?', 'Marble is <b>calcium carbonate</b>.', 'It reacts with the acid to make a salt, water and carbon dioxide, so it slowly wears away.'),
+    explain('A solution is pH 7 after you mix an acid and a base. Is it pure water?', '<b>No.</b> It also has a <b>salt</b> dissolved in it.', 'Neutral doesn’t mean pure.'),
+    explain('A bee sting and a spill of acid on your skin: why rinse with <b>lots of water</b> and not a strong base?', 'Water <b>dilutes</b> it and washes it away.', 'A strong base is corrosive too, so it would do more harm.'),
+    explain('Magnesium fizzes in acid. What is the gas, and how do you test for it?', '<b>Hydrogen</b>', 'A lit splint makes a <b>pop</b>.'),
+    explain('How could you make an indicator at home?', 'Chop and boil <b>red cabbage</b>, then keep the coloured water.', 'It goes red in acid and green or yellow in a strong base.'),
+    calc(r => { const m = r.pick(['magnesium', 'zinc', 'iron']), [a, s] = r.pick([['hydrochloric', 'chloride'], ['sulfuric', 'sulfate']]); return [`Complete the word equation:<br>${m} + ${a} acid → ?`, 'acid + metal → salt + hydrogen', `<b>${m} ${s} + hydrogen</b>`]; }),
+    calc(r => { const m = r.pick(['calcium', 'sodium', 'magnesium', 'copper']), [a, s] = r.pick([['hydrochloric', 'chloride'], ['nitric', 'nitrate']]); return [`Complete the word equation:<br>${m} carbonate + ${a} acid → ?`, 'acid + carbonate → salt + water + carbon dioxide', `<b>${m} ${s} + water + carbon dioxide</b>`]; }),
+    calc(r => { const v = r.pick([10, 15, 20, 25]), k = r.pick([2, 3]); return [`${v} mL of acid needs ${v * 2} mL of base to neutralise it. How much base would ${v * k} mL of the same acid need?`, `There is ${k} times as much acid: ${v * 2} × ${k}`, `<b>${v * 2 * k} mL</b>`]; })
   ] });
 
   unit({ id: 's5-rates', stage: S, branch: B, title: 'Rates of reaction', page: 'chemistry/rates-of-reaction/', cards: [
@@ -132,7 +208,27 @@
     explain('You test how temperature changes the rate of a reaction. Name two things to keep the same.', 'Any two: <b>concentration</b> of acid, <b>volume</b> of acid, <b>size</b> of the solid, or stirring.'),
     calc(r => { const v = r.pick([0.5, 1.5, 2, 2.5, 3]), t = r.int(20, 60, 10); return [`A reaction makes ${num(v * t)} mL of gas in ${t} s. What is the average rate?`, `rate = ${frac('volume', 'time')} = ${frac(num(v * t), t)}`, `<b>${v} mL/s</b>`]; }),
     calc(r => { const a = r.pick([1.5, 2, 2.5]), ta = r.int(20, 30, 10), b = r.pick([0.5, 1]), tb = r.int(60, 100, 20); return [`Reaction A makes ${num(a * ta)} mL of gas in ${ta} s. Reaction B makes ${num(b * tb)} mL in ${tb} s. Which is faster?`, `A: ${num(a * ta)} ÷ ${ta} = ${a} mL/s`, `B: ${num(b * tb)} ÷ ${tb} = ${b} mL/s`, '<b>A is faster.</b>']; }),
-    calc(r => { const t = r.pick([80, 120, 160]), n = r.int(1, 3), T = 20 + 10 * n; return [`At 20 °C a reaction takes ${t} s. Every 10 °C rise halves the time. How long does it take at ${T} °C?`, `${n} rise${n > 1 ? 's' : ''} of 10 °C, so halve it ${n === 1 ? 'once' : n === 2 ? 'twice' : 'three times'}.`, `<b>${t / 2 ** n} s</b>`]; })
+    calc(r => { const t = r.pick([80, 120, 160]), n = r.int(1, 3), T = 20 + 10 * n; return [`At 20 °C a reaction takes ${t} s. Every 10 °C rise halves the time. How long does it take at ${T} °C?`, `${n} rise${n > 1 ? 's' : ''} of 10 °C, so halve it ${n === 1 ? 'once' : n === 2 ? 'twice' : 'three times'}.`, `<b>${t / 2 ** n} s</b>`]; }),
+    recall('What does <b>rate of reaction</b> mean?', '<b>How fast</b> reactants are used up or products are made.'),
+    recall('What does <b>concentration</b> mean?', '<b>How much</b> of a substance is dissolved in a set volume.'),
+    recall('What is an <b>enzyme</b>?', 'A <b>catalyst made by living things</b>.', 'Enzymes in your gut help to digest food.'),
+    recall('What does <b>collision theory</b> say?', 'Particles must <b>collide</b>, with <b>enough energy</b>, to react.'),
+    recall('On a rate graph, what does a <b>steeper</b> line mean?', 'A <b>faster</b> reaction.'),
+    recall('How do you make the <b>surface area</b> of a solid bigger?', 'Cut, crush or grind it into <b>smaller pieces</b>.'),
+    recall('Give an example of a very <b>slow</b> reaction and a very <b>fast</b> one.', 'Slow: iron <b>rusting</b>.', 'Fast: an <b>explosion</b>.'),
+    recall('In a fair test, what are the <b>independent</b> and <b>dependent</b> variables?', 'Independent: what you <b>change</b>.', 'Dependent: what you <b>measure</b>.'),
+    explain('How does a <b>catalyst</b> speed up a reaction?', 'It gives the reaction an easier path with a <b>lower activation energy</b>.', 'So more collisions are successful.'),
+    explain('A reaction uses 2 g of catalyst. How much is left at the end?', '<b>2 g</b>', 'A catalyst is <b>not used up</b>.'),
+    explain('Two reactions use the same amounts, but one is hotter. Why do their graphs finish at the <b>same height</b>?', 'The same amounts of reactants make the <b>same amount of product</b>.', 'The hot one just gets there sooner.'),
+    explain('Do <b>all</b> collisions between particles cause a reaction?', '<b>No.</b> Many don’t have enough energy.', 'The particles just bounce off each other.'),
+    explain('Why do factories use catalysts instead of just heating things more?', 'The reaction runs fast at a <b>lower temperature</b>.', 'This saves <b>fuel and money</b>. The catalyst can be used again.'),
+    explain('Why do we <b>paint</b> iron bridges?', 'Paint keeps <b>oxygen and water</b> away from the iron.', 'Particles that can’t collide can’t react, so it doesn’t rust.'),
+    explain('Squashing gases closer together speeds up their reaction. Why?', 'There are <b>more particles in the same space</b>.', 'So they collide more often.'),
+    explain('Why does a reaction <b>slow down</b> as time passes?', 'The reactants are being <b>used up</b>.', 'Fewer particles are left, so there are fewer collisions.'),
+    explain('Small sticks catch fire more easily than a big log. Why?', 'They have <b>more surface area</b> for their size.', 'More wood touches the oxygen in the air.'),
+    explain('Why do you <b>repeat</b> a rate experiment and find the average?', 'It makes your results <b>more reliable</b>.', 'It also helps you to spot a result that doesn’t fit.'),
+    calc(r => { const a = r.int(18, 60), d = r.int(1, 3); const t = r.shuffle([a - d, a, a + d]); return [`Three trials take ${t[0]} s, ${t[1]} s and ${t[2]} s. What is the average time?`, `${t.join(' + ')} = ${3 * a}`, `${3 * a} ÷ 3 = <b>${a} s</b>`]; }),
+    calc(r => { const p = r.pick([['You use warmer acid.', 'Faster', 'Particles move faster and collide harder and more often.'], ['You add water to the acid.', 'Slower', 'The acid is less concentrated, so there are fewer collisions.'], ['You grind the marble chips into powder.', 'Faster', 'There is more surface area.'], ['You use one big lump of marble instead of chips.', 'Slower', 'There is less surface area.'], ['You add a catalyst.', 'Faster', 'It lowers the activation energy.'], ['You put the beaker in ice water.', 'Slower', 'Particles move more slowly, so fewer collisions have enough energy.']]); return [`Marble chips react with acid. <b>${p[0]}</b> Is the reaction faster or slower?`, `<b>${p[1]}</b>`, p[2]]; })
   ] });
 
   // --- Carbon compounds ---
@@ -155,7 +251,27 @@
     calc(r => { const n = r.int(1, 8); return [`What is the formula of <b>${ALKANES[n - 1]}</b>?`, `<b>${prefix(n)}‑</b> means ${n} carbon${n > 1 ? 's' : ''}.`, `Hydrogens: 2 × ${n} + 2 = ${2 * n + 2}`, `<b>${sub(alk(n))}</b>`]; }),
     calc(r => { const n = r.int(2, 6); return [`Name this molecule.${alkane(n)}`, `${n} carbons: <b>${prefix(n)}‑</b>. Single bonds only: <b>‑ane</b>.`, `<b>${cap(ALKANES[n - 1])}</b>, ${sub(alk(n))}`]; }),
     calc(r => { const [raw, done, n] = r.pick(COMBUSTION), o = (3 * n + 1) / 2; return [`Balance the complete combustion of ${ALKANES[n - 1]}:<br>${sub(raw)}`, `Carbon: ${n}. Hydrogen: ${2 * n + 2} ÷ 2 = ${n + 1} H<sub>2</sub>O.`, `Oxygen last: ${2 * n} + ${n + 1} = ${3 * n + 1}, so ${o} O<sub>2</sub>.`, `<b>${sub(done)}</b>`]; }),
-    calc(r => { const n = r.int(3, 8), b = BOIL[n - 1], gas = b < 25; return [`${cap(ALKANES[n - 1])} boils at ${num(b)} °C. Is it a gas or a liquid in a 25 °C room?`, `25 °C is <b>${gas ? 'above' : 'below'}</b> its boiling point.`, `It is a <b>${gas ? 'gas' : 'liquid'}</b>.`]; })
+    calc(r => { const n = r.int(3, 8), b = BOIL[n - 1], gas = b < 25; return [`${cap(ALKANES[n - 1])} boils at ${num(b)} °C. Is it a gas or a liquid in a 25 °C room?`, `25 °C is <b>${gas ? 'above' : 'below'}</b> its boiling point.`, `It is a <b>${gas ? 'gas' : 'liquid'}</b>.`]; }),
+    recall('What is an <b>organic</b> compound?', 'A compound based on <b>carbon</b>, usually joined to hydrogen.', 'Examples: methane, sugar and plastics.'),
+    recall('What is <b>crude oil</b>? What did it form from?', 'A <b>mixture of hydrocarbons</b>.', 'It formed from <b>ancient sea organisms</b>.'),
+    recall('How does <b>fractional distillation</b> separate crude oil?', 'By <b>boiling point</b>.', 'Each part (fraction) condenses at a different height.'),
+    recall('What does the ending <b>-ane</b> tell you?', 'The molecule is an <b>alkane</b>.', 'It has only <b>single bonds</b> between its carbons.'),
+    recall('What does a <b>structural formula</b> show?', '<b>Every atom</b> and <b>every bond</b> in a molecule.'),
+    recall('What do <b>meth-, eth-, prop-</b> and <b>but-</b> mean?', '<b>1, 2, 3</b> and <b>4</b> carbon atoms'),
+    recall('What do <b>pent-, hex-, hept-</b> and <b>oct-</b> mean?', '<b>5, 6, 7</b> and <b>8</b> carbon atoms'),
+    recall('What does an <b>alkene</b> have that an alkane doesn’t?', 'A <b>double bond</b> between two carbon atoms.', 'Example: ethene.'),
+    recall('What colour is the flame in <b>complete</b> and <b>incomplete</b> combustion?', 'Complete: <b>blue</b>.', 'Incomplete: smoky <b>yellow</b>.'),
+    recall('Name three <b>fossil fuels</b>.', '<b>Coal, oil and natural gas</b>'),
+    explain('Why is <b>carbon monoxide</b> called a silent killer?', 'It is poisonous, but has <b>no colour and no smell</b>.', 'An alarm can warn you.'),
+    explain('Carbon dioxide has carbon in it. Why isn’t it an organic compound?', 'It has <b>no carbon–hydrogen bonds</b>.', 'A few simple carbon compounds are counted as inorganic.'),
+    explain('Why can carbon make so many <b>different</b> compounds?', 'Each atom makes <b>4 bonds</b>.', 'Carbon atoms can join to each other in long chains, branches and rings.'),
+    explain('You should never use a barbecue <b>inside a tent</b>. Why?', 'There isn’t enough fresh <b>oxygen</b>.', 'Incomplete combustion makes poisonous <b>carbon monoxide</b>.'),
+    explain('Is a zigzag carbon chain a different molecule from a straight one with the same carbons?', '<b>No</b>, if you can trace all the carbons in one line.', 'Real chains bend all the time.'),
+    explain('How did crude oil help to save <b>whales</b>?', '<b>Kerosene</b> from oil replaced <b>whale oil</b> in lamps.'),
+    explain('Why are many countries moving from petrol cars to electric ones? Give two reasons.', 'Burning petrol adds <b>carbon dioxide</b> to the air.', 'Crude oil is <b>limited</b> and will run out.'),
+    calc(r => { const n = r.int(1, 8); return [`An alkane has ${2 * n + 2} hydrogen atoms. How many carbon atoms does it have? Name it.`, `H = 2 × C + 2, so C = (${2 * n + 2} − 2) ÷ 2 = ${n}`, `<b>${cap(ALKANES[n - 1])}</b>`]; }),
+    calc(r => { const p = r.pick([['a gas used in barbecues', 'Refinery gas (LPG)', 'very short'], ['a runny liquid that evaporates easily, for cars', 'Petrol', 'short'], ['a thicker fuel for trucks', 'Diesel', 'medium'], ['nearly solid, sticky and waterproof, for roads', 'Bitumen', 'very long']]); return [`Which part of crude oil is this: <b>${p[0]}</b>? Are its chains short or long?`, `<b>${p[1]}</b>`, `Its chains are ${p[2]}.`]; }),
+    calc(r => { const n = r.int(1, 6); return [`One molecule of ${ALKANES[n - 1]}, ${sub(alk(n))}, burns completely. How many molecules of CO<sub>2</sub> and H<sub>2</sub>O does it make?`, `Each carbon makes one CO<sub>2</sub>: <b>${n}</b>`, `Every 2 hydrogens make one H<sub>2</sub>O: ${2 * n + 2} ÷ 2 = <b>${n + 1}</b>`]; })
   ] });
 
   unit({ id: 's5-polymers', stage: S, branch: B, title: 'Polymers and plastics', page: 'chemistry/polymers/', cards: [
@@ -174,7 +290,26 @@
     explain('Cling wrap is made from LDPE. Link its structure, property and use.', 'Its <b>branched chains can’t pack closely</b>, so it is <b>soft and stretchy</b>.', 'That makes it good for wrapping food.'),
     calc(r => { const t = r.pick([80, 120, 160, 200]), p = r.pick([15, 20, 25, 35, 45]), n = t * p / 100; return [`A survey finds ${n} wrappers in ${t} pieces of plastic. What percentage are wrappers?`, `${frac(n, t)} × 100`, `<b>${p}%</b>`]; }),
     calc(r => { const s = r.pick([5, 8, 10, 20]), p = r.pick([10, 15, 25, 40, 60]), l = round(s * p / 100, 3); return [`A bag has a mass of ${s} g. After 6 weeks in soil it is ${num(s - l)} g. What percentage did it lose?`, `Mass lost: ${s} − ${num(s - l)} = ${num(l)} g`, `${frac(num(l), s)} × 100 = <b>${p}%</b>`]; }),
-    calc(r => { const a = r.int(2, 5), b = r.int(20, 60, 10), c = r.int(10, 30, 10); return [`Each plankton holds ${a} pieces of plastic. A small fish eats ${b} plankton. A big fish eats ${c} small fish. How many pieces could the big fish collect?`, `Small fish: ${b} × ${a} = ${b * a}`, `Big fish: ${c} × ${b * a} = <b>${num(c * b * a)} pieces</b>`]; })
+    calc(r => { const a = r.int(2, 5), b = r.int(20, 60, 10), c = r.int(10, 30, 10); return [`Each plankton holds ${a} pieces of plastic. A small fish eats ${b} plankton. A big fish eats ${c} small fish. How many pieces could the big fish collect?`, `Small fish: ${b} × ${a} = ${b * a}`, `Big fish: ${c} × ${b * a} = <b>${num(c * b * a)} pieces</b>`]; }),
+    recall('What does <b>synthetic</b> mean?', '<b>Made by people</b>, not found in nature.'),
+    recall('What is <b>addition polymerisation</b>?', 'Small molecules with a <b>double bond</b> join into a <b>long chain</b>.', 'Example: ethene makes polyethene.'),
+    recall('What is the difference between a <b>thermoplastic</b> and a <b>thermosetting</b> plastic?', 'Thermoplastic: <b>softens</b> when heated, so you can remould it.', 'Thermosetting: <b>sets hard</b> and can’t be remelted.'),
+    recall('What is a <b>bioplastic</b>? Give an example.', 'A plastic made from <b>plants</b>.', 'Example: PLA, made from corn.'),
+    recall('What is <b>bioaccumulation</b>?', 'When a substance <b>builds up</b> in a living thing over time.'),
+    recall('What is the <b>life cycle</b> of a product?', 'All its stages, from <b>raw materials</b> to <b>disposal</b>.'),
+    recall('Name the plastic used for each: <b>drink bottles, water pipes, milk bottles</b>.', 'Drink bottles: <b>PET</b>. Water pipes: <b>PVC</b>.', 'Milk bottles: <b>HDPE</b>.'),
+    recall('Name three useful properties of most plastics.', '<b>Light, waterproof</b> and good <b>insulators</b>.', 'They are also cheap and easy to mould.'),
+    recall('Which four natural things are <b>polymers</b>: cotton, salt, wool, starch, water, hair?', '<b>Cotton, wool, starch and hair</b>'),
+    explain('Are all polymers <b>plastics</b>?', '<b>No.</b> Cotton, wool, starch and DNA are natural polymers.'),
+    explain('Why can’t a <b>thermosetting</b> plastic be melted and recycled?', 'Its chains are joined by strong <b>cross-links</b>.', 'Heating makes it burn or char, not melt.'),
+    explain('HDPE is stiff, but LDPE is stretchy. Both are polyethene. Why the difference?', 'HDPE chains are straight and <b>pack closely</b>.', 'LDPE chains have <b>branches</b>, so they stay further apart.'),
+    explain('A bag says “degradable”. Why might it still be bad for the environment?', 'It may only break into <b>microplastics</b>.', 'Look for bags that are truly compostable.'),
+    explain('Give one good point and one bad point of <b>bioplastics</b>.', 'Good: they come from a <b>renewable</b> source.', 'Bad: the crops need <b>land, water and fertiliser</b>.'),
+    explain('Why is <b>polystyrene foam</b> a good coffee cup?', 'It is full of <b>trapped air</b>, so it is a good <b>insulator</b>.', 'But it is hard to recycle and breaks into small pieces.'),
+    explain('Why is it hard to recycle a mix of different plastics together?', 'They have <b>different melting points and properties</b>.', 'They must be sorted first, using the codes.'),
+    explain('You bury samples of paper and plastic to compare how they break down. Name two things to keep the same.', 'The <b>size</b> of each sample and the <b>type of soil</b>.', 'Also moisture, temperature and time.'),
+    calc(r => { const n = r.pick([50, 100, 200]), k = r.int(2, 9) * 10; return [`A cotton bag takes as much energy to make as ${n} plastic bags. You use it ${n + k} times. Was it better than using a new plastic bag each time?`, `It breaks even after ${n} uses.`, `<b>Yes</b>, because ${n + k} is more than ${n}.`]; }),
+    calc(r => { const p = r.pick([['ethene', 'polyethene'], ['styrene', 'polystyrene'], ['vinyl chloride', 'polyvinyl chloride (PVC)'], ['propene', 'polypropene']]); return [`Which polymer is made from <b>${p[0]}</b>?`, `<b>${p[1][0].toUpperCase() + p[1].slice(1)}</b>`, 'Put <b>poly-</b> in front of the monomer.']; })
   ] });
 
   // Parent and daughter nuclei: mass number, atomic number, symbol, daughter symbol
@@ -200,6 +335,25 @@
     calc(r => { const [T, u] = r.pick([[8, 'days'], [6, 'hours'], [5, 'years'], [3, 'days'], [30, 'years']]), n = r.int(2, 4), x = r.pick([5, 10, 15, 20]); return [`A sample has a half-life of ${T} ${u}. You start with ${x * 2 ** n} g. How much is left after ${T * n} ${u}?`, `${T * n} ÷ ${T} = ${n} half-lives`, halve(x * 2 ** n, n), `<b>${x} g</b>`]; }),
     calc(r => { const T = r.pick([2, 3, 5, 6, 8]), n = r.int(2, 4), x = r.pick([5, 10, 15, 20]); return [`A sample drops from ${x * 2 ** n} to ${x} counts per second in ${T * n} hours. What is its half-life?`, `${halve(x * 2 ** n, n)} is ${n} half-lives.`, `${T * n} ÷ ${n} = <b>${T} hours</b>`]; }),
     calc(r => { const T = r.pick([2, 4, 5, 10]), top = r.pick([40, 80, 160]); return [`What is the half-life of this sample?${graph(Array.from({ length: 25 }, (_, i) => [round(i * T / 8, 3), round(top / 2 ** (i / 8), 2)]), 'time (days)', 'mass (g)', T / 2, top / 4)}`, `Half of ${top} g is ${top / 2} g.`, `Go across from ${top / 2} g to the curve, then down: <b>${T} days</b>.`]; }),
-    calc(r => { const n = r.int(1, 4), p = 100 / 2 ** n; return [`A bone has ${num(p)}% of its original carbon-14. The half-life is 5700 years. How old is it?`, `${halve(100, n)} is ${n} half-li${n > 1 ? 'ves' : 'fe'}.`, `${n} × 5700 = <b>${num(n * 5700)} years</b>`]; })
+    calc(r => { const n = r.int(1, 4), p = 100 / 2 ** n; return [`A bone has ${num(p)}% of its original carbon-14. The half-life is 5700 years. How old is it?`, `${halve(100, n)} is ${n} half-li${n > 1 ? 'ves' : 'fe'}.`, `${n} × 5700 = <b>${num(n * 5700)} years</b>`]; }),
+    recall('What is a <b>radioisotope</b>?', 'An isotope with an <b>unstable nucleus</b>.', 'It gives out radiation.'),
+    recall('What does <b>ionising</b> radiation do?', 'It can <b>knock electrons off atoms</b>.', 'This can damage living cells.'),
+    recall('Put alpha, beta and gamma in order from most to least <b>penetrating</b>.', '<b>Gamma, beta, alpha</b>'),
+    recall('What is the <b>charge</b> on alpha, beta and gamma radiation?', 'Alpha: <b>+2</b>. Beta: <b>−1</b>. Gamma: <b>0</b>.'),
+    recall('In alpha decay, how do the mass number and atomic number change?', 'Mass number: <b>down by 4</b>.', 'Atomic number: <b>down by 2</b>.'),
+    recall('What is a <b>tracer</b>?', 'A radioisotope that doctors or scientists can <b>follow</b> through a body or a river.'),
+    recall('Where does <b>fusion</b> happen naturally?', 'In the <b>Sun</b> and other stars.'),
+    recall('Which radiation is used in <b>smoke detectors</b>? Why?', '<b>Alpha</b>', 'Smoke blocks it easily, and this sets off the alarm.'),
+    recall('What is <b>carbon dating</b> used for?', 'Finding the age of things that <b>were once alive</b>.', 'It uses the half-life of carbon-14.'),
+    explain('Why are some nuclei <b>unstable</b>?', 'They have <b>too many particles</b>, or the wrong balance of neutrons and protons.', 'All elements heavier than lead are unstable.'),
+    explain('Carbon-12 and carbon-14 react in the same way. Why?', 'They have the same number of <b>protons and electrons</b>.', 'Only their neutrons are different.'),
+    explain('Why can’t you use carbon dating on a <b>rock</b>?', 'Rocks were <b>never alive</b>, so they didn’t take in carbon-14 from food or air.', 'Most are also far too old.'),
+    explain('A paper factory uses <b>beta</b> to measure how thick the paper is. Why not alpha or gamma?', 'Paper <b>stops all</b> the alpha, and gamma <b>goes straight through</b>.', 'Beta is partly absorbed, so small changes show up.'),
+    explain('Why do hospital workers stand behind a screen or leave the room for radiation treatment?', 'They work with it <b>every day</b>, so the damage could build up.', 'Distance, shielding and less time all cut the dose.'),
+    explain('Do nuclear power stations give off <b>carbon dioxide</b> while they run?', '<b>No.</b> They split nuclei. They don’t burn fuel.', 'Mining and building do release some.'),
+    explain('How is a <b>nuclear</b> reaction different from a chemical reaction?', 'Nuclear: the <b>nucleus</b> changes, so new elements can form.', 'Chemical: only the <b>electrons</b> are involved.'),
+    explain('Gamma rays can sterilise bandages inside a <b>sealed packet</b>. How?', 'Gamma <b>passes through</b> the packet.', 'It kills the bacteria inside.'),
+    explain('Why doesn’t food treated with gamma rays become radioactive?', 'The rays <b>pass through</b> and are gone.', 'No radioactive material is left in the food.'),
+    calc(r => { const n = r.int(1, 4); return [`What fraction of a radioactive sample is left after <b>${n}</b> half-li${n > 1 ? 'ves' : 'fe'}?`, `Halve it ${n} time${n > 1 ? 's' : ''}.`, `<b>1/${2 ** n}</b>, or ${num(100 / 2 ** n)}%`]; })
   ] });
 })();
