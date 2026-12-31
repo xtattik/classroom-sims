@@ -259,3 +259,5 @@ ice-core/tests/
 molecule-beyond/tests/
 flash-cards/tests/
 flash-cards/sync-cards.js
+# Price Wars: publish only the page and its scripts
+price-wars/tests/
