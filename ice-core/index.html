@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ice Core Lab: past climates, CO₂ and Earth’s orbit</title>
+<meta name="description" content="Ice Core Lab: drill real Antarctic ice, read its temperature and carbon dioxide over 800 000 years, change Earth’s orbit, and compare clues to past climates. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<style>:root { --c:#3d5296; --c-dark:#273767; --c-soft:#e6eaf7; --line:#d0d7ea; --bg:#f4f6fb; } #stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Ice Core Lab</h1>
+  <p>Antarctica has been saving snow, and samples of air, for more than 800 000 years. What do they tell us about the climate?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="core">1. Drill a core</button>
+    <button type="button" data-mode="thermo">2. The snow thermometer</button>
+    <button type="button" data-mode="record">3. 800 000 years</button>
+    <button type="button" data-mode="orbit">4. Earth’s orbit</button>
+    <button type="button" data-mode="clues">5. Other clues</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="Ice cores, graphs of past climate and Earth’s orbit. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How can ice remember the weather?</h2>
+            <p>Every snowfall traps a clue about how cold it was, and bubbles of the air. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">The graphs are real measurements from <a href="https://www.ncei.noaa.gov/products/paleoclimatology" target="_blank" rel="noopener">NOAA’s climate archive</a>, averaged over each 1000 years: temperature and depth from the EPICA Dome C ice core (<a href="https://doi.org/10.1126/science.1141038" target="_blank" rel="noopener">Jouzel and others, 2007</a>), CO₂ from several Antarctic cores (<a href="https://doi.org/10.1002/2014GL061957" target="_blank" rel="noopener">Bereiter and others, 2015</a>), Earth’s orbit (Berger and Loutre, 1991), sea floor shells (<a href="https://doi.org/10.1029/2004PA001071" target="_blank" rel="noopener">Lisiecki and Raymo, 2005</a>) and air at <a href="https://gml.noaa.gov/ccgg/trends/" target="_blank" rel="noopener">Mauna Loa</a>. The time limits of the other clues are from <a href="https://interactive.carbonbrief.org/how-proxy-data-reveals-climate-of-earths-distant-past/" target="_blank" rel="noopener">Carbon Brief</a>. The clouds, the size of the ice cap and the stretch of the orbit are exaggerated so you can see them. Teacher links: <code>?mode=start|core|thermo|record|orbit|clues|predict|solve</code> (add <code>&amp;part=2</code> to record, orbit or clues), <code>?show=labels,numbers</code>. For where the carbon goes, try the <a href="../carbon-cycle/" target="_blank" rel="noopener">Carbon Cycle Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

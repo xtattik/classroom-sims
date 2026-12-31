@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groundwater Lab: aquifers, bores, recharge and salt</title>
+<meta name="description" content="Groundwater Lab: test which rocks hold water, pump a bore beside a river, run the Great Artesian Basin, stop salt rising, keep the sea out of a town bore and track down polluted water. Stage 6 Earth and Environmental Science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/bench.js"></script>
+<script src="../shared/steps.js"></script>
+<script src="model.js"></script>
+<style>:root { --c:#1c6683; --c-dark:#114459; --c-soft:#e0f0f5; --line:#cbdfe6; --bg:#f1f7f9; } #stage { touch-action: pan-y; }</style>
+</head>
+<body>
+<header>
+  <h1>Groundwater Lab</h1>
+  <p>Most of the fresh water you could ever use is under your feet. How does it get there, and what happens when we pump it out?</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="rocks">1. Which rocks hold water?</button>
+    <button type="button" data-mode="pump">2. Pump a bore</button>
+    <button type="button" data-mode="basin">3. The Great Artesian Basin</button>
+    <button type="button" data-mode="salt">4. Keep the salt out</button>
+    <button type="button" data-mode="leak">5. Find the leak</button>
+    <button type="button" data-mode="predict">6. Predict</button>
+    <button type="button" data-mode="solve">7. Work it out</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" role="img" aria-label="A slice through the ground, showing rock, water and bores. The panel beside the picture describes what is happening."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where does bore water come from?</h2>
+            <p>Not from underground rivers or lakes. It sits in the tiny gaps between grains of sand and rock. Nothing moves until you press start.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar"><div class="layers" data-layers="labels:Labels,numbers:Numbers" data-on="labels"></div></div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The pictures are stretched upwards so you can see the water. The rock values are picked from inside <a href="https://www.aqtesolv.com/aquifer-tests/aquifer_properties.htm" target="_blank" rel="noopener">measured ranges</a>, and real rocks vary a lot. Taste limits are from the <a href="https://www.sahealth.sa.gov.au/wps/wcm/connect/Public+Content/SA+Health+Internet/Public+Health/Water+Quality/Salinity+and+drinking+water" target="_blank" rel="noopener">Australian Drinking Water Guidelines</a>. The dates and savings for the Great Artesian Basin are from its <a href="https://www.agriculture.gov.au/sites/default/files/documents/strategic-management-plan.pdf" target="_blank" rel="noopener">Strategic Management Plan</a>, but the pressure and spring curves are made up to show the pattern. The farm, the paddock, the coastal town and the pollution map are made up. Teacher links: <code>?mode=start|rocks|pump|basin|salt|leak|predict|solve</code> (add <code>&amp;part=2</code> to salt for the coast), <code>?show=labels,numbers</code>. For what happens when fertiliser washes into a river, try the <a href="../algal-bloom/" target="_blank" rel="noopener">Algal Bloom Lab</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

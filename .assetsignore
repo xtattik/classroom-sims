@@ -254,3 +254,5 @@ energy-budget/tests/
 global-winds/tests/
 carbon-cycle/tests/
 hazard-lab/tests/
+groundwater-lab/tests/
+ice-core/tests/

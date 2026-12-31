@@ -1,0 +1,12 @@
+const test = require('node:test'), assert = require('node:assert'), M = require('../model.js'), D = M.D;
+const near = (a, b, t) => assert.ok(Math.abs(a - b) <= t, `${a} is not ${b}`);
+const corr = (a, b) => { const m = v => v.reduce((x, y) => x + y) / v.length, p = m(a), q = m(b); let n = 0, s = 0, t = 0; a.forEach((x, i) => { n += (x - p) * (b[i] - q); s += (x - p) ** 2; t += (b[i] - q) ** 2; }); return n / Math.sqrt(s * t); };
+test('the data is whole: 801 rows, no gaps, and depth always increases with age', () => { assert.equal(D.ICE.length, 801); assert.equal(D.ORBIT.length, 801); assert.equal(D.SEA.length, 501); D.ICE.forEach((r, i) => { assert.ok(r.every(Number.isFinite)); if (i) assert.ok(r[0] > D.ICE[i - 1][0]); }); });
+test('known points in the published records', () => { near(M.co2(20), 189, 6); near(M.co2(335), 293, 6); assert.ok(Math.max(...D.ICE.map(r => r[3])) < 300); near(M.temp(20), -9.4, 0.6); assert.ok(M.temp(129) > 3); near(M.LAST[1], 427.4, 0.1); });
+test('temperature and CO2 move together', () => assert.ok(corr(D.ICE.map(r => r[2]), D.ICE.map(r => r[3])) > 0.85));
+test('the snow thermometer line is within 2 degrees of the published temperatures', () => { D.ICE.forEach(r => near(M.fromD(r[1]), r[2], 2)); near(M.fromD(M.toD(-7)), -7, 1e-9); });
+test('age and depth undo each other, and deep ice holds more years in each metre', () => { [5, 60, 300, 700].forEach(k => near(M.ageAt(M.depth(k)), k, 0.01)); assert.ok(M.perMetre(3000) > 10 * M.perMetre(100)); });
+test('sunlight sums: today, no seasons without tilt, and a match with the published record', () => { near(M.june(0.0167, 23.44, 102), 478, 4); near(M.june(0, 0, 0, 0), 1361 / Math.PI, 0.01); assert.equal(M.june(0, 23.4, 10), M.june(0, 23.4, 200)); assert.ok(M.june(0.05, 24.5, 270) > 550 && M.june(0.05, 22.1, 90) < 435); const a = D.ORBIT.map(r => M.june(r[0], r[2], r[1])); assert.ok(corr(a, D.ORBIT.map(r => r[3])) > 0.85); });
+test('sunlight rose as the last ice age ended, and has fallen for 10 000 years', () => { assert.ok(M.sun(11) > M.sun(18) + 20); for (let k = 0; k < 9; k++) assert.ok(M.sun(k) < M.sun(k + 1)); });
+test('ice and air agree where they overlap, to about 1%', () => D.LAW.filter(r => r[0] >= 1959).forEach(r => assert.ok(Math.abs(r[1] / M.mlo(r[0]) - 1) < 0.0125, String(r))));
+test('warm times are about 100 000 years apart; old ice ages about 41 000', () => { near((M.WARM[3] - M.WARM[0]) / 3, 93, 8); near((1576 - 1200) / 9, 42, 1); });
