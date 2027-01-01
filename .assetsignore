@@ -265,3 +265,5 @@ flash-cards/sync-cards.js
 price-wars/tests/
 # Black Box Circuits: publish only the page and its scripts
 black-box/tests/
+# BoggyMan: publish only the page, its scripts and sounds
+boggyman/tests/
