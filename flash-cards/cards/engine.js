@@ -31,6 +31,8 @@
     if (x && (Math.abs(x) >= 1e5 || Math.abs(x) < 0.01)) { const [m, e] = Number(x).toExponential(n - 1).split('e'); return `${m.replace('-', '−')} × 10<sup>${String(+e).replace('-', '−')}</sup>`; }
     return num(sig(x, n));
   }
+  // −log to 2 decimal places, for pH and pKa: lg(0.02) gives 1.70
+  const lg = x => (-Math.log10(x)).toFixed(2);
   // Trigonometry in degrees
   const D = Math.PI / 180, sin = d => Math.sin(d * D), cos = d => Math.cos(d * D), tan = d => Math.tan(d * D), asin = x => Math.asin(x) / D, atan = x => Math.atan(x) / D;
   const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
@@ -105,6 +107,13 @@
   // Nuclear symbol: nuclide(14, 6, 'C') puts 14 above 6, in front of C.
   const nuclide = (mass, z, symbol) => `<span class="nuc"><span class="nums"><span>${num(mass)}</span><span>${num(z)}</span></span>${symbol}</span>`;
 
+  // Chemical formulas and equations: chem('SO4^2-') gives SO₄²⁻, and chem('2H2 + O2 -> 2H2O') also gives the arrow. Use <=> for ⇌.
+  // Equations are marked with the eq class, and the test checks that they balance.
+  function chem(s) {
+    const t = s.replace(/([A-Za-z)\]])(\d+)/g, '$1<sub>$2</sub>').replace(/\^(\d*[+-])/g, (_, c) => `<sup>${c.replace('-', '−')}</sup>`).replace('<=>', '⇌').replace('->', '→');
+    return /[→⇌]/.test(t) ? `<span class="eq">${t}</span>` : t;
+  }
+
   // Units sorted for a picker: [heading, units] pairs. The heading is the unit's group, or its branch if it has none.
   const groups = list => BRANCHES.flatMap(b => { const mine = list.filter(u => u.branch === b), of = u => u.group || b; return [...new Set(mine.map(of))].map(g => [g, mine.filter(u => of(u) === g)]); });
 
@@ -123,8 +132,8 @@
 
   // "a 8 kg box" becomes "an 8 kg box" when the numbers are random.
   const an = s => s.replace(/\b([Aa]) (?=8|(?:11|18)(?!\d))/g, '$1n ');
-  // Keeps "3.00 × 10⁸" and "m s⁻¹" on one line.
-  const join = s => s.replace(/(\d|π) × 10<sup>/g, '$1\u00a0×\u00a010<sup>').replace(/\bm s<sup>/g, 'm\u00a0s<sup>');
+  // Keeps "3.00 × 10⁸", "m s⁻¹" and "mol L⁻¹" on one line.
+  const join = s => s.replace(/(\d|π) × 10<sup>/g, '$1\u00a0×\u00a010<sup>').replace(/\b(m|mol|m?g|k?J|V) (s|L|mol|g|m)<sup>/g, '$1\u00a0$2<sup>');
   const deal = (card, r) => { const [q, ...a] = card.make(r).map(s => join(an(s))); return { id: card.id, unit: card.unit, kind: card.kind, q, a }; };
 
   // One card from a unit. Leaves out cards on the board and takes the one shown longest ago. A unit with no cards of the chosen kinds uses all its cards.
@@ -169,7 +178,7 @@
     return { ...deal(c, r), role: old.role };
   }
 
-  const api = { units, unit, groups, course, KINDS, BRANCHES, recall, explain, calc, num, round, sig, s3, sci, sin, cos, tan, asin, atan, frac, table, cross, offspring, punnett, graph, dots, wave, forces, shells, alkane, spectra, nuclide, dice, deal, split, starter, swap };
+  const api = { units, unit, groups, course, KINDS, BRANCHES, recall, explain, calc, num, round, sig, s3, sci, lg, sin, cos, tan, asin, atan, frac, table, cross, offspring, punnett, graph, dots, wave, forces, shells, alkane, spectra, nuclide, chem, dice, deal, split, starter, swap };
   root.STARTER = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
