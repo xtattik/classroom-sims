@@ -1,4 +1,4 @@
-// BoggyMan: the original game's three sounds (sounds/*.wav), stored as text.
+// Bog Monster Hunt: the original game's three sounds (sounds/*.wav), stored as text.
 // Some viewers and school filters block a page from loading sound files, so the page carries them itself.
 (function (root) {
   'use strict';
@@ -14,6 +14,6 @@
     for (let i = 0; i < data.length; i++) data[i] = (s.charCodeAt(44 + i) - 128) / 128;
     return { rate: u32(24), data };
   }
-  root.BoggySounds = { WAV, decode };
-  if (typeof module !== 'undefined') module.exports = root.BoggySounds;
+  root.BogSounds = { WAV, decode };
+  if (typeof module !== 'undefined') module.exports = root.BogSounds;
 })(typeof window !== 'undefined' ? window : globalThis);

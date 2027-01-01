@@ -1,13 +1,13 @@
-// BoggyMan: the pictures. Everything is drawn on a canvas, so the grid can be any size. The plants are emoji.
+// Bog Monster Hunt: the pictures. Everything is drawn on a canvas, so the grid can be any size. The plants are emoji.
 (function (root) {
   'use strict';
-  const R = root.BoggyRules, TAU = Math.PI * 2;
-  // One body colour for each Boggy, and a dark one for text on white.
+  const R = root.BogRules, TAU = Math.PI * 2;
+  // One body colour for each monster, and a dark one for text on white.
   const BODY = ['#8fce4a', '#ffb13d', '#6fc8ff', '#ff8fa8', '#c79bff', '#ffe14d', '#4fd6b0', '#ff7b4a', '#d9dde6'];
   const noise = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 
   // A swamp creature, s wide, centred on x, y.
-  function boggy(c, x, y, s, k, wobble) {
+  function monster(c, x, y, s, k, wobble) {
     const body = BODY[k % 9], w = wobble || 0;
     c.save(); c.translate(x, y); c.scale(s / 100 * (1 + w), s / 100 * (1 - w)); c.lineJoin = c.lineCap = 'round';
     // arms
@@ -47,7 +47,7 @@
       c.fillStyle = i === cy ? '#ffd166' : '#a9c9b0'; c.fillText(i + 1, L.edge / 2, L.edge + (i + 0.5) * s);
     }
     for (let i = 0; i < n * n; i++) {
-      const x = X(i), y = Y(i), v = g.cells[i], covered = v === R.COVERED || v === R.BOGGY;
+      const x = X(i), y = Y(i), v = g.cells[i], covered = v === R.COVERED || v === R.MONSTER;
       if (covered) {
         const t = noise(i + n); c.fillStyle = (i % n + Math.floor(i / n)) % 2 ? '#5f9a45' : '#68a54c'; c.fillRect(x + gap / 2, y + gap / 2, s - gap, s - gap);
         if (s > 9) { c.strokeStyle = 'rgba(28,66,24,.5)'; c.lineWidth = Math.max(1, s * 0.04); c.beginPath(); for (let j = 0; j < 3; j++) { const a = x + s * (0.2 + 0.28 * noise(i * 3 + j) + 0.18 * j), b = y + s * (0.45 + 0.4 * noise(i * 5 + j)); c.moveTo(a, b); c.lineTo(a - s * 0.05, b - s * 0.17); c.moveTo(a, b); c.lineTo(a + s * 0.06, b - s * 0.15); } c.stroke(); }
@@ -61,12 +61,12 @@
     }
     // Row and column of the square being aimed at: clues are about being in line with it or not.
     if (cx >= 0) { c.fillStyle = 'rgba(255,255,255,.17)'; c.fillRect(L.edge + cx * s, L.edge, s, n * s); c.fillRect(L.edge, L.edge + cy * s, n * s, s); }
-    // The clue each opened square gave for the Boggy being followed.
+    // The clue each opened square gave for the monster being followed.
     const last = g.log.length - 1;
     g.log.forEach((t, j) => {
       const x = X(t.at) + s / 2, y = Y(t.at) + s / 2, d = t.clues[o.follow];
       if (t.hit < 0 && d && d !== 'X' && !g.found[o.follow]) { c.globalAlpha = g.move === 'locked' ? 1 : Math.max(0.28, 1 - (last - j) * 0.16); arrow(c, x, y, s * 0.82, R.ANGLE[d], BODY[o.follow]); c.globalAlpha = 1; }
-      if (t.hit >= 0) { const p = o.pop && o.pop.at === t.at ? o.pop.t : 1, big = p < 1 ? Math.sin(p * Math.PI) : 0; if (p >= 1) boggy(c, x, y, s * 0.92, t.hit, 0); else o.late = () => boggy(c, x, y - s * big * 0.25, Math.max(s, 34) * (0.5 + 0.5 * p + big * 0.7), t.hit, Math.sin(p * 22) * 0.12 * (1 - p)); }
+      if (t.hit >= 0) { const p = o.pop && o.pop.at === t.at ? o.pop.t : 1, big = p < 1 ? Math.sin(p * Math.PI) : 0; if (p >= 1) monster(c, x, y, s * 0.92, t.hit, 0); else o.late = () => monster(c, x, y - s * big * 0.25, Math.max(s, 34) * (0.5 + 0.5 * p + big * 0.7), t.hit, Math.sin(p * 22) * 0.12 * (1 - p)); }
       if (j === last) { c.strokeStyle = '#ffd166'; c.lineWidth = Math.max(1.5, s * 0.07); c.strokeRect(x - s / 2 + 1, y - s / 2 + 1, s - 2, s - 2); }
       if (o.pop && o.pop.at === t.at && o.pop.t < 1) { c.strokeStyle = `rgba(190,240,250,${1 - o.pop.t})`; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, s * (0.2 + o.pop.t), s * (0.15 + o.pop.t * 0.8), 0, 0, TAU); c.stroke(); }
     });
@@ -77,10 +77,10 @@
   }
 
   // Small pictures for the clue list.
-  const face = (canvas, k) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); boggy(c, canvas.width / 2, canvas.height / 2 + 2, canvas.width * 0.94, k, 0); };
+  const face = (canvas, k) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); monster(c, canvas.width / 2, canvas.height / 2 + 2, canvas.width * 0.94, k, 0); };
   const arrowSvg = d => `<svg viewBox="-0.5 -0.5 1 1" aria-hidden="true"><path transform="rotate(${R.ANGLE[d]})" d="M0-.42 .3-.04H.11V.4H-.11V-.04H-.3Z" fill="currentColor"/></svg>`;
   const KEY = `<svg class="key" viewBox="0 0 220 170" role="img" aria-label="Direction key. North, South, East and West mean exactly in line. North East, South East, South West and North West mean anywhere in that quarter.">
     <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="13"><path d="M30 5H100V75H30ZM120 5H190V75H120ZM30 95H100V165H30ZM120 95H190V165H120Z" fill="#dcebd2"/><path d="M102 5H118V165H102ZM30 77H190V93H30Z" fill="#f6c453"/><rect x="102" y="77" width="16" height="16" fill="#1c5f6d"/>
     <g fill="#23401a"><text x="65" y="44">NW</text><text x="155" y="44">NE</text><text x="65" y="134">SW</text><text x="155" y="134">SE</text></g><g fill="#3a2a00"><text x="110" y="20">N</text><text x="110" y="161">S</text><text x="181" y="90">E</text><text x="40" y="90">W</text></g></g></svg>`;
-  root.BoggyDraw = { BODY, board, cellAt, face, arrowSvg, KEY };
+  root.BogDraw = { BODY, board, cellAt, face, arrowSvg, KEY };
 })(window);
