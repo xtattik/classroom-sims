@@ -108,6 +108,9 @@
   // Units sorted for a picker: [heading, units] pairs. The heading is the unit's group, or its branch if it has none.
   const groups = list => BRANCHES.flatMap(b => { const mine = list.filter(u => u.branch === b), of = u => u.group || b; return [...new Set(mine.map(of))].map(g => [g, mine.filter(u => of(u) === g)]); });
 
+  // The course a unit belongs to, as the buttons and cards name it. Stage 6 subjects are separate courses.
+  const course = u => `Stage ${u.stage}` + (u.stage === 6 ? ' ' + u.branch : '');
+
   // --- Picking cards ---
   function dice(rand = Math.random) {
     const r = {
@@ -166,7 +169,7 @@
     return { ...deal(c, r), role: old.role };
   }
 
-  const api = { units, unit, groups, KINDS, BRANCHES, recall, explain, calc, num, round, sig, s3, sci, sin, cos, tan, asin, atan, frac, table, cross, offspring, punnett, graph, dots, wave, forces, shells, alkane, spectra, nuclide, dice, deal, split, starter, swap };
+  const api = { units, unit, groups, course, KINDS, BRANCHES, recall, explain, calc, num, round, sig, s3, sci, sin, cos, tan, asin, atan, frac, table, cross, offspring, punnett, graph, dots, wave, forces, shells, alkane, spectra, nuclide, dice, deal, split, starter, swap };
   root.STARTER = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
