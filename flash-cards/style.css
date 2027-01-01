@@ -40,3 +40,6 @@ main { max-width: 752px; margin: 0 auto; padding: 14px 16px 24px; }
 @media (max-width: 560px), (hover: none) { .keys { display: none; } }
 @media (max-width: 560px) { main { padding: 10px 12px 16px; } .face { padding: 8px 14px 16px; } .text table { font-size: .72em; } .text th, .text td { padding: .12em .3em; } }
 @media (prefers-reduced-motion: reduce) { .flip { transition: none; } .deal { animation: none; } #bar { transition: none; } }
+/* Course buttons wrap onto a second row on a phone */
+#stages { display: flex; flex-wrap: wrap; gap: 8px; } #stages button { margin: 0; border-radius: 9px; }
+@media (max-width: 480px) { #stages button { font-size: 1rem; padding: 7px 11px; } }

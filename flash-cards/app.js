@@ -2,13 +2,14 @@
 (function () {
   'use strict';
   const L = window.STARTER, D = window.DECK, $ = id => document.getElementById(id), KEY = 'science-flash-cards';
-  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/' };
-  const STAGES = Object.keys(SITES).map(Number), ALL = Object.keys(L.KINDS), unitOf = id => L.units.find(u => u.id === id);
+  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/', 6: 'https://senior-science-website.pages.dev/' };
+  const COURSES = [...new Set(L.units.map(L.course))].sort(), ALL = Object.keys(L.KINDS), unitOf = id => L.units.find(u => u.id === id);
   const colour = u => u.branch.toLowerCase().split(' ')[0], plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
   // Everything stays on this device. missed: card ids to go over later. seen: ids shown lately, newest last. set: the set being worked on.
-  let S = { stage: 4, units: [], n: 10, kinds: ALL, missed: [], seen: [], set: null };
+  let S = { course: COURSES[0], units: [], n: 10, kinds: ALL, missed: [], seen: [], set: null };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* storage is off: start fresh */ }
+  if (!COURSES.includes(S.course)) S.course = COURSES[0];
   S.units = S.units.filter(unitOf); S.missed = S.missed.filter(D.byId); if (S.set && !S.set.cards.every(c => D.byId(c.id))) S.set = null;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* the page still works */ } };
   const show = id => { for (const x of ['setup', 'play', 'end']) $(x).hidden = x !== id; window.scrollTo(0, 0); };
@@ -20,8 +21,8 @@
     const left = S.set && !D.done(S.set) && S.set.cards.length - S.set.i;
     $('resume').hidden = !left; if (left) $('resume').innerHTML = `<span>You have ${plural(left, 'card')} left in your last set.</span><button data-go="resume">Carry on</button>`;
     $('missedBox').hidden = !S.missed.length || !!left; $('missedBox').innerHTML = `<span>You have ${plural(S.missed.length, 'card')} to go over from earlier sets.</span><button data-go="missed">Go over ${S.missed.length > 50 ? '50 of them' : S.missed.length > 1 ? 'them' : 'it'}</button>`;
-    seg($('stages'), STAGES.map(v => { const n = units.filter(u => u.stage === v).length; return [v, `Stage ${v}${n ? ` <small>(${n})</small>` : ''}`]; }), v => v === S.stage);
-    $('units').innerHTML = L.BRANCHES.map(b => [b, L.units.filter(u => u.branch === b && u.stage === S.stage)]).filter(x => x[1].length).map(([b, list]) =>
+    seg($('stages'), COURSES.map(v => { const n = units.filter(u => L.course(u) === v).length; return [v, `${v}${n ? ` <small>(${n})</small>` : ''}`]; }), v => v === S.course);
+    $('units').innerHTML = L.groups(L.units.filter(u => L.course(u) === S.course)).map(([b, list]) =>
       `<div class="branch ${colour(list[0])}"><h3>${b}</h3><div class="chips">` + list.map(u => `<button data-v="${u.id}" aria-pressed="${S.units.includes(u.id)}">${u.title}</button>`).join('') + '</div></div>').join('');
     seg($('sizes'), D.SIZES.map(v => [v, v]), v => v === S.n);
     seg($('kinds'), Object.entries(L.KINDS), v => S.kinds.includes(v));
@@ -31,7 +32,7 @@
   // The buttons are redrawn after each choice, so put keyboard focus back on the same one.
   const onPick = (id, act) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; act(b.dataset.v); setup(); const same = $(id).querySelector(`[data-v="${b.dataset.v}"]`); if (same) same.focus(); });
   const toggle = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
-  onPick('stages', v => { S.stage = +v; }); onPick('units', v => { S.units = toggle(S.units, v); }); onPick('sizes', v => { S.n = +v; });
+  onPick('stages', v => { S.course = v; }); onPick('units', v => { S.units = toggle(S.units, v); }); onPick('sizes', v => { S.n = +v; });
   onPick('kinds', v => { const k = toggle(S.kinds, v); if (k.length) S.kinds = k; });
   const begin = set => { S.set = set; show('play'); card(); };
   const fresh = () => begin(D.make({ units: S.units.map(unitOf), n: S.n, kinds: S.kinds, seen: S.seen }));
@@ -44,7 +45,7 @@
   let flipped = false;
   function card() {
     const s = S.set; if (!s.cards.length) { S.set = null; show('setup'); return setup(); } if (D.done(s)) return finish();
-    const c = s.cards[s.i], u = unitOf(c.unit), tag = `<div class="tag">Stage ${u.stage} · ${u.title}</div>`;
+    const c = s.cards[s.i], u = unitOf(c.unit), tag = `<div class="tag">${L.course(u)} · ${u.title}</div>`;
     const answer = c.a.map(l => l.startsWith('<table') ? l : `<p>${l}</p>`).join('');
     $('card').className = colour(u);
     $('card').innerHTML = `<div class="flip deal"><div class="face front" tabindex="-1">${tag}<div class="text">${c.q}</div></div><div class="face back" tabindex="-1" aria-hidden="true">${tag}<div class="text"><div class="asked">${c.q}</div>${answer}</div></div></div>`;
@@ -87,6 +88,6 @@
   // Teacher links: ?units=s4-cells,s4-density&n=20
   let q = new URLSearchParams(''); try { q = new URLSearchParams(location.search); } catch (e) { /* preview */ }
   const asked = (q.get('units') || '').split(',').filter(unitOf);
-  if (asked.length) { S.units = asked; S.stage = unitOf(asked[0]).stage; } if (D.SIZES.includes(+q.get('n'))) S.n = +q.get('n');
+  if (asked.length) { S.units = asked; S.course = L.course(unitOf(asked[0])); } if (D.SIZES.includes(+q.get('n'))) S.n = +q.get('n');
   setup();
 })();

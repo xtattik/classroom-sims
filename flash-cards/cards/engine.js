@@ -25,6 +25,14 @@
     return (w.replace('−', '').length > 4 ? w.replace(/\B(?=(\d{3})+$)/g, '\u202f') : w) + (d ? '.' + d : '');
   }
   const round = (x, places) => Number(Number(x).toFixed(places));
+  // Significant figures, and scientific notation for very big or small numbers: sci(0.00042) gives 4.20 × 10⁻⁴.
+  const sig = (x, n) => Number(Number(x).toPrecision(n)), s3 = x => sig(x, 3);
+  function sci(x, n = 3) {
+    if (x && (Math.abs(x) >= 1e5 || Math.abs(x) < 0.01)) { const [m, e] = Number(x).toExponential(n - 1).split('e'); return `${m.replace('-', '−')} × 10<sup>${String(+e).replace('-', '−')}</sup>`; }
+    return num(sig(x, n));
+  }
+  // Trigonometry in degrees
+  const D = Math.PI / 180, sin = d => Math.sin(d * D), cos = d => Math.cos(d * D), tan = d => Math.tan(d * D), asin = x => Math.asin(x) / D, atan = x => Math.atan(x) / D;
   const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
   const table = (rows, cls = '') => `<table class="${cls}">` + rows.map((r, i) => '<tr>' + r.map((c, j) => i && j ? `<td>${c}</td>` : `<th>${c}</th>`).join('') + '</tr>').join('') + '</table>';
 
@@ -97,6 +105,12 @@
   // Nuclear symbol: nuclide(14, 6, 'C') puts 14 above 6, in front of C.
   const nuclide = (mass, z, symbol) => `<span class="nuc"><span class="nums"><span>${num(mass)}</span><span>${num(z)}</span></span>${symbol}</span>`;
 
+  // Units sorted for a picker: [heading, units] pairs. The heading is the unit's group, or its branch if it has none.
+  const groups = list => BRANCHES.flatMap(b => { const mine = list.filter(u => u.branch === b), of = u => u.group || b; return [...new Set(mine.map(of))].map(g => [g, mine.filter(u => of(u) === g)]); });
+
+  // The course a unit belongs to, as the buttons and cards name it. Stage 6 subjects are separate courses.
+  const course = u => `Stage ${u.stage}` + (u.stage === 6 ? ' ' + u.branch : '');
+
   // --- Picking cards ---
   function dice(rand = Math.random) {
     const r = {
@@ -107,7 +121,11 @@
     return r;
   }
 
-  const deal = (card, r) => { const [q, ...a] = card.make(r); return { id: card.id, unit: card.unit, kind: card.kind, q, a }; };
+  // "a 8 kg box" becomes "an 8 kg box" when the numbers are random.
+  const an = s => s.replace(/\b([Aa]) (?=8|(?:11|18)(?!\d))/g, '$1n ');
+  // Keeps "3.00 × 10⁸" and "m s⁻¹" on one line.
+  const join = s => s.replace(/(\d|π) × 10<sup>/g, '$1\u00a0×\u00a010<sup>').replace(/\bm s<sup>/g, 'm\u00a0s<sup>');
+  const deal = (card, r) => { const [q, ...a] = card.make(r).map(s => join(an(s))); return { id: card.id, unit: card.unit, kind: card.kind, q, a }; };
 
   // One card from a unit. Leaves out cards on the board and takes the one shown longest ago. A unit with no cards of the chosen kinds uses all its cards.
   function drawOne(u, { kinds, used, seen, r }) {
@@ -151,7 +169,7 @@
     return { ...deal(c, r), role: old.role };
   }
 
-  const api = { units, unit, KINDS, BRANCHES, recall, explain, calc, num, round, frac, table, cross, offspring, punnett, graph, dots, wave, forces, shells, alkane, spectra, nuclide, dice, deal, split, starter, swap };
+  const api = { units, unit, groups, course, KINDS, BRANCHES, recall, explain, calc, num, round, sig, s3, sci, sin, cos, tan, asin, atan, frac, table, cross, offspring, punnett, graph, dots, wave, forces, shells, alkane, spectra, nuclide, dice, deal, split, starter, swap };
   root.STARTER = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
