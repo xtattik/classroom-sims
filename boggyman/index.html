@@ -2,53 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BoggyMan</title>
-<meta name="description" content="BoggyMan: use compass clues to find the Boggies hiding in a marsh, test your own search strategies and compare them on different grids. Logic, directions and data.">
-<link rel="stylesheet" href="../shared/tank.css">
-<style>
-  :root { --c:#33691e; --c-dark:#234a14; --c-soft:#e9f3df; --line:#d3e0c9; --bg:#f4f8ef; --muted:#56654c; }
-  .grid { grid-template-columns: minmax(0, 1fr) 400px; }
-  @media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (min-width: 961px) { .stay { position: sticky; top: 10px; } }
-  .marsh { background: #1d3326; border-radius: 14px; padding: 8px; max-width: max(320px, min(100%, calc(100vh - 190px))); margin: 0 auto; }
-  .marsh canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; cursor: crosshair; touch-action: manipulation; }
-  canvas:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #1f7ae0; outline-offset: 2px; }
-  .say { max-width: max(320px, min(100%, calc(100vh - 190px))); margin: 10px auto 0; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 10px; padding: 9px 14px; min-height: 3.2em; line-height: 1.45; } .say p { margin: 4px 0; }
-  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; align-items: center; } .big { font-size: 1.7rem; font-weight: 800; color: var(--c); line-height: 1; }
-  .clues { display: grid; gap: 5px; margin: 10px 0; } .clue { display: grid; grid-template-columns: 34px 5.2em 26px 1fr; gap: 8px; align-items: center; text-align: left; font: inherit; color: inherit; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 3px 9px; cursor: pointer; min-height: 42px; }
-  .clue:hover { border-color: var(--c); } .clue[aria-pressed=true] { border-color: var(--c); background: var(--c-soft); } .clue.found { opacity: .65; cursor: default; } .clue canvas { width: 34px; height: 34px; border-radius: 8px; background: #2c4a35; } .clue svg { width: 26px; height: 26px; color: var(--c); } .clue b { font-size: 1.06rem; }
-  @media (min-width: 961px) { .clues.many { grid-template-columns: 1fr 1fr; } .clues.many .clue { grid-template-columns: 26px 22px 1fr; gap: 6px; padding: 2px 6px; min-height: 48px; } .many .clue canvas { width: 26px; height: 26px; } .many .clue svg { width: 22px; height: 22px; } .many .clue .nm { grid-column: 3; font-size: .8rem; align-self: end; } .many .clue b { grid-column: 3; font-size: .92rem; align-self: start; line-height: 1.1; } .many .clue canvas, .many .clue svg, .many .clue i { grid-row: 1 / 3; } .many .clue canvas { grid-column: 1; } .many .clue svg, .many .clue i { grid-column: 2; } }
-  label.sw { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 600; min-height: 32px; } label.sw input { width: 18px; height: 18px; accent-color: var(--c); }
-  .set { margin: 12px 0; } .set > .lab { display: block; font-weight: 700; margin-bottom: 4px; } .set input[type=range] { width: 100%; accent-color: var(--c); height: 28px; } .set .chips { margin: 4px 0; } .nums { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; } .nums .chip { justify-content: center; padding: 7px 0; }
-  select, .txt { font: inherit; padding: 8px 10px; border: 1px solid #9db08f; border-radius: 9px; background: #fff; color: inherit; max-width: 100%; min-width: 0; } .set select { width: 100%; } .add { display: flex; gap: 6px; margin-top: 6px; } .add .txt { flex: 1; }
-  .key { display: block; width: 190px; margin: 6px auto; } details { margin: 10px 0 0; } summary { cursor: pointer; font-weight: 700; color: var(--c); padding: 5px 0; }
-  .result { border: 2px solid var(--c); background: var(--c-soft); } .result h2 { font-size: 1.3rem; }
-  .plot { position: relative; } .plot svg { display: block; width: 100%; height: auto; font-family: system-ui, sans-serif; } .tip { position: absolute; pointer-events: none; background: #1c2a16; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: .85rem; line-height: 1.35; max-width: 230px; transform: translate(-50%, calc(-100% - 12px)); z-index: 2; }
-  .wide { overflow-x: auto; } table.t td.r, table.t th.r { text-align: right; } table.t td { overflow-wrap: anywhere; } .mk { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; flex: none; }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; } .filters label { font-weight: 700; font-size: .9rem; display: grid; gap: 3px; } .chip { min-height: 38px; }
-  .stats { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; } .stats > div { min-width: 0; } @media (max-width: 960px) { .stats { grid-template-columns: minmax(0, 1fr); } }
-  ul, ol { padding-left: 1.25em; line-height: 1.5; margin: 6px 0; } .opts { display: grid; gap: 8px; } .opts .chip { text-align: left; }
-  @media (max-width: 620px) { main { padding: 10px 8px 24px; } .marsh { padding: 4px; } nav.tabs button { padding: 9px 10px; } }
-</style>
-<script src="rules.js"></script>
-<script src="draw.js"></script>
-<script src="sounds.js"></script>
+<title>Bog Monster Hunt</title>
+<!-- The game's first address. Sends old links, with their settings, to the new one. -->
+<script>location.replace('../bog-monster-hunt/' + location.search.replace('boggies=', 'monsters='));</script>
+<meta http-equiv="refresh" content="1; url=../bog-monster-hunt/">
 </head>
-<body>
-<header>
-  <h1>BoggyMan</h1>
-  <p>The Boggies are hiding in the marsh. Use the compass clues to find them all in as few squares as you can.</p>
-  <nav class="tabs" aria-label="Activities">
-    <button type="button" data-mode="start">Start here</button>
-    <button type="button" data-mode="play">Play</button>
-    <button type="button" data-mode="stats">My strategies</button>
-  </nav>
-</header>
-<main>
-  <div id="view"></div>
-  <p class="simple">Teacher links: <code>?mode=start</code>, <code>play</code> or <code>stats</code>, and <code>?mode=play&amp;size=20&amp;boggies=3&amp;move=free</code> (size 5 to 30, 1 to 9 Boggies, move <code>locked</code>, <code>free</code> or <code>classic</code>). Results are saved only in this browser, and nothing is sent anywhere. Remade from a family-written Visual Basic game, with its original sounds.</p>
-</main>
-<script src="app.js"></script>
-</body>
+<body><p>This game has moved to <a href="../bog-monster-hunt/">Bog Monster Hunt</a>.</p></body>
 </html>

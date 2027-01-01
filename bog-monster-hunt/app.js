@@ -1,17 +1,17 @@
-// BoggyMan: the screen. Rules and stats sums are in rules.js, pictures in draw.js.
+// Bog Monster Hunt: the screen. Rules and stats sums are in rules.js, pictures in draw.js.
 (function () {
   'use strict';
-  const R = window.BoggyRules, D = window.BoggyDraw, url = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], view = $('#view');
+  const R = window.BogRules, D = window.BogDraw, url = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], view = $('#view');
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const MODES = ['start', 'play', 'stats'], KEY = 'boggyman', MAX_PLANS = 8, FIRST = ['No set plan', 'Start in the middle'];
+  const MODES = ['start', 'play', 'stats'], KEY = 'bog-monster-hunt', MAX_PLANS = 8, FIRST = ['No set plan', 'Start in the middle'];
   const whole = (k, lo, hi, other) => { const v = Math.floor(+url.get(k)); return url.get(k) && v >= lo && v <= hi ? v : other; };
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const count = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, boggies = k => `${k} ${k === 1 ? 'Boggy' : 'Boggies'}`;
+  const count = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, monsters = k => `${k} ${k === 1 ? 'monster' : 'monsters'}`;
 
   // ---- what is kept between visits (only in this browser) ----
   const S = { plans: FIRST.slice(), plan: FIRST[0], games: [], mute: false, n: 9, b: 3, m: 'locked' };
   try {
-    const old = JSON.parse(localStorage.getItem(KEY)) || {};
+    const old = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('boggyman')) || {}; // 'boggyman' was the game's first name
     S.games = R.clean(old.games); S.mute = !!old.mute;
     if (Array.isArray(old.plans)) S.plans = [...new Set(FIRST.concat(old.plans.filter(p => typeof p === 'string' && p)))].slice(0, MAX_PLANS);
     if (S.plans.includes(old.plan)) S.plan = old.plan;
@@ -19,17 +19,17 @@
   } catch (e) { /* storage is off: start fresh */ }
   let saved = true;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { saved = false; } };
-  S.n = whole('size', R.MIN, R.MAX, S.n); S.b = whole('boggies', 1, 9, S.b); if (Object.keys(R.MOVES).includes(url.get('move'))) S.m = url.get('move');
+  S.n = whole('size', R.MIN, R.MAX, S.n); S.b = whole('monsters', 1, 9, S.b); if (Object.keys(R.MOVES).includes(url.get('move'))) S.m = url.get('move');
 
   // ---- sounds: three from the original game, two new ones made here ----
   const clips = {}; let audio = null, playing = [];
   const hush = () => { playing.forEach(n => { try { n.stop(); } catch (e) { /* already over */ } }); playing = []; };
   const play = name => synth(a => {
-    if (!clips[name]) { const w = window.BoggySounds.decode(name); clips[name] = a.createBuffer(1, w.data.length, w.rate); clips[name].getChannelData(0).set(w.data); }
+    if (!clips[name]) { const w = window.BogSounds.decode(name); clips[name] = a.createBuffer(1, w.data.length, w.rate); clips[name].getChannelData(0).set(w.data); }
     const n = a.createBufferSource(); n.buffer = clips[name]; n.connect(a.destination); n.onended = () => { playing = playing.filter(m => m !== n); }; playing.push(n); n.start();
   });
   function synth(fn) { if (S.mute) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); fn(audio, audio.currentTime); } catch (e) { /* no sound */ } }
-  // Mud squelching as the Boggies move.
+  // Mud squelching as the monsters move.
   const squelch = () => synth((a, t) => { [0, 0.11].forEach((d, j) => { const b = a.createBuffer(1, a.sampleRate * 0.16, a.sampleRate), v = b.getChannelData(0); for (let i = 0; i < v.length; i++) v[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / v.length); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 7; f.frequency.setValueAtTime(j ? 330 : 700, t + d); f.frequency.exponentialRampToValueAtTime(j ? 850 : 220, t + d + 0.15); g.gain.value = 0.5; s.connect(f).connect(g).connect(a.destination); s.start(t + d); }); });
   // Your fewest squares yet.
   const tada = () => synth((a, t) => [523, 659, 784, 1047].forEach((h, i) => { const o = a.createOscillator(), g = a.createGain(), b = t + i * 0.12; o.type = 'triangle'; o.frequency.value = h; g.gain.setValueAtTime(0.001, b); g.gain.exponentialRampToValueAtTime(0.18, b + 0.02); g.gain.exponentialRampToValueAtTime(0.001, b + (i === 3 ? 0.7 : 0.2)); o.connect(g).connect(a.destination); o.start(b); o.stop(b + 0.75); }));
@@ -45,8 +45,8 @@
   function fresh() {
     if (started()) { S.games.push(rec(true)); }
     timers.forEach(clearTimeout); timers = []; hush(); cancelAnimationFrame(raf); pop = null;
-    G = R.create({ n: S.n, boggies: S.b, move: S.m }); follow = 0; helped = shade; cursor = -1; record = null; best = false; save();
-    say = `<p>${S.b === 1 ? 'A Boggy is' : `${S.b} Boggies are`} hiding somewhere. Open any square to get your first clue${S.b === 1 ? '' : 's'}.</p>`;
+    G = R.create({ n: S.n, monsters: S.b, move: S.m }); follow = 0; helped = shade; cursor = -1; record = null; best = false; save();
+    say = `<p>${S.b === 1 ? 'A monster is' : `${S.b} monsters are`} hiding somewhere. Open any square to get your first clue${S.b === 1 ? '' : 's'}.</p>`;
   }
   function paint() {
     const c = $('#board'); if (!c || !G) return;
@@ -63,8 +63,8 @@
     const r = R.open(G, i);
     if (!r) { say = '<p>That square is already open. Pick a green one.</p>'; $('#say').innerHTML = say; return; }
     const moved = G.move !== 'locked' && G.left;
-    if (r.hit >= 0) { play('found'); say = `<p><b>You found Boggy ${r.hit + 1}!</b> ${G.left ? `${G.left} to go.` : ''}</p>`; if (G.found[follow] && G.left) follow = G.found.indexOf(false); } else { play('miss'); say = `<p>Nobody in ${where(i)}.</p>`; }
-    if (G.left) say += `<p>Boggy ${follow + 1} ${moved ? 'was' : 'is'} <b>${R.WORDS[r.clues[follow]]}</b> of this square${r.clues[follow].length === 1 ? ', exactly in line' : ''}.${moved ? ` Since then, every Boggy has taken one step or stayed still.` : ''}</p>`;
+    if (r.hit >= 0) { play('found'); say = `<p><b>You found Monster ${r.hit + 1}!</b> ${G.left ? `${G.left} to go.` : ''}</p>`; if (G.found[follow] && G.left) follow = G.found.indexOf(false); } else { play('miss'); say = `<p>Nobody in ${where(i)}.</p>`; }
+    if (G.left) say += `<p>Monster ${follow + 1} ${moved ? 'was' : 'is'} <b>${R.WORDS[r.clues[follow]]}</b> of this square${r.clues[follow].length === 1 ? ', exactly in line' : ''}.${moved ? ` Since then, every monster has taken one step or stayed still.` : ''}</p>`;
     if (moved) later(squelch, r.hit >= 0 ? 1100 : 380);
     if (r.over) finish(r);
     animate(i); refresh();
@@ -84,25 +84,25 @@
   const faces = () => $$('canvas[data-face]').forEach(c => D.face(c, +c.dataset.face));
   function clueList() {
     const last = G.log[G.log.length - 1];
-    return `<div class="clues${G.count > 4 ? ' many' : ''}">${G.at.map((_, k) => { const d = last && last.clues[k]; return `<button type="button" class="clue${G.found[k] ? ' found' : ''}" data-act="follow" data-v="${k}" aria-pressed="${k === follow && !G.found[k]}" ${G.found[k] ? 'disabled' : ''}><canvas width="68" height="68" data-face="${k}"></canvas><span class="nm">Boggy ${k + 1}</span>${d && d !== 'X' ? D.arrowSvg(d) : '<i></i>'}<b>${G.found[k] ? 'Found!' : d ? R.WORDS[d] : '?'}</b></button>`; }).join('')}</div>`;
+    return `<div class="clues${G.count > 4 ? ' many' : ''}">${G.at.map((_, k) => { const d = last && last.clues[k]; return `<button type="button" class="clue${G.found[k] ? ' found' : ''}" data-act="follow" data-v="${k}" aria-pressed="${k === follow && !G.found[k]}" ${G.found[k] ? 'disabled' : ''}><canvas width="68" height="68" data-face="${k}"></canvas><span class="nm">Monster ${k + 1}</span>${d && d !== 'X' ? D.arrowSvg(d) : '<i></i>'}<b>${G.found[k] ? 'Found!' : d ? R.WORDS[d] : '?'}</b></button>`; }).join('')}</div>`;
   }
   function result() {
     const mine = S.games.filter(g => same(g, G) && !g.q && g.s === record.s), m = R.summary(mine), all = R.summary(S.games.filter(g => same(g, G)));
-    return `<div class="card result"><h2>${best ? 'Your fewest yet!' : 'All found!'}</h2><p><b>${count(G.opened, 'square')}</b> to find ${boggies(G.count)} on a ${G.n} × ${G.n} marsh.</p>
+    return `<div class="card result"><h2>${best ? 'Your fewest yet!' : 'All found!'}</h2><p><b>${count(G.opened, 'square')}</b> to find ${monsters(G.count)} on a ${G.n} × ${G.n} marsh.</p>
       <div class="set"><label class="lab" for="used">Which strategy did you really use?</label>${planSelect('used', record.s)}</div>
       <p class="small">On this setup, “${esc(record.s)}” has taken you <b>${m.mean.toFixed(1)}</b> squares on average over ${count(m.games, 'game')}.${all.games > 1 ? ` Your fewest with any strategy is ${all.min}.` : ''}${m.games < 5 ? ' Luck plays a big part in one game, so play a few more before you judge it.' : ''}</p>
       <div class="row">${btn('new', 'Play again')}${btn('stats', 'Compare my strategies', true)}</div></div>`;
   }
   const settings = () => `<div class="card"><h2>Set up the marsh</h2>
     <div class="set"><label class="lab" for="size">Grid: <span id="sizeOut">${S.n} × ${S.n} (${S.n * S.n} squares)</span></label><input type="range" id="size" min="${R.MIN}" max="${R.MAX}" value="${S.n}"><div class="chips">${[[9, '9: original Easy'], [20, '20: original Difficult'], [30, '30: huge']].map(([v, t]) => chip('size', v, t, S.n === v)).join('')}</div></div>
-    <div class="set"><span class="lab">How many Boggies?</span><div class="nums">${Array.from({ length: 9 }, (_, i) => chip('b', i + 1, i + 1, S.b === i + 1)).join('')}</div></div>
-    <div class="set"><span class="lab">Can they move?</span><div class="chips">${Object.entries(R.MOVES).map(([v, t]) => chip('m', v, t, S.m === v)).join('')}</div><p class="small muted">${{ locked: 'Each Boggy stays in the same square all game.', free: 'After every square you open, each Boggy takes one step in a random direction or stays still. They can’t step onto opened squares.', classic: 'In the first BoggyMan game, a Boggy’s step was not quite random. Can you work out the pattern, and use it?' }[S.m]}</p></div>
+    <div class="set"><span class="lab">How many monsters?</span><div class="nums">${Array.from({ length: 9 }, (_, i) => chip('b', i + 1, i + 1, S.b === i + 1)).join('')}</div></div>
+    <div class="set"><span class="lab">Can they move?</span><div class="chips">${Object.entries(R.MOVES).map(([v, t]) => chip('m', v, t, S.m === v)).join('')}</div><p class="small muted">${{ locked: 'Each monster stays in the same square all game.', free: 'After every square you open, each monster takes one step in a random direction or stays still. They can’t step onto opened squares.', classic: 'In the original version of this game, a monster’s step was not quite random. Can you work out the pattern, and use it?' }[S.m]}</p></div>
     <div class="set"><label class="lab" for="plan">My strategy this game</label>${planSelect('plan', S.plan)}${S.plans.length < MAX_PLANS ? `<div class="add"><input class="txt" id="newPlan" maxlength="28" placeholder="Name a new strategy" aria-label="Name a new strategy">${btn('add', 'Add', true)}</div>` : ''}</div>
     ${started() ? `<p class="small">Changes to the marsh start with your next game.</p>` : ''}<div class="row">${btn('new', started() ? 'Give up and start a new game' : 'New game', started())}</div></div>`;
   function side() {
     return `${record ? result() : ''}<div class="card"><div class="top"><span><span class="big">${G.opened}</span> ${G.opened === 1 ? 'square' : 'squares'} opened</span><span><b>${G.left}</b> of ${G.count} still hiding</span><label class="sw"><input type="checkbox" id="sound" ${S.mute ? '' : 'checked'}> Sound</label></div>
-      ${clueList()}<p class="small muted">${G.count > 1 ? 'Choose a Boggy to see its clues as arrows on the marsh.' : 'Each arrow on the marsh is the clue that square gave.'}</p>
-      ${G.left ? `<label class="sw"><input type="checkbox" id="shade" ${shade ? 'checked' : ''}> Shade where ${G.count > 1 ? `Boggy ${follow + 1}` : 'it'} could be</label>` : ''}
+      ${clueList()}<p class="small muted">${G.count > 1 ? 'Choose a monster to see its clues as arrows on the marsh.' : 'Each arrow on the marsh is the clue that square gave.'}</p>
+      ${G.left ? `<label class="sw"><input type="checkbox" id="shade" ${shade ? 'checked' : ''}> Shade where ${G.count > 1 ? `Monster ${follow + 1}` : 'it'} could be</label>` : ''}
       <details${G.opened ? '' : ' open'}><summary>Reading the clues</summary>${D.KEY}<p class="small">N, S, E and W mean <b>exactly in line</b> with the square you opened. NE, SE, SW and NW mean <b>anywhere in that quarter</b>.</p></details></div>${settings()}`;
   }
   function showPlay() {
@@ -135,13 +135,13 @@
 
   // ---- Start here: five short steps with a small marsh ----
   let step = 0, told = {}, lessonG = null;
-  const mini = (at, opens) => { const g = R.create({ n: 7, boggies: 1, move: 'locked' }); g.cells[g.at[0]] = 0; g.at[0] = at; g.cells[at] = 1; opens.forEach(i => R.open(g, i)); return g; };
+  const mini = (at, opens) => { const g = R.create({ n: 7, monsters: 1, move: 'locked' }); g.cells[g.at[0]] = 0; g.at[0] = at; g.cells[at] = 1; opens.forEach(i => R.open(g, i)); return g; };
   const LESSON = [
-    { t: 'Find the Boggies', g: () => mini(12, [24]), shade: true, text: '<p>Boggies hide in a marsh. Open a square and you either find one, or you get a <b>clue</b>: the direction to go to reach it.</p><p><b>Worked example.</b> The middle square was opened. Its arrow says <b>North East</b>. That means up <i>and</i> right, so this Boggy is in one of the nine yellow squares. Everywhere else is ruled out.</p><p>It’s like asking “warmer or colder?”, but with a compass. One good square can rule out most of the marsh.</p>' },
-    { t: 'Exactly in line', g: () => mini(38, [24]), ask: 'This time the clue is <b>South</b>. Click a square where the Boggy could be.', text: '<p>North, South, East and West are special. They mean the Boggy is <b>exactly in line</b>: the same column or the same row.</p>', yes: 'Yes. South means straight down the same column, so only three squares are left. An in-line clue is very useful.', no: 'Not that one. South on its own means straight down, with no left or right. Look in the same column as the arrow.' },
-    { t: 'Put two clues together', g: () => mini(17, [24, 8]), ask: 'The middle square says <b>North</b>. The square near the top left says <b>South East</b>. Click a square that fits <b>both</b> clues.', text: '<p>Every clue rules out more squares. The Boggy must fit all of them at once.</p>', yes: 'Yes. It has to be straight up from the middle, and also below and to the right of the other square. Only one square does both.', no: 'That square doesn’t fit both clues. Start with North: which squares are straight up from the middle? Then check which of those is also South East of the other arrow.' },
-    { t: 'When they can move', g: () => { const g = mini(12, [24]); g.move = 'free'; R.open(g, 48); return g; }, shade: true, opts: [['The clue from my last square is still exactly right', 'The clue was right when you opened the square. Then the Boggy may have stepped, so it could be one square outside where the clue pointed.'], ['The Boggy could now be one square away from where the clue put it', ''], ['The Boggy could now be anywhere', 'It can only take one step at a time, so your clue is still useful. It’s just a little out of date.']], ask: 'You opened a square and got a clue. Then the Boggy had its turn. Which is true?', text: '<p>You can also set the Boggies free. Each time you open a square, you get the clues <b>first</b>. Then every Boggy takes one step in any direction, or stays still.</p><p>They can’t step onto a square you have opened, so opened squares work like walls. Old arrows fade on the marsh because they tell you less and less.</p>', yes: 'Yes. Old clues go stale, one step at a time. The yellow area grows after every turn.' },
-    { t: 'Be a strategy tester', g: () => mini(12, [24, 11]), text: '<p>Now find out which way of searching works best.</p><ol><li><b>Name a strategy</b>, such as “Start in the middle”.</li><li><b>Play it several times.</b> One game can be lucky.</li><li><b>Compare averages</b> in My strategies.</li><li><b>Change one thing</b>: a bigger grid, more Boggies, or let them move. Is your strategy still the best one?</li></ol>', done: true },
+    { t: 'Find the monsters', g: () => mini(12, [24]), shade: true, text: '<p>Monsters hide in a marsh. Open a square and you either find one, or you get a <b>clue</b>: the direction to go to reach it.</p><p><b>Worked example.</b> The middle square was opened. Its arrow says <b>North East</b>. That means up <i>and</i> right, so this monster is in one of the nine yellow squares. Everywhere else is ruled out.</p><p>It’s like asking “warmer or colder?”, but with a compass. One good square can rule out most of the marsh.</p>' },
+    { t: 'Exactly in line', g: () => mini(38, [24]), ask: 'This time the clue is <b>South</b>. Click a square where the monster could be.', text: '<p>North, South, East and West are the four <b>cardinal directions</b>. In this game they mean the monster is <b>exactly in line</b>: the same column or the same row.</p>', yes: 'Yes. South means straight down the same column, so only three squares are left. An in-line clue is very useful.', no: 'Not that one. South on its own means straight down, with no left or right. Look in the same column as the arrow.' },
+    { t: 'Put two clues together', g: () => mini(17, [24, 8]), ask: 'The middle square says <b>North</b>. The square near the top left says <b>South East</b>. Click a square that fits <b>both</b> clues.', text: '<p>Every clue rules out more squares. The monster must fit all of them at once.</p>', yes: 'Yes. It has to be straight up from the middle, and also below and to the right of the other square. Only one square does both.', no: 'That square doesn’t fit both clues. Start with North: which squares are straight up from the middle? Then check which of those is also South East of the other arrow.' },
+    { t: 'When they can move', g: () => { const g = mini(12, [24]); g.move = 'free'; R.open(g, 48); return g; }, shade: true, opts: [['The clue from my last square is still exactly right', 'The clue was right when you opened the square. Then the monster may have stepped, so it could be one square outside where the clue pointed.'], ['The monster could now be one square away from where the clue put it', ''], ['The monster could now be anywhere', 'It can only take one step at a time, so your clue is still useful. It’s just a little out of date.']], ask: 'You opened a square and got a clue. Then the monster had its turn. Which is true?', text: '<p>You can also set the monsters free. Each time you open a square, you get the clues <b>first</b>. Then every monster takes one step in any direction, or stays still.</p><p>They can’t step onto a square you have opened, so opened squares work like walls. Old arrows fade on the marsh because they tell you less and less.</p>', yes: 'Yes. Old clues go stale, one step at a time. The yellow area grows after every turn.' },
+    { t: 'Be a strategy tester', g: () => mini(12, [24, 11]), text: '<p>Now find out which way of searching works best.</p><ol><li><b>Name a strategy</b>, such as “Start in the middle”.</li><li><b>Play it several times.</b> One game can be lucky.</li><li><b>Compare averages</b> in My strategies.</li><li><b>Change one thing</b>: a bigger grid, more monsters, or let them move. Is your strategy still the best one?</li></ol>', done: true },
   ];
   function showStart() {
     const q = LESSON[step]; if (!lessonG) lessonG = q.g();
@@ -149,7 +149,7 @@
     view.innerHTML = `<div class="grid"><div><div class="marsh" style="max-width:min(100%,480px)"><canvas id="board" aria-label="A small 7 by 7 marsh"></canvas></div></div><div class="card"><div class="steps">${LESSON.map((l, i) => `<button type="button" data-act="step" data-v="${i}" aria-label="Step ${i + 1}: ${l.t}" ${i === step ? 'aria-current="step"' : ''}></button>`).join('')}</div>
       <h2>${step + 1}. ${q.t}</h2>${q.text}${q.ask ? `<p><b>Your turn.</b> ${q.ask}</p>` : ''}${q.opts ? `<div class="opts">${q.opts.map((o, i) => chip('opt', i, o[0], t && t.v === i)).join('')}</div>` : ''}
       <div aria-live="polite">${t ? `<div class="fb ${t.ok ? 'good' : 'bad'}">${t.msg}</div>` : ''}</div>${q.done ? '<div class="done"><h3>You’re ready</h3>You know how to read a clue, put clues together and allow for movement.</div>' : ''}
-      <div class="row">${step ? btn('step', 'Back', true, step - 1) : ''}${q.done ? btn('play', 'Play BoggyMan') : btn('step', q.ask && !(t && t.ok) ? 'Skip' : 'Next', q.ask && !(t && t.ok), step + 1)}</div></div></div>`;
+      <div class="row">${step ? btn('step', 'Back', true, step - 1) : ''}${q.done ? btn('play', 'Play the game') : btn('step', q.ask && !(t && t.ok) ? 'Skip' : 'Next', q.ask && !(t && t.ok), step + 1)}</div></div></div>`;
     const c = $('#board'); let M, hover = -1;
     const draw = () => { M = D.board(c, lessonG, { follow: 0, shade: q.shade || (t && t.ok), cursor: hover, pick: t && t.at }); };
     draw(); lessonDraw = draw;
@@ -194,14 +194,14 @@
     });
     return `<div class="plot"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Average squares opened for each grid size and strategy. The table below has the same numbers.">${ticks.map(v => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#e3eadd' : '#8b9a80'}"/><text x="${l - 7}" y="${y(v) + 4}" text-anchor="end" font-size="13" fill="#56654c">${v}</text>`).join('')}${xt.map(n => `<text x="${x(n)}" y="${H - b + 19}" text-anchor="middle" font-size="13" fill="#56654c">${n}</text>`).join('')}<text x="${(l + W - r) / 2}" y="${H - 8}" text-anchor="middle" font-size="14" font-weight="600" fill="#16262b">Grid width (squares)</text><text transform="translate(14 ${(H - b + t) / 2}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="600" fill="#16262b">Squares opened</text>${marks}${lines}</svg><div class="tip" hidden></div></div>`;
   }
-  const ASKS = '<ul><li>Is the best strategy on a 9 × 9 grid still the best on 20 × 20?</li><li>If the grid is twice as wide, it has four times as many squares. Does it take four times as many to find a Boggy?</li><li>Which strategy suffers most when the Boggies can move?</li><li>With several Boggies, is it better to chase one at a time or hunt them all together? Is your answer the same when they can move?</li><li>What is different about the way the original game’s Boggies move?</li></ul>';
+  const ASKS = '<ul><li>Is the best strategy on a 9 × 9 grid still the best on 20 × 20?</li><li>If the grid is twice as wide, it has four times as many squares. Does it take four times as many to find a monster?</li><li>Which strategy suffers most when the monsters can move?</li><li>With several monsters, is it better to chase one at a time or hunt them all together? Is your answer the same when they can move?</li><li>What is different about the way the original game’s monsters move?</li></ul>';
   function showStats() {
     const sel = S.games.length ? S.games[S.games.length - 1] : null;
     if (sel && filt.m === null) { filt.m = sel.m; filt.b = sel.b; filt.h = sel.h ? 'yes' : 'no'; }
-    if (!sel) { view.innerHTML = `<div class="stats"><div class="card"><h2>No games yet</h2><p>Finish a game and it will show up here. Play a few with the same strategy, then try another one and compare them.</p><div class="row">${btn('play', 'Play BoggyMan')}</div></div><div class="card"><h2>Questions to investigate</h2>${ASKS}</div></div>`; return; }
+    if (!sel) { view.innerHTML = `<div class="stats"><div class="card"><h2>No games yet</h2><p>Finish a game and it will show up here. Play a few with the same strategy, then try another one and compare them.</p><div class="row">${btn('play', 'Play Bog Monster Hunt')}</div></div><div class="card"><h2>Questions to investigate</h2>${ASKS}</div></div>`; return; }
     const list = S.games.filter(g => g.m === filt.m && g.b === filt.b && (filt.h === 'all' || !!g.h === (filt.h === 'yes'))), { have, on } = chosen(list), T = R.table(list), few = T.some(w => w.games < 5), quit = list.filter(g => g.q).length;
     const bs = [...new Set(S.games.map(g => g.b).concat(filt.b))].sort(), sel2 = (id, v, o) => `<select id="${id}">${o.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-    view.innerHTML = `<div class="stats"><div><div class="card"><h2>Compare my strategies</h2><div class="filters"><label>Boggies${sel2('fb', filt.b, bs.map(b => [b, b]))}</label><label>Movement${sel2('fm', filt.m, Object.entries(R.MOVES))}</label><label>Shading${sel2('fh', filt.h, [['no', 'Not used'], ['yes', 'Used'], ['all', 'Both']])}</label></div>
+    view.innerHTML = `<div class="stats"><div><div class="card"><h2>Compare my strategies</h2><div class="filters"><label>Monsters${sel2('fb', filt.b, bs.map(b => [b, b]))}</label><label>Movement${sel2('fm', filt.m, Object.entries(R.MOVES))}</label><label>Shading${sel2('fh', filt.h, [['no', 'Not used'], ['yes', 'Used'], ['all', 'Both']])}</label></div>
       ${have.length ? `<div class="chips" aria-label="Strategies on the graph">${have.map(s => `<button type="button" class="chip" data-act="pick" data-v="${esc(s)}" aria-pressed="${on.includes(s)}" ${on.length >= SHOWN && !on.includes(s) ? 'disabled' : ''}>${mark(s)}${esc(s)}</button>`).join('')}</div>${on.length ? chart(list, on) : '<p>Choose a strategy to graph.</p>'}<p class="small muted">Big shapes are averages and small dots are single games. Lower is better.${have.length > SHOWN ? ` The graph shows up to ${SHOWN} strategies at a time.` : ''}</p>` : '<p>No finished games with these settings. Try another choice above, or play some.</p>'}</div>
       ${T.length ? `<div class="card"><h2>The numbers</h2><div class="wide"><table class="t"><thead><tr><th>Strategy</th><th class="r">Grid</th><th class="r">Games</th><th class="r">Average</th><th class="r">Fewest</th><th class="r">Most</th></tr></thead><tbody>${T.map(w => `<tr><td>${mark(w.s)}${esc(w.s)}</td><td class="r">${w.n} × ${w.n}</td><td class="r">${w.games}${w.quit ? ` <span class="muted">(+${w.quit} given up)</span>` : ''}</td>${w.games ? `<td class="r"><b>${w.mean.toFixed(1)}</b></td><td class="r">${w.min}</td><td class="r">${w.max}</td>` : '<td class="r" colspan="3">none finished</td>'}</tr>`).join('')}</tbody></table></div>
       ${few ? '<div class="fb info">Some of these averages come from fewer than 5 games. One lucky game can change them a lot, so aim for about 10 games each before you decide.</div>' : ''}${quit ? '<div class="fb info">Games you gave up are not in the averages. Finish your long games too, or a strategy will look better than it really is.</div>' : ''}</div>` : ''}</div>
@@ -228,7 +228,7 @@
     follow(v) { follow = +v; refresh(); }, size(v) { S.n = +v; setup(); }, b(v) { S.b = +v; setup(); }, m(v) { S.m = v; setup(); }, add: addPlan,
     step(v) { step = +v; lessonG = null; delete told[step]; showStart(); }, opt(v) { const o = LESSON[step].opts[v]; told[step] = { v: +v, ok: !o[1], msg: o[1] || LESSON[step].yes }; showStart(); },
     pick(v) { const { on } = chosen(S.games.filter(g => g.m === filt.m && g.b === filt.b && (filt.h === 'all' || !!g.h === (filt.h === 'yes')))); picked = new Set(on); if (picked.has(v)) picked.delete(v); else picked.add(v); showStats(); },
-    csv() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + R.csv(S.games)], { type: 'text/csv' })); a.download = 'boggyman-results.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
+    csv() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + R.csv(S.games)], { type: 'text/csv' })); a.download = 'bog-monster-hunt-results.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
     undo() { const g = S.games.pop(); if (g === record) { record = null; G = null; } filt.m = null; save(); showStats(); }, ask() { wiping = true; showStats(); }, keep() { wiping = false; showStats(); },
     wipe() { S.games = []; S.plans = FIRST.slice(); S.plan = FIRST[0]; wiping = false; picked = null; filt.m = null; if (record) { record = null; G = null; } save(); showStats(); },
   };
