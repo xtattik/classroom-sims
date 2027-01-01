@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const L = window.STARTER, D = window.DECK, $ = id => document.getElementById(id), KEY = 'science-flash-cards';
-  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/' };
+  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/', 6: 'https://senior-science-website.pages.dev/' };
   const STAGES = Object.keys(SITES).map(Number), ALL = Object.keys(L.KINDS), unitOf = id => L.units.find(u => u.id === id);
   const colour = u => u.branch.toLowerCase().split(' ')[0], plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
@@ -21,7 +21,7 @@
     $('resume').hidden = !left; if (left) $('resume').innerHTML = `<span>You have ${plural(left, 'card')} left in your last set.</span><button data-go="resume">Carry on</button>`;
     $('missedBox').hidden = !S.missed.length || !!left; $('missedBox').innerHTML = `<span>You have ${plural(S.missed.length, 'card')} to go over from earlier sets.</span><button data-go="missed">Go over ${S.missed.length > 50 ? '50 of them' : S.missed.length > 1 ? 'them' : 'it'}</button>`;
     seg($('stages'), STAGES.map(v => { const n = units.filter(u => u.stage === v).length; return [v, `Stage ${v}${n ? ` <small>(${n})</small>` : ''}`]; }), v => v === S.stage);
-    $('units').innerHTML = L.BRANCHES.map(b => [b, L.units.filter(u => u.branch === b && u.stage === S.stage)]).filter(x => x[1].length).map(([b, list]) =>
+    $('units').innerHTML = L.groups(L.units.filter(u => u.stage === S.stage)).map(([b, list]) =>
       `<div class="branch ${colour(list[0])}"><h3>${b}</h3><div class="chips">` + list.map(u => `<button data-v="${u.id}" aria-pressed="${S.units.includes(u.id)}">${u.title}</button>`).join('') + '</div></div>').join('');
     seg($('sizes'), D.SIZES.map(v => [v, v]), v => v === S.n);
     seg($('kinds'), Object.entries(L.KINDS), v => S.kinds.includes(v));
