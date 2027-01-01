@@ -22,10 +22,13 @@
   S.n = whole('size', R.MIN, R.MAX, S.n); S.b = whole('boggies', 1, 9, S.b); if (Object.keys(R.MOVES).includes(url.get('move'))) S.m = url.get('move');
 
   // ---- sounds: three from the original game, two new ones made here ----
-  const FILES = { found: 'sounds/arrg.wav', miss: 'sounds/frog2.wav', over: 'sounds/gameover.wav' }, clips = {};
-  let audio = null;
-  function play(name) { if (S.mute) return; try { const a = clips[name] || (clips[name] = new Audio(FILES[name])); a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); } catch (e) { /* no sound */ } }
-  function synth(fn) { if (S.mute) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); fn(audio, audio.currentTime); } catch (e) { /* no sound */ } }
+  const clips = {}; let audio = null, playing = [];
+  const hush = () => { playing.forEach(n => { try { n.stop(); } catch (e) { /* already over */ } }); playing = []; };
+  const play = name => synth(a => {
+    if (!clips[name]) { const w = window.BoggySounds.decode(name); clips[name] = a.createBuffer(1, w.data.length, w.rate); clips[name].getChannelData(0).set(w.data); }
+    const n = a.createBufferSource(); n.buffer = clips[name]; n.connect(a.destination); n.onended = () => { playing = playing.filter(m => m !== n); }; playing.push(n); n.start();
+  });
+  function synth(fn) { if (S.mute) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); fn(audio, audio.currentTime); } catch (e) { /* no sound */ } }
   // Mud squelching as the Boggies move.
   const squelch = () => synth((a, t) => { [0, 0.11].forEach((d, j) => { const b = a.createBuffer(1, a.sampleRate * 0.16, a.sampleRate), v = b.getChannelData(0); for (let i = 0; i < v.length; i++) v[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / v.length); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 7; f.frequency.setValueAtTime(j ? 330 : 700, t + d); f.frequency.exponentialRampToValueAtTime(j ? 850 : 220, t + d + 0.15); g.gain.value = 0.5; s.connect(f).connect(g).connect(a.destination); s.start(t + d); }); });
   // Your fewest squares yet.
@@ -41,7 +44,7 @@
   const rec = quit => ({ t: Date.now(), n: G.n, b: G.count, m: G.move, s: S.plan, c: G.opened, h: helped, q: quit });
   function fresh() {
     if (started()) { S.games.push(rec(true)); }
-    timers.forEach(clearTimeout); timers = []; Object.values(clips).forEach(a => a.pause()); cancelAnimationFrame(raf); pop = null;
+    timers.forEach(clearTimeout); timers = []; hush(); cancelAnimationFrame(raf); pop = null;
     G = R.create({ n: S.n, boggies: S.b, move: S.m }); follow = 0; helped = shade; cursor = -1; record = null; best = false; save();
     say = `<p>${S.b === 1 ? 'A Boggy is' : `${S.b} Boggies are`} hiding somewhere. Open any square to get your first clue${S.b === 1 ? '' : 's'}.</p>`;
   }
@@ -236,7 +239,7 @@
     const t = e.target, v = t.value;
     if (t.id === 'size') setup(); if (t.id === 'plan') { S.plan = v; save(); }
     if (t.id === 'used') { record.s = v; S.plan = v; save(); refresh(); }
-    if (t.id === 'sound') { S.mute = !t.checked; if (S.mute) Object.values(clips).forEach(a => a.pause()); save(); }
+    if (t.id === 'sound') { S.mute = !t.checked; if (S.mute) hush(); else play('miss'); save(); }
     if (t.id === 'shade') { shade = t.checked; if (shade && G.left) helped = true; refresh(); }
     if (t.id === 'fb') { filt.b = +v; picked = null; showStats(); } if (t.id === 'fm') { filt.m = v; picked = null; showStats(); } if (t.id === 'fh') { filt.h = v; picked = null; showStats(); }
   });

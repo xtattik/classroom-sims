@@ -37,4 +37,10 @@ const T = R.table([rec('A', 9, 10), rec('A', 9, 14), rec('A', 9, 3, true), rec('
 assert.deepStrictEqual(T.map(r => [r.s, r.n, r.games, r.quit]), [['B', 9, 1, 0], ['A', 9, 2, 1], ['B', 20, 0, 1]]); assert.strictEqual(T[1].mean, 12);
 assert(R.csv([rec('=1+1, "x"', 9, 5)]).includes(`"'=1+1, ""x"""`));
 assert.strictEqual(R.clean([rec('A', 9, 10), null, { n: 9 }, rec('A', 99, 1), { ...rec('A', 9, 1), m: 'constructor' }]).length, 1); assert.deepStrictEqual(R.clean('x'), []);
+// The sounds stored in sounds.js are the original files, and decode to something you can hear.
+const fs = require('fs'), path = require('path'), W = require('../sounds.js');
+[['found', 'arrg', 11025], ['miss', 'frog2', 11025], ['over', 'gameover', 22050]].forEach(([k, f, rate]) => {
+  assert.strictEqual(W.WAV[k], fs.readFileSync(path.join(__dirname, '../sounds', f + '.wav')).toString('base64'));
+  const d = W.decode(k); assert.strictEqual(d.rate, rate); assert(d.data.length > 3000 && Math.max(...d.data) > 0.5);
+});
 console.log('BoggyMan rules: all passed');
