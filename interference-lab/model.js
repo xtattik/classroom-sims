@@ -7,7 +7,7 @@
     const s = Math.sin(th), b = PI * d * s / lam, e = a ? sinc2(PI * a * s / lam) : 1; if (n === 1) return e;
     const k = Math.sin(b); return e * (Math.abs(k) < 1e-9 ? 1 : (Math.sin(n * b) / (n * k)) ** 2);
   }
-  const angle = (m, lam, d) => { const s = m * lam / d; return s > 1 ? NaN : Math.asin(s); }, place = (m, lam, d, L) => L * Math.tan(angle(m, lam, d)), topOrder = (lam, d) => Math.floor(d / lam + 1e-9), spacing = n => 1e-3 / n;
+  const angle = (m, lam, d) => { const s = m * lam / d; return s > 1 + 1e-9 ? NaN : Math.asin(Math.min(1, s)); }, place = (m, lam, d, L) => L * Math.tan(angle(m, lam, d)), topOrder = (lam, d) => Math.floor(d / lam + 1e-9), spacing = n => 1e-3 / n;
   const malus = (I, deg) => I * Math.cos(deg / DEG) ** 2;
   // Unpolarised light of brightness I through filters set at these angles (degrees).
   const filters = (I, list) => { const out = []; list.forEach((a, i) => { out.push(i ? malus(out[i - 1], a - list[i - 1]) : I / 2); }); return out; };
