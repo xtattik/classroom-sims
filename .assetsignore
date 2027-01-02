@@ -270,3 +270,6 @@ bog-monster-hunt/tests/
 bog-monster-hunt/sounds/
 # Inspiration Cards: publish only the page and its scripts
 idea-cards/tests/
+# Light Bench and Eye Lab: publish only the pages and their scripts
+light-bench/tests/
+eye-lab/tests/

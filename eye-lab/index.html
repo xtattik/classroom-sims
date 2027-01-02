@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eye Lab: how eyes focus, glasses and laser surgery</title>
+<meta name="description" content="Eye Lab: follow light through the eye, focus near and far, fit glasses and contact lenses, and see how laser surgery reshapes the cornea. Stage 5 and Year 11 science.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  #stage { touch-action: none; }
+  .slide { display: grid; grid-template-columns: 9.5em 1fr 4.6em; gap: 8px; align-items: center; margin: 7px 0; font-size: .93rem; }
+  .slide input { width: 100%; accent-color: var(--c); } .slide output { text-align: right; font-weight: 700; }
+  .goal { border-left: 4px solid #ecc65a; background: #fff9e8; padding: 2px 12px 8px; border-radius: 0 10px 10px 0; margin: 0 0 12px; }
+  .goal h3 { margin-top: 8px; } .goal p { margin: 4px 0; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/optics.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Eye Lab</h1>
+  <p>Follow light into the eye, then help people to see clearly again.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="parts">1. Parts of the eye</button>
+    <button type="button" data-mode="focus">2. Be the muscles</button>
+    <button type="button" data-mode="predict">3. Predict and test</button>
+    <button type="button" data-mode="glasses">4. Glasses</button>
+    <button type="button" data-mode="laser">5. Laser surgery</button>
+    <button type="button" data-mode="clinic">6. Eye clinic</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="A side view of an eye with light going in, and pictures of what lands on the retina and what the person sees. The panel beside it gives each step and result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>How do you see?</h2>
+            <p>Everything you see starts as an upside-down picture at the back of your eye. Find out how it gets there, and how to fix it when it’s blurry.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,rays:Light rays,numbers:Numbers" data-on="labels,rays"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. The bending of light and the change in eye length are drawn much bigger than they are in real life, and the cornea is drawn with its thickness stretched. Lens powers are in dioptres (D): a bigger number means a stronger lens, and a minus sign means concave. Astigmatism isn’t included. This page is for learning. It can’t test your eyes, so see an optometrist if your vision changes. Teacher links: <code>?mode=start|parts|focus|predict|glasses|laser|clinic</code>, <code>?mode=glasses&amp;person=1</code> to <code>4</code>, <code>?mode=laser&amp;patient=1</code> to <code>5</code>, <code>?show=labels,rays,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
