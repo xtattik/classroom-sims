@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Bench: mirrors, lenses, prisms and telescopes</title>
+<meta name="description" content="Light Bench: a virtual ray box kit. Move and turn mirrors, lenses and prisms, find the focus, make images on a screen and build a telescope. Stage 5 and Year 11 Physics.">
+<link rel="stylesheet" href="../shared/tank.css">
+<style>
+  #stage { touch-action: none; }
+  .slide { display: grid; grid-template-columns: 9.5em 1fr 4.6em; gap: 8px; align-items: center; margin: 7px 0; font-size: .93rem; }
+  .slide input { width: 100%; accent-color: var(--c); } .slide output { text-align: right; font-weight: 700; }
+  .goal { border-left: 4px solid #ecc65a; background: #fff9e8; padding: 2px 12px 8px; border-radius: 0 10px 10px 0; margin: 0 0 12px; }
+  .goal h3 { margin-top: 8px; } .goal p { margin: 4px 0; }
+</style>
+<script src="../shared/layers.js"></script>
+<script src="../shared/stage.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="../shared/poe.js"></script>
+<script src="../shared/optics.js"></script>
+<script src="model.js"></script>
+<script src="draw.js"></script>
+</head>
+<body>
+<header>
+  <h1>Light Bench</h1>
+  <p>A ray box kit with mirrors, lenses and prisms that you can move, turn and reshape.</p>
+  <nav class="tabs" aria-label="Activities">
+    <button type="button" data-mode="start" aria-current="page">Start here</button>
+    <button type="button" data-mode="bench">1. The bench</button>
+    <button type="button" data-mode="focus">2. Find the focus</button>
+    <button type="button" data-mode="image">3. Make an image</button>
+    <button type="button" data-mode="predict">4. Predict and test</button>
+    <button type="button" data-mode="scope">5. Build a telescope</button>
+    <button type="button" data-mode="eye">6. Your eye</button>
+  </nav>
+</header>
+<main>
+  <div class="grid">
+    <div>
+      <div class="stagewrap">
+        <canvas id="stage" width="1000" height="640" aria-label="Rays of light from a ray box meeting mirrors, lenses and prisms. The panel beside it has sliders for every piece and gives each result in words."></canvas>
+        <div class="overlay" id="startOverlay">
+          <div class="panel">
+            <h2>Where will the light go?</h2>
+            <p>Shine rays at mirrors, lenses and prisms. Then use what you find out to build a telescope and look at the Moon.</p>
+            <button class="btn" id="startBtn" type="button">Start simulation</button>
+          </div>
+        </div>
+      </div>
+      <div class="stagebar">
+        <div class="layers" data-layers="labels:Labels,angles:Angles,numbers:Numbers" data-on="labels"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="side"></div>
+    </div>
+  </div>
+  <p class="simple">A simplified model. Every ray on the bench is calculated from the law of reflection and from how much glass bends light. Real glass also reflects a little light at each surface, which isn’t shown. The prism spreads colours more than real glass does, so that you can see them. Images and telescopes use the thin lens rules, and the angles in the telescope drawing are stretched. Teacher links: <code>?mode=start|bench|focus|image|predict|scope|eye</code>, <code>?mode=bench&amp;goal=1</code> to <code>8</code>, <code>?mode=bench&amp;free=1</code> and <code>?mode=scope&amp;free=1</code> (everything unlocked, no challenges), <code>?show=labels,angles,numbers</code>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
