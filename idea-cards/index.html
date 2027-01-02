@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspiration Cards: questions for when you’re stuck</title>
+<meta name="description" content="Stuck on a project? Draw a card. 72 quick questions to help you find, mix, change and choose ideas, for design and technology or any other subject.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>Inspiration Cards</h1><p>Stuck? Draw a card and give it two minutes. Write down whatever comes, even if it’s silly.</p></div></header>
+<main>
+  <div class="filters">
+    <label>Why are you stuck?
+      <select id="stuck"><option value="">I’m just stuck</option><option value="n">I have no ideas yet</option><option value="o">My idea feels ordinary</option><option value="m">I have too many ideas</option><option value="w">My idea isn’t working</option></select></label>
+    <label>What’s it for?
+      <select id="project"><option value="">Any project</option><option value="make">Something I’ll build</option><option value="other">An app, event, story or investigation</option></select></label>
+  </div>
+  <p id="only" hidden></p>
+  <article id="card" tabindex="-1" aria-live="polite"></article>
+  <div class="buttons"><button id="back">Back</button><button id="keep">Keep</button><button class="main" id="next">New card</button></div>
+  <section id="kept" hidden>
+    <h2>Cards you kept</h2>
+    <p>Write your ideas here, then copy them into your folio or notes. They’re saved only in this browser.</p>
+    <ul id="list"></ul>
+    <div class="acts"><button id="copy">Copy my cards and ideas</button><span id="copied" role="status"></span></div>
+  </section>
+  <p class="foot">These cards are for ideas. Before you make or test something, check the safety with your teacher. <button class="link" id="print">Print all 72 cards (8 pages of A4)</button></p>
+</main>
+<div id="sheet" aria-hidden="true"></div>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

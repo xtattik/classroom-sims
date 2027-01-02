@@ -268,3 +268,5 @@ black-box/tests/
 # Bog Monster Hunt: publish only the page and its scripts (sounds.js carries the sounds)
 bog-monster-hunt/tests/
 bog-monster-hunt/sounds/
+# Inspiration Cards: publish only the page and its scripts
+idea-cards/tests/
