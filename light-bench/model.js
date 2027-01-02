@@ -29,6 +29,9 @@
     if (!box.white) return rays.map(r => O.trace(r, pieces, o));
     return rays.flatMap(r => O.SPECTRUM.map(s => Object.assign(O.trace(r, pieces, Object.assign({}, o, { n: s.n })), { rgb: s.rgb, colour: s.name })));
   }
+  // Newton's test: a prism splits white light, a lens brings the colours back to one spot, and a second prism there sends them on together.
+  // Two prisms alone can't do this with a thin beam: they leave the colours parallel but side by side.
+  const REJOIN = { box: Object.assign({}, BOX, { x: 123, y: 363.7, a: -39.585, white: true }), pieces: [make('prism', 240.4, 281.9, -30.585), make('convex2', 472.1, 280.4, 6.19, 3.55), make('prism', 764.95, 311.48, 27.02)] };
   const ang = t => Math.atan2(t.dy, t.dx) / O.RAD;
   const gap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
   const spreadOf = ts => { const a = ts.map(ang); let m = 0; a.forEach(x => a.forEach(y => { m = Math.max(m, gap(x, y)); })); return m; };
@@ -138,6 +141,6 @@
     { ask: 'Look at a star cluster. Keep the same lenses, and find a way to see <b>more stars</b>.', start: { target: 'stars', fo: 60, fe: 10, sep: 70, wide: 3 }, ok: (s, t) => s.sharp && t.wide === 12, hint: 'Faint stars need more light. Which part of the telescope collects the light?', done: 'A wider front lens collects more light, like a wider bucket catches more rain. This is why astronomers build huge telescopes.', solve: { wide: 12 } },
   ];
 
-  const api = { CM, KIT, ALL, make, setF, wall, BOX, run, GOALS, spreadOf, width, FOCUS, DEVICES, picture, screenBlur, sharp, IMAGE_GOALS, FRONT, EYEPIECE, WIDE, scope, SKY, SCOPE_GOALS };
+  const api = { CM, KIT, ALL, make, setF, wall, BOX, run, REJOIN, GOALS, spreadOf, width, FOCUS, DEVICES, picture, screenBlur, sharp, IMAGE_GOALS, FRONT, EYEPIECE, WIDE, scope, SKY, SCOPE_GOALS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BenchModel = api;
 })(typeof window === 'undefined' ? globalThis : window);

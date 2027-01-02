@@ -16,6 +16,11 @@ test('focal lengths of every lens and curved mirror match the label', () => M.AL
 test('a lens under water focuses further away', () => { const p = [M.make('convex2', 400, 0)], f = m => O.focus([-3, 3].map(y => O.trace(ray(0, y, 0), p, { medium: m }))).x; assert(f(1.33) - 400 > 3 * (f(1) - 400)); });
 test('glass does nothing when everything around it bends light just as much', () => { const t = O.trace(ray(0, 20, 0), [M.make('convex2', 400, 0)], { medium: 1.5 }); near(t.dy, 0, 1e-9); });
 test('the seven colours add up to white', () => [0, 1, 2].forEach(i => near(O.SPECTRUM.reduce((s, c) => s + c.rgb[i], 0), 255, 1)));
+test('split, then rejoin: the colours are apart at the lens and one white ray at the end', () => {
+  const t = M.run(M.REJOIN.box, M.REJOIN.pieces), width = v => Math.max(...v) - Math.min(...v); assert(t.every(r => r.hits.length === 6 && r.hits[5].kind === 'out'));
+  assert(width(t.map(r => r.pts[4][1])) > 12); // pixels, and each ray is drawn 4 wide
+  const g = t[3], e = g.pts[6], off = d => width(t.map(r => { const q = r.pts[6]; return (e[0] - q[0]) * g.dy - (e[1] - q[1]) * g.dx + d * (r.dx * -g.dy + r.dy * g.dx); })); assert(off(0) < 0.5); assert(off(300) < 0.5);
+});
 test('violet bends more than red in the prism', () => { const t = M.run(Object.assign({}, M.BOX, { white: true, y: 400, a: -12 }), M.GOALS[6].solve()); assert(t[6].dy > t[0].dy); });
 test('each bench challenge starts undone, has a hint, and has an answer', () => M.GOALS.forEach((g, i) => {
   const box = Object.assign({}, M.BOX, g.box), walls = g.walls || [], go = p => M.run(box, [...p, ...walls]);

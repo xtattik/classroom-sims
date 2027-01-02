@@ -178,7 +178,7 @@
 
   // ---- 4. Predict and test ----------------------------------------------------------------------------------------
   const play = (ps, rs, o) => (g, s) => { D.grid(); const t = shoot(rs, ps, o); if (s.p > 0) D.rays(t, s.p * 1.05); ps.forEach(p => D.piece(p)); return t; };
-  const P = { blk: [M.make('block', 540, 320, 35)], thin: [M.make('convex2', 380, 190, 0, 12)], thick: [M.make('convex2', 380, 460, 0, 6)], lens: [M.make('convex2', 400, 320, 0, 6)], dish: [M.make('concaveM', 700, 320, 0, 8)], two: [Object.assign(M.make('prism', 380, 300, 0)), Object.assign(M.make('prism', 560, 300, 180))] };
+  const P = { blk: [M.make('block', 540, 320, 35)], thin: [M.make('convex2', 380, 190, 0, 12)], thick: [M.make('convex2', 380, 460, 0, 6)], lens: [M.make('convex2', 400, 320, 0, 6)], dish: [M.make('concaveM', 700, 320, 0, 8)] };
   const water = (c => () => on(k => { k.fillStyle = 'rgba(40,120,190,.35)'; k.fillRect(0, 60, 1000, 580); text('water', 90, 600, 22, '#9fd8ff'); }))();
   const rounds = [
     { title: 'Through a glass block', intro: 'A ray hits a glass block with flat, parallel sides. It hits at an angle.', ask: 'which way will the ray go after it leaves the block?', go: 'Turn on the ray', secs: 4,
@@ -216,12 +216,15 @@
       saw: 'Every ray left the mirror side by side, as a parallel beam.',
       why: [['rev', 'Light can travel the same path in either direction'], ['mir', 'All mirrors make parallel beams', 'A flat mirror would leave them spreading. Why does this spot work?'], ['hot', 'The lamp is very bright', 'A dim lamp makes the same pattern.']], whyRight: 'rev',
       because: 'Parallel light meets at the focus, so light from the focus leaves parallel. Torches and car headlights work this way.' },
-    { title: 'Two prisms', intro: 'A prism splits white light into colours. Isaac Newton put a second prism <b>upside down</b> behind the first one.', ask: 'what will come out of the second prism?', go: 'Turn on the light', secs: 4,
+    { title: 'Split, then rejoin', intro: 'A prism splits white light into colours. Isaac Newton used a <b>lens</b> to bring the colours back to one spot. He put a <b>second prism</b> at that spot.', ask: 'what will come out of the second prism?', go: 'Turn on the light', secs: 5,
       options: [['more', 'Colours that are spread even further apart'], ['white', 'White light'], ['none', 'No light']], right: 'white',
-      draw(g, s) { D.grid(); const b0 = Object.assign({}, M.BOX, { x: 190, y: 372, a: -20, white: true }), t = M.run(b0, P.two); if (s.p) D.rays(t, s.p * 1.05); P.two.forEach(p => D.piece(p)); D.rayBox(b0); },
-      saw: 'The second prism bent the colours back the other way. They left together as white light, with thin coloured edges.',
-      why: [['join', 'The colours were in the white light all along, and the second prism brought them back together'], ['bleach', 'The second prism took the colours away', 'Glass is clear. It doesn’t absorb any of these colours.'], ['make', 'Prisms turn colours into white', 'One prism alone did the opposite. What does each prism do to the directions?']], whyRight: 'join',
-      because: 'Newton used this to show that a prism doesn’t make colours. It only separates the colours that are already in white light.' },
+      draw(g, s) {
+        D.grid(); const { box, pieces } = M.REJOIN, t = M.run(box, pieces); if (s.p) D.rays(t, s.p * 1.05); pieces.forEach(p => D.piece(p)); D.rayBox(box);
+        if (S.on('labels')) { text('first prism', 240, 190, 18, PALE); text('lens', 472, 180, 18, PALE); text('second prism', 765, 222, 18, PALE); if (s.p >= 1) { text('colours', 370, 310, 18, PALE); text('white again', 800, 440, 18, '#fff', 'center', 800); } }
+      },
+      saw: 'The lens brought the colours together. The second prism turned them all to face the same way, so they left as one white ray.',
+      why: [['join', 'The colours were in the white light all along, and they were brought back together'], ['bleach', 'The second prism took the colours away', 'Glass is clear. It doesn’t absorb any of these colours.'], ['make', 'Prisms turn colours into white', 'The first prism did the opposite. What happens to the paths of the colours after the lens?']], whyRight: 'join',
+      because: 'Newton used this to show that a prism doesn’t make colours. It only separates the colours that are already in white light. He needed the lens too: two prisms alone can leave the colours side by side, which still looks like a rainbow.' },
   ];
 
   // ---- 5. Telescope ---------------------------------------------------------------------------------------------------
