@@ -54,8 +54,8 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1726'); g.addColorStop(1, '#142739');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      requestAnimationFrame(frame); // booked before drawing, so that an error in one frame can't freeze the sim
       cur().draw(dt);
-      requestAnimationFrame(frame);
     }
     setMode(mode); requestAnimationFrame(frame);
   }
